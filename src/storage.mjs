@@ -1,0 +1,85 @@
+import { difficulties, formats, hasGameShape, maxTeams } from "./game.mjs";
+import { isPartyFormat } from "./party.mjs";
+import { maxTruthDareTurns, truthDareChoices, truthDareFormat } from "./truth-dare.mjs";
+
+export function readSaved(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Play remains available when the browser blocks storage.
+  }
+}
+
+// Saved data can come from an older build or be edited by hand. These checks cover
+// what the screens read while rendering, so unusable data is ignored instead of
+// leaving a blank page on every reload.
+
+function names(value, least) {
+  return Array.isArray(value) && value.length >= least && value.length <= maxTruthDareTurns &&
+    value.every((name) => typeof name === "string");
+}
+
+function wholeNumber(value, least, most) {
+  return Number.isInteger(value) && value >= least && value <= most;
+}
+
+function truthDareCard(card) {
+  return Boolean(card) && typeof card === "object" && Object.hasOwn(truthDareChoices, card.choice) &&
+    typeof card.prompt === "string";
+}
+
+function truthDareSession({ players, turnOrder, completed, card, rounds, recentPrompts }) {
+  return names(players, 2) && names(turnOrder, 1) && turnOrder.every((name) => players.includes(name)) &&
+    completed.every((entry) => entry == null || truthDareCard(entry)) &&
+    (card == null || truthDareCard(card)) &&
+    (rounds === undefined || wholeNumber(rounds, 1, maxTruthDareTurns)) &&
+    (recentPrompts === undefined || (Array.isArray(recentPrompts) && recentPrompts.every((prompt) => typeof prompt === "string")));
+}
+
+function partySession({ format, game, players, pick }) {
+  return hasGameShape(format, game) && names(players, 2) && (pick == null || typeof pick === "string");
+}
+
+function hostSession({ format, game, teams, completed, current, last }) {
+  const lastIndex = formats[format].count - 1;
+  const round = (value) => Boolean(value) && typeof value === "object" && wholeNumber(value.index, 0, lastIndex) &&
+    (value.missedTeams === undefined || Array.isArray(value.missedTeams));
+  return hasGameShape(format, game) &&
+    Array.isArray(teams) && teams.length >= 1 && teams.length <= maxTeams &&
+    teams.every((team) => typeof team?.name === "string" && Number.isFinite(team.score)) &&
+    completed.every((index) => wholeNumber(index, 0, lastIndex)) &&
+    (current == null || round(current)) &&
+    (last == null || (round(last.round) && Number.isFinite(last.points)));
+}
+
+export function savedSession(value) {
+  if (!value || typeof value !== "object" || !Object.hasOwn(formats, value.format) ||
+      !Array.isArray(value.completed)) return null;
+  const usable = value.format === truthDareFormat ? truthDareSession(value)
+    : isPartyFormat(value.format) ? partySession(value) : hostSession(value);
+  return usable ? value : null;
+}
+
+// Keeps every usable part of a draft, so one bad field does not cost the rest.
+export function savedDraft(format, value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const draft = { ...value };
+  if (typeof draft.topic !== "string") delete draft.topic;
+  if (typeof draft.notes !== "string") delete draft.notes;
+  if (!difficulties.includes(draft.difficulty)) delete draft.difficulty;
+  if (!hasGameShape(format, draft.game)) delete draft.game;
+  if (!wholeNumber(draft.rounds, 1, maxTruthDareTurns)) delete draft.rounds;
+  return draft;
+}
+
+export function savedRoster(value) {
+  return typeof value === "string" ? value : "";
+}

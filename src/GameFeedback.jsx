@@ -1,0 +1,38 @@
+import { Cards, Check, CircleNotch, Play, UsersThree } from "@phosphor-icons/react";
+
+export function GameJourney({ page, party }) {
+  const steps = [
+    { label: "Make it yours", icon: Cards },
+    ...(!party ? [{ label: "Set up teams", icon: UsersThree }] : []),
+    { label: "Play together", icon: Play },
+  ];
+  const active = page === "play" ? steps.length - 1 : page === "setup" && !party ? 1 : 0;
+
+  return (
+    <ol className="game-journey" aria-label="Game steps">
+      {steps.map(({ label, icon: Icon }, index) => (
+        <li key={label} aria-current={index === active ? "step" : undefined}
+          className={index < active ? "step-complete" : undefined}>
+          {index < active ? <Check size={18} aria-hidden="true" /> : <Icon size={18} aria-hidden="true" />}
+          <span>{label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function RoundProgress({ value, total, label }) {
+  return (
+    <div className="round-progress">
+      <span>{label}</span>
+      <progress value={value} max={total} aria-label={label} />
+    </div>
+  );
+}
+
+export function LoadingState({ children }) {
+  return <p className="loading-state" role="status">
+    <CircleNotch size={25} className="loading-icon" aria-hidden="true" />
+    <span>{children}</span>
+  </p>;
+}

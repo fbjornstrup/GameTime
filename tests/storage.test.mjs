@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createSession, hostAction } from "../src/game.mjs";
+import { createPartySession, partyAction } from "../src/party.mjs";
+import { samples } from "../src/samples.mjs";
+import { savedDraft, savedRoster, savedSession } from "../src/storage.mjs";
+import { createTruthDareSession, truthDareAction } from "../src/truth-dare.mjs";
+
+// What the browser hands back: the session after a trip through JSON.
+const stored = (session) => JSON.parse(JSON.stringify({ ...session, id: "saved-game" }));
+
+test("games in progress survive a reload in every format", () => {
+  let board = createSession("board", samples.board, ["Reds", "Blues", "Greens"], 7);
+  for (const action of [
+    { type: "open", index: 5 }, { type: "buzz", index: 5, team: 1 }, { type: "miss", index: 5, team: 1 },
+    { type: "buzz", index: 5, team: 2 }, { type: "reveal" }, { type: "award", team: 2 },
+  ]) {
+    board = hostAction(board, action);
+    assert.equal(savedSession(stored(board))?.id, "saved-game", action.type);
+  }
+  assert.ok(board.last);
+
+  for (const format of ["quiz", "connection"]) {
+    const session = hostAction(createSession(format, samples[format], ["A", "B"]), { type: "open", index: 0 });
+    assert.ok(savedSession(stored(session)), format);
+  }
+
+  let likely = createPartySession("likely", samples.likely, ["Alex", "Sam", "Priya"]);
+  assert.ok(savedSession(stored(likely)));
+  likely = partyAction(likely, { type: "pick", index: 0, name: likely.players[1] });
+  likely = partyAction(likely, { type: "next", index: 0 });
+  assert.ok(savedSession(stored(likely)));
+  assert.ok(savedSession(stored(createPartySession("never", samples.never, ["Player 1", "Player 2"]))));
+
+  let truthDare = createTruthDareSession(["Alex", "Sam", "Priya"], { sample: true, rounds: 4 });
+  assert.ok(savedSession(stored(truthDare)));
+  truthDare = truthDareAction(truthDare, { type: "pick", index: 0 });
+  truthDare = truthDareAction(truthDare, { type: "reveal", index: 0, choice: "dare", prompt: "Invent a mascot.", source: "sample" });
+  assert.ok(savedSession(stored(truthDare)));
+  truthDare = truthDareAction(truthDare, { type: "next", index: 0 });
+  truthDare = truthDareAction(truthDare, { type: "next", index: 1 });
+  assert.deepEqual(savedSession(stored(truthDare)).completed.map(Boolean), [true, false]);
+});
+
+test("saves from older builds keep working", () => {
+  const revealed = { ...stored(createSession("board", samples.board, ["A", "B"])), current: { index: 0, revealed: true, clues: 1 } };
+  assert.ok(savedSession(revealed));
+
+  const { id, playerCount, ...withoutNewerFields } = stored(createSession("quiz", samples.quiz, ["A", "B"]));
+  assert.ok(savedSession(withoutNewerFields));
+
+  const { rounds, recentPrompts, pickedTurn, ...earlyTruthDare } = stored(createTruthDareSession(["Alex", "Sam"]));
+  assert.ok(savedSession(earlyTruthDare));
+});
+
+test("saved games the screens cannot draw are ignored", () => {
+  const board = stored(createSession("board", samples.board, ["A", "B"]));
+  const party = stored(createPartySession("likely", samples.likely, ["Alex", "Sam"]));
+  const truthDare = stored(createTruthDareSession(["Alex", "Sam"]));
+  const unusable = [
+    {}, [], "board", 7, true,
+    { ...board, format: "charades" },
+    { ...board, completed: undefined },
+    { ...board, completed: ["first"] },
+    { ...board, teams: undefined },
+    { ...board, teams: [{ name: "A" }] },
+    { ...board, game: samples.quiz },
+    { ...board, game: { ...samples.board, categories: samples.board.categories.slice(1) } },
+    { ...board, current: { index: 99 } },
+    { ...board, last: { round: null, team: 0, points: 100 } },
+    { ...party, players: ["Solo"] },
+    { ...party, pick: { name: "Alex" } },
+    { ...party, game: { title: "Deck", items: [{ prompt: 4 }] } },
+    { ...truthDare, turnOrder: undefined },
+    { ...truthDare, turnOrder: ["Someone else"] },
+    { ...truthDare, card: { choice: "truth", prompt: { text: "?" } } },
+    { ...truthDare, rounds: "many" },
+  ];
+  for (const value of unusable) assert.equal(savedSession(value), null, JSON.stringify(value).slice(0, 80));
+  assert.equal(savedSession(null), null);
+});
+
+test("a draft keeps its usable parts and drops the rest", () => {
+  const blankItem = structuredClone(samples.board);
+  blankItem.categories[2].items[1] = { question: "", answer: "" };
+  const draft = { topic: "90s movies", notes: "Jamie ordered five desserts.", difficulty: "hard", game: blankItem };
+  assert.deepEqual(savedDraft("board", draft), draft);
+
+  assert.deepEqual(savedDraft("quiz", { topic: ["90s"], notes: 4, difficulty: "extreme", game: samples.board, rounds: 99 }), {});
+  assert.deepEqual(savedDraft("quiz", { topic: "Space", game: { title: "Half a quiz", items: [] } }), { topic: "Space" });
+  assert.deepEqual(savedDraft("truth-dare", { difficulty: "easy", notes: "Snack suitcase", rounds: 6 }),
+    { difficulty: "easy", notes: "Snack suitcase", rounds: 6 });
+  for (const value of [undefined, null, "draft", 3, []]) assert.equal(savedDraft("board", value), undefined);
+});
+
+test("only a text roster is restored", () => {
+  assert.equal(savedRoster("Alex, Sam"), "Alex, Sam");
+  for (const value of [["Alex", "Sam"], { names: "Alex" }, 4, null]) assert.equal(savedRoster(value), "");
+});

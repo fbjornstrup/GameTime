@@ -1,0 +1,155 @@
+# Roundcraft blue redesign
+
+_Design QA log from the original build, kept as the record of the approved look. Roundcraft was the working name for One More. Image paths are relative to this folder._
+
+final result: passed
+
+## Visual reference and evidence
+
+The selected Supper Club design was revised to blue at the user's request. The source visual is a generated mock kept outside this repository.
+
+The implementation runs at `http://127.0.0.1:4173/`. The source measures 1487 × 1058 pixels. The desktop implementation was captured at 1440 × 1024 CSS pixels with 1× density. The source was normalized proportionally to that desktop frame for comparison.
+
+- `qa/blue-library.jpg` shows the finished library with fonts loaded and Truth or Dare expanded.
+- `qa/blue-comparison.jpg` places the normalized source on the left and the implementation on the right, each at 1440 × 1024.
+- `qa/blue-detail-comparison.jpg` compares the expanded game actions, typography, thumbnail crops, and menu separators at a readable scale.
+- `qa/blue-setup.jpg`, `qa/blue-editor.jpg`, `qa/blue-choice.jpg`, `qa/blue-play.jpg`, `qa/blue-board.jpg`, `qa/blue-quiz.jpg`, and `qa/blue-party.jpg` document the inner screens.
+- `qa/blue-mobile-library.jpg`, `qa/blue-mobile-setup.jpg`, and `qa/blue-mobile-play.jpg` document the responsive layout at a verified 390 × 844 CSS pixel viewport.
+
+## Findings and refinements
+
+No actionable P0, P1, or P2 findings remain after the final full-view and focused comparisons.
+
+The first review found the initial serif too narrow, an overlong game menu, and two thumbnails awaiting the completed asset build. The typeface was changed to DM Serif Display, menu row spacing was reduced, and all seven generated photographs were placed and included in the build. A subsequent review caught the broader typeface wrapping the hero onto three lines. Its desktop scale and line height were adjusted to restore the intended two-line heading. The final comparisons above show the corrected hierarchy, all six games in the desktop frame, and the complete asset set.
+
+An early screenshot captured fallback text before font loading finished. The final screenshot and both comparison images were replaced after verifying the rendered font family and inspecting the fully loaded page.
+
+## Required fidelity surfaces
+
+- Fonts and typography use DM Serif Display for editorial headings and DM Sans for controls and body copy. The mixed-case hierarchy and two-line hero match the reference's character and wrapping.
+- Spacing and layout retain the split library, large left photograph, circular thumbnails, expanded first game, continuous menu, fine dividers, and restrained pill actions. Forms and play screens extend the same spacing and typography. Mobile stacks the content and keeps all controls accessible through normal scrolling.
+- Colors use warm ivory, navy text, French blue actions, and powder blue selected surfaces. Scores use darker semantic accents suited to the light background. Fields, answers, notices, and disabled states were adapted to the new palette.
+- Image quality uses seven individual generated photographs in the chosen art direction. No screenshot is embedded as interface content. The final library has no missing images.
+- Copy retains the selected library wording and existing functional labels. Personalization remains in the topic, vibe, and inside-joke inputs.
+
+## Interaction checks
+
+Browser checks covered the two category filters, game row expansion, game creation entry points, a saved editable trivia draft, player count and team setup, board questions and point awards, quiz answer reveal, connection clues and scoring, party votes, Never Have I Ever progression, and Truth or Dare names, rounds, Surprise me, Reroll, pass, and results. The six game formats were exercised through their regular UI. Desktop and mobile checks found no horizontal overflow. The browser error log was empty during these checks.
+
+The existing automated suite passed all 35 tests. The production client build succeeded. The packaged-server checks passed all 5 tests.
+
+## Follow-up polish
+
+P3 differences remain in the exact generated photo details, thumbnail lettering, and serif letterforms. The implementation uses a consistent page gutter where the source photo reaches the left edge. These differences preserve the selected hierarchy and usability. Inner screens extend the selected visual language because the reference defines the library only.
+
+The current pass verified UI behavior using samples and saved test drafts. It did not repeat live AI generation because the redesign leaves the generation behavior intact.
+
+## Completion checklist
+
+- Selected blue reference implemented.
+- Design carried through setup, editing, play, scoring, and results.
+- Responsive library, setup, and play inspected.
+- Full-view and focused visual comparisons completed.
+- Browser interaction checks and existing automated checks passed.
+- Local preview remains available.
+
+## Interaction and motion pass
+
+final result: passed
+
+This pass extends the approved blue theme with motion and supporting game UI. The accepted static baseline is `qa/blue-library.jpg`. The current library is `qa/motion-library.jpg`. Both use a 1440 × 1024 CSS viewport with 1× density. `qa/motion-comparison.jpg` places those captures together at their original size for the full-view comparison. The current header includes the existing saved-game action and the new reduced-motion control, which account for a small header-height difference.
+
+The focused game-state evidence is `qa/motion-choice.jpg`, inspected at full desktop size against the earlier choice screen. `qa/motion-mobile-choice.jpg` and `qa/motion-mobile-library.jpg` show the verified 390 × 844 phone layout. The choice screen intentionally adds progress, setup steps, illustrated action buttons, and the existing Truth or Dare photograph. The photo drops out on smaller screens so the choices remain prominent.
+
+No actionable P0/P1/P2 visual findings remain. Typography, navy-and-ivory colors, imagery, text hierarchy, separators, and overall library composition retain the approved direction. The selected game menu now expands with a short grid transition. Screen entrances, new cards, rerolled prompts, clue reveals, score changes, vote confirmation, and results use short easing animations. Animated loading feedback runs only while a request is pending.
+
+Browser checks verified rapid menu selection, a single accessible active set of menu actions, setup and play steps, Truth or Dare sample progression, Surprise me, rerolls, results, a live dare request and reroll with loading feedback, quiz point awards, and Never Have I Ever card progression. Computed styles confirmed the expected scene, card, prompt, loading, score, and result animation names. The reduced-motion control disabled animation and transition durations, retained working menu interactions, and preserved the preference after reload. The operating-system reduced-motion media query also disables animation. Desktop and mobile had no horizontal overflow. The browser error log was empty.
+
+A review caught the new header control competing with the existing header button selector. Its selector was corrected before the final captures. The game-step strip was also aligned with the narrower party-play content. Final desktop and phone captures show those fixes.
+
+The existing suite passed 38 tests, the production build succeeded, and the packaged server passed all 5 checks. This pass used native CSS motion and the installed icon library. Browser evidence verifies behavior and computed animation styles. No frame-rate benchmark was performed.
+
+## Spinning friend wheel
+
+final result: passed
+
+The requested wheel extends the blue Truth or Dare screen. The previous visual baseline is `qa/motion-choice.jpg`. The current desktop states are `qa/wheel-ready.jpg` and `qa/wheel-picked.jpg`, captured at 1440 × 1024 CSS pixels at 1× density. `qa/wheel-comparison.jpg` places the previous and current choice states together at their original size. The added wheel and changed layout are intentional functional additions. The typography, navy-and-ivory surfaces, blue action cards, progress, and game steps retain the approved visual language. The captures use different sample names and round counts.
+
+The wheel is a live canvas chart of the eligible roster, with a fixed pointer and a native button at its centre. It spins for 3.4 seconds, decelerates onto the selected segment, and reveals that friend's existing Truth, Dare, and Surprise me choices. A single remaining friend uses a shorter 1.8-second spin. The durable shuffled order determines the outcome. A completed selection is saved, and the next draw removes friends who have already played in that cycle.
+
+Browser checks confirmed that choices stay hidden during a spin, the spin button disables immediately, the pointer matches the revealed friend, refresh resumes the same selection, Surprise me and prompt rerolls still work, all four friends get a turn before the next cycle, and leaving during a spin cancels the pending reveal. Enabling reduced motion during a spin completes the selection, and subsequent draws reveal immediately. The final settled reduced-motion transform was checked against the selected name before replacing the reveal screenshot.
+
+`qa/wheel-mobile-ready.jpg` and `qa/wheel-mobile-picked.jpg` show the 390 × 844 phone layout with 24 long names. The full eligible roster is available in an expandable list. Wheel labels can be shortened to fit their segments, while the selected name is shown in full in the heading. No horizontal overflow or browser errors were observed.
+
+Tests cover selection persistence, stale and duplicate selection actions, eligible candidates across multiple cycles, and landing geometry for every supported segment count from 1 through 24. All 41 existing and regression tests passed, the production build succeeded, and the packaged-server checks passed all 5 tests. No actionable P0/P1/P2 findings remain. The initial comparison caught a screenshot taken during the final compositor update after enabling reduced motion. A fresh capture after checking the settled transform replaced that intermediate frame.
+
+## One More branding
+
+final result: passed
+
+The site now uses the One More name, a blue overlapping-card return-arrow logo, and a matching browser icon. The shared header carries the logo into the game screens. The existing blue-and-ivory palette, game state storage, and local API settings location are preserved.
+
+Browser verification confirmed the updated page title, loaded logo, favicon reference, working logo home button, and the Truth or Dare setup header. Desktop and 390-pixel mobile layouts had no horizontal overflow. No browser errors were observed. Evidence: `qa/one-more-library.jpg` and `qa/one-more-mobile-setup.jpg`.
+
+The production client and packaged server builds succeeded. All 41 game/generation tests and all 5 packaged-build checks passed.
+
+## Header logo clarity
+
+final result: passed
+
+Replaced the scaled raster wordmark in the shared header with a clean SVG overlapping-card mark and native bold serif lettering. The two blue colors, lowercase name, accessible home button, and header dimensions are retained. The SVG mark has no pixel resolution limit, and the lettering renders at its final display size instead of being downsampled from an image.
+
+The production client and packaged server builds succeeded; all 5 packaged-build checks passed. Browser checks confirmed that the SVG loads, the name reads clearly on desktop and at 390 pixels, and the mobile layout has no horizontal overflow. No browser errors were observed. Focused visual evidence: `qa/one-more-crisp-library.jpg`. The unchanged game behavior suite was not rerun for this visual-only change.
+
+
+## Logo hover motion
+
+final result: passed
+
+The shared header now renders the SVG mark inline so the cards and masked arrow can move independently. Hovering the logo or focusing it with the keyboard gently fans the cards; the arrow spins once over 800 milliseconds. Leaving returns the cards to rest. The lowercase wordmark and logo dimensions stay unchanged.
+
+Browser checks confirmed a real pointer hover activates both card transforms and the single arrow animation, keyboard focus activates the same effect, and the in-app reduced-motion setting disables both transforms and the spin even while hovered. Restoring the preference and leaving the logo returns it to its idle state. The system reduced-motion media query also gates the effect. No browser errors were observed.
+
+The production client and packaged server builds succeeded, and all 5 packaged-build checks passed. The unchanged game behavior suite was not rerun for this CSS/SVG-only update.
+
+## Wheel sound effects
+
+final result: passed
+
+The friend wheel now plays gentle decelerating ticks and a short ascending chime on selection. A blue Sound on / Sound off toggle sits below the wheel, remains available while spinning, supports keyboard activation, and remembers the mute preference on this device. Audio starts from the spin action. Revealing a friend replaces queued ticks; muting or unmounting cancels scheduled notes and releases the audio nodes. Reduced-motion selection plays only the chime. Unsupported or blocked audio leaves the game usable.
+
+Browser checks used a separate localhost sample session and confirmed spinning, muting mid-spin, a normal friend reveal, preference persistence after reload and resume, keyboard unmuting, and sound-on behavior in the next round. The main preview's saved game was preserved. The 390-pixel layout has no horizontal overflow and keeps the sound control usable. No browser errors were observed. Evidence: `qa/wheel-sound-desktop.jpg` and `qa/wheel-sound-mobile.jpg`.
+
+Tests verify decelerating note timing, cancellation on mute/disposal, replacement of ticks by the reveal, re-enabling sound, and missing/blocked audio support using a simulated audio device. All 44 game/generation/audio tests and all 5 packaged-build checks passed, and both production builds succeeded. Browser interactions exercised Web Audio without errors; speaker output and subjective loudness were not independently measured.
+
+## Jeopardy option
+
+final result: passed
+
+The existing category-and-points game is now clearly labeled Jeopardy in the catalog, custom builder, play screen, and accessible board label. The original board identifier preserves existing drafts and saved games. The game supports four custom categories, sixteen editable questions, player/team setup, 100–400-point tiles, answer reveals, team scores, and a sample.
+
+Browser verification followed the menu into the custom builder, loaded an existing board draft, set up two teams for six players, opened a 100-point tile, revealed the answer, and awarded Team 1 the points. The board showed 100 points for Team 1, one completed question, and the used tile disabled. No browser errors were observed. Evidence: `qa/jeopardy-board.jpg`. The main preview is left on the expanded Jeopardy menu option with its saved game intact.
+
+All 44 game/generation/audio tests and all 5 packaged-build checks passed. Both production builds succeeded. A live generation request was not needed for this naming and discoverability change.
+
+## Jeopardy buzzer checks
+
+final result: passed
+
+Jeopardy now has shared-device team buzzers. The first pointer press, accessible button activation, or number key wins the question and locks out the other teams. Wrong-answer controls reopen the buzzers for teams that have not yet tried; the host can reset an accidental buzz. Revealing the answer closes buzzing and allows points only for the selected team. If nobody buzzed, the answer can be revealed and the question closed without points. New questions clear the buzzer state, while a refresh preserves the current winner. Older revealed saves remain scoreable.
+
+Tests cover invalid and stale buzzes, competing teams, persistence through serialization, winner-only scoring, wrong-answer reopening, repeated host actions, exhausted teams, resets, fresh questions, undo, legacy saves, and unchanged non-Jeopardy games. All 47 game/generation/audio tests and all 5 packaged-build checks passed. Both production builds succeeded.
+
+Browser checks confirmed keyboard lockout (4 followed by 2 kept team 4), quick competing pointer taps, wrong-answer reopening, exclusion of the team that missed, resetting, winner persistence after refresh, winner-only scoring, and the no-answer path. Reduced motion disabled the winner animation without affecting buzzing. No browser errors were observed. The main preview's custom Jeopardy draft and team setup were preserved.
+
+## Mobile buzzer checks
+
+final result: passed
+
+Checked 320 × 740 and 390 × 844 phone sizes, a 768 × 1024 tablet, and a 1440 × 1024 desktop. Phone buzzers use two columns with large touch targets; six teams with long names fit without horizontal page overflow. At 320 pixels the smallest tested buzzer was over 120 pixels tall. Two-team scores fit side by side. With more teams, phones and tablets use a compact horizontally scrollable score row with a swipe hint, avoiding the earlier sticky-scoreboard obstruction.
+
+Final evidence: `qa/jeopardy-buzzers-desktop.jpg`, `qa/jeopardy-buzzers-tablet.jpg`, `qa/jeopardy-buzzers-mobile.jpg`, `qa/jeopardy-buzzers-small-phone.jpg`, and `qa/jeopardy-buzzers-two-team-phone.jpg`. These are browser viewport checks, not tests on physical phones. Buzzers share the current screen; separate phones do not connect independently.
+
+## Project archive
+
+The complete deliverable includes the app source, server and hosting source, assets and logos, tests, lockfile, setup documentation, visual-check captures, and production build. Installed dependencies, temporary files, logs, and private environment settings are excluded; `.env.example` is included for configuration.
