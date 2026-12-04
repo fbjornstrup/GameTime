@@ -1,28 +1,12 @@
 import { isPartyFormat, partyFormats } from "./party.mjs";
 import { truthDareFormat, truthDareInfo } from "./truth-dare.mjs";
 
+// `label` is the kind of item a format is made of; names, rules and all other
+// display text live in the language files under src/i18n/.
 export const formats = {
-  board: {
-    name: "Jeopardy",
-    description: "Pick a category. Play for points.",
-    label: "question",
-    count: 16,
-    rules: "Choose a category and point value. Tap your team’s buzzer or press its number key. The first team answers; a wrong answer reopens buzzers for the others. Reveal the answer and award the points.",
-  },
-  quiz: {
-    name: "Quickfire Quiz",
-    description: "Race through multiple-choice questions.",
-    label: "question",
-    count: 10,
-    rules: "Read the question and its four choices. Award 100 points for a correct answer.",
-  },
-  connection: {
-    name: "Guess the Connection",
-    description: "Find what three clues have in common.",
-    label: "round",
-    count: 8,
-    rules: "Let teams guess after each clue. Reveal another clue for 100 fewer points.",
-  },
+  board: { label: "question", count: 16 },
+  quiz: { label: "question", count: 10 },
+  connection: { label: "round", count: 8 },
   ...partyFormats,
   [truthDareFormat]: truthDareInfo,
 };

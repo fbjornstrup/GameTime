@@ -1,22 +1,45 @@
 export const partyFormats = {
+  likely: { label: "card", count: 12 },
+  never: { label: "card", count: 12 },
+};
+
+// The sentence opening every card completes, shown above the prompt and given to the AI.
+export const partyPrefixes = {
   likely: {
-    name: "Most Likely To",
-    description: "Two friends face off. Everyone votes.",
-    label: "card",
-    count: 12,
-    prefix: "Who’s most likely to…",
-    rules: "Vote between the two names on each card. The group’s pick can tell a story, take an optional sip, or pass.",
+    en: "Who’s most likely to…",
+    da: "Hvem er mest tilbøjelig til at…",
+    de: "Wer würde am ehesten…",
+    fr: "Qui serait le plus du genre à…",
+    ja: "いちばんやりそうなのは誰？",
   },
   never: {
-    name: "Never Have I Ever",
-    description: "Read a card. See who has a story.",
-    label: "card",
-    count: 12,
-    prefix: "Never have I ever…",
-    rules: "Take turns reading the cards. If you’ve done it, put a finger down or take an optional sip. Share the story if you want.",
+    en: "Never have I ever…",
+    da: "Jeg har aldrig…",
+    de: "Ich habe noch nie…",
+    fr: "Je n’ai jamais…",
+    ja: "今まで一度も…",
   },
 };
 
+// One card in each language, to show the AI the grammar a card needs after its opening.
+export const partyExamples = {
+  likely: {
+    en: "start a dance party in an elevator",
+    da: "starte en dansefest i en elevator",
+    de: "im Aufzug eine Tanzparty starten",
+    fr: "lancer une soirée dansante dans un ascenseur",
+    ja: "エレベーターでダンスパーティーを始める",
+  },
+  never: {
+    en: "worn mismatched shoes to a party",
+    da: "haft to forskellige sko på til en fest",
+    de: "zwei verschiedene Schuhe auf einer Party getragen",
+    fr: "porté des chaussures dépareillées à une soirée",
+    ja: "左右ちがう靴でパーティーに行ったことがない",
+  },
+};
+
+// English names for the AI brief. The screens show the translated names.
 export const partyVibes = { easy: "Chill", mixed: "Playful", hard: "Chaotic" };
 
 export function isPartyFormat(format) {
@@ -32,17 +55,19 @@ export function shuffle(entries, random) {
   return result;
 }
 
-export function readRoster(value, playerCount) {
-  const names = value.split(/[,\n]+/).map((name) => name.trim()).filter(Boolean);
+// `error` is "" or the reason the list cannot be used: "few", "many", "long" or "duplicate".
+export function readRoster(value, playerCount, playerName = (number) => `Player ${number}`) {
+  // Names are separated by commas or new lines, including the commas a Japanese keyboard types.
+  const names = value.split(/[,，、\n]+/).map((name) => name.trim()).filter(Boolean);
   if (!names.length) return {
-    names: Array.from({ length: playerCount }, (_, index) => `Player ${index + 1}`),
+    names: Array.from({ length: playerCount }, (_, index) => playerName(index + 1)),
     error: "",
   };
-  if (names.length < 2) return { names, error: "Enter at least two names or leave the list blank." };
-  if (names.length > 24) return { names, error: "Use up to 24 names." };
-  if (names.some((name) => name.length > 24)) return { names, error: "Keep each name to 24 characters or fewer." };
+  if (names.length < 2) return { names, error: "few" };
+  if (names.length > 24) return { names, error: "many" };
+  if (names.some((name) => name.length > 24)) return { names, error: "long" };
   if (new Set(names.map((name) => name.toLowerCase())).size !== names.length) {
-    return { names, error: "Give everyone a different name or nickname." };
+    return { names, error: "duplicate" };
   }
   return { names, error: "" };
 }

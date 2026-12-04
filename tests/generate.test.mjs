@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { handleGenerate } from "../server/generate.mjs";
+import english from "../src/i18n/en.mjs";
+import { languages } from "../src/i18n/languages.mjs";
+import { partyExamples, partyPrefixes } from "../src/party.mjs";
 import { samples } from "../src/samples.mjs";
 
 function request(data) {
@@ -221,4 +224,145 @@ test("a blank model setting uses the default model", async () => {
     });
     assert.equal(response.status, 200);
   }
+});
+
+const deck = (title, prompts) => ({ title, items: prompts.map((prompt) => ({ prompt })) });
+
+test("a game is written in the language the players chose", async () => {
+  for (const { code, english: name } of languages) {
+    const response = await handleGenerate(request({ ...input, language: code }), {
+      ...settings,
+      fetcher: async (_url, requestOptions) => {
+        const { instructions } = JSON.parse(requestOptions.body);
+        assert.equal(instructions.includes(`idiomatic ${name}`), code !== "en", code);
+        return reply(samples.quiz);
+      },
+    });
+    assert.equal(response.status, 200, code);
+  }
+});
+
+test("a request without a language is written in English, and an unknown language is refused", async () => {
+  let calls = 0;
+  const fetcher = async (_url, requestOptions) => {
+    calls++;
+    assert.doesNotMatch(JSON.parse(requestOptions.body).instructions, /idiomatic/);
+    return reply(samples.quiz);
+  };
+  assert.equal((await handleGenerate(request(input), { ...settings, fetcher })).status, 200);
+  for (const language of ["klingon", "EN", "", null, ["da"], 7]) {
+    const response = await handleGenerate(request({ ...input, language }), { ...settings, fetcher });
+    assert.equal(response.status, 400, JSON.stringify(language));
+    assert.equal((await response.json()).code, "settings");
+  }
+  assert.equal(calls, 1);
+});
+
+test("a card game in another language is told the opening its cards complete", async () => {
+  for (const format of ["likely", "never"]) {
+    for (const { code } of languages) {
+      await handleGenerate(request({ ...input, format, language: code }), {
+        ...settings,
+        fetcher: async (_url, requestOptions) => {
+          const { instructions } = JSON.parse(requestOptions.body);
+          const english = format === "likely" ? "Who’s most likely to…" : "Never have I ever…";
+          assert.equal(instructions.includes(english), code === "en", `${format} ${code}`);
+          if (code !== "en") {
+            assert.ok(instructions.includes(partyPrefixes[format][code]), `${format} ${code} opening`);
+            assert.ok(instructions.includes(partyExamples[format][code]), `${format} ${code} example`);
+            assert.doesNotMatch(instructions, /undefined/, `${format} ${code} grammar`);
+          }
+          return reply(samples[format]);
+        },
+      });
+    }
+  }
+});
+
+test("a German deck is not judged by its first word, because its verbs come last", async () => {
+  const german = deck("Noch nie", [
+    "im Aufzug getanzt", "im Regen gepicknickt", "im Kino eingeschlafen", "im Zug den Ausstieg verpasst",
+    "im Urlaub den Pass vergessen", "im Supermarkt jemanden verwechselt", "eine Sandburg gebaut",
+    "eine Pizza zum Frühstück gegessen", "eine Karaoke-Nacht gewonnen", "einen Kuchen komplett verbrannt",
+    "einen Flug fast verpasst", "einen Schlüssel im Kühlschrank gefunden",
+  ]);
+  let calls = 0;
+  const fetcher = async () => { calls++; return reply(german); };
+  const written = await handleGenerate(request({ ...input, format: "never", language: "de" }), { ...settings, fetcher });
+  assert.equal(written.status, 200);
+  assert.equal(calls, 1);
+
+  const rewritten = await handleGenerate(request({ ...input, format: "never", language: "de",
+    replace: { game: german, index: 11, instruction: "" },
+  }), { ...settings, fetcher: async () => reply({ prompt: "im Schlafanzug eingekauft" }) });
+  assert.equal(rewritten.status, 200);
+
+  // The same deck is too repetitive where cards open with their verb.
+  const inEnglish = await handleGenerate(request({ ...input, format: "never" }), { ...settings, fetcher });
+  assert.equal(inEnglish.status, 502);
+  assert.equal((await inEnglish.json()).code, "variety");
+});
+
+test("French cards that open with se or s’ are compared by their verb", async () => {
+  const french = deck("Soirée entre amis", [
+    "se perdre avec un GPS", "se lever à l’aube pour un croissant", "se déguiser pour un simple apéro",
+    "s’endormir pendant un film", "s’inviter à un mariage", "oublier son propre anniversaire",
+    "chanter sous la douche", "adopter un chat errant", "organiser un pique-nique surprise",
+    "rater son train de deux minutes", "collectionner les tasses", "danser sur la table basse",
+  ]);
+  let calls = 0;
+  const varied = await handleGenerate(request({ ...input, format: "likely", language: "fr" }), {
+    ...settings, fetcher: async () => { calls++; return reply(french); },
+  });
+  assert.equal(varied.status, 200);
+  assert.equal(calls, 1);
+
+  const repetitive = structuredClone(french);
+  ["faire une sieste au bureau", "faire rire tout un wagon", "faire trois desserts d’un coup"]
+    .forEach((prompt, index) => { repetitive.items[index].prompt = prompt; });
+  calls = 0;
+  const retried = await handleGenerate(request({ ...input, format: "likely", language: "fr" }), {
+    ...settings, fetcher: async () => reply(calls++ === 0 ? repetitive : french),
+  });
+  assert.equal(retried.status, 200);
+  assert.equal(calls, 2);
+});
+
+test("a Truth or Dare prompt in another language loses its leading label", async () => {
+  const response = await handleGenerate(request({
+    format: "truth-dare", choice: "truth", difficulty: "mixed", notes: "", used: [], language: "ja",
+  }), {
+    ...settings,
+    fetcher: async (_url, requestOptions) => {
+      assert.match(JSON.parse(requestOptions.body).instructions, /idiomatic Japanese/);
+      return reply({ prompt: "真実：子どものころ、いちばん得意だった遊びは？" });
+    },
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { prompt: "子どものころ、いちばん得意だった遊びは？" });
+});
+
+test("every refusal the game builder can show has a code with a text in the language files", async () => {
+  const code = async (data, options) => (await (await handleGenerate(request(data), options)).json()).code;
+  const answer = (response) => ({ ...settings, fetcher: async () => response() });
+  const replace = { game: samples.quiz, index: 0, instruction: "" };
+  const seen = [
+    await code(input, { apiKey: "" }),
+    await code({ ...input, difficulty: "impossible" }, settings),
+    await code({ ...input, replace: { ...replace, index: 99 } }, settings),
+    await code(input, answer(() => new Response("", { status: 429 }))),
+    await code(input, answer(() => new Response("", { status: 500 }))),
+    await code(input, answer(() => Response.json({ status: "incomplete", output: [] }))),
+    await code(input, answer(() => reply({ title: "Short draft", items: [] }))),
+    await code({ ...input, replace }, answer(() => reply({ question: "" }))),
+    await code({ ...input, format: "never", replace: { game: samples.never, index: 0, instruction: "" } },
+      answer(() => reply({ prompt: samples.never.items[1].prompt }))),
+    await code(input, answer(() => { throw new DOMException("Timed out", "TimeoutError"); })),
+    await code(input, answer(() => { throw new Error("Network down"); })),
+  ];
+  assert.deepEqual(seen, [
+    "key", "settings", "replace", "busy", "unavailable", "unfinished", "incomplete-game", "incomplete-item", "card",
+    "timeout", "failed",
+  ]);
+  for (const name of [...seen, "body", "variety"]) assert.equal(typeof english.ui[`error.${name}`], "string", name);
 });

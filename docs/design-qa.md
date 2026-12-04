@@ -153,3 +153,19 @@ Final evidence: `qa/jeopardy-buzzers-desktop.jpg`, `qa/jeopardy-buzzers-tablet.j
 ## Project archive
 
 The complete deliverable includes the app source, server and hosting source, assets and logos, tests, lockfile, setup documentation, visual-check captures, and production build. Installed dependencies, temporary files, logs, and private environment settings are excluded; `.env.example` is included for configuration.
+
+## Language checks
+
+final result: passed
+
+The game now speaks English, Danish, German, French and Japanese. A globe button at the end of the header opens the list of languages; on phones it sits beside the logo so the link row keeps its place. The button and menu use the existing outline-pill and panel styling. Switching changes every screen, the samples, the Surprise me library, the Truth or Dare prompts and the language the AI writes in. The choice is remembered on the device, and a first visit follows the browser's language.
+
+English is unchanged: screenshots of 27 screens at 1440 × 1024 and 390 × 844 match the earlier build pixel for pixel outside the header, apart from sub-pixel spacing where a sentence that used to be assembled from parts is now one text.
+
+Each language was driven through 31 screens at desktop and phone size, and the three home views at 320, 360, 768 and 1024 pixels wide, with an automated check for sideways scrolling, text wider than its control and controls outside the screen. Texts that did not fit were shortened in the language file. Four small style rules apply only outside English: Japanese line breaking and two smaller phone headings, a narrower Truth or Dare label in Danish, and buttons beside a section heading keeping their arrow on one line.
+
+Browser checks covered the browser-language default, remembering the choice across a reload, keyboard use of the menu (Enter, Tab, Escape, focus return), closing on an outside click, a card game keeping the language it was written in after a switch, AI requests carrying the right language, and AI refusals shown in the current language. No browser errors were observed. A live AI request was not made, so AI-written games in the four new languages are covered by tests of the request only.
+
+The translations are AI-written and have not been proofread by native speakers.
+
+Evidence: `qa/language-menu-desktop.jpg`, `qa/language-menu-phone.jpg`, `qa/language-home-danish.jpg`, `qa/language-jeopardy-german.jpg`, `qa/language-party-french-phone.jpg`, and `qa/language-wheel-japanese-phone.jpg`.

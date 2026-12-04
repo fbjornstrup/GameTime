@@ -196,8 +196,10 @@ test("a surprise does not suggest the same topic as the current draft", () => {
 
 test("the roster trims names, rejects duplicates, and supports anonymous players", () => {
   assert.deepEqual(readRoster(" Sam, Ana\nJo ", 4).names, ["Sam", "Ana", "Jo"]);
-  assert.match(readRoster("Sam, sam", 4).error, /different/);
-  assert.match(readRoster("Sam", 4).error, /at least two/);
+  assert.deepEqual(readRoster("ゆい、はると，さくら", 4).names, ["ゆい", "はると", "さくら"]);
+  assert.equal(readRoster("Sam, sam", 4).error, "duplicate");
+  assert.equal(readRoster("Sam", 4).error, "few");
+  assert.deepEqual(readRoster("", 2, (number) => `Spiller ${number}`).names, ["Spiller 1", "Spiller 2"]);
   assert.deepEqual(readRoster("", 2).names, ["Player 1", "Player 2"]);
 });
 

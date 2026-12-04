@@ -89,28 +89,46 @@ const extraPartyPrompts = {
   ],
 };
 
-export function surpriseTopic(currentTopic, random = Math.random, format) {
-  const ideas = isPartyFormat(format) ? partyTopics : topics;
+// The English question library. Other languages bring their own in src/i18n/.
+export const library = {
+  topics,
+  partyTopics,
+  categories: extraCategories,
+  quiz: extraQuiz,
+  connections: extraConnections,
+  party: extraPartyPrompts,
+  titles: {
+    likely: "The Group Vote",
+    never: "That Actually Happened",
+    board: "Category Shuffle",
+    quiz: "Wildcard Quiz",
+    connection: "Mystery Mix",
+  },
+};
+const english = { samples, library };
+
+export function surpriseTopic(currentTopic, random = Math.random, format, source = library) {
+  const ideas = isPartyFormat(format) ? source.partyTopics : source.topics;
   const choices = ideas.filter((topic) => topic.toLowerCase() !== currentTopic.trim().toLowerCase());
   return choices[Math.floor(random() * choices.length)];
 }
 
-export function surpriseGame(format, random = Math.random) {
+export function surpriseGame(format, random = Math.random, { samples, library } = english) {
+  const title = library.titles[format];
   if (isPartyFormat(format)) {
-    const sample = samples[format];
-    const extras = extraPartyPrompts[format].map((prompt) => ({ prompt }));
-    return { title: format === "likely" ? "The Group Vote" : "That Actually Happened",
-      items: structuredClone(shuffle([...sample.items, ...extras], random).slice(0, formats[format].count)) };
+    const extras = library.party[format].map((prompt) => ({ prompt }));
+    return { title,
+      items: structuredClone(shuffle([...samples[format].items, ...extras], random).slice(0, formats[format].count)) };
   }
   if (format === "board") {
-    const categories = shuffle([...samples.board.categories, ...extraCategories], random).slice(0, 4);
-    return { title: "Category Shuffle", categories: structuredClone(categories) };
+    const categories = shuffle([...samples.board.categories, ...library.categories], random).slice(0, 4);
+    return { title, categories: structuredClone(categories) };
   }
 
   if (format === "quiz") {
-    const items = shuffle([...samples.quiz.items, ...extraQuiz], random).slice(0, formats.quiz.count);
+    const items = shuffle([...samples.quiz.items, ...library.quiz], random).slice(0, formats.quiz.count);
     return {
-      title: "Wildcard Quiz",
+      title,
       items: items.map((item) => {
         const answer = item.options[item.correct];
         const options = shuffle(item.options, random);
@@ -119,6 +137,6 @@ export function surpriseGame(format, random = Math.random) {
     };
   }
 
-  const items = shuffle([...samples.connection.items, ...extraConnections], random).slice(0, formats.connection.count);
-  return { title: "Mystery Mix", items: structuredClone(items) };
+  const items = shuffle([...samples.connection.items, ...library.connections], random).slice(0, formats.connection.count);
+  return { title, items: structuredClone(items) };
 }

@@ -1,20 +1,22 @@
 import { Cards, Check, CircleNotch, Play, UsersThree } from "@phosphor-icons/react";
+import { useLanguage } from "./Language.jsx";
 
 export function GameJourney({ page, party }) {
+  const { t } = useLanguage();
   const steps = [
-    { label: "Make it yours", icon: Cards },
-    ...(!party ? [{ label: "Set up teams", icon: UsersThree }] : []),
-    { label: "Play together", icon: Play },
+    { id: "make", icon: Cards },
+    ...(!party ? [{ id: "teams", icon: UsersThree }] : []),
+    { id: "play", icon: Play },
   ];
   const active = page === "play" ? steps.length - 1 : page === "setup" && !party ? 1 : 0;
 
   return (
-    <ol className="game-journey" aria-label="Game steps">
-      {steps.map(({ label, icon: Icon }, index) => (
-        <li key={label} aria-current={index === active ? "step" : undefined}
+    <ol className="game-journey" aria-label={t("journey.label")}>
+      {steps.map(({ id, icon: Icon }, index) => (
+        <li key={id} aria-current={index === active ? "step" : undefined}
           className={index < active ? "step-complete" : undefined}>
           {index < active ? <Check size={18} aria-hidden="true" /> : <Icon size={18} aria-hidden="true" />}
-          <span>{label}</span>
+          <span>{t(`journey.${id}`)}</span>
         </li>
       ))}
     </ol>

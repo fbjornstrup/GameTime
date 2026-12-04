@@ -30,4 +30,10 @@ The app also deploys to Vercel through `api/generate.js` and `vercel.json`. Keep
 
 Saved games, drafts, and the friends list are checked in `src/storage.mjs` when they are read, so unusable data is ignored instead of breaking a screen. When a saved shape changes, update those checks and `tests/storage.test.mjs`, and keep accepting what earlier builds saved.
 
+The game speaks English, Danish, German, French and Japanese, chosen with the globe menu at the end of the header (beside the logo on phones). The choice is saved under `roundcraft.language.1`; a first visit follows the browser's language. Switching language changes the whole game: screens, samples, the Surprise me library, Truth or Dare prompts, and the language the AI writes in.
+
+All wording lives in `src/i18n/<language>.mjs`; screens read it through `useLanguage()` in `src/Language.jsx` and never hard-code text. English (`en.mjs`) is the reference and its wording is the approved original copy. When a text is added or changed, change every language file; `tests/i18n.test.mjs` fails if a language is missing a text, loses a `{placeholder}`, or has a built-in game that cannot be played. Keep translations about as long as the English so buttons and the phone layout still fit.
+
+A game remembers the language it was written in (`game.language`), so card openings and AI rewrites stay in that language after a switch; a game without one is English. `partyPrefixes` and `partyExamples` in `src/party.mjs` hold each language's card opening and the example given to the AI; `cardGrammar` in `server/generate.mjs` holds the grammar hint that goes with them. The AI brief in `server/generate.mjs` stays in English and gains a language instruction; its errors carry a `code` that the screens translate.
+
 `docs/design-qa.md` and `docs/qa/` record the approved look. Compare against them after any change that could affect a screen. Run `pnpm check` before finishing work.

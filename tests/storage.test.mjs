@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createSession, hostAction } from "../src/game.mjs";
+import { gameLanguage } from "../src/i18n/languages.mjs";
 import { createPartySession, partyAction } from "../src/party.mjs";
 import { samples } from "../src/samples.mjs";
 import { savedDraft, savedRoster, savedSession } from "../src/storage.mjs";
@@ -96,4 +97,20 @@ test("a draft keeps its usable parts and drops the rest", () => {
 test("only a text roster is restored", () => {
   assert.equal(savedRoster("Alex, Sam"), "Alex, Sam");
   for (const value of [["Alex", "Sam"], { names: "Alex" }, 4, null]) assert.equal(savedRoster(value), "");
+});
+
+test("a saved game keeps the language it was written in, and older saves are English", () => {
+  const danish = { ...samples.never, language: "da" };
+  const session = savedSession(stored(createPartySession("never", danish, ["Alex", "Sam"])));
+  assert.equal(gameLanguage(session.game), "da");
+  assert.equal(gameLanguage(savedDraft("never", { game: danish }).game), "da");
+  assert.equal(gameLanguage(savedSession(stored(createSession("quiz", { ...samples.quiz, language: "ja" }, ["A", "B"]))).game), "ja");
+
+  // Saved before the game spoke several languages, or with a language it does not know.
+  const older = savedSession(stored(createPartySession("never", samples.never, ["Alex", "Sam"])));
+  assert.equal(gameLanguage(older.game), "en");
+  const unknown = savedDraft("likely", { game: { ...samples.likely, language: "klingon" } });
+  assert.ok(unknown.game);
+  assert.equal(gameLanguage(unknown.game), "en");
+  assert.equal(gameLanguage(undefined), "en");
 });

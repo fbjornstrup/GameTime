@@ -1,0 +1,134 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { canPlay, formats } from "../src/game.mjs";
+import english from "../src/i18n/en.mjs";
+import { loadLocale, translator } from "../src/i18n/index.mjs";
+import { chooseLanguage, isLanguage, languages } from "../src/i18n/languages.mjs";
+import { partyPrefixes } from "../src/party.mjs";
+import { surpriseGame, surpriseTopic } from "../src/surprise.mjs";
+import { fallbackTruthDarePrompt, validTruthDarePrompt } from "../src/truth-dare.mjs";
+
+const slots = (text) => [...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort();
+const forms = (entry) => typeof entry === "string" ? [entry] : Object.values(entry);
+const gameFormats = ["board", "quiz", "connection", "likely", "never"];
+
+// A repeatable stand-in for Math.random.
+function sequence(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    return state / 4294967296;
+  };
+}
+
+test("the language is the saved one, then the browser's, then English", () => {
+  assert.equal(chooseLanguage("ja", ["de-DE"]), "ja");
+  assert.equal(chooseLanguage(null, ["sv-SE", "da-DK", "en-US"]), "da");
+  assert.equal(chooseLanguage("klingon", ["fr"]), "fr");
+  assert.equal(chooseLanguage(undefined, ["pt-BR"]), "en");
+  assert.equal(chooseLanguage(["de"], []), "en");
+  assert.ok(isLanguage("de") && !isLanguage("DE") && !isLanguage(undefined));
+  assert.deepEqual(languages.map(({ code }) => code), ["en", "da", "de", "fr", "ja"]);
+});
+
+test("texts fill in their words, choose a plural, and fall back to English", async () => {
+  const t = translator("en");
+  assert.equal(t("setup.summary", { players: 7, teams: 2 }), "7 players across 2 teams");
+  assert.equal(t("setup.teamSize", { count: 1 }), "1 player");
+  assert.equal(t("setup.teamSize", { count: 3 }), "3 players");
+  assert.equal(t("setup.team", {}), "Team {number}");
+  assert.equal(t("not.a.text"), "not.a.text");
+  assert.ok(t.has("error.busy") && !t.has("error.unknown"));
+
+  await loadLocale("ja");
+  assert.equal(translator("ja")("setup.teamSize", { count: 1 }), translator("ja")("setup.teamSize", { count: 5 }).replace("5", "1"));
+  assert.equal(translator("klingon")("setup.start"), "Start game");
+});
+
+for (const { code } of languages) {
+  test(`${code}: every screen text is present, with the same fill-in words as English`, async () => {
+    const { ui } = await loadLocale(code);
+    assert.deepEqual(Object.keys(ui).sort(), Object.keys(english.ui).sort());
+    const needsOne = new Intl.PluralRules(code).resolvedOptions().pluralCategories.includes("one");
+    let unchanged = 0;
+    for (const [key, reference] of Object.entries(english.ui)) {
+      const entry = ui[key];
+      assert.equal(typeof entry, typeof reference, key);
+      if (typeof entry === "object") {
+        assert.equal(typeof entry.other, "string", `${key} needs an "other" form`);
+        if (needsOne) assert.equal(typeof entry.one, "string", `${key} needs a "one" form`);
+      }
+      const original = forms(reference).at(-1);
+      for (const text of forms(entry)) {
+        assert.ok(typeof text === "string" && text.trim() === text && text, `${key} is blank or padded`);
+        assert.deepEqual(slots(text), slots(original), `${key} must keep its {words}`);
+        assert.equal(text.endsWith("→"), original.endsWith("→"), `${key} must keep its arrow`);
+        assert.equal(text.startsWith("←"), original.startsWith("←"), `${key} must keep its arrow`);
+        assert.equal(text.endsWith("…"), original.endsWith("…"), `${key} must keep its ellipsis`);
+      }
+      if (JSON.stringify(entry) === JSON.stringify(reference)) unchanged++;
+    }
+    if (code !== "en") assert.ok(unchanged < 20, `${unchanged} texts are still in English`);
+  });
+
+  test(`${code}: the built-in games are complete and playable`, async () => {
+    const content = await loadLocale(code);
+    const { samples, library, truthDare } = content;
+    for (const format of gameFormats) assert.ok(canPlay(format, samples[format]), `${format} sample`);
+
+    // The question library, tried as whole games so every length and uniqueness rule applies.
+    assert.ok(canPlay("board", { title: library.titles.board, categories: library.categories }), "library categories");
+    assert.ok(canPlay("quiz", { title: library.titles.quiz, items: library.quiz }), "library quiz");
+    assert.ok(canPlay("connection", { title: library.titles.connection, items: library.connections }), "library connections");
+    const categoryNames = [...samples.board.categories, ...library.categories].map(({ name }) => name.trim().toLowerCase());
+    assert.equal(new Set(categoryNames).size, 8, "category names must differ");
+    assert.ok(library.quiz.every(({ correct }) => correct === 0), "library quiz answers come first");
+
+    for (const format of ["likely", "never"]) {
+      const prompts = [...samples[format].items.map(({ prompt }) => prompt), ...library.party[format]];
+      assert.equal(library.party[format].length, 8, `${format} extras`);
+      assert.equal(new Set(prompts.map((prompt) => prompt.trim().toLowerCase())).size, 20, `${format} prompts must differ`);
+      const opening = partyPrefixes[format][code].replace(/[….?？]+$/u, "").toLowerCase();
+      for (const prompt of prompts) {
+        assert.ok(typeof prompt === "string" && prompt.trim() === prompt && prompt.length <= 240, prompt);
+        assert.ok(!prompt.toLowerCase().startsWith(opening), `"${prompt}" repeats the card opening`);
+        assert.ok(!/[.!?。！？]$/u.test(prompt), `"${prompt}" ends with punctuation`);
+      }
+      assert.ok(library.titles[format].trim() && library.titles[format].length <= 72);
+    }
+
+    assert.equal(library.topics.length, english.library.topics.length);
+    assert.equal(library.partyTopics.length, english.library.partyTopics.length);
+    for (const topic of [...library.topics, ...library.partyTopics]) assert.ok(topic.trim() && topic.length <= 240, topic);
+    assert.equal(new Set(library.topics).size, library.topics.length);
+    assert.equal(new Set(library.partyTopics).size, library.partyTopics.length);
+
+    for (const choice of ["truth", "dare"]) {
+      assert.equal(truthDare[choice].length, 24, `${choice} prompts`);
+      truthDare[choice].forEach((prompt, index) => {
+        assert.ok(validTruthDarePrompt(prompt, truthDare[choice].slice(0, index)), `${choice} prompt ${index + 1}: ${prompt}`);
+      });
+      const used = [];
+      for (let turn = 0; turn < 24; turn++) used.push(fallbackTruthDarePrompt(choice, used, () => 0, truthDare));
+      assert.equal(new Set(used).size, 24);
+    }
+
+    for (let seed = 1; seed <= 25; seed++) {
+      for (const format of gameFormats) {
+        const game = surpriseGame(format, sequence(seed), content);
+        assert.ok(canPlay(format, game), `${format} surprise, seed ${seed}`);
+        assert.equal(game.title, library.titles[format]);
+      }
+      const topic = surpriseTopic("", sequence(seed), "quiz", library);
+      assert.notEqual(surpriseTopic(topic, sequence(seed), "quiz", library), topic);
+      assert.ok(library.partyTopics.includes(surpriseTopic("", sequence(seed), "likely", library)));
+    }
+    assert.equal(formats.board.count, 16);
+  });
+}
+
+test("each language has an opening for both card games", () => {
+  for (const format of ["likely", "never"]) {
+    assert.deepEqual(Object.keys(partyPrefixes[format]), languages.map(({ code }) => code));
+  }
+});

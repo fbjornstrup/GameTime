@@ -1,11 +1,8 @@
 import { shuffle } from "./party.mjs";
 
 export const truthDareFormat = "truth-dare";
-export const truthDareInfo = {
-  name: "Truth or Dare",
-  description: "A random friend picks truth or dare. Every turn gets its own prompt.",
-  count: 12,
-};
+export const truthDareInfo = { count: 12 };
+// The two choices. The screens show their translated names.
 export const truthDareChoices = { truth: "Truth", dare: "Dare" };
 export const maxTruthDareTurns = 24;
 // Leave at least one of the 24 ready-to-play prompts of either type available.
@@ -16,7 +13,7 @@ export function randomTruthDareChoice(random = Math.random) {
   return random() < 0.5 ? "truth" : "dare";
 }
 
-const readyPrompts = {
+export const readyPrompts = {
   truth: [
     "What harmless habit would make a great running joke in a sitcom about you?",
     "What’s the funniest detail you remember from a trip with this group?",
@@ -71,9 +68,12 @@ const readyPrompts = {
   ],
 };
 
+// A leading "Truth:" or "Dare –" label, in any language the game speaks.
+const choiceLabel = /^(?:truth|dare|sandhed|konsekvens|wahrheit|pflicht|vérité|action|真実|挑戦)(?:\s*[:：]\s*|\s+[–—-]\s+)/i;
+
 export function cleanTruthDarePrompt(prompt) {
   return typeof prompt === "string"
-    ? prompt.trim().replace(/^(?:truth|dare)(?:\s*:\s*|\s+[–—-]\s+)/i, "").trim()
+    ? prompt.trim().replace(choiceLabel, "").trim()
     : "";
 }
 
@@ -86,8 +86,8 @@ export function validTruthDarePrompt(prompt, used) {
     !used.some((earlier) => promptKey(earlier) === promptKey(prompt));
 }
 
-export function fallbackTruthDarePrompt(choice, used, random = Math.random) {
-  const prompts = readyPrompts[choice].filter((prompt) => validTruthDarePrompt(prompt, used));
+export function fallbackTruthDarePrompt(choice, used, random = Math.random, ready = readyPrompts) {
+  const prompts = ready[choice].filter((prompt) => validTruthDarePrompt(prompt, used));
   return prompts[Math.floor(random() * prompts.length)];
 }
 

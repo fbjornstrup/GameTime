@@ -17,6 +17,14 @@ Jeopardy buzzers are on the shared screen: tap a team's button on a phone or tab
 
 The party games are alcohol-optional and every card can be passed.
 
+## Languages
+
+The game speaks English, Danish, German, French and Japanese. The globe button in the header switches everything at once: the screens, the ready-to-play samples, the built-in question library, and the language the AI writes in.
+
+- The first visit uses the browser's language when it is one of the five, otherwise English. The choice is remembered on that device.
+- A game keeps the language it was written in. Switching language while a draft or a game is open changes the screens around it, not the questions already written.
+- The translations were written by AI and checked for structure by the tests, not proofread by native speakers. Each language's wording is in one file, so it is easy to correct.
+
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) 22 or newer and [pnpm](https://pnpm.io/installation).
@@ -65,13 +73,22 @@ The site is served from `dist/client`, and `api/generate.js` runs as a Vercel Fu
 ## What stays on the device, and what is sent
 
 - Drafts, team names, scores, the friends list and the game in progress are saved in the host's browser only.
-- When you create or rewrite with AI, the topic, the facts or inside jokes you typed, and the draft being rewritten are sent to OpenAI. The friends list is not.
+- When you create or rewrite with AI, the topic, the facts or inside jokes you typed, the chosen language, and the draft being rewritten are sent to OpenAI. The friends list is not.
+- The chosen language is saved in the browser too.
+
+## Change a text or add a language
+
+All wording lives in `src/i18n/`, one file per language (`en.mjs`, `da.mjs`, `de.mjs`, `fr.mjs`, `ja.mjs`). Each file has the screen texts (`ui`), the sample games (`samples`), the question library used by **Surprise me** (`library`), and the ready-to-play Truth or Dare prompts (`truthDare`).
+
+- To fix a translation, edit the text in that language's file. Keep the words in `{curly brackets}` as they are; the app fills them in.
+- To add a language: copy `en.mjs` to a new file and translate it, add the language to `src/i18n/languages.mjs` and to the loader list in `src/i18n/index.mjs`, give it a card opening and an example in `partyPrefixes` and `partyExamples` in `src/party.mjs`, and a grammar hint for the AI in `cardGrammar` in `server/generate.mjs`. `pnpm test` then checks that nothing is missing and that the built-in games are playable.
 
 ## What's where
 
 | Path | What it holds |
 | --- | --- |
 | `src/` | The app. `*.jsx` files are screens; `*.mjs` files are the game rules and saved-data checks, with no browser code, so they can be tested directly. |
+| `src/i18n/` | Every text and built-in game, one file per language. |
 | `src/styles.css` | All styling. |
 | `server/generate.mjs` | The AI endpoint (`POST /api/generate`): checks the request, calls OpenAI, checks the result. |
 | `api/generate.js`, `vercel.json` | Vercel hosting. |

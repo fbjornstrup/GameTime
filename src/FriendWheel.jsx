@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CaretDown, Check, CircleNotch, SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react";
+import { useLanguage } from "./Language.jsx";
 import { friendWheelRotation } from "./truth-dare.mjs";
 import { createWheelSounds } from "./wheel-sounds.mjs";
 
@@ -15,6 +16,7 @@ const wheelColors = [
 ];
 
 export function FriendWheel({ players, winner, picked, reduceMotion, onPick, children }) {
+  const { t } = useLanguage();
   const canvas = useRef(null);
   const timer = useRef(null);
   const spinningNow = useRef(false);
@@ -132,35 +134,35 @@ export function FriendWheel({ players, winner, picked, reduceMotion, onPick, chi
               if (event.target === event.currentTarget && event.propertyName === "transform") finish();
             }}>
             <canvas ref={canvas} width={440} height={440} role="img"
-              aria-label={`Friend wheel with ${players.join(", ")}`} />
+              aria-label={t("wheel.label", { names: players.join(", ") })} />
           </div>
           <button className="wheel-hub" disabled={spinning || picked} onClick={spin}
-            aria-label={picked ? "Friend selected" : spinning ? "Spinning the wheel" : "Spin the wheel"}>
+            aria-label={t(picked ? "wheel.selected" : spinning ? "wheel.spinning" : "wheel.spin")}>
             {picked ? <Check size={30} aria-hidden="true" /> : spinning
-              ? <CircleNotch className="loading-icon" size={30} aria-hidden="true" /> : "Spin"}
+              ? <CircleNotch className="loading-icon" size={30} aria-hidden="true" /> : t("wheel.spinShort")}
           </button>
         </div>
         <div className="wheel-controls">
           <button className="wheel-sound-toggle" onClick={toggleSound}
-            aria-label="Mute wheel sounds" aria-pressed={muted}
-            title={muted ? "Turn wheel sounds on" : "Mute wheel sounds"}>
+            aria-label={t("wheel.mute")} aria-pressed={muted}
+            title={t(muted ? "wheel.unmute" : "wheel.mute")}>
             {muted ? <SpeakerSlash size={19} aria-hidden="true" /> : <SpeakerHigh size={19} aria-hidden="true" />}
-            {muted ? "Sound off" : "Sound on"}
+            {t(muted ? "wheel.soundOff" : "wheel.soundOn")}
           </button>
         </div>
         <details className="wheel-roster">
-          <summary>{players.length} {players.length === 1 ? "friend" : "friends"} in this draw</summary>
+          <summary>{t("wheel.inDraw", { count: players.length })}</summary>
           <ul>{players.map((name) => <li key={name}>{name}</li>)}</ul>
         </details>
       </div>
       <div className="wheel-content">
         {picked ? children : <>
-          <p className="page-context">Let the wheel decide</p>
-          <h1 tabIndex={-1} data-page-heading>Who’s up next?</h1>
-          <p className="wheel-instruction">Tap Spin and let fate pick your friend.</p>
-          <p className="field-note">Everyone gets a turn before names repeat.</p>
+          <p className="page-context">{t("wheel.context")}</p>
+          <h1 tabIndex={-1} data-page-heading>{t("wheel.heading")}</h1>
+          <p className="wheel-instruction">{t("wheel.instruction")}</p>
+          <p className="field-note">{t("wheel.note")}</p>
         </>}
-        <p className="wheel-status" role="status">{spinning ? "Spinning… who will it be?" : ""}</p>
+        <p className="wheel-status" role="status">{spinning ? t("wheel.status") : ""}</p>
       </div>
     </div>
   );
