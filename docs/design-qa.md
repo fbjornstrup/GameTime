@@ -172,7 +172,7 @@ Evidence: `qa/language-menu-desktop.jpg`, `qa/language-menu-phone.jpg`, `qa/lang
 
 ## Jeopardy rounds and question quality
 
-final result: passed, live AI output not yet judged
+final result: passed
 
 Jeopardy now resembles the structure of jeopardy.life while keeping its own look, wording and buzzers. A new game is five categories of five clues worth 100–500, written from up to five topics picked as chips in the game builder, plus a final clue. One tile below the top row hides a bet: the host taps the team that picked it, the team bets up to its score (or 500 if it has less), and the clue is played without buzzers. The game ends with a Final round: its category shows under the board, the clue has a 60-second countdown that never ends the round by itself, and the host enters each team's bet and whether it was right. "Wrong answers lose points" is a switch on the team setup screen, off by default. The board, bet and final screens reuse the existing panel, button and progress styles; the board has a fifth tile blue from the same family, and category headings shrink on phones so five columns fit.
 
@@ -182,6 +182,12 @@ A real browser played the whole flow in English, Danish, German, French and Japa
 
 Screenshots of the other screens at 1440 × 1024 and 390 × 844 match the previous build pixel for pixel, apart from the line under the difficulty choice in the trivia game builders and the screens whose card, friend or prompt is drawn at random.
 
-The AI brief for all six games now asks for surprising, story-rich questions with one clear answer, varied angles, plausible wrong choices and local references outside English, and the server cleans up repeated answers and lopsided quiz choices. Tests cover the requests and the clean-up with a stand-in for the AI. The quality of real AI-written games has not been judged here.
+The AI brief for all six games now asks for surprising, story-rich questions with one clear answer, varied angles, plausible wrong choices and local references outside English, and the server cleans up repeated answers and lopsided quiz choices. Tests cover the requests and the clean-up with a stand-in for the AI.
+
+Real AI output was then judged with an OpenAI key: about fifty requests across the six formats and the five languages. The earlier model, `gpt-5.4-mini`, wrote a nonsense fifth category and got facts wrong, so the default is now `gpt-6-luna`. At its normal reasoning level the questions were accurate, varied and local (Danish television and sport, German football, French cooking, Japanese anime and school life), and the group's inside jokes appeared in different categories. A lower reasoning level was faster but wrote muddled and wrong questions, and was rejected. Reading the output led to these changes: connection clues are now short things or names instead of sentences; a clue no longer starts with its point value; the final clue is not built on the host's notes; a record is asked about with the year it was set; answers are plain text.
+
+One request for a whole board took 28 to 52 seconds, too close to the 60 seconds a hosted request is given, so a board is now written as six requests at once and put together on the server. Through the game builder in a browser a board arrived in 14 and 22 seconds; direct runs took 18 to 36 seconds, the longer ones including a second request for a category that repeated an answer. A quiz took 5 to 36 seconds, a connection game 21 to 26, a card deck 3 to 14, a single rewrite 4 to 13 and a Truth or Dare prompt about 2. The end-to-end browser run created a board from two topic chips, an own topic and inside jokes, rewrote one clue and the final clue, and played the board at desktop and phone width; it also created a Japanese quiz, a German connection game and a French card deck. All ten checks passed with no browser errors.
+
+Not every AI fact was verified. Reading the boards closely turned up a handful of wrong or doubtful clues among roughly three hundred (a handball final, a product's launch year, a muddled film question), which is why the game builder asks the host to review a game before playing.
 
 Evidence: `qa/jeopardy-five-by-five-board.jpg`, `qa/jeopardy-hidden-bet.jpg`, `qa/jeopardy-final-round.jpg`, `qa/jeopardy-wrong-answer-switch.jpg`, `qa/jeopardy-topics-editor.jpg`, `qa/jeopardy-five-by-five-phone.jpg`, `qa/jeopardy-final-round-phone.jpg`, `qa/jeopardy-five-by-five-small-phone-german.jpg`, and `qa/jeopardy-earlier-four-by-four.jpg`. These are browser viewport checks, not tests on physical phones.

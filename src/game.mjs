@@ -55,7 +55,7 @@ export function finalIndex(format, game) {
   return format === "board" && game?.final ? itemCount(format, game) : null;
 }
 
-function validFinal(final) {
+export function validFinal(final) {
   return Boolean(final) && typeof final === "object" && isText(final.category, 28) &&
     isText(final.question, 240) && isText(final.answer, 120);
 }
@@ -83,14 +83,18 @@ export function validItem(format, item) {
     Number.isInteger(item.correct) && item.correct >= 0 && item.correct <= 3;
 }
 
+// One column of a Jeopardy board: a name and one clue per point value.
+export function validCategory(category, size) {
+  return isText(category?.name, 28) && Array.isArray(category.items) && category.items.length === size &&
+    category.items.every((item) => validItem("board", item));
+}
+
 export function canPlay(format, game) {
   if (!Object.hasOwn(formats, format) || !isText(game?.title, 72)) return false;
   if (format === "board") {
     if (!Array.isArray(game.categories) || ![4, 5].includes(game.categories.length)) return false;
     const size = game.categories.length;
-    return game.categories.every((category) => isText(category?.name, 28) &&
-        Array.isArray(category.items) && category.items.length === size &&
-        category.items.every((item) => validItem(format, item))) &&
+    return game.categories.every((category) => validCategory(category, size)) &&
       distinct(game.categories.map(({ name }) => name)) &&
       (size === 5 ? validFinal(game.final) : game.final === undefined);
   }

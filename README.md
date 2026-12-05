@@ -42,7 +42,8 @@ Open the address that appears (normally `http://127.0.0.1:4173`). Choose **Try s
 
 Copy `.env.example` to `.env.local`, set `OPENAI_API_KEY` to your own OpenAI API key, and restart `pnpm dev`.
 
-- The server uses `gpt-5.4-mini`. Set `OPENAI_MODEL` to use another OpenAI model that supports Structured Outputs.
+- The server uses `gpt-6-luna`. Set `OPENAI_MODEL` to use another OpenAI model that supports Structured Outputs.
+- A whole Jeopardy board, quiz or connection game takes the AI about 15 to 35 seconds to write, because it checks its facts as it goes. Card decks and single rewrites take a few seconds. A Jeopardy board is written as six requests at the same time, so it uses more of your OpenAI allowance than the other games.
 - On Windows you can keep the key outside a synced project folder in `%LOCALAPPDATA%\Roundcraft\.env.local`. Settings in the project folder take precedence.
 - Without a key the app still works: **Surprise me** shuffles a game from the built-in question library, and Truth or Dare uses its ready-to-play prompts.
 

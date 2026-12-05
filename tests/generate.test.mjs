@@ -25,11 +25,23 @@ function reply(value) {
 const settings = { apiKey: "test-key", timeoutMs: 20 };
 const input = { format: "quiz", topic: "Movie night", difficulty: "mixed", notes: "" };
 
+// Stands in for the AI writing a Jeopardy board, which is asked for in parts: the categories in
+// the order they are asked for, and the title with the final clue.
+function boardWriter(game = samples.board, bodies = []) {
+  let categories = 0;
+  return async (_url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    bodies.push(body);
+    return reply(body.text.format.name === "board_frame" ? { title: game.title, final: game.final }
+      : game.categories[categories++ % game.categories.length]);
+  };
+}
+
 test("all formats return complete validated drafts", async () => {
   for (const format of ["board", "quiz", "connection", "likely", "never"]) {
     const response = await handleGenerate(request({ ...input, format }), {
       ...settings,
-      fetcher: async () => reply(samples[format]),
+      fetcher: format === "board" ? boardWriter() : async () => reply(samples[format]),
     });
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { game: samples[format] });
@@ -215,7 +227,7 @@ test("a rewrite accepts a draft with blank fields and sends only the draft's own
 });
 
 test("a blank model setting uses the default model", async () => {
-  for (const [model, expected] of [["", "gpt-5.4-mini"], [undefined, "gpt-5.4-mini"], ["gpt-custom", "gpt-custom"]]) {
+  for (const [model, expected] of [["", "gpt-6-luna"], [undefined, "gpt-6-luna"], ["gpt-custom", "gpt-custom"]]) {
     const response = await handleGenerate(request(input), {
       ...settings, model,
       fetcher: async (_url, requestOptions) => {
@@ -370,29 +382,51 @@ test("every refusal the game builder can show has a code with a text in the lang
 
 // Sends one request and hands back what went to the AI service.
 async function sent(data, options = {}) {
-  let body;
+  const bodies = [];
+  const wholeBoard = data.format === "board" && !data.replace && !options.draft;
   const response = await handleGenerate(request(data), {
     ...settings,
     ...options,
-    fetcher: async (_url, requestOptions) => {
-      body = JSON.parse(requestOptions.body);
+    fetcher: wholeBoard ? boardWriter(samples.board, bodies) : async (_url, requestOptions) => {
+      bodies.push(JSON.parse(requestOptions.body));
       return reply(options.draft ?? samples[data.format]);
     },
   });
-  return { response, body, input: body && JSON.parse(body.input) };
+  const body = bodies.at(-1);
+  return { response, body, bodies, input: body && JSON.parse(body.input) };
 }
 
-test("a Jeopardy game is asked for by its topics, five by five with a final clue", async () => {
+const partsAsked = (bodies, name) => bodies.filter((body) => body.text.format.name === name)
+  .map((body) => ({ ...body, input: JSON.parse(body.input) }));
+
+test("a Jeopardy board is written in six parts at once: five categories, and the title with the final clue", async () => {
   const topics = ["History", "Our trip to Lisbon"];
-  const { response, body, input: asked } = await sent({ ...input, format: "board", topic: "", topics });
-  assert.equal(response.status, 200);
-  assert.deepEqual(asked.topics, topics);
-  const { schema } = body.text.format;
-  assert.equal(schema.properties.categories.minItems, 5);
-  assert.equal(schema.properties.categories.items.properties.items.minItems, 5);
-  assert.deepEqual(schema.properties.final.required, ["category", "question", "answer"]);
-  assert.equal(body.max_output_tokens, 9_000);
-  assert.match(body.instructions, /five categories/);
+  const { response, bodies } = await sent({ ...input, format: "board", topic: "", topics, notes: "Jamie ordered five desserts." });
+  assert.deepEqual(await response.json(), { game: samples.board });
+  const categories = partsAsked(bodies, "board_category");
+  const [frame, ...others] = partsAsked(bodies, "board_frame");
+  assert.equal(categories.length, 5);
+  assert.equal(others.length, 0);
+  // The topics are dealt out in turn, every category leans a different way, and all parts know the group's notes.
+  assert.deepEqual(categories.map((part) => part.input.topic), ["History", "Our trip to Lisbon", "History", "Our trip to Lisbon", "History"]);
+  assert.equal(new Set(categories.map((part) => part.input.side)).size, 5);
+  assert.deepEqual(frame.input.topics, topics);
+  for (const part of [...categories, frame]) {
+    assert.equal(part.input.notes, "Jamie ordered five desserts.");
+    assert.equal(part.input.difficulty, "mixed");
+    assert.match(part.instructions, /Today's date is/);
+    assert.match(part.instructions, /in a few words and have exactly one correct answer/);
+  }
+  assert.equal(categories[0].text.format.schema.properties.items.minItems, 5);
+  assert.deepEqual(frame.text.format.schema.properties.final.required, ["category", "question", "answer"]);
+  assert.match(categories[0].instructions, /one category of a Jeopardy game/);
+  assert.match(frame.instructions, /final clue/);
+
+  // The same game asked twice leans other ways.
+  const sides = async (seed) => partsAsked((await sent({ ...input, format: "board" }, { random: sequence(seed) })).bodies, "board_category")
+    .map((part) => part.input.side);
+  assert.deepEqual(await sides(1), await sides(1));
+  assert.notDeepEqual(await sides(1), await sides(2));
 
   // One topic in the old single field still makes a board; topics mean nothing to the other games.
   assert.equal((await sent({ ...input, format: "board" })).response.status, 200);
@@ -403,6 +437,83 @@ test("a Jeopardy game is asked for by its topics, five by five with a final clue
     assert.equal(refused.body, undefined);
   }
   assert.equal((await sent({ ...input, format: "board", topic: "" })).response.status, 400);
+});
+
+test("a clue that arrives labelled with its own point value loses the label, and nothing else", async () => {
+  const labels = ["100 — ", "200 points: ", "【300】", "400点：", "500 Punkte: "];
+  const labelled = structuredClone(samples.board);
+  labelled.categories[1].items.forEach((item, row) => { item.question = labels[row] + item.question; });
+  // A number that belongs to the question stays, and so does another tile's value.
+  const kept = ["300 Spartans held which pass?", "100 years ago, which war ended?", "200: Which city hosted?"];
+  labelled.categories[3].items[2].question = kept[0];
+  labelled.categories[3].items[0].question = kept[1];
+  labelled.categories[3].items[4].question = kept[2];
+  const response = await handleGenerate(request({ ...input, format: "board" }), { ...settings, fetcher: boardWriter(labelled) });
+  const { game } = await response.json();
+  assert.deepEqual(game.categories[1], samples.board.categories[1]);
+  assert.deepEqual([2, 0, 4].map((row) => game.categories[3].items[row].question), kept);
+});
+
+test("a board part that failed or repeats another is written once more", async () => {
+  const board = samples.board;
+  // Plays one request: `first` answers the six parts, `second` answers whatever is asked for again.
+  const play = async (first, second) => {
+    const calls = [];
+    let categories = 0;
+    const response = await handleGenerate(request({ ...input, format: "board" }), {
+      ...settings,
+      timeoutMs: 5_000,
+      fetcher: async (_url, requestOptions) => {
+        const body = JSON.parse(requestOptions.body);
+        const part = body.text.format.name === "board_frame" ? 5 : calls.length < 6 ? categories++ : null;
+        calls.push({ part, input: JSON.parse(body.input) });
+        return calls.length <= 6 ? first(part) : second(calls.at(-1).input);
+      },
+    });
+    return { response, calls };
+  };
+  const written = (part, game = board) => reply(part === 5 ? { title: game.title, final: game.final } : game.categories[part]);
+
+  // The third category reuses an answer of the first, give or take capitals and punctuation.
+  const repeating = structuredClone(board);
+  repeating.categories[2].items[4].answer = ` ${board.categories[0].items[0].answer.toUpperCase()}! `;
+  const fixed = await play((part) => written(part, repeating), () => reply(board.categories[2]));
+  assert.deepEqual(await fixed.response.json(), { game: board });
+  assert.equal(fixed.calls.length, 7);
+  const again = fixed.calls[6].input;
+  assert.deepEqual(again.taken, [0, 1, 3, 4].map((index) => board.categories[index].name));
+  assert.equal(again.avoid.length, 20);
+  assert.ok(again.avoid.includes(board.categories[0].items[0].answer));
+  // A second try that is no better is no reason to send the host away: the first one is playable.
+  for (const second of [() => reply(repeating.categories[2]), () => reply({ name: "Broken" }), () => new Response("", { status: 500 })]) {
+    assert.deepEqual(await (await play((part) => written(part, repeating), second)).response.json(), { game: repeating });
+  }
+
+  // A final clue whose answer is already on the board, and two categories with one name.
+  const finalOnBoard = structuredClone(board);
+  finalOnBoard.final.answer = board.categories[3].items[1].answer;
+  const newFinal = await play((part) => written(part, finalOnBoard), () => reply({ title: board.title, final: board.final }));
+  assert.deepEqual(await newFinal.response.json(), { game: board });
+  assert.equal(newFinal.calls.length, 7);
+  assert.equal(newFinal.calls[6].input.avoid.length, 25);
+  const sameName = structuredClone(board);
+  sameName.categories[4].name = board.categories[1].name.toUpperCase();
+  const renamed = await play((part) => written(part, sameName), () => reply(board.categories[4]));
+  assert.deepEqual(await renamed.response.json(), { game: board });
+  // Two categories that still share a name cannot be played.
+  const stuck = await play((part) => written(part, sameName), () => reply(sameName.categories[4]));
+  assert.equal((await stuck.response.json()).code, "incomplete-game");
+
+  // One part fails: only that part is asked for again, and a part that keeps failing ends the request with its reason.
+  const flaky = (status) => (part) => part === 1 ? new Response("", { status }) : written(part);
+  const recovered = await play(flaky(500), () => reply(board.categories[1]));
+  assert.deepEqual(await recovered.response.json(), { game: board });
+  assert.equal(recovered.calls.length, 7);
+  const busy = await play(flaky(429), () => new Response("", { status: 429 }));
+  assert.equal(busy.response.status, 429);
+  assert.equal((await busy.response.json()).code, "busy");
+  const broken = await play((part) => part === 5 ? reply({ title: "No final" }) : written(part), () => reply({ title: "Still none" }));
+  assert.equal((await broken.response.json()).code, "incomplete-game");
 });
 
 test("the final clue can be rewritten on its own, and an older board keeps its sixteen questions", async () => {
