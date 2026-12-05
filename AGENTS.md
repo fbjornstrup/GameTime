@@ -6,6 +6,16 @@ Show the category-and-points game as Jeopardy in the catalog, setup, and play sc
 
 Jeopardy uses shared-screen team buzzers: the first touch or number key locks the other teams out. Wrong answers reopen buzzing for the remaining teams, and the host can reset accidental buzzes. Only the winning buzzer can earn points. Use large two-column touch controls on phones and preserve first-buzz state after reload. These are shared-device buzzers, not separate phone connections.
 
+Jeopardy borrows its structure from jeopardy.life but only resembles it a little: keep our own look, wording, flow and names, and do not copy that site's texts, screens, share links, music or "What is…?" answers. A new game is five categories of five clues worth 100–500, written from up to five topics the host picks (ready-made chips or their own), plus one final clue.
+
+One tile per game hides a bet, called "Hidden bet", never in the top row. The host taps the team that picked it; that team bets up to its score, or up to 500 if it has less, before seeing the clue. There are no buzzers on it: a right answer wins the bet and a wrong one loses it. The tile is chosen when the game starts and saved with it, so a reload keeps it.
+
+The game ends with the "Final round". Its category shows under the board with a button that becomes the main action once every tile is played. The clue has a 60-second countdown that never ends the round by itself. After the answer the host enters what each team bet, up to its score, and whether it was right; a team without points has nothing to bet.
+
+"Wrong answers lose points" is a switch on the team setup screen, off by default. With it on, a wrong buzz costs the clue's value and resetting the buzzers gives those points back. Play again keeps the choice.
+
+The board's size is read from the game, never assumed: a game with a `final` clue is 5 × 5; a game saved by an earlier build is 4 × 4 without a hidden bet or final round and keeps playing as it was. Use `boardSize`, `itemCount`, `finalIndex` and `isOver` in `src/game.mjs` instead of fixed numbers.
+
 Keep the header logo crisp: use the SVG card mark with native serif lettering rather than a scaled raster wordmark. Preserve clear letter spacing at desktop and phone sizes.
 
 On logo hover or keyboard focus, gently fan the cards and spin the arrow once. Respect both the system and in-app reduced-motion preferences.
@@ -35,5 +45,7 @@ The game speaks English, Danish, German, French and Japanese, chosen with the gl
 All wording lives in `src/i18n/<language>.mjs`; screens read it through `useLanguage()` in `src/Language.jsx` and never hard-code text. English (`en.mjs`) is the reference and its wording is the approved original copy. When a text is added or changed, change every language file; `tests/i18n.test.mjs` fails if a language is missing a text, loses a `{placeholder}`, or has a built-in game that cannot be played. Keep translations about as long as the English so buttons and the phone layout still fit.
 
 A game remembers the language it was written in (`game.language`), so card openings and AI rewrites stay in that language after a switch; a game without one is English. `partyPrefixes` and `partyExamples` in `src/party.mjs` hold each language's card opening and the example given to the AI; `cardGrammar` in `server/generate.mjs` holds the grammar hint that goes with them. The AI brief in `server/generate.mjs` stays in English and gains a language instruction; its errors carry a `code` that the screens translate.
+
+Questions should be varied, fun, interesting and relevant in every game. The effort goes into what the AI writes, so improve the brief in `server/generate.mjs` and keep the ready-made library about its current size. The brief asks for surprising facts people enjoy hearing, one clear answer, no repeated answers, plausible wrong choices and a mix of connection types; it carries today's date, a few random angles so the same topic gives a different game each time, and outside English a hint to draw on that country's own culture. A new draft sends the answers of the draft it replaces as a list to avoid. The server rewrites a trivia draft once when it repeats an answer and reshuffles quiz choices that favour one position; neither ever becomes an error.
 
 `docs/design-qa.md` and `docs/qa/` record the approved look. Compare against them after any change that could affect a screen. Run `pnpm check` before finishing work.

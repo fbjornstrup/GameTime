@@ -3,9 +3,10 @@ import { LoadingState } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
-import { boardPoints, canPlay, difficulties, formats, formatItems, replaceItem, validReplacement } from "./game.mjs";
+import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex, formats, formatItems, maxTopics,
+  replaceItem, roundItem, validReplacement } from "./game.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
-import { isPartyFormat, partyPrefixes, readRoster } from "./party.mjs";
+import { isPartyFormat, partyPrefixes, readRoster, shuffle } from "./party.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
 
 const letters = ["A", "B", "C", "D"];
@@ -28,6 +29,22 @@ function ItemFields({ format, item, writtenIn, onChange }) {
         <small>{partyPrefixes[format][writtenIn]}</small>
         <textarea maxLength={240} rows={2} value={item.prompt} onChange={(event) => write("prompt", event.target.value)} />
       </label>
+    );
+  }
+
+  if (Object.hasOwn(item, "category")) {
+    return (
+      <>
+        <label><span>{t("editor.finalCategory")}</span>
+          <input maxLength={28} value={item.category} onChange={(event) => write("category", event.target.value)} />
+        </label>
+        <label><span>{t("editor.question")}</span>
+          <textarea maxLength={240} rows={2} value={item.question} onChange={(event) => write("question", event.target.value)} />
+        </label>
+        <label><span>{t("editor.answer")}</span>
+          <input maxLength={120} value={item.answer} onChange={(event) => write("answer", event.target.value)} />
+        </label>
+      </>
     );
   }
 
@@ -79,6 +96,51 @@ function ItemFields({ format, item, writtenIn, onChange }) {
   );
 }
 
+// Jeopardy topics: up to five, from the ready-made list or in the host's own words.
+function TopicPicker({ topics, onChange }) {
+  const { t } = useLanguage();
+  const [own, setOwn] = useState("");
+  const full = topics.length >= maxTopics;
+  const custom = topics.filter((topic) => !boardTopics.includes(topic));
+  const text = own.trim();
+  const known = (value) => topics.some((topic) => topic.toLowerCase() === value.toLowerCase());
+
+  function add() {
+    if (text && !full && !known(text)) onChange([...topics, text]);
+    setOwn("");
+  }
+
+  return (
+    <div className="topic-picker" role="group" aria-labelledby="topic-picker-label">
+      <span id="topic-picker-label" className="topic-picker-label">{t("editor.topics")}
+        <small>{t("editor.topicCount", { count: topics.length, max: maxTopics })}</small></span>
+      <div className="topic-chips">
+        {boardTopics.map((topic) => {
+          const picked = topics.includes(topic);
+          return <button type="button" key={topic} aria-pressed={picked} disabled={full && !picked}
+            onClick={() => onChange(picked ? topics.filter((entry) => entry !== topic) : [...topics, topic])}>
+            {t(`topic.${topic}`)}
+          </button>;
+        })}
+        {custom.map((topic) => <button type="button" key={topic} aria-pressed="true"
+          aria-label={t("editor.topicRemove", { topic })}
+          onClick={() => onChange(topics.filter((entry) => entry !== topic))}>{topic} <span aria-hidden="true">×</span></button>)}
+      </div>
+      <div className="topic-own">
+        <input value={own} maxLength={60} disabled={full} aria-label={t("editor.topicOwn")}
+          placeholder={t("editor.topicOwnPlaceholder")} onChange={(event) => setOwn(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            add();
+          }} />
+        <button type="button" className="button button-outline" disabled={full || !text} onClick={add}>{t("editor.topicAdd")}</button>
+      </div>
+      <p className="field-note">{t("editor.topicsHint")}</p>
+    </div>
+  );
+}
+
 export function Editor({ format, draft, playerCount, onPlayerCountChange, roster, onRosterChange, onUpdate, onBack, onPlay }) {
   const { language, t, content } = useLanguage();
   const [picked, setPicked] = useState(0);
@@ -96,10 +158,17 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
   const party = isPartyFormat(format);
   const partyRoster = party ? readRoster(roster, playerCount, (number) => t("roster.player", { number })) : null;
   const { topic = "", notes = "", difficulty = "mixed", game } = draft ?? {};
-  const categoryIndex = Math.floor(picked / 4);
+  const board = format === "board";
+  // A topic typed into an earlier build's single topic box becomes the first Jeopardy topic.
+  const topics = board ? draft?.topics ?? (topic.trim() ? [topic.trim().slice(0, 60)] : []) : [];
+  const topicLabel = (entry) => boardTopics.includes(entry) ? t(`topic.${entry}`) : entry;
+  const size = board && game ? boardSize(game) : 0;
+  const final = game ? finalIndex(format, game) : null;
+  const categoryIndex = Math.floor(picked / size);
   const items = game ? formatItems(format, game) : [];
+  const pickedItem = game ? roundItem(format, game, picked) : null;
   const ready = canPlay(format, game);
-  const needsTopic = !party && !topic.trim();
+  const needsTopic = board ? !topics.length : !party && !topic.trim();
   const categoryName = (column) => game.categories[column].name || t("editor.category", { number: column + 1 });
 
   useEffect(() => () => request.current?.abort(), []);
@@ -114,9 +183,9 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
     onUpdate((previous) => ({ ...previous, ...patch }));
   }
 
-  function showDraft(nextGame, message, nextTopic = topic) {
+  function showDraft(nextGame, message, nextTopic = topic, nextTopics) {
     focusDraft.current = true;
-    update({ game: { ...nextGame, language }, topic: nextTopic });
+    update({ game: { ...nextGame, language }, topic: nextTopic, ...(nextTopics ? { topics: nextTopics } : {}) });
     setPicked(0);
     setInstruction("");
     setError(null);
@@ -127,8 +196,16 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
     const replace = mode === "item";
     const surprise = mode === "surprise";
     if (request.current || (mode === "game" && needsTopic)) return;
-    const requestTopic = surprise ? surpriseTopic(topic, Math.random, format, content.library)
+    // Jeopardy is built from up to five topics; a surprise board draws its own from the ready-made list.
+    const requestTopics = !board ? undefined : surprise ? shuffle(boardTopics, Math.random).slice(0, maxTopics) : topics;
+    const requestTopic = board ? requestTopics.map(topicLabel).join(", ")
+      : surprise ? surpriseTopic(topic, Math.random, format, content.library)
       : party && !topic.trim() ? t("editor.defaultTheme") : topic;
+    // A new draft should not bring back what the host has just seen.
+    const avoid = !replace && !party && game ? [
+      ...formatItems(format, game).map(({ answer, options, correct }) => answer ?? options?.[correct]),
+      ...(game.final ? [game.final.answer] : []),
+    ].filter((entry) => typeof entry === "string" && entry.trim()).map((entry) => entry.slice(0, 120)) : [];
     const controller = new AbortController();
     request.current = controller;
     setReplacement(null);
@@ -142,6 +219,8 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
         signal: controller.signal,
         body: JSON.stringify({
           format, topic: requestTopic, notes: surprise ? "" : notes, difficulty,
+          ...(board && !replace ? { topics: requestTopics.map(topicLabel) } : {}),
+          ...(avoid.length ? { avoid } : {}),
           // A rewrite stays in the language the rest of the draft was written in.
           language: replace ? gameLanguage(game) : language,
           ...(replace ? { replace: { game, index: picked, instruction } } : {}),
@@ -160,7 +239,7 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
         setNotice(`${kind}.replaced`);
       } else {
         if (!canPlay(format, data.game)) throw problem("editor.error.draft");
-        showDraft(data.game, "editor.notice.ready", requestTopic);
+        showDraft(data.game, "editor.notice.ready", requestTopic, requestTopics);
       }
     } catch (issue) {
       if (controller.signal.aborted) return;
@@ -204,11 +283,12 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
             <fieldset disabled={Boolean(pending)}>
               <legend>{t(party ? "editor.legend.party" : "editor.legend.trivia")}</legend>
               {party && <PartyRoster value={roster} onChange={onRosterChange} error={partyRoster.error} />}
-              <label><span>{t(party ? "editor.theme" : "editor.topic")}{party && <small>{t("common.optional")}</small>}</span>
-                <textarea maxLength={240} rows={party ? 2 : 3} value={topic}
-                  placeholder={t(party ? "editor.themePlaceholder" : "editor.topicPlaceholder")}
-                  required={!party} onChange={(event) => update({ topic: event.target.value })} />
-              </label>
+              {board ? <TopicPicker topics={topics} onChange={(next) => update({ topics: next })} />
+                : <label><span>{t(party ? "editor.theme" : "editor.topic")}{party && <small>{t("common.optional")}</small>}</span>
+                  <textarea maxLength={240} rows={party ? 2 : 3} value={topic}
+                    placeholder={t(party ? "editor.themePlaceholder" : "editor.topicPlaceholder")}
+                    required={!party} onChange={(event) => update({ topic: event.target.value })} />
+                </label>}
               <div className="game-settings">
                 {(!party || !roster.trim()) && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
                 <label><span>{t(party ? "common.vibe" : "editor.difficulty")}</span>
@@ -219,6 +299,7 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
                   </select>
                 </label>
               </div>
+              {!party && <p className="field-note difficulty-hint">{t(`difficulty.hint.${difficulty}`)}</p>}
               <label><span>{t("editor.notes")} <small>{t("common.optional")}</small></span>
                 <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}
                   placeholder={t(party ? "editor.notesPlaceholder.party" : "editor.notesPlaceholder.trivia")}
@@ -269,7 +350,7 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
             </div>
           </div>}
           {pending && <LoadingState>
-            {t(pending === "item" ? "editor.writingItem" : "editor.writingGame")}
+            {t(pending === "item" ? "editor.writingItem" : board ? "editor.writingBoard" : "editor.writingGame")}
           </LoadingState>}
           {notice && <p role="status" className="notice">{t(notice)}</p>}
           {game && (
@@ -277,12 +358,13 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
               <label><span>{t("editor.title")}</span>
                 <input maxLength={72} value={game.title} onChange={(event) => update({ game: { ...game, title: event.target.value } })} />
               </label>
-              <div className={`item-picker item-picker--${format}`} role="group" aria-label={t(`${kind}.choose`)}>
-                {format === "board" ? game.categories.map((category, column) => (
+              <div className={`item-picker item-picker--${format}`} role="group" aria-label={t(`${kind}.choose`)}
+                data-size={board ? size : undefined} style={board ? { "--board-size": size } : undefined}>
+                {board ? game.categories.map((category, column) => (
                   <div className="editor-category" key={column}>
                     <span>{categoryName(column)}</span>
-                    {boardPoints.map((points, row) => {
-                      const index = column * 4 + row;
+                    {boardPoints.slice(0, size).map((points, row) => {
+                      const index = column * size + row;
                       return <button type="button" key={points} aria-pressed={picked === index}
                         aria-label={t("editor.tile", { category: categoryName(column), points })}
                         onClick={() => pick(index)}>{points}</button>;
@@ -292,8 +374,10 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
                   <button type="button" key={index} aria-pressed={picked === index}
                     aria-label={t(`${kind}.numbered`, { number: index + 1 })} onClick={() => pick(index)}>{index + 1}</button>
                 ))}
+                {final !== null && <button type="button" className="final-tile" aria-pressed={picked === final}
+                  onClick={() => pick(final)}>{t("final.name")}</button>}
               </div>
-              {format === "board" && <label><span>{t("editor.categoryName")}</span>
+              {board && picked !== final && <label><span>{t("editor.categoryName")}</span>
                 <input maxLength={28} value={game.categories[categoryIndex].name}
                   onChange={(event) => update({ game: {
                     ...game,
@@ -301,7 +385,7 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
                       ? { ...category, name: event.target.value } : category),
                   } })} />
               </label>}
-              <ItemFields format={format} item={items[picked]} writtenIn={gameLanguage(game)}
+              <ItemFields format={format} item={pickedItem} writtenIn={gameLanguage(game)}
                 onChange={(item) => update({ game: replaceItem(format, game, picked, item) })} />
               <div className="replace-row">
                 <label><span>{t(`${kind}.different`)}</span>

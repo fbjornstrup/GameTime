@@ -4,7 +4,7 @@ Make and host a custom party game on one shared screen.
 
 | Game | How it plays |
 | --- | --- |
-| **Jeopardy** | Four categories, sixteen questions, team buzzers on the shared screen. |
+| **Jeopardy** | Five categories of five clues, team buzzers on the shared screen, one hidden bet, and a final round where every team bets. |
 | **Quickfire Quiz** | Ten multiple-choice questions. |
 | **Guess the Connection** | Eight rounds of three clues; fewer clues, more points. |
 | **Most Likely To** | Two friends face off on each card and the group votes. |
@@ -14,6 +14,8 @@ Make and host a custom party game on one shared screen.
 Every game has a ready-to-play sample, so the app works without any setup. **Make your own** builds a game around a topic and your group's inside jokes; that part uses AI and needs an API key.
 
 Jeopardy buzzers are on the shared screen: tap a team's button on a phone or tablet, or press number keys 1–6 on a keyboard. The first team gets the floor. If they miss, the host can reopen buzzers for the remaining teams or reset an accidental buzz. Separate phones do not connect as individual buzzers.
+
+A Jeopardy game is built from up to five topics you pick. One tile hides a bet: the team that picked it bets before seeing the clue, and wins or loses that amount. The game ends with a final round: the category is shown under the board, each team writes down a bet, the clue gets a 60-second countdown, and the host enters the bets and who was right. On the team screen the host can switch on **Wrong answers lose points**. Jeopardy games saved before these rounds existed keep their four-by-four board and play as before.
 
 The party games are alcohol-optional and every card can be passed.
 
@@ -73,7 +75,7 @@ The site is served from `dist/client`, and `api/generate.js` runs as a Vercel Fu
 ## What stays on the device, and what is sent
 
 - Drafts, team names, scores, the friends list and the game in progress are saved in the host's browser only.
-- When you create or rewrite with AI, the topic, the facts or inside jokes you typed, the chosen language, and the draft being rewritten are sent to OpenAI. The friends list is not.
+- When you create or rewrite with AI, the topic or topics, the facts or inside jokes you typed, the chosen language, today's date, and the draft being rewritten are sent to OpenAI. A new draft also sends the answers of the draft it replaces, so they are not repeated. The friends list is not.
 - The chosen language is saved in the browser too.
 
 ## Change a text or add a language

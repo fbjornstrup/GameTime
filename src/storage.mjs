@@ -1,4 +1,4 @@
-import { difficulties, formats, hasGameShape, maxTeams } from "./game.mjs";
+import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
 import { isPartyFormat } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat } from "./truth-dare.mjs";
 
@@ -48,16 +48,24 @@ function partySession({ format, game, players, pick }) {
   return hasGameShape(format, game) && names(players, 2) && (pick == null || typeof pick === "string");
 }
 
-function hostSession({ format, game, teams, completed, current, last }) {
-  const lastIndex = formats[format].count - 1;
+function hostSession({ format, game, teams, completed, current, last, penalty, betTile }) {
+  if (!hasGameShape(format, game) || !Array.isArray(teams) || teams.length < 1 || teams.length > maxTeams ||
+      !teams.every((team) => typeof team?.name === "string" && Number.isFinite(team.score))) return false;
+  // A Jeopardy board saved by an earlier build is smaller and has no final clue, bet tile or penalty rule.
+  const tiles = itemCount(format, game);
+  const lastIndex = finalIndex(format, game) ?? tiles - 1;
+  const bet = (value) => value == null || (typeof value === "object" &&
+    wholeNumber(value.team, 0, teams.length - 1) && wholeNumber(value.amount, 0, Number.MAX_SAFE_INTEGER));
   const round = (value) => Boolean(value) && typeof value === "object" && wholeNumber(value.index, 0, lastIndex) &&
-    (value.missedTeams === undefined || Array.isArray(value.missedTeams));
-  return hasGameShape(format, game) &&
-    Array.isArray(teams) && teams.length >= 1 && teams.length <= maxTeams &&
-    teams.every((team) => typeof team?.name === "string" && Number.isFinite(team.score)) &&
+    (value.missedTeams === undefined || Array.isArray(value.missedTeams)) && bet(value.bet) &&
+    (value.startedAt == null || Number.isFinite(value.startedAt));
+  const changes = (value) => value === undefined ||
+    (Array.isArray(value) && value.length === teams.length && value.every(Number.isFinite));
+  return (penalty === undefined || typeof penalty === "boolean") &&
+    (betTile == null || wholeNumber(betTile, 0, tiles - 1)) &&
     completed.every((index) => wholeNumber(index, 0, lastIndex)) &&
     (current == null || round(current)) &&
-    (last == null || (round(last.round) && Number.isFinite(last.points)));
+    (last == null || (round(last.round) && Number.isFinite(last.points) && changes(last.changes)));
 }
 
 export function savedSession(value) {
@@ -74,6 +82,8 @@ export function savedDraft(format, value) {
   const draft = { ...value };
   if (typeof draft.topic !== "string") delete draft.topic;
   if (typeof draft.notes !== "string") delete draft.notes;
+  if (!Array.isArray(draft.topics) || draft.topics.length > maxTopics ||
+      !draft.topics.every((topic) => typeof topic === "string" && topic.trim() && topic.length <= 60)) delete draft.topics;
   if (!difficulties.includes(draft.difficulty)) delete draft.difficulty;
   if (!hasGameShape(format, draft.game)) delete draft.game;
   if (!wholeNumber(draft.rounds, 1, maxTruthDareTurns)) delete draft.rounds;

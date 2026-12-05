@@ -77,11 +77,25 @@ for (const { code } of languages) {
     for (const format of gameFormats) assert.ok(canPlay(format, samples[format]), `${format} sample`);
 
     // The question library, tried as whole games so every length and uniqueness rule applies.
-    assert.ok(canPlay("board", { title: library.titles.board, categories: library.categories }), "library categories");
+    assert.equal(samples.board.categories.length, 5);
+    assert.equal(library.categories.length, 4);
+    assert.equal(library.finals.length, 3);
+    // Every library category and final clue is tried in the sample board, where the length rules apply.
+    for (const [index, category] of library.categories.entries()) {
+      const categories = samples.board.categories.map((entry, position) => position === index ? category : entry);
+      assert.ok(canPlay("board", { ...samples.board, categories }), `library category ${index + 1}`);
+    }
+    for (const final of library.finals) assert.ok(canPlay("board", { ...samples.board, final }), `final clue: ${final?.category}`);
+    const finalAnswers = [samples.board.final, ...library.finals].map(({ answer }) => answer.trim().toLowerCase());
+    assert.equal(new Set(finalAnswers).size, 4, "final clues must differ");
+    // A shuffled board may meet any final clue, so a final answer is never also a tile's answer.
+    const tileAnswers = [...samples.board.categories, ...library.categories]
+      .flatMap(({ items }) => items.map(({ answer }) => answer.trim().toLowerCase()));
+    for (const answer of finalAnswers) assert.ok(!tileAnswers.includes(answer), `"${answer}" is also a tile's answer`);
     assert.ok(canPlay("quiz", { title: library.titles.quiz, items: library.quiz }), "library quiz");
     assert.ok(canPlay("connection", { title: library.titles.connection, items: library.connections }), "library connections");
     const categoryNames = [...samples.board.categories, ...library.categories].map(({ name }) => name.trim().toLowerCase());
-    assert.equal(new Set(categoryNames).size, 8, "category names must differ");
+    assert.equal(new Set(categoryNames).size, 9, "category names must differ");
     assert.ok(library.quiz.every(({ correct }) => correct === 0), "library quiz answers come first");
 
     for (const format of ["likely", "never"]) {
@@ -123,7 +137,7 @@ for (const { code } of languages) {
       assert.notEqual(surpriseTopic(topic, sequence(seed), "quiz", library), topic);
       assert.ok(library.partyTopics.includes(surpriseTopic("", sequence(seed), "likely", library)));
     }
-    assert.equal(formats.board.count, 16);
+    assert.equal(formats.board.count, 25);
   });
 }
 

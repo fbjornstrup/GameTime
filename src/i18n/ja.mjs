@@ -33,13 +33,17 @@ export default {
     "vibe.mixed": "わいわい",
     "vibe.hard": "はちゃめちゃ",
     "difficulty.easy": "かんたん",
-    "difficulty.mixed": "ミックス",
+    "difficulty.mixed": "ふつう",
     "difficulty.hard": "むずかしい",
+    "difficulty.hint.easy": "ファミリー向け。たいていの人が答えられる問題です。",
+    "difficulty.hint.mixed": "クイズ番組レベル。どんな顔ぶれでもいい勝負になります。",
+    "difficulty.hint.hard": "上級者向け。頭を抱える難問も出てきます。",
     "format.truth-dare.name": "真実か挑戦か",
     "format.truth-dare.tagline": "友だちひとりに、選択肢はふたつ。",
     "format.board.name": "ジェパディ",
     "format.board.tagline": "カテゴリーを選んで、ポイントを狙おう。",
     "format.board.rules": "カテゴリーとポイントを選ぼう。答えるときは、自分のチームの早押しボタンをタップするか、番号キーを押します。いちばん早かったチームが解答。不正解なら、ほかのチームがまた押せるようになります。最後に答えを表示して、ポイントをつけよう。",
+    "format.board.rulesExtra": "どこか1枚のパネルは「隠しベット」。最後は「最終ラウンド」で、全チームがポイントを賭けてラスト1問に挑みます。",
     "format.quiz.name": "4択クイズ",
     "format.quiz.tagline": "サクッと知恵くらべ。",
     "format.quiz.rules": "問題と4つの選択肢を読み上げよう。正解したチームに100ポイント。",
@@ -84,6 +88,8 @@ export default {
     "setup.remove": "削除",
     "setup.removeTeam": "チーム{number}を削除",
     "setup.distinct": "チームごとに違う名前をつけてね。",
+    "setup.penalty": "不正解は減点",
+    "setup.penaltyHint": "早押しして間違えたチームは、その問題のポイントを失います。",
     "setup.start": "ゲームを始める",
     "setup.editSample": "このサンプルを編集",
     "roster.label": "友だちの名前",
@@ -104,6 +110,13 @@ export default {
     "editor.defaultTheme": "友だちと過ごすゲームの夜",
     "editor.topic": "テーマ",
     "editor.topicPlaceholder": "90年代の映画、この前みんなで行った旅行、あるいはその両方",
+    "editor.topics": "テーマ",
+    "editor.topicCount": "{count}／{max}",
+    "editor.topicsHint": "5つまで選べます。5つのカテゴリーを、選んだテーマに振り分けます。",
+    "editor.topicOwn": "オリジナルのテーマ",
+    "editor.topicOwnPlaceholder": "自分で追加もOK。例：この前みんなで行った旅行",
+    "editor.topicAdd": "追加",
+    "editor.topicRemove": "「{topic}」を削除",
     "editor.difficulty": "難易度",
     "editor.notes": "入れたい情報や内輪ネタ",
     "editor.notesPlaceholder.party": "うちのグループは、いつもおやつを持ってきすぎる。",
@@ -123,16 +136,18 @@ export default {
     "editor.preview": "ゲームのプレビュー",
     "editor.playDeck": "デッキで遊ぶ →",
     "editor.toTeams": "チーム分けへ →",
-    "editor.summary.board": "4カテゴリー · 16問",
+    "editor.summary.board": "5カテゴリー · 25問 · 最終ラウンド",
     "editor.summary.quiz": "10問 · 各4択",
     "editor.summary.connection": "8ラウンド · ヒント各3つ",
     "editor.summary.party": "{count}枚 · 飲みものは何でもOK",
     "editor.previewNote": "下書きはここに表示されます。遊ぶ前に、問題も答えも自由に編集できます。",
     "editor.writingGame": "ゲームを書いています…",
+    "editor.writingBoard": "25問と最終ラウンドを書いています…",
     "editor.writingItem": "差し替え案を書いています…",
     "editor.title": "ゲームのタイトル",
     "editor.category": "カテゴリー{number}",
     "editor.categoryName": "カテゴリー名",
+    "editor.finalCategory": "最終ラウンドのカテゴリー",
     "editor.tile": "{category}、{points}ポイント",
     "editor.cardPrompt": "カードのお題",
     "editor.clue": "ヒント{number}",
@@ -153,6 +168,16 @@ export default {
     "editor.error.item": "新しい内容が不完全でした。もう一度試してね。",
     "editor.error.draft": "下書きが不完全でした。もう一度試してね。",
     "editor.error.offline": "今はゲームを作成できません。もう一度試すか、サンプルから始めてね。",
+    "topic.history": "歴史",
+    "topic.science": "科学",
+    "topic.pop-culture": "ポップカルチャー",
+    "topic.geography": "地理",
+    "topic.sports": "スポーツ",
+    "topic.movies": "映画・テレビ",
+    "topic.music": "音楽",
+    "topic.literature": "本・文学",
+    "topic.technology": "テクノロジー",
+    "topic.food": "グルメ",
     "kind.question.choose": "編集する問題を選ぶ",
     "kind.question.numbered": "問題{number}",
     "kind.question.different": "別の問題がいい？",
@@ -225,8 +250,42 @@ export default {
     "buzzer.state.locked": "ロック中",
     "buzzer.state.ready": "押して解答",
     "buzzer.wrong": "不正解 · 早押しを再開",
+    "buzzer.wrongPenalty": "不正解 · −{points}点",
     "buzzer.reset": "早押しをリセット",
+    "buzzer.resetRefund": "リセットしてポイントを戻す",
     "buzzer.keys": "キーボード1台なら、1〜{count}のキーで押せます。",
+    "bet.name": "隠しベット",
+    "bet.heading": "隠しベットを発見！",
+    "bet.intro": "このパネルを選んだチームだけが挑戦。先にポイントを賭けてから、問題を見よう。",
+    "bet.team": "選んだのはどのチーム？",
+    "bet.limit": "{points}ポイントまで賭けられます。",
+    "bet.amount": "{team}のベット",
+    "bet.less": "ベットを100減らす",
+    "bet.more": "ベットを100増やす",
+    "bet.allIn": "全部賭ける",
+    "bet.lock": "{points}点で決定",
+    "bet.locked": "{team}のベットは{points}点",
+    "bet.lockedHint": "今回は早押しなし。正解なら賭けた分を獲得、不正解なら失います。",
+    "bet.change": "ベットを変更",
+    "bet.result": "{team}は正解した？",
+    "bet.right": "正解 · +{points}点",
+    "bet.wrong": "不正解 · −{points}点",
+    "final.name": "最終ラウンド",
+    "final.context": "最終ラウンド · {category}",
+    "final.hint": "問題が出る前に、各チームは賭けるポイントを書いておこう。上限は今のスコアまで。",
+    "final.play": "最終ラウンドを始める",
+    "final.playEarly": "今すぐ最終ラウンドへ",
+    "final.secondsLeft": {
+      "one": "残り{count}秒",
+      "other": "残り{count}秒"
+    },
+    "final.timeUp": "タイムアップ！",
+    "final.bets": "各チームは何ポイント賭けて、正解できた？",
+    "final.right": "正解",
+    "final.wrong": "不正解",
+    "final.noBet": "賭けるポイントなし",
+    "final.nothing": "賭けられるチームがないので、スコアはこのままです。",
+    "final.apply": "最終スコアを見る",
     "party.setupIntro": "まずはサンプルをみんなで試してみよう。飲みものは何でもOK、どのカードもパスできます。",
     "party.setup": "プレイヤーの設定",
     "party.previous": "前のカード",
@@ -308,6 +367,10 @@ export default {
             {
               "question": "1995年にアメリカで公開された、ウッディ、バズ、シドが登場する映画は？",
               "answer": "トイ・ストーリー"
+            },
+            {
+              "question": "『千と千尋の神隠し』が2002年に受賞した、ベルリン国際映画祭の最高賞の名前は？",
+              "answer": "金熊賞"
             }
           ]
         },
@@ -329,6 +392,10 @@ export default {
             {
               "question": "米菓のうち、せんべいの原料は主にうるち米。では、おかきやあられの原料は？",
               "answer": "もち米"
+            },
+            {
+              "question": "ナチョスは1940年代、メキシコの町ピエドラス・ネグラスで生まれました。その名前は誰にちなんでいる？",
+              "answer": "考案者のイグナシオ・アナヤ（愛称「ナチョ」）"
             }
           ]
         },
@@ -350,6 +417,10 @@ export default {
             {
               "question": "「だんだん強く」を意味する音楽用語は？",
               "answer": "クレッシェンド"
+            },
+            {
+              "question": "『ライオン・キング』『インセプション』『インターステラー』の音楽を手がけた作曲家は？",
+              "answer": "ハンス・ジマー"
             }
           ]
         },
@@ -371,10 +442,44 @@ export default {
             {
               "question": "北緯およそ23.4度を通る緯線を何という？",
               "answer": "北回帰線"
+            },
+            {
+              "question": "自転軸が約98度も傾いていて、ほぼ横倒しのまま自転している惑星は？",
+              "answer": "天王星"
+            }
+          ]
+        },
+        {
+          "name": "ヒーローと悪役",
+          "items": [
+            {
+              "question": "額に稲妻の形の傷がある、魔法使いの少年は？",
+              "answer": "ハリー・ポッター"
+            },
+            {
+              "question": "マスクの下の正体がピーター・パーカーであるスーパーヒーローは？",
+              "answer": "スパイダーマン"
+            },
+            {
+              "question": "ルーク・スカイウォーカーに「私がお前の父親だ」と告げる悪役は？",
+              "answer": "ダース・ベイダー"
+            },
+            {
+              "question": "ヘビが大の苦手なことで知られる、冒険好きの考古学者は？",
+              "answer": "インディ・ジョーンズ"
+            },
+            {
+              "question": "映画『2001年宇宙の旅』で、乗組員に反乱を起こすコンピューターの名前は？",
+              "answer": "HAL 9000（ハル）"
             }
           ]
         }
-      ]
+      ],
+      "final": {
+        "category": "大ヒット映画",
+        "question": "1997年公開の映画で、アカデミー賞11部門を受賞し、世界興行収入が史上初めて10億ドルを超えた作品は？",
+        "answer": "タイタニック"
+      }
     },
     "quiz": {
       "title": "あれもこれも、ちょっとずつ",
@@ -642,7 +747,15 @@ export default {
       "なつかしのおもちゃと外遊び",
       "夏休みとドライブ旅行",
       "宇宙、科学、発明",
-      "アニメ映画とそのキャラクターたち"
+      "アニメ映画とそのキャラクターたち",
+      "史上初と世界記録",
+      "意外と歴史が古いもの",
+      "キッチンの科学と食べもののルーツ",
+      "昭和・平成・令和のヒット曲",
+      "国旗、首都、国境",
+      "スポーツやゲームのふしぎなルール",
+      "神話、伝説、昔話",
+      "人体のしくみとふしぎ"
     ],
     "partyTopics": [
       "ホームパーティーで起きる寄り道クエスト",
@@ -650,7 +763,13 @@ export default {
       "なつかしい思い出とおかしなクセ",
       "食へのこだわりと深夜の思いつき",
       "グループチャットの伝説",
-      "季節の恒例行事と突然の冒険"
+      "季節の恒例行事と突然の冒険",
+      "旅行での大失敗と結果オーライ",
+      "こっそりハマっているものと憎めない悪いクセ",
+      "学生時代と初めてのバイト",
+      "カラオケ、ダンス、微妙な特技",
+      "スマホのクセと、ついハマるネットの沼",
+      "料理の実験とキッチンでの大失敗"
     ],
     "categories": [
       {
@@ -671,6 +790,10 @@ export default {
           {
             "question": "クスコを都とした帝国は？",
             "answer": "インカ帝国"
+          },
+          {
+            "question": "北半球・南半球・東半球・西半球のすべてにまたがる、世界でただひとつの国は？",
+            "answer": "キリバス"
           }
         ]
       },
@@ -692,6 +815,10 @@ export default {
           {
             "question": "ウーパールーパー（アホロートル）は、何という生き物の仲間？",
             "answer": "サンショウウオ（両生類）"
+          },
+          {
+            "question": "サルの仲間ではないのに、人間と見分けがつかないほどよく似た指紋を持つ動物は？",
+            "answer": "コアラ"
           }
         ]
       },
@@ -713,6 +840,10 @@ export default {
           {
             "question": "ボウリングで、ストライクを3回連続で出すことを何という？",
             "answer": "ターキー"
+          },
+          {
+            "question": "囲碁の正式な碁盤で、石を置ける交点は全部でいくつある？",
+            "answer": "361（19×19）"
           }
         ]
       },
@@ -734,8 +865,29 @@ export default {
           {
             "question": "太陽系でいちばん大きい衛星は？",
             "answer": "ガニメデ"
+          },
+          {
+            "question": "ブラックホールのまわりにある、光でさえ抜け出せなくなる境界を何という？",
+            "answer": "事象の地平面（事象の地平線）"
           }
         ]
+      }
+    ],
+    "finals": [
+      {
+        "category": "世界地図",
+        "question": "26万を超える島があり、島の数が世界でいちばん多い国は？",
+        "answer": "スウェーデン"
+      },
+      {
+        "category": "偶然の大発明",
+        "question": "レーダー装置の近くで、ポケットのチョコレートバーが溶けているのに技術者が気づいたことから生まれた調理家電は？",
+        "answer": "電子レンジ"
+      },
+      {
+        "category": "人体のふしぎ",
+        "question": "人体の骨のうち、ほかのどの骨とも関節でつながっていない唯一の骨は？",
+        "answer": "舌骨（ぜっこつ）"
       }
     ],
     "quiz": [

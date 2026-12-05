@@ -33,13 +33,17 @@ export default {
     "vibe.mixed": "Verspielt",
     "vibe.hard": "Chaotisch",
     "difficulty.easy": "Leicht",
-    "difficulty.mixed": "Gemischt",
+    "difficulty.mixed": "Mittel",
     "difficulty.hard": "Schwer",
+    "difficulty.hint.easy": "Familientauglich: Fragen, die fast alle beantworten können.",
+    "difficulty.hint.mixed": "Kneipenquiz-Niveau: fair für gemischte Runden.",
+    "difficulty.hint.hard": "Für Profis: Hier kommt ihr ins Grübeln.",
     "format.truth-dare.name": "Wahrheit oder Pflicht",
     "format.truth-dare.tagline": "Ein Name. Zwei Möglichkeiten.",
     "format.board.name": "Jeopardy",
     "format.board.tagline": "Kategorie wählen. Punkte holen.",
     "format.board.rules": "Wählt Kategorie und Punktwert. Tippt auf den Buzzer eures Teams oder drückt die passende Zifferntaste. Das schnellste Team antwortet; nach einer falschen Antwort sind die Buzzer für die anderen wieder frei. Deckt die Antwort auf und vergebt die Punkte.",
+    "format.board.rulesExtra": "Irgendwo versteckt sich das Risikofeld. Zum Schluss setzt jedes Team in der Finalrunde auf eine letzte Frage.",
     "format.quiz.name": "Blitzquiz",
     "format.quiz.tagline": "Kurz, knackig, knifflig.",
     "format.quiz.rules": "Lest die Frage und die vier Antwortmöglichkeiten vor. Für die richtige Antwort gibt es 100 Punkte.",
@@ -84,6 +88,8 @@ export default {
     "setup.remove": "Entfernen",
     "setup.removeTeam": "Team {number} entfernen",
     "setup.distinct": "Jedes Team braucht einen eigenen Namen.",
+    "setup.penalty": "Falsche Antworten kosten Punkte",
+    "setup.penaltyHint": "Wer buzzert und falschliegt, verliert den Punktwert der Frage.",
     "setup.start": "Spiel starten",
     "setup.editSample": "Beispiel bearbeiten",
     "roster.label": "Eure Namen",
@@ -104,6 +110,13 @@ export default {
     "editor.defaultTheme": "Spieleabend mit Freunden",
     "editor.topic": "Thema",
     "editor.topicPlaceholder": "90er-Filme, unser letzter Urlaub oder ein bisschen von beidem",
+    "editor.topics": "Themen",
+    "editor.topicCount": "{count} von {max}",
+    "editor.topicsHint": "Wählt bis zu fünf. Die fünf Kategorien werden darauf verteilt.",
+    "editor.topicOwn": "Eigenes Thema",
+    "editor.topicOwnPlaceholder": "Oder ein eigenes, etwa unser letzter Urlaub",
+    "editor.topicAdd": "Hinzufügen",
+    "editor.topicRemove": "{topic} entfernen",
     "editor.difficulty": "Schwierigkeit",
     "editor.notes": "Fakten oder Insider",
     "editor.notesPlaceholder.party": "Wir packen immer viel zu viele Snacks ein.",
@@ -123,16 +136,18 @@ export default {
     "editor.preview": "Spielvorschau",
     "editor.playDeck": "Losspielen →",
     "editor.toTeams": "Teams bilden →",
-    "editor.summary.board": "4 Kategorien · 16 Fragen",
+    "editor.summary.board": "5 Kategorien · 25 Fragen · eine Finalrunde",
     "editor.summary.quiz": "10 Fragen · je 4 Antworten",
     "editor.summary.connection": "8 Runden · je 3 Hinweise",
     "editor.summary.party": "{count} Karten · Egal, was ihr trinkt",
     "editor.previewNote": "Hier erscheint euer Entwurf. Ihr könnt jede Frage und jede Antwort bearbeiten, bevor ihr spielt.",
     "editor.writingGame": "Euer Spiel wird geschrieben…",
+    "editor.writingBoard": "25 Fragen und eine Finalrunde entstehen…",
     "editor.writingItem": "Ersatz wird geschrieben…",
     "editor.title": "Spieltitel",
     "editor.category": "Kategorie {number}",
     "editor.categoryName": "Name der Kategorie",
+    "editor.finalCategory": "Kategorie der Finalrunde",
     "editor.tile": "{category}, {points} Punkte",
     "editor.cardPrompt": "Kartentext",
     "editor.clue": "Hinweis {number}",
@@ -153,6 +168,16 @@ export default {
     "editor.error.item": "Der neue Eintrag war unvollständig. Versucht es noch mal.",
     "editor.error.draft": "Der Entwurf war unvollständig. Versucht es noch mal.",
     "editor.error.offline": "Gerade lassen sich keine Spiele erstellen. Versucht es noch mal oder startet mit einem Beispiel.",
+    "topic.history": "Geschichte",
+    "topic.science": "Wissenschaft",
+    "topic.pop-culture": "Popkultur",
+    "topic.geography": "Geografie",
+    "topic.sports": "Sport",
+    "topic.movies": "Filme & Serien",
+    "topic.music": "Musik",
+    "topic.literature": "Bücher",
+    "topic.technology": "Technik",
+    "topic.food": "Essen & Trinken",
     "kind.question.choose": "Frage zum Bearbeiten auswählen",
     "kind.question.numbered": "Frage {number}",
     "kind.question.different": "Lieber eine andere Frage?",
@@ -225,8 +250,42 @@ export default {
     "buzzer.state.locked": "Gesperrt",
     "buzzer.state.ready": "Buzzern",
     "buzzer.wrong": "Falsch · Buzzer freigeben",
+    "buzzer.wrongPenalty": "Falsch · −{points}",
     "buzzer.reset": "Buzzer zurücksetzen",
+    "buzzer.resetRefund": "Zurücksetzen & Punkte erstatten",
     "buzzer.keys": "Ihr teilt euch eine Tastatur? Nutzt die Tasten 1–{count}.",
+    "bet.name": "Risikofeld",
+    "bet.heading": "Ihr habt das Risikofeld gefunden!",
+    "bet.intro": "Hier spielt nur, wer das Feld gewählt hat. Erst setzen, dann kommt die Frage.",
+    "bet.team": "Welches Team hat gewählt?",
+    "bet.limit": "Setzt bis zu {points} Punkte.",
+    "bet.amount": "Einsatz von {team}",
+    "bet.less": "100 weniger setzen",
+    "bet.more": "100 mehr setzen",
+    "bet.allIn": "All-in",
+    "bet.lock": "{points} setzen",
+    "bet.locked": "{team} setzt {points}",
+    "bet.lockedHint": "Diesmal ohne Buzzer. Richtig bringt den Einsatz, falsch kostet ihn.",
+    "bet.change": "Einsatz ändern",
+    "bet.result": "Lag {team} richtig?",
+    "bet.right": "Richtig · +{points}",
+    "bet.wrong": "Falsch · −{points}",
+    "final.name": "Finalrunde",
+    "final.context": "Finalrunde · {category}",
+    "final.hint": "Vor der Frage notiert jedes Team seinen Einsatz – höchstens die eigenen Punkte.",
+    "final.play": "Finalrunde spielen",
+    "final.playEarly": "Jetzt zur Finalrunde",
+    "final.secondsLeft": {
+      "one": "Noch {count} Sekunde",
+      "other": "Noch {count} Sekunden"
+    },
+    "final.timeUp": "Die Zeit ist um!",
+    "final.bets": "Wer hat wie viel gesetzt – und lag richtig?",
+    "final.right": "Richtig",
+    "final.wrong": "Falsch",
+    "final.noBet": "Nichts zu setzen",
+    "final.nothing": "Kein Team kann etwas setzen – der Punktestand bleibt.",
+    "final.apply": "Endstand anzeigen",
     "party.setupIntro": "Probiert das Beispiel mit eurer Runde aus. Egal, was ihr trinkt – passen geht bei jeder Karte.",
     "party.setup": "Spieler festlegen",
     "party.previous": "Vorherige Karte",
@@ -308,11 +367,15 @@ export default {
             {
               "question": "In welchem Film von 1995 treten Woody, Buzz und Sid auf?",
               "answer": "Toy Story"
+            },
+            {
+              "question": "Welcher Regisseur hat „Chihiros Reise ins Zauberland“ und „Mein Nachbar Totoro“ gedreht?",
+              "answer": "Hayao Miyazaki"
             }
           ]
         },
         {
-          "name": "Snackpause",
+          "name": "Snack­pause",
           "items": [
             {
               "question": "Welcher Snack entsteht, wenn man getrocknete Maiskörner erhitzt, bis sie aufplatzen?",
@@ -329,6 +392,10 @@ export default {
             {
               "question": "Aus welchem Mehl wird der dünne, knusprige indische Snack Sev traditionell gemacht?",
               "answer": "Kichererbsenmehl (Besan)"
+            },
+            {
+              "question": "Nachos wurden in den 1940ern zum ersten Mal in der mexikanischen Stadt Piedras Negras serviert. Nach wem sind sie benannt?",
+              "answer": "Nach ihrem Erfinder Ignacio „Nacho“ Anaya"
             }
           ]
         },
@@ -350,6 +417,10 @@ export default {
             {
               "question": "Wie lautet der musikalische Fachbegriff für „allmählich lauter werden“?",
               "answer": "Crescendo"
+            },
+            {
+              "question": "Welcher Komponist schrieb die Filmmusik zu „Der König der Löwen“, „Inception“ und „Interstellar“?",
+              "answer": "Hans Zimmer"
             }
           ]
         },
@@ -371,10 +442,44 @@ export default {
             {
               "question": "Wie heißt die gedachte Linie auf etwa 23,5° nördlicher Breite?",
               "answer": "Der nördliche Wendekreis (Wendekreis des Krebses)"
+            },
+            {
+              "question": "Welcher Planet dreht sich auf der Seite liegend, mit einer um etwa 98 Grad geneigten Achse?",
+              "answer": "Uranus"
+            }
+          ]
+        },
+        {
+          "name": "Helden & Schurken",
+          "items": [
+            {
+              "question": "Welcher junge Zauberer trägt eine blitzförmige Narbe auf der Stirn?",
+              "answer": "Harry Potter"
+            },
+            {
+              "question": "Welcher Superheld heißt mit bürgerlichem Namen Peter Parker?",
+              "answer": "Spider-Man"
+            },
+            {
+              "question": "Welcher Bösewicht sagt zu Luke Skywalker: „Ich bin dein Vater“?",
+              "answer": "Darth Vader"
+            },
+            {
+              "question": "Welcher abenteuerlustige Archäologe hat ausgerechnet vor Schlangen Angst?",
+              "answer": "Indiana Jones"
+            },
+            {
+              "question": "Wie heißt der Bordcomputer, der sich in „2001: Odyssee im Weltraum“ gegen seine Crew wendet?",
+              "answer": "HAL 9000"
             }
           ]
         }
-      ]
+      ],
+      "final": {
+        "category": "Kassen­schlager",
+        "question": "Welcher Film von 1997 gewann elf Oscars und spielte als erster mehr als eine Milliarde Dollar ein?",
+        "answer": "Titanic"
+      }
     },
     "quiz": {
       "title": "Von allem ein bisschen",
@@ -642,7 +747,15 @@ export default {
       "Kultspielzeug und Pausenhofspiele",
       "Sommerferien und Roadtrips",
       "Weltall, Wissenschaft und Erfindungen",
-      "Animationsfilme und ihre Figuren"
+      "Animationsfilme und ihre Figuren",
+      "Pioniertaten und Weltrekorde",
+      "Dinge, die älter sind, als ihr denkt",
+      "Küchenchemie und woher unser Essen kommt",
+      "Musik quer durch die Jahrzehnte",
+      "Flaggen, Hauptstädte und Grenzen",
+      "Sport, Spiele und ihre kuriosen Regeln",
+      "Mythen, Sagen und Märchen",
+      "Der menschliche Körper und wie er funktioniert"
     ],
     "partyTopics": [
       "Nebenquests auf der WG-Party",
@@ -650,7 +763,13 @@ export default {
       "Nostalgie und alberne Angewohnheiten",
       "Essens-Ticks und nächtliche Pläne",
       "Legenden aus dem Gruppenchat",
-      "Feiertagstraditionen und spontane Abenteuer"
+      "Feiertagstraditionen und spontane Abenteuer",
+      "Reisechaos und glückliche Zufälle",
+      "Guilty Pleasures und harmlose Macken",
+      "Schulzeit und erste Jobs",
+      "Karaoke, Tanzen und fragwürdige Talente",
+      "Handygewohnheiten und Versacken im Internet",
+      "Kochexperimente und Küchenpannen"
     ],
     "categories": [
       {
@@ -671,6 +790,10 @@ export default {
           {
             "question": "Welches Reich hatte Cusco als Hauptstadt?",
             "answer": "Das Inkareich"
+          },
+          {
+            "question": "Welcher Staat liegt als einziger auf allen vier Erdhalbkugeln – Nord, Süd, Ost und West?",
+            "answer": "Kiribati"
           }
         ]
       },
@@ -692,11 +815,15 @@ export default {
           {
             "question": "Was für ein Tier ist ein Axolotl?",
             "answer": "Ein Schwanzlurch, verwandt mit Salamandern und Molchen"
+          },
+          {
+            "question": "Welches Tier hat Fingerabdrücke, die denen von Menschen zum Verwechseln ähnlich sind?",
+            "answer": "Der Koala"
           }
         ]
       },
       {
-        "name": "Aus dem Spieleregal",
+        "name": "Aus dem Spiele­regal",
         "items": [
           {
             "question": "Wie viele Seiten hat ein normaler Spielwürfel?",
@@ -713,11 +840,15 @@ export default {
           {
             "question": "Wie nennt man beim Bowling drei Strikes hintereinander?",
             "answer": "Turkey"
+          },
+          {
+            "question": "Wie viele Felder hat ein normales Scrabble-Spielbrett?",
+            "answer": "225 (15 × 15)"
           }
         ]
       },
       {
-        "name": "Weltall & Wissenschaft",
+        "name": "Weltall & Wissen­schaft",
         "items": [
           {
             "question": "Welche Kraft hält uns am Boden?",
@@ -734,8 +865,29 @@ export default {
           {
             "question": "Welcher ist der größte Mond unseres Sonnensystems?",
             "answer": "Ganymed"
+          },
+          {
+            "question": "Wie heißt die Grenze um ein Schwarzes Loch, hinter der nichts mehr entkommen kann?",
+            "answer": "Der Ereignishorizont"
           }
         ]
+      }
+    ],
+    "finals": [
+      {
+        "category": "Auf der Karte",
+        "question": "Welches Land hat mit über 260.000 die meisten Inseln der Welt?",
+        "answer": "Schweden"
+      },
+      {
+        "category": "Glückliche Zufälle",
+        "question": "Welches Küchengerät wurde erfunden, nachdem ein Ingenieur bemerkt hatte, dass neben einer Radaranlage ein Schokoriegel in seiner Tasche schmolz?",
+        "answer": "Die Mikrowelle"
+      },
+      {
+        "category": "Unser Körper",
+        "question": "Welcher Knochen im menschlichen Körper ist als einziger mit keinem anderen Knochen direkt verbunden?",
+        "answer": "Das Zungenbein"
       }
     ],
     "quiz": [

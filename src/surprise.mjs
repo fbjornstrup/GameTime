@@ -11,6 +11,14 @@ const topics = [
   "Summer holidays and road trips",
   "Space, science, and inventions",
   "Animated movies and the characters in them",
+  "Famous firsts and record breakers",
+  "Things that are older than you think",
+  "Kitchen science and where foods come from",
+  "Music across the decades",
+  "Flags, capitals, and borders",
+  "Sports, games, and their odd rules",
+  "Myths, legends, and folklore",
+  "The human body and how it works",
 ];
 
 const extraCategories = [
@@ -19,25 +27,36 @@ const extraCategories = [
     ["Which country is home to the Great Barrier Reef?", "Australia"],
     ["Which river flows through Budapest?", "The Danube"],
     ["What empire made Cusco its capital?", "The Inca Empire"],
+    ["Which is the only country that lies in all four hemispheres?", "Kiribati"],
   ]),
   boardCategory("Animal Kingdom", [
     ["What is a young frog called before it grows legs?", "A tadpole"],
     ["Which flightless bird is the largest living bird?", "The ostrich"],
     ["What is the only group of mammals capable of sustained powered flight?", "Bats"],
     ["What type of animal is an axolotl?", "A salamander"],
+    ["Which animal has fingerprints so close to a human’s that they can be mistaken for ours?", "The koala"],
   ]),
   boardCategory("The Game Shelf", [
     ["How many faces does a standard cube-shaped die have?", "Six"],
     ["How many squares make up a standard tic-tac-toe board?", "Nine"],
     ["What game uses a shuttlecock instead of a ball?", "Badminton"],
     ["In bowling, what is the name for three strikes in a row?", "A turkey"],
+    ["How many squares are there on a standard Scrabble board?", "225"],
   ]),
   boardCategory("Space and Science", [
     ["What force keeps us on the ground?", "Gravity"],
     ["What gas makes up most of Earth's atmosphere?", "Nitrogen"],
     ["What is the chemical symbol for silver?", "Ag"],
     ["Which is the largest moon in our solar system?", "Ganymede"],
+    ["What is the name of the boundary around a black hole that nothing can escape from?", "The event horizon"],
   ]),
+];
+
+// Closing clues for a shuffled board; the sample brings one more.
+const extraFinals = [
+  { category: "On the Map", question: "Which country has more islands than any other, with over 260,000 of them?", answer: "Sweden" },
+  { category: "Happy Accidents", question: "Which kitchen appliance was invented after an engineer noticed a chocolate bar melting in his pocket near radar equipment?", answer: "The microwave oven" },
+  { category: "The Human Body", question: "Which is the only bone in the human body that is not joined to any other bone?", answer: "The hyoid bone" },
 ];
 
 const extraQuiz = [
@@ -65,7 +84,9 @@ const extraConnections = [
 ].map(([clues, answer]) => ({ clues, answer }));
 
 const partyTopics = ["House-party side quests", "Holiday mishaps and road trips", "Nostalgia and silly habits",
-  "Food obsessions and late-night plans", "Group-chat lore", "Holiday traditions and impromptu adventures"];
+  "Food obsessions and late-night plans", "Group-chat lore", "Holiday traditions and impromptu adventures",
+  "Travel disasters and happy accidents", "Guilty pleasures and harmless bad habits", "School days and first jobs",
+  "Karaoke, dancing, and questionable talents", "Phone habits and internet rabbit holes", "Cooking experiments and kitchen fails"];
 const extraPartyPrompts = {
   likely: [
     "adopt a mascot for the friend group",
@@ -94,6 +115,7 @@ export const library = {
   topics,
   partyTopics,
   categories: extraCategories,
+  finals: extraFinals,
   quiz: extraQuiz,
   connections: extraConnections,
   party: extraPartyPrompts,
@@ -121,8 +143,9 @@ export function surpriseGame(format, random = Math.random, { samples, library } 
       items: structuredClone(shuffle([...samples[format].items, ...extras], random).slice(0, formats[format].count)) };
   }
   if (format === "board") {
-    const categories = shuffle([...samples.board.categories, ...library.categories], random).slice(0, 4);
-    return { title, categories: structuredClone(categories) };
+    const categories = shuffle([...samples.board.categories, ...library.categories], random).slice(0, 5);
+    const [final] = shuffle([samples.board.final, ...library.finals], random);
+    return { title, categories: structuredClone(categories), final: { ...final } };
   }
 
   if (format === "quiz") {

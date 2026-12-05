@@ -33,13 +33,17 @@ export default {
     "vibe.mixed": "Espiègle",
     "vibe.hard": "Chaotique",
     "difficulty.easy": "Facile",
-    "difficulty.mixed": "Variée",
+    "difficulty.mixed": "Moyenne",
     "difficulty.hard": "Difficile",
+    "difficulty.hint.easy": "Niveau famille : des questions à la portée de tous.",
+    "difficulty.hint.mixed": "Niveau quiz de bar : tout le monde joue à armes égales.",
+    "difficulty.hint.hard": "Niveau expert : il va falloir se creuser la tête.",
     "format.truth-dare.name": "Action ou vérité",
     "format.truth-dare.tagline": "Un ami. Deux choix.",
     "format.board.name": "Jeopardy",
     "format.board.tagline": "Une catégorie. Des points en jeu.",
     "format.board.rules": "Choisissez une catégorie et une valeur en points. Appuyez sur le buzzer de votre équipe ou sur la touche de son numéro. La première équipe à buzzer répond ; une mauvaise réponse rouvre les buzzers pour les autres. Révélez la réponse et attribuez les points.",
+    "format.board.rulesExtra": "Une case cache un pari, et la partie s’achève par une finale où chaque équipe mise sur une dernière question.",
     "format.quiz.name": "Quiz éclair",
     "format.quiz.tagline": "Un duel de neurones express.",
     "format.quiz.rules": "Lisez la question et ses quatre propositions. Chaque bonne réponse rapporte 100 points.",
@@ -84,6 +88,8 @@ export default {
     "setup.remove": "Retirer",
     "setup.removeTeam": "Retirer l’équipe {number}",
     "setup.distinct": "Donnez un nom différent à chaque équipe.",
+    "setup.penalty": "Les erreurs coûtent des points",
+    "setup.penaltyHint": "Une équipe qui buzze et se trompe perd la valeur de la question.",
     "setup.start": "Lancer la partie",
     "setup.editSample": "Modifier cet exemple",
     "roster.label": "Prénoms des amis",
@@ -104,6 +110,13 @@ export default {
     "editor.defaultTheme": "Soirée jeux entre amis",
     "editor.topic": "Sujet",
     "editor.topicPlaceholder": "Les films des années 90, notre dernier voyage entre amis, ou un peu des deux",
+    "editor.topics": "Sujets",
+    "editor.topicCount": "{count} sur {max}",
+    "editor.topicsHint": "Choisis-en jusqu’à cinq. Les cinq catégories se répartissent entre eux.",
+    "editor.topicOwn": "Ton propre sujet",
+    "editor.topicOwnPlaceholder": "Ou ajoute le tien, comme notre dernier voyage",
+    "editor.topicAdd": "Ajouter",
+    "editor.topicRemove": "Retirer {topic}",
     "editor.difficulty": "Difficulté",
     "editor.notes": "Anecdotes ou blagues entre nous",
     "editor.notesPlaceholder.party": "Dans notre bande, on emporte toujours beaucoup trop de choses à grignoter.",
@@ -123,16 +136,18 @@ export default {
     "editor.preview": "Aperçu du jeu",
     "editor.playDeck": "C’est parti →",
     "editor.toTeams": "Les équipes →",
-    "editor.summary.board": "4 catégories · 16 questions",
+    "editor.summary.board": "5 catégories · 25 questions · une finale",
     "editor.summary.quiz": "10 questions · 4 propositions chacune",
     "editor.summary.connection": "8 manches · 3 indices chacune",
     "editor.summary.party": "{count} cartes · Peu importe la boisson",
     "editor.previewNote": "Ton brouillon apparaîtra ici. Tu pourras modifier chaque question et chaque réponse avant de jouer.",
     "editor.writingGame": "On écrit ton jeu…",
+    "editor.writingBoard": "On écrit 25 questions et une finale…",
     "editor.writingItem": "On t’en écrit une autre…",
     "editor.title": "Titre du jeu",
     "editor.category": "Catégorie {number}",
     "editor.categoryName": "Nom de la catégorie",
+    "editor.finalCategory": "Catégorie de la finale",
     "editor.tile": "{category}, {points} points",
     "editor.cardPrompt": "Texte de la carte",
     "editor.clue": "Indice {number}",
@@ -153,6 +168,16 @@ export default {
     "editor.error.item": "Le nouvel élément était incomplet. Réessaie.",
     "editor.error.draft": "Le brouillon était incomplet. Réessaie.",
     "editor.error.offline": "La création de jeux est indisponible pour le moment. Réessaie ou pars d’un exemple.",
+    "topic.history": "Histoire",
+    "topic.science": "Sciences",
+    "topic.pop-culture": "Pop culture",
+    "topic.geography": "Géographie",
+    "topic.sports": "Sport",
+    "topic.movies": "Cinéma et séries",
+    "topic.music": "Musique",
+    "topic.literature": "Livres",
+    "topic.technology": "Technologie",
+    "topic.food": "Gastronomie",
     "kind.question.choose": "Choisir une question à modifier",
     "kind.question.numbered": "question {number}",
     "kind.question.different": "Envie d’une autre question ?",
@@ -225,8 +250,42 @@ export default {
     "buzzer.state.locked": "Bloqué",
     "buzzer.state.ready": "Buzzer",
     "buzzer.wrong": "Raté · rouvrir les buzzers",
+    "buzzer.wrongPenalty": "Raté · −{points}",
     "buzzer.reset": "Relancer les buzzers",
+    "buzzer.resetRefund": "Relancer et rendre les points",
     "buzzer.keys": "Vous partagez un clavier ? Utilisez les touches 1 à {count}.",
+    "bet.name": "Pari caché",
+    "bet.heading": "Vous avez trouvé le pari caché !",
+    "bet.intro": "Seule l’équipe qui a choisi cette case joue. Misez d’abord, puis découvrez la question.",
+    "bet.team": "Quelle équipe l’a choisie ?",
+    "bet.limit": "Misez jusqu’à {points} points.",
+    "bet.amount": "Mise pour {team}",
+    "bet.less": "Miser 100 de moins",
+    "bet.more": "Miser 100 de plus",
+    "bet.allIn": "Tout miser",
+    "bet.lock": "Miser {points}",
+    "bet.locked": "{team} : mise de {points}",
+    "bet.lockedHint": "Pas de buzzers cette fois. Mise gagnée si c’est juste, perdue sinon.",
+    "bet.change": "Changer la mise",
+    "bet.result": "Bonne réponse pour {team} ?",
+    "bet.right": "Juste · +{points}",
+    "bet.wrong": "Raté · −{points}",
+    "final.name": "Finale",
+    "final.context": "Finale · {category}",
+    "final.hint": "Avant la question, chaque équipe note sa mise, sans dépasser son score.",
+    "final.play": "Jouer la finale",
+    "final.playEarly": "Jouer la finale maintenant",
+    "final.secondsLeft": {
+      "one": "Encore {count} seconde",
+      "other": "Encore {count} secondes"
+    },
+    "final.timeUp": "Temps écoulé !",
+    "final.bets": "Qu’a misé chaque équipe, et a-t-elle bien répondu ?",
+    "final.right": "Juste",
+    "final.wrong": "Raté",
+    "final.noBet": "Rien à miser",
+    "final.nothing": "Personne n’a de points à miser : les scores ne bougent pas.",
+    "final.apply": "Voir les scores finaux",
     "party.setupIntro": "Essaie l’exemple avec ta bande. Peu importe la boisson, et chaque carte peut être passée.",
     "party.setup": "Configuration des joueurs",
     "party.previous": "Carte précédente",
@@ -308,6 +367,10 @@ export default {
             {
               "question": "Dans quel film de 1995 croise-t-on des personnages nommés Woody, Buzz et Sid ?",
               "answer": "Toy Story"
+            },
+            {
+              "question": "Quel réalisateur a signé Le Voyage de Chihiro et Mon voisin Totoro ?",
+              "answer": "Hayao Miyazaki"
             }
           ]
         },
@@ -329,6 +392,10 @@ export default {
             {
               "question": "Avec quelle farine prépare-t-on traditionnellement le sev, ces fins vermicelles croustillants de la cuisine indienne ?",
               "answer": "La farine de pois chiches (besan)"
+            },
+            {
+              "question": "Les nachos ont été servis pour la première fois dans les années 1940 à Piedras Negras, au Mexique. À qui doivent-ils leur nom ?",
+              "answer": "À leur inventeur, Ignacio « Nacho » Anaya"
             }
           ]
         },
@@ -350,6 +417,10 @@ export default {
             {
               "question": "Quel terme musical désigne une augmentation progressive du volume sonore ?",
               "answer": "Crescendo"
+            },
+            {
+              "question": "Quel compositeur a signé la musique du Roi lion, d’Inception et d’Interstellar ?",
+              "answer": "Hans Zimmer"
             }
           ]
         },
@@ -371,10 +442,44 @@ export default {
             {
               "question": "Comment s’appelle la ligne imaginaire située à environ 23,5° de latitude nord ?",
               "answer": "Le tropique du Cancer"
+            },
+            {
+              "question": "Quelle planète tourne couchée sur le côté, avec un axe incliné d’environ 98 degrés ?",
+              "answer": "Uranus"
+            }
+          ]
+        },
+        {
+          "name": "Héros et méchants",
+          "items": [
+            {
+              "question": "Quel jeune sorcier porte une cicatrice en forme d’éclair sur le front ?",
+              "answer": "Harry Potter"
+            },
+            {
+              "question": "Sous le masque de quel super-héros se cache Peter Parker ?",
+              "answer": "Spider-Man"
+            },
+            {
+              "question": "Quel méchant lance à Luke Skywalker : « Je suis ton père » ?",
+              "answer": "Dark Vador"
+            },
+            {
+              "question": "Quel archéologue aventurier a une peur bleue des serpents ?",
+              "answer": "Indiana Jones"
+            },
+            {
+              "question": "Comment s’appelle l’ordinateur qui se retourne contre son équipage dans 2001, l’Odyssée de l’espace ?",
+              "answer": "HAL 9000 (CARL 500 en version française)"
             }
           ]
         }
-      ]
+      ],
+      "final": {
+        "category": "Box-office",
+        "question": "Quel film de 1997 a remporté 11 Oscars et a été le premier à dépasser le milliard de dollars de recettes dans le monde ?",
+        "answer": "Titanic"
+      }
     },
     "quiz": {
       "title": "Un peu de tout",
@@ -642,7 +747,15 @@ export default {
       "Jouets cultes et jeux de cour de récré",
       "Grandes vacances et road trips",
       "Espace, sciences et inventions",
-      "Les films d’animation et leurs personnages"
+      "Les films d’animation et leurs personnages",
+      "Grandes premières et records en tout genre",
+      "Ces choses plus anciennes qu’on ne le croit",
+      "La science en cuisine et l’origine des aliments",
+      "La musique au fil des décennies",
+      "Drapeaux, capitales et frontières",
+      "Sports, jeux et leurs règles insolites",
+      "Mythes, légendes et folklore",
+      "Le corps humain et son fonctionnement"
     ],
     "partyTopics": [
       "Les quêtes annexes des soirées à la maison",
@@ -650,7 +763,13 @@ export default {
       "Nostalgie et petites manies",
       "Obsessions culinaires et plans de fin de soirée",
       "Les légendes de la conversation de groupe",
-      "Traditions des fêtes et aventures improvisées"
+      "Traditions des fêtes et aventures improvisées",
+      "Voyages catastrophe et heureux hasards",
+      "Plaisirs coupables et mauvaises habitudes inoffensives",
+      "Souvenirs d’école et premiers jobs",
+      "Karaoké, danse et talents discutables",
+      "Manies de smartphone et heures perdues sur Internet",
+      "Expériences culinaires et ratés en cuisine"
     ],
     "categories": [
       {
@@ -671,6 +790,10 @@ export default {
           {
             "question": "Quel empire avait Cuzco pour capitale ?",
             "answer": "L’Empire inca"
+          },
+          {
+            "question": "Quel est le seul pays situé à la fois dans les quatre hémisphères ?",
+            "answer": "Les Kiribati"
           }
         ]
       },
@@ -692,6 +815,10 @@ export default {
           {
             "question": "Quel type d’animal est l’axolotl ?",
             "answer": "Une salamandre (un amphibien)"
+          },
+          {
+            "question": "Quel animal a des empreintes digitales si semblables aux nôtres qu’on peut les confondre ?",
+            "answer": "Le koala"
           }
         ]
       },
@@ -713,6 +840,10 @@ export default {
           {
             "question": "Au bowling, comment appelle-t-on trois strikes d’affilée ?",
             "answer": "Un turkey (une « dinde », en anglais)"
+          },
+          {
+            "question": "Combien de cases y a-t-il sur un plateau de Scrabble classique ?",
+            "answer": "225"
           }
         ]
       },
@@ -734,8 +865,29 @@ export default {
           {
             "question": "Quelle est la plus grande lune de notre système solaire ?",
             "answer": "Ganymède"
+          },
+          {
+            "question": "Comment s’appelle la limite autour d’un trou noir au-delà de laquelle plus rien ne peut s’échapper ?",
+            "answer": "L’horizon des événements"
           }
         ]
+      }
+    ],
+    "finals": [
+      {
+        "category": "Sur la carte",
+        "question": "Quel pays compte le plus d’îles au monde, avec plus de 260 000 au total ?",
+        "answer": "La Suède"
+      },
+      {
+        "category": "Heureux hasards",
+        "question": "Quel appareil de cuisine a été inventé après qu’un ingénieur a vu une barre chocolatée fondre dans sa poche près d’un radar ?",
+        "answer": "Le four à micro-ondes"
+      },
+      {
+        "category": "Le corps humain",
+        "question": "Quel est le seul os du corps humain qui ne s’articule avec aucun autre ?",
+        "answer": "L’os hyoïde"
       }
     ],
     "quiz": [

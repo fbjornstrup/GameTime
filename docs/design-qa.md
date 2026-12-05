@@ -169,3 +169,19 @@ Browser checks covered the browser-language default, remembering the choice acro
 The translations are AI-written and have not been proofread by native speakers.
 
 Evidence: `qa/language-menu-desktop.jpg`, `qa/language-menu-phone.jpg`, `qa/language-home-danish.jpg`, `qa/language-jeopardy-german.jpg`, `qa/language-party-french-phone.jpg`, and `qa/language-wheel-japanese-phone.jpg`.
+
+## Jeopardy rounds and question quality
+
+final result: passed, live AI output not yet judged
+
+Jeopardy now resembles the structure of jeopardy.life while keeping its own look, wording and buzzers. A new game is five categories of five clues worth 100–500, written from up to five topics picked as chips in the game builder, plus a final clue. One tile below the top row hides a bet: the host taps the team that picked it, the team bets up to its score (or 500 if it has less), and the clue is played without buzzers. The game ends with a Final round: its category shows under the board, the clue has a 60-second countdown that never ends the round by itself, and the host enters each team's bet and whether it was right. "Wrong answers lose points" is a switch on the team setup screen, off by default. The board, bet and final screens reuse the existing panel, button and progress styles; the board has a fifth tile blue from the same family, and category headings shrink on phones so five columns fit.
+
+Jeopardy games, drafts and games in progress saved by earlier builds keep their four-by-four board without the new rounds. A saved game from the earlier format was put into browser storage, resumed, and played to the end with the earlier scoring; its draft opened in the game builder with the typed topic as one chip.
+
+A real browser played the whole flow in English, Danish, German, French and Japanese at 1440 × 1024 and 390 × 844: the wrong-answer rule and its refund, the hidden bet (all in, a lost bet, undo, a won bet, a reload with the bet locked), the Final round (a reload on the open clue, a team with nothing to bet, all in and right), the results, and the game builder (the five-topic limit, an own topic, the final clue's fields and rewrite, the request sent for a new draft). All 25 checks passed in every language at both sizes, with an automated check for sideways scrolling, clipped board text and text wider than its control. The five-by-five board was also checked at 320 pixels wide in every language. No browser errors were observed.
+
+Screenshots of the other screens at 1440 × 1024 and 390 × 844 match the previous build pixel for pixel, apart from the line under the difficulty choice in the trivia game builders and the screens whose card, friend or prompt is drawn at random.
+
+The AI brief for all six games now asks for surprising, story-rich questions with one clear answer, varied angles, plausible wrong choices and local references outside English, and the server cleans up repeated answers and lopsided quiz choices. Tests cover the requests and the clean-up with a stand-in for the AI. The quality of real AI-written games has not been judged here.
+
+Evidence: `qa/jeopardy-five-by-five-board.jpg`, `qa/jeopardy-hidden-bet.jpg`, `qa/jeopardy-final-round.jpg`, `qa/jeopardy-wrong-answer-switch.jpg`, `qa/jeopardy-topics-editor.jpg`, `qa/jeopardy-five-by-five-phone.jpg`, `qa/jeopardy-final-round-phone.jpg`, `qa/jeopardy-five-by-five-small-phone-german.jpg`, and `qa/jeopardy-earlier-four-by-four.jpg`. These are browser viewport checks, not tests on physical phones.

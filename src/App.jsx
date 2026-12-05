@@ -7,7 +7,7 @@ import { LanguageMenu, useLanguage } from "./Language.jsx";
 import { PartyGame, PartySetup } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
-import { createSession, formats, hostAction, maxTeams, playerCounts, splitPlayers, suggestedTeams } from "./game.mjs";
+import { createSession, formats, hostAction, isOver, maxTeams, pickBetTile, playerCounts, splitPlayers, suggestedTeams } from "./game.mjs";
 import { createPartySession, isPartyFormat, partyAction } from "./party.mjs";
 import { readSaved, save, savedDraft, savedRoster, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
@@ -27,7 +27,9 @@ function newSessionId() {
 }
 
 function finishedSession(session) {
-  return Boolean(session && session.completed.length === (session.turnOrder?.length ?? formats[session.format]?.count));
+  if (!session) return false;
+  if (session.turnOrder) return session.completed.length === session.turnOrder.length;
+  return isPartyFormat(session.format) ? session.completed.length === formats[session.format].count : isOver(session);
 }
 
 function Heading({ children, ...props }) {
@@ -95,6 +97,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
   const defaultNames = Array.from({ length: maxTeams }, (_, index) => teamName(index + 1));
   const [names, setNames] = useState(defaultNames);
   const [teamPreference, setTeamPreference] = useState(null);
+  const [penalty, setPenalty] = useState(false);
   const addTeamButton = useRef(null);
   const focusAddTeam = useRef(false);
   const maxTeamCount = Math.min(maxTeams, playerCount);
@@ -140,7 +143,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
       <div className="setup-grid">
         <form className="panel team-form" aria-label={t("setup.form")} onSubmit={(event) => {
           event.preventDefault();
-          if (ready) onStart(cleanNames);
+          if (ready) onStart(cleanNames, { penalty });
         }}>
           <div className="setup-player-settings">
             <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />
@@ -166,6 +169,13 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
                 onClick={() => removeTeam(index)} aria-label={t("setup.removeTeam", { number: index + 1 })}>{t("setup.remove")}</button>}
             </div>
           ))}
+          {format === "board" && <label className="check-row">
+            <input type="checkbox" checked={penalty} onChange={(event) => {
+              onEdit();
+              setPenalty(event.target.checked);
+            }} />
+            <span>{t("setup.penalty")}<small>{t("setup.penaltyHint")}</small></span>
+          </label>}
           {!ready && <p className="field-note">{t("setup.distinct")}</p>}
           <button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button>
         </form>
@@ -174,6 +184,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
           <div className="setup-game-copy">
             <h2>{game.title}</h2>
             <p>{t(`format.${format}.rules`)}</p>
+            {game.final && <p>{t("format.board.rulesExtra")}</p>}
             {onEditSample && <button className="text-button" type="button" onClick={onEditSample}>{t("setup.editSample")}</button>}
           </div>
         </aside>
@@ -361,7 +372,8 @@ export function App() {
         {page === "setup" && party && <PartySetup format={format} game={setupGame}
           {...rosterProps} onBack={home} onStart={startParty} />}
         {page === "setup" && !party && !truthDare && <Setup format={format} game={setupGame}
-          onStart={(names) => start(createSession(format, setupGame, names, playerCount))}
+          onStart={(names, rules) => start(createSession(format, setupGame, names, playerCount,
+            { penalty: rules.penalty, betTile: pickBetTile(setupGame) }))}
           playerCount={playerCount} onPlayerCountChange={changePlayerCount} onEdit={withdrawStart}
           onBack={() => screen.sample ? home() : setScreen({ page: "edit", format })}
           onEditSample={screen.sample && !drafts[format]?.game ? () => {
@@ -379,7 +391,8 @@ export function App() {
         {page === "play" && session && !party && !truthDare && <HostGame session={session}
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}
           onRematch={() => replay((previous) => createSession(previous.format, previous.game,
-            previous.teams.map(({ name }) => name), previous.playerCount))}
+            previous.teams.map(({ name }) => name), previous.playerCount,
+            { penalty: previous.penalty, betTile: pickBetTile(previous.game) }))}
           onExit={home} />}
       </main>
     </div>

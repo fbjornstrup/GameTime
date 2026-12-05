@@ -33,13 +33,17 @@ export default {
     "vibe.mixed": "Legesyg",
     "vibe.hard": "Kaotisk",
     "difficulty.easy": "Let",
-    "difficulty.mixed": "Blandet",
+    "difficulty.mixed": "Middel",
     "difficulty.hard": "Svær",
+    "difficulty.hint.easy": "Familievenligt: spørgsmål, de fleste kan svare på.",
+    "difficulty.hint.mixed": "Pubquizniveau: en fair dyst for en blandet flok.",
+    "difficulty.hint.hard": "For eksperter: regn med en del hovedbrud.",
     "format.truth-dare.name": "Sandhed eller konsekvens",
     "format.truth-dare.tagline": "Én ven. To valg.",
     "format.board.name": "Jeopardy",
     "format.board.tagline": "Vælg en kategori. Spil om point.",
     "format.board.rules": "Vælg en kategori og et antal point. Tryk på jeres holds buzzer, eller tryk på holdets taltast. Det første hold svarer; et forkert svar åbner buzzerne igen for de andre. Vis svaret, og del pointene ud.",
+    "format.board.rulesExtra": "Ét felt gemmer en skjult indsats, og til sidst satser alle hold på ét spørgsmål i finalerunden.",
     "format.quiz.name": "Lynquiz",
     "format.quiz.tagline": "En hurtig dyst på viden.",
     "format.quiz.rules": "Læs spørgsmålet og de fire svarmuligheder højt. Giv 100 point for et rigtigt svar.",
@@ -84,6 +88,8 @@ export default {
     "setup.remove": "Fjern",
     "setup.removeTeam": "Fjern hold {number}",
     "setup.distinct": "Giv hvert hold sit eget navn.",
+    "setup.penalty": "Forkerte svar koster point",
+    "setup.penaltyHint": "Et hold, der trykker og svarer forkert, mister spørgsmålets point.",
     "setup.start": "Start spillet",
     "setup.editSample": "Rediger eksemplet",
     "roster.label": "Vennernes navne",
@@ -104,6 +110,13 @@ export default {
     "editor.defaultTheme": "Spilleaften med vennerne",
     "editor.topic": "Emne",
     "editor.topicPlaceholder": "90’er-film, vores seneste tur sammen eller lidt af begge dele",
+    "editor.topics": "Emner",
+    "editor.topicCount": "{count} af {max}",
+    "editor.topicsHint": "Vælg op til fem. De fem kategorier fordeles mellem dem.",
+    "editor.topicOwn": "Jeres eget emne",
+    "editor.topicOwnPlaceholder": "Eller jeres eget, fx vores seneste tur",
+    "editor.topicAdd": "Tilføj",
+    "editor.topicRemove": "Fjern {topic}",
     "editor.difficulty": "Sværhedsgrad",
     "editor.notes": "Fakta eller interne jokes",
     "editor.notesPlaceholder.party": "Vi tager altid alt for mange snacks med.",
@@ -123,16 +136,18 @@ export default {
     "editor.preview": "Forhåndsvisning",
     "editor.playDeck": "Spil kortene →",
     "editor.toTeams": "Lav hold →",
-    "editor.summary.board": "4 kategorier · 16 spørgsmål",
+    "editor.summary.board": "5 kategorier · 25 spørgsmål · en finalerunde",
     "editor.summary.quiz": "10 spørgsmål · 4 svarmuligheder til hvert",
     "editor.summary.connection": "8 runder · 3 ledetråde i hver",
     "editor.summary.party": "{count} kort · Alt i glasset dur",
     "editor.previewNote": "Jeres udkast dukker op her. I kan rette alle spørgsmål og svar, før I spiller.",
     "editor.writingGame": "Skriver jeres spil…",
+    "editor.writingBoard": "Skriver 25 spørgsmål og en finalerunde…",
     "editor.writingItem": "Skriver en erstatning…",
     "editor.title": "Spillets titel",
     "editor.category": "Kategori {number}",
     "editor.categoryName": "Kategoriens navn",
+    "editor.finalCategory": "Finalerundens kategori",
     "editor.tile": "{category}, {points} point",
     "editor.cardPrompt": "Kortets tekst",
     "editor.clue": "Ledetråd {number}",
@@ -153,6 +168,16 @@ export default {
     "editor.error.item": "Det nye forslag var ufuldstændigt. Prøv igen.",
     "editor.error.draft": "Udkastet var ufuldstændigt. Prøv igen.",
     "editor.error.offline": "Vi kan ikke lave spil lige nu. Prøv igen, eller start med et eksempel.",
+    "topic.history": "Historie",
+    "topic.science": "Videnskab",
+    "topic.pop-culture": "Popkultur",
+    "topic.geography": "Geografi",
+    "topic.sports": "Sport",
+    "topic.movies": "Film og tv",
+    "topic.music": "Musik",
+    "topic.literature": "Bøger",
+    "topic.technology": "Teknologi",
+    "topic.food": "Mad og drikke",
     "kind.question.choose": "Vælg det spørgsmål, I vil redigere",
     "kind.question.numbered": "spørgsmål {number}",
     "kind.question.different": "Hellere et andet spørgsmål?",
@@ -225,8 +250,42 @@ export default {
     "buzzer.state.locked": "Låst ude",
     "buzzer.state.ready": "Tryk her",
     "buzzer.wrong": "Forkert svar · åbn buzzerne igen",
+    "buzzer.wrongPenalty": "Forkert svar · −{points}",
     "buzzer.reset": "Nulstil buzzerne",
+    "buzzer.resetRefund": "Nulstil buzzerne og giv point tilbage",
     "buzzer.keys": "Deler I tastatur? Brug tasterne 1–{count}.",
+    "bet.name": "Skjult indsats",
+    "bet.heading": "I fandt den skjulte indsats!",
+    "bet.intro": "Kun det hold, der valgte feltet, spiller. Sats først, og se så spørgsmålet.",
+    "bet.team": "Hvilket hold valgte feltet?",
+    "bet.limit": "Sats op til {points} point.",
+    "bet.amount": "Indsats for {team}",
+    "bet.less": "Sats 100 mindre",
+    "bet.more": "Sats 100 mere",
+    "bet.allIn": "Sats alt",
+    "bet.lock": "Lås {points} fast",
+    "bet.locked": "{team} satser {points}",
+    "bet.lockedHint": "Ingen buzzere denne gang. Rigtigt vinder indsatsen, forkert taber den.",
+    "bet.change": "Ret indsatsen",
+    "bet.result": "Svarede {team} rigtigt?",
+    "bet.right": "Rigtigt · +{points}",
+    "bet.wrong": "Forkert · −{points}",
+    "final.name": "Finalerunde",
+    "final.context": "Finalerunde · {category}",
+    "final.hint": "Hvert hold skriver sin indsats ned, højst holdets point, før spørgsmålet vises.",
+    "final.play": "Spil finalerunden",
+    "final.playEarly": "Gå til finalerunden nu",
+    "final.secondsLeft": {
+      "one": "{count} sekund tilbage",
+      "other": "{count} sekunder tilbage"
+    },
+    "final.timeUp": "Tiden er gået!",
+    "final.bets": "Hvad satsede hvert hold, og svarede de rigtigt?",
+    "final.right": "Rigtigt",
+    "final.wrong": "Forkert",
+    "final.noBet": "Intet at satse",
+    "final.nothing": "Ingen hold har point at satse, så stillingen står ved magt.",
+    "final.apply": "Se slutstillingen",
     "party.setupIntro": "Prøv eksemplet med vennerne. Alt i glasset dur, og I kan melde pas på alle kort.",
     "party.setup": "Spilleropsætning",
     "party.previous": "Forrige kort",
@@ -308,6 +367,10 @@ export default {
             {
               "question": "Hvilken film fra 1995 har figurer, der hedder Woody, Buzz og Sid?",
               "answer": "Toy Story"
+            },
+            {
+              "question": "Hvilken instruktør står bag både Chihiro og heksene og Min nabo Totoro?",
+              "answer": "Hayao Miyazaki"
             }
           ]
         },
@@ -329,6 +392,10 @@ export default {
             {
               "question": "Hvilken slags mel laver man traditionelt den tynde, sprøde indiske snack sev af?",
               "answer": "Kikærtemel (besan)"
+            },
+            {
+              "question": "Nachos blev første gang serveret i 1940’erne i den mexicanske by Piedras Negras. Hvem er de opkaldt efter?",
+              "answer": "Opfinderen, Ignacio ”Nacho” Anaya"
             }
           ]
         },
@@ -350,6 +417,10 @@ export default {
             {
               "question": "Hvad er det musikalske udtryk for gradvist at blive kraftigere?",
               "answer": "Crescendo"
+            },
+            {
+              "question": "Hvilken komponist står bag filmmusikken til Løvernes Konge, Inception og Interstellar?",
+              "answer": "Hans Zimmer"
             }
           ]
         },
@@ -371,10 +442,44 @@ export default {
             {
               "question": "Hvad hedder den tænkte linje ved cirka 23,5° nordlig bredde?",
               "answer": "Krebsens vendekreds"
+            },
+            {
+              "question": "Hvilken planet ligger på siden og roterer med en aksehældning på cirka 98 grader?",
+              "answer": "Uranus"
+            }
+          ]
+        },
+        {
+          "name": "Helte og skurke",
+          "items": [
+            {
+              "question": "Hvilken troldmandsdreng har et lynformet ar i panden?",
+              "answer": "Harry Potter"
+            },
+            {
+              "question": "Hvilken superhelt er Peter Parker bag masken?",
+              "answer": "Spider-Man"
+            },
+            {
+              "question": "Hvilken skurk siger ”Jeg er din far” til Luke Skywalker?",
+              "answer": "Darth Vader"
+            },
+            {
+              "question": "Hvilken eventyrlysten arkæolog er kendt for at være bange for slanger?",
+              "answer": "Indiana Jones"
+            },
+            {
+              "question": "Hvad hedder computeren, der vender sig mod sin besætning i filmen Rumrejsen år 2001?",
+              "answer": "HAL 9000"
             }
           ]
         }
-      ]
+      ],
+      "final": {
+        "category": "Biografhits",
+        "question": "Hvilken film fra 1997 vandt 11 Oscars og blev den første, der spillede over en milliard dollars ind i biograferne?",
+        "answer": "Titanic"
+      }
     },
     "quiz": {
       "title": "Lidt af hvert",
@@ -642,7 +747,15 @@ export default {
       "Legetøj og skolegårdslege, vi aldrig glemmer",
       "Sommerferier og roadtrips",
       "Rummet, videnskab og opfindelser",
-      "Animationsfilm og deres figurer"
+      "Animationsfilm og deres figurer",
+      "Historiske førstegange og vilde rekorder",
+      "Ting, der er ældre, end man tror",
+      "Køkkenkemi og hvor maden kommer fra",
+      "Musik gennem årtierne",
+      "Flag, hovedstæder og grænser",
+      "Sport, spil og deres sære regler",
+      "Myter, sagn og folketro",
+      "Kroppen og hvordan den virker"
     ],
     "partyTopics": [
       "Sidemissioner til hjemmefesten",
@@ -650,7 +763,13 @@ export default {
       "Nostalgi og fjollede vaner",
       "Madmanier og sene natteplaner",
       "Gruppechattens legender",
-      "Højtidstraditioner og spontane eventyr"
+      "Højtidstraditioner og spontane eventyr",
+      "Rejsekatastrofer og heldige uheld",
+      "Guilty pleasures og uskyldige uvaner",
+      "Skoletiden og det første job",
+      "Karaoke, dans og tvivlsomme talenter",
+      "Mobilvaner og kaninhuller på nettet",
+      "Madeksperimenter og køkkenfiaskoer"
     ],
     "categories": [
       {
@@ -671,6 +790,10 @@ export default {
           {
             "question": "Hvilket rige havde Cusco som hovedstad?",
             "answer": "Inkariget"
+          },
+          {
+            "question": "Hvilket land er det eneste, der ligger på alle fire halvkugler?",
+            "answer": "Kiribati"
           }
         ]
       },
@@ -692,6 +815,10 @@ export default {
           {
             "question": "Hvilken slags dyr er en axolotl?",
             "answer": "En salamander"
+          },
+          {
+            "question": "Hvilket dyr har fingeraftryk, der ligner menneskers så meget, at de kan forveksles med vores?",
+            "answer": "Koalaen"
           }
         ]
       },
@@ -713,6 +840,10 @@ export default {
           {
             "question": "Hvad kalder man tre strikes i træk i bowling?",
             "answer": "En turkey"
+          },
+          {
+            "question": "Hvor mange felter er der på en almindelig Scrabble-plade?",
+            "answer": "225"
           }
         ]
       },
@@ -734,8 +865,29 @@ export default {
           {
             "question": "Hvad hedder den største måne i vores solsystem?",
             "answer": "Ganymedes"
+          },
+          {
+            "question": "Hvad hedder den grænse omkring et sort hul, som intet kan slippe væk fra?",
+            "answer": "Begivenhedshorisonten"
           }
         ]
+      }
+    ],
+    "finals": [
+      {
+        "category": "På landkortet",
+        "question": "Hvilket land har flest øer i verden – over 260.000 af dem?",
+        "answer": "Sverige"
+      },
+      {
+        "category": "Heldige uheld",
+        "question": "Hvilket køkkenapparat blev opfundet, efter at en ingeniør opdagede, at en chokoladebar smeltede i hans lomme tæt på radarudstyr?",
+        "answer": "Mikrobølgeovnen"
+      },
+      {
+        "category": "Kroppen",
+        "question": "Hvilken knogle er den eneste i menneskekroppen, der ikke danner led med nogen anden knogle?",
+        "answer": "Tungebenet"
       }
     ],
     "quiz": [
