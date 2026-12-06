@@ -106,6 +106,7 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
         signal: controller.signal,
         body: JSON.stringify({
           format: truthDareFormat, language, choice, difficulty: session.difficulty, notes: session.notes, used,
+          round: turn.index + 1, rounds: session.turnOrder.length,
         }),
       });
       const data = await response.json();

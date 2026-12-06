@@ -37,14 +37,28 @@ function boardWriter(game = samples.board, bodies = []) {
   };
 }
 
+// A half writes one item more than it plays. The stand-in's spare is a good item of its own, put where
+// the game leaves one out: last, or first in the harder half of a quiz.
+function spareItem(format, part) {
+  return format === "quiz"
+    ? { question: `Which spare belongs to half ${part + 1}?`, options: [`Spare ${part + 1}`, "A wheel", "A key", "A room"], correct: 0 }
+    : { clues: [`Tyre ${part + 1}`, `Key ${part + 1}`, `Room ${part + 1}`], answer: `Spares of half ${part + 1}` };
+}
+
+function halfItems(format, game, part) {
+  const size = game.items.length / 2;
+  const own = game.items.slice(part * size, (part + 1) * size);
+  return format === "quiz" && part === 1 ? [spareItem(format, part), ...own] : [...own, spareItem(format, part)];
+}
+
 // Stands in for the AI writing a quiz or a connection game, which is asked for as two halves.
 function halfWriter(game, bodies = []) {
   return async (_url, requestOptions) => {
     const body = JSON.parse(requestOptions.body);
     bodies.push(body);
-    const { minItems: size } = body.text.format.schema.properties.items;
-    return reply(body.text.format.name.includes("_first_") ? { title: game.title, items: game.items.slice(0, size) }
-      : { items: game.items.slice(size) });
+    const format = body.text.format.name.split("_")[0];
+    const part = body.text.format.name.includes("_first_") ? 0 : 1;
+    return reply({ ...(part === 0 ? { title: game.title } : {}), items: halfItems(format, game, part) });
   };
 }
 
@@ -579,6 +593,46 @@ test("each request is steered towards its own angles, so one topic gives differe
   assert.deepEqual(Object.keys((await sent(turn)).input), ["choice", "vibe", "notes", "used"]);
 });
 
+test("a Truth or Dare turn says how far the game has come, so the prompts can build up", async () => {
+  const turn = { format: "truth-dare", choice: "dare", difficulty: "mixed", notes: "", used: [] };
+  const stage = async (round, rounds) => (await sent({ ...turn, round, rounds })).input.stage;
+  assert.deepEqual(Object.keys((await sent({ ...turn, round: 1, rounds: 6 })).input), ["choice", "vibe", "notes", "used", "stage"]);
+  assert.deepEqual([await stage(1, 6), await stage(2, 6), await stage(3, 6), await stage(4, 6), await stage(5, 6), await stage(6, 6)],
+    ["opening", "opening", "middle", "middle", "closing", "closing"]);
+  assert.equal(await stage(1, 1), "closing");
+  assert.match((await sent({ ...turn, round: 1, rounds: 6 })).body.instructions, /stage/);
+  for (const broken of [{ round: 0, rounds: 6 }, { round: 7, rounds: 6 }, { round: 2 }, { rounds: 4 }, { round: "2", rounds: 6 }, { round: 1.5, rounds: 6 }]) {
+    assert.equal((await sent({ ...turn, ...broken })).response.status, 400, JSON.stringify(broken));
+  }
+});
+
+test("the card games are written for adults, and the AI never hands out drinks", async () => {
+  for (const data of [{ ...input, format: "never" }, { ...input, format: "likely" },
+    { format: "truth-dare", choice: "truth", difficulty: "mixed", notes: "", used: [] },
+    { format: "truth-dare", choice: "dare", difficulty: "mixed", notes: "", used: [] }]) {
+    const { instructions } = (await sent(data)).body;
+    assert.match(instructions, /the game decides who drinks/, data.format);
+    assert.match(instructions, /adults/, data.format);
+    assert.match(instructions, /Chaotic means the boldest/, data.format);
+  }
+  const deck = (await sent({ ...input, format: "never" })).body.instructions;
+  assert.match(deck, /first four cards are light/);
+  assert.match(deck, /about half the table has done/);
+  assert.match((await sent({ ...input, format: "likely" })).body.instructions, /recognisable type of friend/);
+});
+
+test("trivia is asked for a way in, familiar answers and tempting wrong choices", async () => {
+  const quiz = (await sent({ ...input, format: "quiz" })).bodies[0].instructions;
+  assert.match(quiz, /a way in/);
+  assert.match(quiz, /never by choosing an answer nobody has heard of/);
+  assert.match(quiz, /a confident player would wrongly go for/);
+  const connection = (await sent({ ...input, format: "connection" })).bodies[0].instructions;
+  assert.match(connection, /no other well-known connection fits/);
+  const board = (await sent({ ...input, format: "board" })).bodies.map((body) => body.instructions);
+  assert.ok(board.some((brief) => /two ways in/.test(brief)));
+  assert.ok(board.some((brief) => /in two steps/.test(brief)));
+});
+
 test("a trivia game is told today's date and where its players are from", async () => {
   const now = () => new Date("2027-03-04T12:00:00Z");
   const brief = async (language) => (await sent({ ...input, language }, { now })).body.instructions;
@@ -612,8 +666,10 @@ test("a quiz and a connection game are written as two halves at once and put tog
     assert.deepEqual(first.text.format.schema.required, ["title", "items"]);
     assert.deepEqual(second.text.format.schema.required, ["items"]);
     for (const [part, body] of bodies.entries()) {
-      assert.equal(body.text.format.schema.properties.items.minItems, size);
-      assert.match(body.instructions, part ? /Write the last/ : /Write the first/);
+      // One more than the half plays: the spare is left out when the game is put together.
+      assert.equal(body.text.format.schema.properties.items.minItems, size + 1);
+      assert.match(body.instructions, part ? /for the second half of/ : /for the first half of/);
+      assert.match(body.instructions, /One of your items is a spare/);
       assert.match(body.instructions, part ? /second half of the notes/ : /first half of the notes/);
       assert.match(body.instructions, /Today's date is/);
       assert.match(body.instructions, /in a few words and have exactly one correct answer/);
@@ -624,9 +680,11 @@ test("a quiz and a connection game are written as two halves at once and put tog
   }
 });
 
-test("a half that fails or repeats an answer is written once more, and a repeat never refuses a game", async () => {
+test("a half leaves out what the other half asks as well, and is written once more only when its spare cannot cover it", async () => {
   const game = samples.connection;
-  const half = (source, part) => reply(part ? { items: source.items.slice(4) } : { title: source.title, items: source.items.slice(0, 4) });
+  const half = (source, part) => reply({ ...(part ? {} : { title: source.title }), items: halfItems("connection", source, part) });
+  const spare = spareItem("connection", 1);
+  const lines = (items) => items.map(({ answer, clues }) => `${answer}: ${clues.join(", ")}`);
   // Plays one request: `first` answers the two halves, `second` answers whatever is asked for again.
   const play = async (first, second) => {
     const calls = [];
@@ -643,34 +701,62 @@ test("a half that fails or repeats an answer is written once more, and a repeat 
     return { response, calls };
   };
 
-  // The second half reuses an answer of the first, give or take capitals, punctuation and an article.
-  const repeated = structuredClone(game);
-  repeated.items[5].answer = ` the ${game.items[0].answer.toUpperCase()}! `;
+  // One round of the second half is the first half's idea again: the same answer give or take capitals,
+  // punctuation and an article, a clue used twice, or one answer inside another. It is left out and the
+  // spare is played instead, without asking for anything again.
+  const sameAnswer = structuredClone(game);
+  sameAnswer.items[5].answer = ` the ${game.items[0].answer.toUpperCase()}! `;
+  const sharedClue = structuredClone(game);
+  sharedClue.items[5].clues[1] = game.items[2].clues[0].toUpperCase();
+  const reworded = structuredClone(game);
+  reworded.items[5].answer = `From the list of ${game.items[1].answer}`;
+  for (const echo of [sameAnswer, sharedClue, reworded]) {
+    const covered = await play((part) => half(echo, part));
+    assert.deepEqual(covered.calls.map(({ part }) => part), [0, 1]);
+    assert.deepEqual(await covered.response.json(),
+      { game: { title: game.title, items: [...game.items.slice(0, 5), game.items[6], game.items[7], spare] } });
+  }
+
+  // Two repeats are more than the spare covers: that half is written once more, knowing what the other plays.
+  const repeated = structuredClone(sameAnswer);
+  repeated.items[6].answer = game.items[1].answer;
   const fixed = await play((part) => half(repeated, part), (part) => half(game, part));
   assert.deepEqual(await fixed.response.json(), { game });
   assert.deepEqual(fixed.calls.map(({ part }) => part), [0, 1, 1]);
   const again = fixed.calls[2].input;
   assert.deepEqual(again.avoid, game.items.slice(0, 4).map(({ answer }) => answer));
-  assert.deepEqual(again.otherHalf, game.items.slice(0, 4).map(({ answer }) => answer));
-  // A second try that is still repetitive, broken or refused is no reason to send the host away empty-handed.
+  assert.deepEqual(again.otherHalf, lines(game.items.slice(0, 4)));
+  // A second try that is still repetitive, broken or refused is no reason to send the host away empty-handed:
+  // the rounds that repeat nothing are played, and a repeat fills the place that is left.
   for (const second of [(part) => half(repeated, part), () => reply({ items: [] }), () => new Response("", { status: 500 })]) {
-    assert.deepEqual(await (await play((part) => half(repeated, part), second)).response.json(), { game: repeated });
+    const kept = await play((part) => half(repeated, part), second);
+    assert.equal(kept.response.status, 200);
+    assert.deepEqual((await kept.response.json()).game.items,
+      [...game.items.slice(0, 4), game.items[4], repeated.items[5], game.items[7], spare]);
   }
 
-  // One half fails: only that half is asked for again, without the other's answers when both are new.
+  // One half fails: only that half is asked for again, and it is told what the other half plays.
   const flaky = (status) => (part) => part === 0 ? new Response("", { status }) : half(game, part);
   const recovered = await play(flaky(500), (part) => half(game, part));
   assert.deepEqual(await recovered.response.json(), { game });
   assert.deepEqual(recovered.calls.map(({ part }) => part), [0, 1, 0]);
-  assert.deepEqual(recovered.calls[2].input.otherHalf, game.items.slice(4).map(({ answer }) => answer));
+  assert.deepEqual(recovered.calls[2].input.otherHalf, lines(game.items.slice(4)));
   const busy = await play(flaky(429), () => new Response("", { status: 429 }));
   assert.equal(busy.response.status, 429);
   assert.equal((await busy.response.json()).code, "busy");
 
-  // A quiz half is told the other half's questions, and the answers they are played for.
+  // In a quiz the harder half gives up its first question, so a repeat there costs the spare and nothing else.
   const quiz = samples.quiz;
-  const twice = structuredClone(quiz);
-  twice.items[7].options[twice.items[7].correct] = quiz.items[1].options[quiz.items[1].correct];
+  const answer = ({ options, correct }) => options[correct];
+  const once = structuredClone(quiz);
+  once.items[7].options[once.items[7].correct] = answer(quiz.items[1]);
+  const single = await handleGenerate(request(input), { ...settings, timeoutMs: 5_000, fetcher: halfWriter(once) });
+  assert.deepEqual((await single.json()).game.items.map(({ question }) => question),
+    [...quiz.items.slice(0, 5), spareItem("quiz", 1), quiz.items[5], quiz.items[6], quiz.items[8], quiz.items[9]].map(({ question }) => question));
+
+  // A quiz half that is written again is told the other half's questions, and the answers they are played for.
+  const twice = structuredClone(once);
+  twice.items[8].options[twice.items[8].correct] = answer(quiz.items[2]);
   const calls = [];
   const response = await handleGenerate(request(input), { ...settings, timeoutMs: 5_000,
     fetcher: async (url, requestOptions) => {
@@ -680,7 +766,7 @@ test("a half that fails or repeats an answer is written once more, and a repeat 
   assert.deepEqual(await response.json(), { game: quiz });
   assert.equal(calls.length, 3);
   assert.deepEqual(calls[2].otherHalf, quiz.items.slice(0, 5).map(({ question }) => question));
-  assert.deepEqual(calls[2].avoid, quiz.items.slice(0, 5).map(({ options, correct }) => options[correct]));
+  assert.deepEqual(calls[2].avoid, quiz.items.slice(0, 5).map(answer));
 });
 
 // Stands in for the fact checker: `verdicts` maps an item's place in the game to what it says about it
@@ -702,6 +788,46 @@ function checker(format, game, verdicts = {}, bodies = []) {
     }) });
   };
 }
+
+test("a second try that is slow never costs the game it was meant to improve", async () => {
+  const slow = (value, ms) => new Promise((resolve) => { setTimeout(() => resolve(value), ms); });
+  // A connection game whose second half repeats an answer; the half written again comes back too late.
+  const game = structuredClone(samples.connection);
+  game.items[5].answer = game.items[0].answer;
+  let calls = 0;
+  const started = Date.now();
+  const response = await handleGenerate(request({ ...input, format: "connection" }), {
+    ...settings,
+    timeoutMs: 400,
+    fetcher: async (_url, requestOptions) => {
+      const first = JSON.parse(requestOptions.body).text.format.name.includes("_first_");
+      const half = reply(first ? { title: game.title, items: game.items.slice(0, 4) } : { items: game.items.slice(4) });
+      return ++calls <= 2 ? half : slow(half, 2_000);
+    },
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { game });
+  assert.equal(calls, 3);
+  assert.ok(Date.now() - started < 400, "answered inside its time");
+
+  // The same for a Jeopardy board with a category that repeats another's answer.
+  const board = structuredClone(samples.board);
+  board.categories[3].items[0].answer = board.categories[0].items[0].answer;
+  let parts = 0;
+  let categories = 0;
+  const boardResponse = await handleGenerate(request({ ...input, format: "board" }), {
+    ...settings,
+    timeoutMs: 400,
+    fetcher: async (_url, requestOptions) => {
+      const frame = JSON.parse(requestOptions.body).text.format.name === "board_frame";
+      const part = reply(frame ? { title: board.title, final: board.final } : board.categories[categories++ % 5]);
+      return ++parts <= 6 ? part : slow(part, 2_000);
+    },
+  });
+  assert.equal(boardResponse.status, 200);
+  assert.equal(parts, 7);
+  assert.equal((await boardResponse.json()).game.categories[3].items[0].answer, board.categories[0].items[0].answer);
+});
 
 test("a finished trivia game gets a second reading, a few items per request", async () => {
   for (const [format, sizes] of [["board", [5, 5, 5, 5, 5, 1]], ["quiz", [5, 5]], ["connection", [4, 4]]]) {
