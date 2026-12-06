@@ -193,9 +193,9 @@ test("reshuffling quiz choices keeps the correct answer", () => {
     assert.equal(question.options[question.correct], original.options[original.correct]);
   }
   const shuffled = surpriseGame("quiz", () => 0);
-  const olympicRings = shuffled.items.find((item) => item.question.includes("Olympic"));
-  assert.equal(olympicRings.options[olympicRings.correct], "Five");
-  assert.equal(olympicRings.correct, 0);
+  const hatTrick = shuffled.items.find((item) => item.question.includes("hat-trick"));
+  assert.equal(hatTrick.options[hatTrick.correct], "Cricket");
+  assert.equal(hatTrick.correct, 0);
 });
 
 test("a surprise does not suggest the same topic as the current draft", () => {

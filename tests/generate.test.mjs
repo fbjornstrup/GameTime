@@ -869,12 +869,12 @@ test("a finished trivia game gets a second reading, a few items per request", as
 
 test("the second reading returns what to change, and never a correction that cannot be played", async () => {
   const game = samples.quiz;
-  const fixed = { ...game.items[2], options: ["Mercury", "Venus", "Mars", "Jupiter"], correct: 1 };
+  const fixed = { ...game.items[2], options: ["Oslo", "Bergen", "Tromsø", "Stavanger"], correct: 1 };
   const other = game.items[6].options[game.items[6].correct];
   const verdicts = {
     // A changed item under "ok" is ignored: the checker said nothing was wrong.
     0: { verdict: "ok", note: "", item: { ...game.items[0], question: "Reworded for taste?" } },
-    2: { verdict: "fix", note: " Venus is the hottest planet, not Mercury. ", item: fixed },
+    2: { verdict: "fix", note: " Bergen is the rainiest of them, not Oslo. ", item: fixed },
     // Unplayable, unchanged, or bringing in an answer the game already has: the remark is kept, the item is not.
     3: { verdict: "replace", note: "Could not be confirmed.", item: { ...game.items[3], options: ["Same", "Same", "Other", "More"] } },
     4: { verdict: "fix", note: "Nothing to change after all.", item: game.items[4] },
@@ -883,7 +883,7 @@ test("the second reading returns what to change, and never a correction that can
   const response = await handleGenerate(request({ format: "quiz", check: { game } }), { ...settings, fetcher: checker("quiz", game, verdicts) });
   assert.deepEqual(await response.json(), {
     fixes: [
-      { index: 2, note: "Venus is the hottest planet, not Mercury.", item: fixed },
+      { index: 2, note: "Bergen is the rainiest of them, not Oslo.", item: fixed },
       { index: 3, note: "Could not be confirmed." },
       { index: 4, note: "Nothing to change after all." },
       { index: 8, note: "Now repeats another answer." },
@@ -903,12 +903,12 @@ test("the second reading returns what to change, and never a correction that can
         ? { verdict: "ok", note: "", item } : { verdict: "fix", note: "It was right the first time.", item: game.items[7] }) });
     } });
   assert.deepEqual((await unsure.json()).fixes, [
-    { index: 2, note: "Venus is the hottest planet, not Mercury.", item: fixed },
+    { index: 2, note: "Bergen is the rainiest of them, not Oslo.", item: fixed },
     { index: 7, note: "Wrong choice marked." },
   ]);
   assert.equal(bodies.length, 3);
   assert.deepEqual(bodies[2].items.map(({ question }) => question), [game.items[2].question, game.items[7].question]);
-  assert.equal(bodies[2].items[0].marked, "Venus");
+  assert.equal(bodies[2].items[0].marked, "Bergen");
 
   // Two corrections made at the same time cannot both bring in the same new answer.
   const twice = (answer) => ({ verdict: "replace", note: "New clue.", item: { question: `Which one is ${answer}?`, answer } });
@@ -957,12 +957,12 @@ test("a part that could not be read is left out, and a check that reads nothing 
 });
 
 test("a rewritten question is read a second time in the same request, when there is time", async () => {
-  const replacement = { question: "Which planet is the hottest?", options: ["Mars", "Mercury", "Venus", "Jupiter"], correct: 1 };
+  const replacement = { question: "Which Norwegian city is the rainiest?", options: ["Tromsø", "Oslo", "Bergen", "Stavanger"], correct: 1 };
   const corrected = { ...replacement, correct: 2 };
   const rewrite = async (second, data = {}) => {
     const bodies = [];
     const response = await handleGenerate(request({ ...input, notes: "A note", language: "fr",
-      replace: { game: samples.quiz, index: 2, instruction: "Ask about planets" }, ...data }), {
+      replace: { game: samples.quiz, index: 2, instruction: "Ask about rain" }, ...data }), {
       ...settings, timeoutMs: 60_000,
       fetcher: async (_url, requestOptions) => {
         bodies.push(JSON.parse(requestOptions.body));
@@ -978,13 +978,13 @@ test("a rewritten question is read a second time in the same request, when there
   const [, check] = fine.bodies;
   assert.equal(check.text.format.name, "quiz_check");
   const asked = JSON.parse(check.input);
-  assert.deepEqual(asked.items, [{ ...replacement, marked: "Mercury" }]);
+  assert.deepEqual(asked.items, [{ ...replacement, marked: "Oslo" }]);
   assert.equal(asked.notes, "A note");
   assert.equal(asked.avoid.length, 9);
   assert.match(check.instructions, /idiomatic French/);
 
-  const fixed = await rewrite(result("fix", "Venus is hotter than Mercury.", corrected));
-  assert.deepEqual(await fixed.response.json(), { item: corrected, checked: true, note: "Venus is hotter than Mercury." });
+  const fixed = await rewrite(result("fix", "Bergen is wetter than Oslo.", corrected));
+  assert.deepEqual(await fixed.response.json(), { item: corrected, checked: true, note: "Bergen is wetter than Oslo." });
   const unsure = await rewrite(result("replace", "Could not be confirmed.", { question: "" }));
   assert.deepEqual(await unsure.response.json(), { item: replacement, checked: true, note: "Could not be confirmed.", doubt: true });
   // A check that fails costs nothing: the host still gets the new question.
