@@ -14,6 +14,8 @@ export default {
     "common.back": "← Zurück",
     "common.allGames": "← Alle Spiele",
     "common.players": "Spieler",
+    "stepper.less": "Eins weniger",
+    "stepper.more": "Eins mehr",
     "common.playerCount": "{count} Spieler",
     "common.optional": "Optional",
     "common.vibe": "Stimmung",

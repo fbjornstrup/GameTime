@@ -14,6 +14,8 @@ export default {
     "common.back": "← Tilbage",
     "common.allGames": "← Alle spil",
     "common.players": "Spillere",
+    "stepper.less": "Én færre",
+    "stepper.more": "Én mere",
     "common.playerCount": "{count} spillere",
     "common.optional": "Valgfrit",
     "common.vibe": "Stemning",

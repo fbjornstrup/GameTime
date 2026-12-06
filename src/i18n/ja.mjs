@@ -14,6 +14,8 @@ export default {
     "common.back": "← 戻る",
     "common.allGames": "← ゲーム一覧",
     "common.players": "プレイ人数",
+    "stepper.less": "1つ減らす",
+    "stepper.more": "1つ増やす",
     "common.playerCount": "{count}人",
     "common.optional": "任意",
     "common.vibe": "ノリ",

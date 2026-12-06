@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { Confetti, CheckCircle } from "@phosphor-icons/react";
-import { RoundProgress } from "./GameFeedback.jsx";
+import { Celebration, RoundProgress } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { PlayerPicker } from "./PlayerPicker.jsx";
@@ -67,6 +67,7 @@ export function PartyGame({ session, onAction, onReplay, onExit }) {
         {completed.length > 0 && <button className="text-button" onClick={() => onAction({ type: "back" })}>{t("party.previous")}</button>}
       </div>
       {turn ? (
+        <div className="card-deck" data-left={Math.min(2, game.items.length - turn.index - 1)}>
         <section key={turn.index} className="panel question-panel party-card turn-enter">
           <div className="party-card-meta">
             <RoundProgress value={turn.index + 1} total={game.items.length}
@@ -98,8 +99,10 @@ export function PartyGame({ session, onAction, onReplay, onExit }) {
             </button>
           </div>
         </section>
+        </div>
       ) : (
         <section className="panel results party-card">
+          <Celebration />
           <Confetti size={56} weight="light" className="result-illustration" aria-hidden="true" />
           <p className="page-context">{game.title}</p>
           <h1 tabIndex={-1} data-page-heading>{t("party.done")}</h1>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Confetti, Lightning, Question, Shuffle } from "@phosphor-icons/react";
-import { LoadingState, RoundProgress } from "./GameFeedback.jsx";
+import { Segmented, Stepper } from "./Controls.jsx";
+import { Celebration, LoadingState, RoundProgress } from "./GameFeedback.jsx";
 import { FriendWheel } from "./FriendWheel.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
@@ -11,8 +12,6 @@ import {
   defaultTruthDareRounds, fallbackTruthDarePrompt, maxTruthDareTurns, randomTruthDareChoice,
   truthDareCandidates, truthDareChoices, truthDareFormat, truthDareTurn, usedTruthDarePrompts, validTruthDarePrompt,
 } from "./truth-dare.mjs";
-
-const roundCounts = Array.from({ length: maxTruthDareTurns }, (_, index) => index + 1);
 
 export function TruthDareSetup({
   draft, roster, onRosterChange, playerCount, onPlayerCountChange, sample, onUpdate, onStart, onBack,
@@ -39,17 +38,10 @@ export function TruthDareSetup({
           <div className="section-top"><h2>{t("common.whoIsPlaying")}</h2></div>
           <PartyRoster value={roster} onChange={onRosterChange} error={error} />
           {!roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
-          <label><span>{t("truthDare.rounds")}</span>
-            <select value={rounds} onChange={(event) => update({ rounds: Number(event.target.value) })}>
-              {roundCounts.map((count) => <option key={count} value={count}>{count}</option>)}
-            </select>
-          </label>
+          <Stepper label={t("truthDare.rounds")} value={rounds} min={1} max={maxTruthDareTurns} onChange={(value) => update({ rounds: value })} />
           {!sample && <>
-            <label><span>{t("common.vibe")}</span>
-              <select value={difficulty} onChange={(event) => update({ difficulty: event.target.value })}>
-                {difficulties.map((value) => <option key={value} value={value}>{t(`vibe.${value}`)}</option>)}
-              </select>
-            </label>
+            <Segmented label={t("common.vibe")} value={difficulty} onChange={(value) => update({ difficulty: value })}
+              options={difficulties.map((value) => ({ value, label: t(`vibe.${value}`) }))} />
             <label><span>{t("truthDare.lore")} <small>{t("common.optional")}</small></span>
               <textarea rows={3} maxLength={1500} value={notes}
                 placeholder={t("truthDare.lorePlaceholder")}
@@ -136,6 +128,7 @@ export function TruthDareGame({ session, onAction, onReplay, onExit, reduceMotio
     <div className="standard-page party-play" data-party={truthDareFormat}>
       <div className="play-toolbar"><button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button></div>
       {turn ? (
+        <div className="card-deck" data-left={Math.min(2, session.turnOrder.length - turn.index - 1)}>
         <section key={turn.index} className="panel question-panel party-card turn-enter">
           <div className="party-card-meta">
             <RoundProgress value={turn.index + 1} total={session.turnOrder.length}
@@ -180,8 +173,10 @@ export function TruthDareGame({ session, onAction, onReplay, onExit, reduceMotio
             </div> : picked && <button className="text-button" onClick={next}>{t("truthDare.pass")}</button>}
           </div>
         </section>
+        </div>
       ) : (
         <section className="panel results party-card">
+          <Celebration />
           <Confetti size={56} weight="light" className="result-illustration" aria-hidden="true" />
           <p className="page-context">{t("format.truth-dare.name")}</p>
           <h1 tabIndex={-1} data-page-heading>{t("truthDare.done")}</h1>

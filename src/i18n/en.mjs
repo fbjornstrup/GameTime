@@ -24,6 +24,8 @@ const ui = {
   "common.back": "← Back",
   "common.allGames": "← All games",
   "common.players": "Players",
+  "stepper.less": "One fewer",
+  "stepper.more": "One more",
   "common.playerCount": "{count} players",
   "common.optional": "Optional",
   "common.vibe": "Vibe",

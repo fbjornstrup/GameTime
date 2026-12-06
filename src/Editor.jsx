@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { CircleNotch } from "@phosphor-icons/react";
+import { Atom, BookOpen, Check, CircleNotch, Cpu, FilmSlate, ForkKnife, GlobeHemisphereWest, Hourglass, MusicNotes, SoccerBall,
+  Sparkle, X } from "@phosphor-icons/react";
+import { Segmented } from "./Controls.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
@@ -11,6 +13,9 @@ import { isPartyFormat, partyPrefixes, readRoster, shuffle } from "./party.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
 
 const letters = ["A", "B", "C", "D"];
+// A picture for each ready-made Jeopardy topic.
+const topicIcons = { history: Hourglass, science: Atom, "pop-culture": Sparkle, geography: GlobeHemisphereWest, sports: SoccerBall,
+  movies: FilmSlate, music: MusicNotes, literature: BookOpen, technology: Cpu, food: ForkKnife };
 
 // A problem that is shown in the player's language: `key` names its text.
 function problem(key) {
@@ -134,11 +139,8 @@ function ItemFields({ format, item, writtenIn, onChange }) {
               </label>
             ))}
           </div>
-          <label><span>{t("editor.correct")}</span>
-            <select value={item.correct} onChange={(event) => write("correct", Number(event.target.value))}>
-              {letters.map((letter, index) => <option key={letter} value={index}>{letter}</option>)}
-            </select>
-          </label>
+          <Segmented label={t("editor.correct")} value={item.correct} onChange={(value) => write("correct", value)}
+            options={letters.map((letter, index) => ({ value: index, label: letter }))} />
         </>
       )}
     </>
@@ -161,20 +163,32 @@ function TopicPicker({ topics, onChange }) {
 
   return (
     <div className="topic-picker" role="group" aria-labelledby="topic-picker-label">
-      <span id="topic-picker-label" className="topic-picker-label">{t("editor.topics")}
-        <small>{t("editor.topicCount", { count: topics.length, max: maxTopics })}</small></span>
-      <div className="topic-chips">
+      <div className="topic-picker-top">
+        <span id="topic-picker-label" className="field-label">{t("editor.topics")}</span>
+        <span className="topic-count">
+          <span className="topic-pips" aria-hidden="true">
+            {Array.from({ length: maxTopics }, (_, index) => <i key={index} data-on={index < topics.length || undefined} />)}
+          </span>
+          {t("editor.topicCount", { count: topics.length, max: maxTopics })}
+        </span>
+      </div>
+      <div className="topic-grid">
         {boardTopics.map((topic) => {
           const picked = topics.includes(topic);
+          const Icon = topicIcons[topic];
           return <button type="button" key={topic} aria-pressed={picked} disabled={full && !picked}
             onClick={() => onChange(picked ? topics.filter((entry) => entry !== topic) : [...topics, topic])}>
-            {t(`topic.${topic}`)}
+            <Icon size={22} weight={picked ? "fill" : "regular"} aria-hidden="true" />
+            <span>{t(`topic.${topic}`)}</span>
+            {picked && <Check size={16} weight="bold" className="topic-check" aria-hidden="true" />}
           </button>;
         })}
+      </div>
+      {custom.length > 0 && <div className="topic-chips">
         {custom.map((topic) => <button type="button" key={topic} aria-pressed="true"
           aria-label={t("editor.topicRemove", { topic })}
-          onClick={() => onChange(topics.filter((entry) => entry !== topic))}>{topic} <span aria-hidden="true">×</span></button>)}
-      </div>
+          onClick={() => onChange(topics.filter((entry) => entry !== topic))}>{topic} <X size={14} weight="bold" aria-hidden="true" /></button>)}
+      </div>}
       <div className="topic-own">
         <input value={own} maxLength={60} disabled={full} aria-label={t("editor.topicOwn")}
           placeholder={t("editor.topicOwnPlaceholder")} onChange={(event) => setOwn(event.target.value)}
@@ -392,13 +406,9 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
                 </label>}
               <div className="game-settings">
                 {(!party || !roster.trim()) && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
-                <label><span>{t(party ? "common.vibe" : "editor.difficulty")}</span>
-                  <select value={difficulty} onChange={(event) => update({ difficulty: event.target.value })}>
-                    {difficulties.map((value) => <option key={value} value={value}>
-                      {t(`${party ? "vibe" : "difficulty"}.${value}`)}
-                    </option>)}
-                  </select>
-                </label>
+                <Segmented label={t(party ? "common.vibe" : "editor.difficulty")} value={difficulty}
+                  onChange={(value) => update({ difficulty: value })}
+                  options={difficulties.map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
               </div>
               {!party && <p className="field-note difficulty-hint">{t(`difficulty.hint.${difficulty}`)}</p>}
               <label><span>{t("editor.notes")} <small>{t("common.optional")}</small></span>
@@ -441,7 +451,7 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
             {game && <button className="button" disabled={!ready || Boolean(pending) || Boolean(partyRoster?.error) || checkingFacts}
               onClick={() => onPlay(game, partyRoster?.names)}>{t(party ? "editor.playDeck" : "editor.toTeams")}</button>}
           </div>
-          {!game && <div className="preview-placeholder">
+          {!game && <div className="preview-placeholder" data-busy={pending ? "" : undefined}>
             <img src={`/art/club-${format}.jpg`} alt="" />
             <div>
               <p className="preview-format">

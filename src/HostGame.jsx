@@ -1,27 +1,91 @@
 import { useEffect, useRef, useState } from "react";
-import { Lightning, Trophy } from "@phosphor-icons/react";
-import { RoundProgress } from "./GameFeedback.jsx";
+import { CheckCircle, Coins, Crown, Lightning, Trophy } from "@phosphor-icons/react";
+import { Celebration, RoundProgress } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { betLimit, boardPoints, boardSize, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount, roundItem,
   roundPoints, winners } from "./game.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
+import { motionOff } from "./motion.mjs";
 
 // An iPhone cannot put a page in full screen, so the button is only offered where it works.
 const canFullscreen = typeof document !== "undefined" &&
   Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
 
-function Scoreboard({ teams }) {
+// A number that runs up or down to its new value instead of jumping there.
+function useCounted(value) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    const start = from.current;
+    from.current = value;
+    if (start === value || motionOff()) return undefined;
+    const began = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const part = Math.min(1, (now - began) / 520);
+      setShown(Math.round(start + (value - start) * (1 - (1 - part) ** 3)));
+      if (part < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return motionOff() ? value : shown;
+}
+
+function TeamScore({ name, score, index, leading }) {
   const { language, t } = useLanguage();
+  const shown = useCounted(score);
+  // What the last change was worth, shown beside the score for a moment.
+  const before = useRef(score);
+  const [change, setChange] = useState(0);
+  useEffect(() => {
+    if (score === before.current) return;
+    setChange(score - before.current);
+    before.current = score;
+  }, [score]);
+  return (
+    <li className={`team-score team-color-${index}`} data-leading={leading || undefined}>
+      <span>{leading && <Crown size={17} weight="fill" className="leader-mark" aria-hidden="true" />}{name}</span>
+      {/* The running number is for the eye; a screen reader is given the score itself, once. */}
+      <strong key={score} className={score ? "score-change" : undefined}>
+        <b aria-hidden="true">{shown.toLocaleString(language)}</b><span className="visually-hidden">{score.toLocaleString(language)}</span>
+        {" "}<span>{t("play.pts")}</span>
+      </strong>
+      {change !== 0 && <em key={`change-${score}`} className="score-delta" data-sign={change > 0 ? "up" : "down"} aria-hidden="true">
+        {change > 0 ? "+" : "\u2212"}{Math.abs(change).toLocaleString(language)}
+      </em>}
+    </li>
+  );
+}
+
+function Scoreboard({ teams }) {
+  const { t } = useLanguage();
+  const best = Math.max(...teams.map(({ score }) => score));
+  const alone = best > 0 && teams.filter(({ score }) => score === best).length === 1;
   return (
     <ul className="scoreboard" aria-label={t("play.scores")} aria-live="polite">
       {teams.map(({ name, score }, index) => (
-        <li key={name} className={`team-score team-color-${index}`}>
-          <span>{name}</span><strong key={score} className={score ? "score-change" : undefined}>
-            {score.toLocaleString(language)} <span>{t("play.pts")}</span>
-          </strong>
-        </li>
+        <TeamScore key={name} name={name} score={score} index={index} leading={alone && score === best} />
       ))}
     </ul>
+  );
+}
+
+// The end of the game: every team in order, with a bar as long as its share of the best score.
+function Standings({ teams }) {
+  const { language, t } = useLanguage();
+  const ranked = teams.map((team, index) => ({ ...team, index })).sort((a, b) => b.score - a.score);
+  const best = ranked[0].score;
+  return (
+    <ol className="standings" aria-label={t("play.scores")}>
+      {ranked.map(({ name, score, index }, place) => (
+        <li key={name} className={`team-color-${index}`} style={{ "--order": place, "--share": best > 0 ? Math.max(0, score) / best : 0 }}>
+          <span className="standing-name">
+            {best > 0 && score === best && <Crown size={18} weight="fill" aria-hidden="true" />}{name}
+          </span>
+          <span className="standing-bar" aria-hidden="true"><i /></span>
+          <strong>{score.toLocaleString(language)} <span>{t("play.pts")}</span></strong>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -137,7 +201,20 @@ function Countdown({ startedAt }) {
   }, []);
   const passed = startedAt == null ? 0 : Math.floor((now - startedAt) / 1000);
   const left = Math.max(0, Math.min(finalSeconds, finalSeconds - passed));
-  return <RoundProgress value={left} total={finalSeconds} label={left ? t("final.secondsLeft", { count: left }) : t("final.timeUp")} />;
+  const label = left ? t("final.secondsLeft", { count: left }) : t("final.timeUp");
+  // A ring that empties as the minute runs out; the last ten seconds beat.
+  return (
+    <div className="countdown" role="timer" aria-label={label} data-urgent={(left > 0 && left <= 10) || undefined} data-done={!left || undefined}>
+      <span className="countdown-ring" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="28" />
+          <circle cx="32" cy="32" r="28" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - (left / finalSeconds) * 100} />
+        </svg>
+        <strong key={left}>{left}</strong>
+      </span>
+      <span>{label}</span>
+    </div>
+  );
 }
 
 // The final clue: after the answer, the host enters what each team bet and whether it was right.
@@ -235,13 +312,16 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
         </div>
       </div>
       {fullscreenError && <p role="status" className="field-note">{t("play.fullscreenError")}</p>}
-      <Scoreboard teams={teams} />
-      {format === "board" && teams.length > 2 && <p className="scoreboard-swipe-hint">{t("play.swipe")}</p>}
-      <RoundProgress value={completed.length} total={rounds}
-        label={t("play.progress", { done: completed.length, total: rounds })} />
+      {!finished && <>
+        <Scoreboard teams={teams} />
+        {format === "board" && teams.length > 2 && <p className="scoreboard-swipe-hint">{t("play.swipe")}</p>}
+        <RoundProgress value={completed.length} total={rounds}
+          label={t("play.progress", { done: completed.length, total: rounds })} />
+      </>}
 
       {finished ? (
         <section className="panel results">
+          <Celebration />
           <Trophy size={56} weight="light" className="result-illustration" aria-hidden="true" />
           <p className="page-context">{t("play.finalScores", { title: game.title })}</p>
           <h1 tabIndex={-1} data-page-heading>
@@ -249,6 +329,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
           </h1>
           <p>{leaders.length === 1 ? t("play.points", { points: leaders[0].score.toLocaleString(language) }) :
             leaders.map(({ name }) => name).join(" · ")}</p>
+          <Standings teams={teams} />
           <div className="action-row">
             <button className="button" onClick={onRematch}>{t("common.playAgain")}</button>
             <button className="text-button" onClick={onExit}>{t("common.pickAnother")}</button>
@@ -268,6 +349,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
           </div>
           {onBet && !bettor ? (
             <>
+              <span className="bet-seal" aria-hidden="true"><Coins size={34} weight="light" /></span>
               <h1 tabIndex={-1} data-page-heading>{t("bet.heading")}</h1>
               <p className="bet-intro">{t("bet.intro")}</p>
               <BetSetup session={session} onAction={onAction} />
@@ -282,13 +364,19 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
               </h1>
               {format === "quiz" && <ol className="quiz-choices" type="A" lang={written}>
                 {item.options.map((option, index) => (
-                  <li key={index} className={current.revealed && index === item.correct ? "correct-choice" : ""}>
+                  <li key={index} style={{ "--order": index }}
+                    className={!current.revealed ? "" : index === item.correct ? "correct-choice" : "other-choice"}>
                     <span>{String.fromCharCode(65 + index)}</span>{option}
+                    {current.revealed && index === item.correct && <CheckCircle size={26} weight="fill" className="choice-mark" aria-hidden="true" />}
                   </li>
                 ))}
               </ol>}
               {format === "connection" && <ol className="clue-list" aria-live="polite" lang={written}>
                 {item.clues.slice(0, current.clues).map((clue, index) => <li key={index}>{clue}</li>)}
+                {/* The clues still to come hold their places, so the row does not jump when one is turned over. */}
+                {!current.revealed && item.clues.slice(current.clues).map((_, index) => (
+                  <li key={`waiting-${index}`} className="clue-waiting" aria-hidden="true">{current.clues + index + 1}</li>
+                ))}
               </ol>}
               {buzzers && !current.revealed && <TeamBuzzers current={current} teams={teams} onAction={onAction}
                 penalty={session.penalty ? points : 0} />}
@@ -355,14 +443,17 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
           </p>
           <h1 tabIndex={-1} data-page-heading lang={written}>{game.title}</h1>
           {format === "board" ? (
-            <div className="play-board" role="group" aria-label={gameName} data-size={size} style={{ "--board-size": size }}>
+            <div className="play-board" role="group" aria-label={gameName} data-size={size} style={{ "--board-size": size }}
+              // A board nobody has played on yet is dealt out tile by tile.
+              data-fresh={(completed.length === 0 && !last) || undefined}>
               {game.categories.map(({ name }, column) => (
-                <div className={`board-column board-color-${column}`} key={name}>
+                <div className={`board-column board-color-${column}`} key={name} style={{ "--column": column }}>
                   <h2 lang={written}>{name}</h2>
                   {boardPoints.slice(0, size).map((value, row) => {
                     const index = column * size + row;
                     const used = completed.includes(index);
-                    return <button key={value} disabled={used}
+                    return <button key={value} disabled={used} style={{ "--row": row }}
+                      data-just={(used && last?.round?.index === index) || undefined}
                       aria-label={t(used ? "play.tilePlayed" : "play.tile", { category: name, points: value })}
                       onClick={() => onAction({ type: "open", index })}>{used ? "—" : value}</button>;
                   })}

@@ -5,6 +5,7 @@ import { GameJourney } from "./GameFeedback.jsx";
 import { HostGame } from "./HostGame.jsx";
 import { LanguageMenu, useLanguage } from "./Language.jsx";
 import { PartyGame, PartySetup } from "./PartyGame.jsx";
+import { Backdrop } from "./Backdrop.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
 import { createSession, formats, hostAction, isOver, maxTeams, pickBetTile, playerCounts, splitPlayers, suggestedTeams } from "./game.mjs";
@@ -194,7 +195,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
             </div>
           ))}
           {format === "board" && <label className="check-row">
-            <input type="checkbox" checked={penalty} onChange={(event) => {
+            <input type="checkbox" role="switch" checked={penalty} onChange={(event) => {
               onEdit();
               setPenalty(event.target.checked);
             }} />
@@ -379,6 +380,7 @@ export function App() {
         </nav>
         <LanguageMenu />
       </header>
+      {page !== "home" && <Backdrop kind={page !== "play" || !session ? "quiet" : party || truthDare ? "party" : "trivia"} />}
       <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene">
         {page !== "home" && <GameJourney page={page} party={party || truthDare} />}
         {nextSession && <div className="standard-page pending-session">

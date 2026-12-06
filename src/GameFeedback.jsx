@@ -38,3 +38,26 @@ export function LoadingState({ children }) {
     <span>{children}</span>
   </p>;
 }
+
+// Paper falling over the results: a short burst, never looping. Each piece has its own fixed path.
+const confetti = Array.from({ length: 34 }, (_, index) => ({
+  x: (index * 31 + 5) % 100,
+  fall: 240 + (index * 53) % 260,
+  drift: ((index * 47) % 140) - 70,
+  spin: (index % 2 ? -1 : 1) * (300 + (index * 71) % 500),
+  time: 1500 + (index * 97) % 1300,
+  wait: (index * 61) % 520,
+  shape: index % 3,
+  color: index % 6,
+}));
+
+export function Celebration() {
+  return (
+    <div className="celebration" aria-hidden="true">
+      {confetti.map(({ x, fall, drift, spin, time, wait, shape, color }, index) => (
+        <i key={index} data-shape={shape} data-color={color} style={{ left: `${x}%`, "--fall": `${fall}px`, "--drift": `${drift}px`,
+          "--spin": `${spin}deg`, animationDuration: `${time}ms`, animationDelay: `${wait}ms` }} />
+      ))}
+    </div>
+  );
+}
