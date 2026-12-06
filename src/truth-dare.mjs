@@ -1,4 +1,4 @@
-import { shuffle } from "./party.mjs";
+import { defaultDrinkLevel, isDrinkLevel, shuffle } from "./party.mjs";
 
 export const truthDareFormat = "truth-dare";
 export const truthDareInfo = { count: 12 };
@@ -92,7 +92,7 @@ export function fallbackTruthDarePrompt(choice, used, random = Math.random, read
 }
 
 export function createTruthDareSession(players, {
-  difficulty = "mixed", notes = "", sample = false, rounds = defaultTruthDareRounds(players.length),
+  difficulty = "mixed", notes = "", sample = false, rounds = defaultTruthDareRounds(players.length), drinks = defaultDrinkLevel,
 } = {}, random = Math.random) {
   if (players.length < 2 || players.length > maxTruthDareTurns) {
     throw new RangeError("Truth or Dare needs 2 to 24 players.");
@@ -108,6 +108,7 @@ export function createTruthDareSession(players, {
   }
   return {
     format: truthDareFormat, players: [...players], difficulty, notes, sample, rounds,
+    drinks: isDrinkLevel(drinks) ? drinks : defaultDrinkLevel,
     turnOrder: turnOrder.slice(0, rounds), completed: [], card: null, pickedTurn: null,
   };
 }
@@ -136,6 +137,8 @@ export function usedTruthDarePrompts(session) {
 }
 
 export function truthDareAction(session, action) {
+  // The drinking level can be changed at any point in the game.
+  if (action.type === "drinks") return isDrinkLevel(action.level) ? { ...session, drinks: action.level } : session;
   const turn = truthDareTurn(session);
   if (!turn || action.index !== turn.index) return session;
   if (action.type === "pick") {

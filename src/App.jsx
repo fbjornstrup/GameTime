@@ -9,13 +9,14 @@ import { Backdrop } from "./Backdrop.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
 import { createSession, formats, hostAction, isOver, maxTeams, pickBetTile, playerCounts, splitPlayers, suggestedTeams } from "./game.mjs";
-import { createPartySession, isPartyFormat, partyAction } from "./party.mjs";
-import { readSaved, save, savedDraft, savedRoster, savedSession } from "./storage.mjs";
+import { createPartySession, drinkLevel, isPartyFormat, partyAction } from "./party.mjs";
+import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
 
 const sessionKey = "roundcraft.session.1";
 const playerKey = "roundcraft.players.1";
 const rosterKey = "roundcraft.party-roster.1";
+const drinksKey = "roundcraft.drinks.1";
 const draftKey = (format) => `roundcraft.draft.1.${format}`;
 
 function readSession(fallback) {
@@ -229,6 +230,8 @@ export function App() {
   const [session, setSession] = useState(() => readSession(null));
   const [nextSession, setNextSession] = useState(null);
   const [roster, setRoster] = useState(() => savedRoster(readSaved(rosterKey, "")));
+  // How much the table drinks in the card games: remembered on the device, and changeable in a game.
+  const [drinks, setDrinks] = useState(() => savedDrinkLevel(readSaved(drinksKey, undefined)));
   const [playerCount, setPlayerCount] = useState(() => {
     const savedCount = readSaved(playerKey, 4);
     return playerCounts.includes(savedCount) ? savedCount : 4;
@@ -254,6 +257,7 @@ export function App() {
   }, [page, format, round, finished]);
   useEffect(() => { save(playerKey, playerCount); }, [playerCount]);
   useEffect(() => { save(rosterKey, roster); }, [roster]);
+  useEffect(() => { save(drinksKey, drinks); }, [drinks]);
   useEffect(() => { save("roundcraft.reduced-motion.1", reduceMotion); }, [reduceMotion]);
   useScreenAwake(page === "play" && Boolean(session) && !sessionIsFinished);
   useEffect(() => {
@@ -333,8 +337,17 @@ export function App() {
     else main.current?.querySelector("[data-page-heading]")?.focus({ preventScroll: true });
   }
 
-  const startParty = (game, names) => start(createPartySession(format, game, names));
-  const rosterProps = { roster, onRosterChange: changeRoster, playerCount, onPlayerCountChange: changePlayerCount };
+  const changeDrinks = (value) => { withdrawStart(); setDrinks(value); };
+  const startParty = (game, names) => start(createPartySession(format, game, names, { drinks }));
+  const rosterProps = {
+    roster, onRosterChange: changeRoster, playerCount, onPlayerCountChange: changePlayerCount,
+    drinks, onDrinksChange: changeDrinks,
+  };
+  // A level changed during a game applies to that game at once and is what the next game starts with.
+  const changeDrinksInPlay = (action) => (level) => {
+    setDrinks(level);
+    updateSession((previous) => action(previous, { type: "drinks", level }));
+  };
 
   return (
     <div className="app-shell" data-reduce-motion={reduceMotion || undefined}>
@@ -397,7 +410,7 @@ export function App() {
           onSample={openSample} />}
         {(page === "edit" || page === "setup") && truthDare && <TruthDareSetup draft={drafts[format]}
           {...rosterProps} sample={Boolean(screen.sample)} onUpdate={updateDraft} onBack={home}
-          onStart={(names, settings) => start(createTruthDareSession(names, settings))} />}
+          onStart={(names, settings) => start(createTruthDareSession(names, { ...settings, drinks }))} />}
         {page === "edit" && !truthDare && <Editor key={format} format={format} draft={drafts[format]} onUpdate={updateDraft}
           {...rosterProps} onBack={home}
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game, sample: false })} />}
@@ -414,10 +427,13 @@ export function App() {
           } : null} />}
         {page === "play" && session && party && <PartyGame session={session}
           onAction={(action) => updateSession((previous) => partyAction(previous, action))}
-          onReplay={() => replay((previous) => createPartySession(previous.format, previous.game, previous.players))}
+          onDrinksChange={changeDrinksInPlay(partyAction)}
+          onReplay={() => replay((previous) => createPartySession(previous.format, previous.game, previous.players,
+            { drinks: drinkLevel(previous) }))}
           onExit={home} />}
         {page === "play" && session && truthDare && <TruthDareGame session={session} reduceMotion={reduceMotion}
           onAction={(action) => updateSession((previous) => truthDareAction(previous, action))}
+          onDrinksChange={changeDrinksInPlay(truthDareAction)}
           onReplay={() => replay((previous) => createTruthDareSession(previous.players, previous))}
           onExit={home} />}
         {page === "play" && session && !party && !truthDare && <HostGame session={session}

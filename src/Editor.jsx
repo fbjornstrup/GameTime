@@ -4,6 +4,7 @@ import { Atom, BookOpen, Check, CircleNotch, Cpu, FilmSlate, ForkKnife, GlobeHem
 import { Segmented } from "./Controls.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
+import { DrinkLevel } from "./DrinkLevel.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex, formats, formatItems, maxTopics,
@@ -204,7 +205,9 @@ function TopicPicker({ topics, onChange }) {
   );
 }
 
-export function Editor({ format, draft, playerCount, onPlayerCountChange, roster, onRosterChange, onUpdate, onBack, onPlay }) {
+export function Editor({
+  format, draft, playerCount, onPlayerCountChange, roster, onRosterChange, drinks, onDrinksChange, onUpdate, onBack, onPlay,
+}) {
   const { language, t, content } = useLanguage();
   const [picked, setPicked] = useState(0);
   const [instruction, setInstruction] = useState("");
@@ -411,6 +414,7 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
                   options={difficulties.map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
               </div>
               {!party && <p className="field-note difficulty-hint">{t(`difficulty.hint.${difficulty}`)}</p>}
+              {party && <DrinkLevel value={drinks} onChange={onDrinksChange} />}
               <label><span>{t("editor.notes")} <small>{t("common.optional")}</small></span>
                 <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}
                   placeholder={t(party ? "editor.notesPlaceholder.party" : "editor.notesPlaceholder.trivia")}

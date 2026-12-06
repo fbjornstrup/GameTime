@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createSession, hostAction } from "../src/game.mjs";
 import { gameLanguage } from "../src/i18n/languages.mjs";
-import { createPartySession, partyAction } from "../src/party.mjs";
+import { createPartySession, drinkLevels, partyAction } from "../src/party.mjs";
 import { samples } from "../src/samples.mjs";
 import { legacyBoard } from "./legacy.mjs";
-import { savedDraft, savedRoster, savedSession } from "../src/storage.mjs";
+import { savedDraft, savedDrinkLevel, savedRoster, savedSession } from "../src/storage.mjs";
 import { createTruthDareSession, truthDareAction } from "../src/truth-dare.mjs";
 
 // What the browser hands back: the session after a trip through JSON.
@@ -51,8 +51,25 @@ test("saves from older builds keep working", () => {
   const { id, playerCount, ...withoutNewerFields } = stored(createSession("quiz", samples.quiz, ["A", "B"]));
   assert.ok(savedSession(withoutNewerFields));
 
-  const { rounds, recentPrompts, pickedTurn, ...earlyTruthDare } = stored(createTruthDareSession(["Alex", "Sam"]));
+  const { rounds, recentPrompts, pickedTurn, drinks, ...earlyTruthDare } = stored(createTruthDareSession(["Alex", "Sam"]));
   assert.ok(savedSession(earlyTruthDare));
+
+  // Card games saved before the drinking levels have neither a level nor twists.
+  const { drinks: level, steps, ...earlyParty } = stored(createPartySession("never", samples.never, ["Alex", "Sam"]));
+  assert.ok(savedSession(earlyParty));
+});
+
+test("a game keeps its drinking level and twists across a reload, and only a known level is restored for the device", () => {
+  for (const drinks of drinkLevels) {
+    const party = savedSession(stored(createPartySession("likely", samples.likely, ["Alex", "Sam"], { drinks })));
+    assert.equal(party.drinks, drinks);
+    assert.equal(party.steps.length, samples.likely.items.length);
+    assert.equal(savedSession(stored(createTruthDareSession(["Alex", "Sam"], { drinks }))).drinks, drinks);
+    assert.equal(savedDrinkLevel(drinks), drinks);
+  }
+  const changed = partyAction(createPartySession("never", samples.never, ["Alex", "Sam"]), { type: "drinks", level: "last" });
+  assert.equal(savedSession(stored(changed)).drinks, "last");
+  for (const damaged of [undefined, null, "bottomless", 2, ["house"]]) assert.equal(savedDrinkLevel(damaged), "aperitif");
 });
 
 test("saved games the screens cannot draw are ignored", () => {
@@ -73,6 +90,10 @@ test("saved games the screens cannot draw are ignored", () => {
     { ...party, players: ["Solo"] },
     { ...party, pick: { name: "Alex" } },
     { ...party, game: { title: "Deck", items: [{ prompt: 4 }] } },
+    { ...party, drinks: "bottomless" },
+    { ...party, steps: "cheers" },
+    { ...party, steps: [null, "karaoke"] },
+    { ...truthDare, drinks: 3 },
     { ...truthDare, turnOrder: undefined },
     { ...truthDare, turnOrder: ["Someone else"] },
     { ...truthDare, card: { choice: "truth", prompt: { text: "?" } } },

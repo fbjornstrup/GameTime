@@ -72,8 +72,80 @@ export function readRoster(value, playerCount, playerName = (number) => `Player 
   return { names, error: "" };
 }
 
-export function createPartySession(format, game, players) {
-  return { format, game: structuredClone(game), players: [...players], completed: [], pick: null };
+// How much the table drinks: no drinks at all, or one, two or three sips at a time.
+// A sip is of whatever is in the glass, and a game saved before the levels existed plays at one sip.
+export const drinkLevels = ["dry", "aperitif", "house", "last"];
+export const defaultDrinkLevel = "aperitif";
+const sipCounts = { dry: 0, aperitif: 1, house: 2, last: 3 };
+// The share of cards that carry a twist: about one in six, and a little more often as the level rises.
+const twistShare = { dry: 0, aperitif: 1 / 6, house: 1 / 4.5, last: 1 / 3.5 };
+
+export function isDrinkLevel(value) {
+  return drinkLevels.includes(value);
+}
+
+export function drinkLevel(session) {
+  return isDrinkLevel(session.drinks) ? session.drinks : defaultDrinkLevel;
+}
+
+export function sips(level) {
+  return sipCounts[isDrinkLevel(level) ? level : defaultDrinkLevel];
+}
+
+// Surprises that turn up on a card now and then. A drinking buddy and a house rule stay in force
+// for the cards that follow; "finish" empties a glass and only ever appears once, late, at the top level.
+export const twists = ["cheers", "give", "buddy", "rule", "categories", "table", "water", "finish"];
+export const lastingTwists = { buddy: 3, rule: 3 };
+const twistFree = 3;
+
+// One entry per card: the twist it carries, or null. Chosen when the game starts and saved with it,
+// so a reload keeps the same surprises. Never in the first three cards and never two in a row.
+export function planTwists(count, level, random = Math.random) {
+  const steps = Array.from({ length: count }, () => null);
+  const wanted = Math.round(count * (twistShare[level] ?? 0));
+  const places = [];
+  for (const index of shuffle(steps.map((_, index) => index).slice(twistFree), random)) {
+    if (places.length < wanted && !places.some((taken) => Math.abs(taken - index) === 1)) places.push(index);
+  }
+  places.sort((a, b) => a - b);
+  let bag = [];
+  for (const index of places) {
+    if (!bag.length) bag = shuffle(twists.filter((twist) => twist !== "finish"), random);
+    // A rule for the next three cards is no use at the very end of the deck.
+    const pick = bag.findIndex((twist) => index < count - 2 || !Object.hasOwn(lastingTwists, twist));
+    steps[index] = bag.splice(Math.max(0, pick), 1)[0];
+  }
+  const late = places.findLast((index) => index >= count * 2 / 3);
+  if (level === "last" && late !== undefined) steps[late] = "finish";
+  return steps;
+}
+
+function partyReader(session, index) {
+  return session.players[index % session.players.length];
+}
+
+// What the current card asks of the glasses: the level, the sips it is worth, the twist on the card
+// and the rules from earlier cards that are still in force (with the cards each has left, this one included).
+export function partyDrinks(session) {
+  const level = drinkLevel(session);
+  const index = session.completed.length;
+  const steps = level === "dry" || !Array.isArray(session.steps) ? [] : session.steps;
+  const rules = [];
+  for (let from = Math.max(0, index - 3); from < index; from++) {
+    const length = lastingTwists[steps[from]];
+    if (length && index - from <= length) rules.push({ twist: steps[from], reader: partyReader(session, from), left: from + length - index + 1 });
+  }
+  // A glass is only emptied at the top level, even when the level was lowered after the card was planned.
+  const twist = steps[index] === "finish" && level !== "last" ? "cheers" : steps[index] ?? null;
+  return { level, sips: sips(level), twist, rules };
+}
+
+export function createPartySession(format, game, players, { drinks = defaultDrinkLevel } = {}, random = Math.random) {
+  const level = isDrinkLevel(drinks) ? drinks : defaultDrinkLevel;
+  return {
+    format, game: structuredClone(game), players: [...players], completed: [], pick: null,
+    drinks: level, steps: planTwists(game.items.length, level, random),
+  };
 }
 
 export function partyTurn(session) {
@@ -88,7 +160,22 @@ export function partyTurn(session) {
   return { index, reader, nominees: [players[first], players[(first + gap) % players.length]] };
 }
 
-export function partyAction(session, action) {
+export function partyAction(session, action, random = Math.random) {
+  // The level can change mid-game. The cards already played keep their twists; the rest are planned afresh.
+  if (action.type === "drinks" && isDrinkLevel(action.level)) {
+    if (action.level === drinkLevel(session) && session.drinks) return session;
+    const played = session.completed.length + 1;
+    const count = session.game.items.length;
+    const steps = [
+      ...Array.from({ length: Math.min(played, count) }, (_, index) => session.steps?.[index] ?? null),
+      ...planTwists(count, action.level, random).slice(played),
+    ];
+    // The seam must not put two twists side by side, and a glass is only emptied once a game.
+    if (steps[played - 1] && steps[played]) steps[played] = null;
+    const first = steps.indexOf("finish");
+    for (let index = first + 1; first >= 0 && index < steps.length; index++) if (steps[index] === "finish") steps[index] = "cheers";
+    return { ...session, drinks: action.level, steps };
+  }
   if (action.type === "back" && session.completed.length) {
     return { ...session, pick: null, completed: session.completed.slice(0, -1) };
   }

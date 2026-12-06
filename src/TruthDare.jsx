@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { Confetti, Lightning, Question, Shuffle } from "@phosphor-icons/react";
 import { Segmented, Stepper } from "./Controls.jsx";
+import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Celebration, LoadingState, RoundProgress } from "./GameFeedback.jsx";
 import { FriendWheel } from "./FriendWheel.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { difficulties } from "./game.mjs";
-import { readRoster } from "./party.mjs";
+import { drinkLevel, readRoster, sips } from "./party.mjs";
 import {
   defaultTruthDareRounds, fallbackTruthDarePrompt, maxTruthDareTurns, randomTruthDareChoice,
   truthDareCandidates, truthDareChoices, truthDareFormat, truthDareTurn, usedTruthDarePrompts, validTruthDarePrompt,
 } from "./truth-dare.mjs";
 
 export function TruthDareSetup({
-  draft, roster, onRosterChange, playerCount, onPlayerCountChange, sample, onUpdate, onStart, onBack,
+  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, sample, onUpdate, onStart, onBack,
 }) {
   const { t } = useLanguage();
   const { difficulty = "mixed", notes = "" } = draft ?? {};
@@ -39,6 +40,7 @@ export function TruthDareSetup({
           <PartyRoster value={roster} onChange={onRosterChange} error={error} />
           {!roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
           <Stepper label={t("truthDare.rounds")} value={rounds} min={1} max={maxTruthDareTurns} onChange={(value) => update({ rounds: value })} />
+          <DrinkLevel value={drinks} onChange={onDrinksChange} />
           {!sample && <>
             <Segmented label={t("common.vibe")} value={difficulty} onChange={(value) => update({ difficulty: value })}
               options={difficulties.map((value) => ({ value, label: t(`vibe.${value}`) }))} />
@@ -63,7 +65,7 @@ export function TruthDareSetup({
   );
 }
 
-export function TruthDareGame({ session, onAction, onReplay, onExit, reduceMotion }) {
+export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onExit, reduceMotion }) {
   const { language, t, content } = useLanguage();
   const [pending, setPending] = useState(null);
   const request = useRef(null);
@@ -72,6 +74,8 @@ export function TruthDareGame({ session, onAction, onReplay, onExit, reduceMotio
   const { card } = session;
   const turn = truthDareTurn(session);
   const picked = Boolean(card) || session.pickedTurn === turn?.index;
+  const level = drinkLevel(session);
+  const dry = level === "dry";
 
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
@@ -126,7 +130,10 @@ export function TruthDareGame({ session, onAction, onReplay, onExit, reduceMotio
 
   return (
     <div className="standard-page party-play" data-party={truthDareFormat}>
-      <div className="play-toolbar"><button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button></div>
+      <div className="play-toolbar">
+        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        {turn && <DrinkLevelMenu value={level} onChange={onDrinksChange} />}
+      </div>
       {turn ? (
         <div className="card-deck" data-left={Math.min(2, session.turnOrder.length - turn.index - 1)}>
         <section key={turn.index} className="panel question-panel party-card turn-enter">
@@ -139,6 +146,9 @@ export function TruthDareGame({ session, onAction, onReplay, onExit, reduceMotio
             <p className={`party-prefix truth-dare-${card.choice}`}>{t(`truthDare.${card.choice}`)}</p>
             <h1 key={card.prompt} className="prompt-reveal" ref={promptHeading} tabIndex={-1} data-page-heading>{card.prompt}</h1>
             {card.source === "fallback" && <p className="field-note">{t("truthDare.fallback")}</p>}
+            <div className="party-instruction">
+              <DrinkLine sips={sips(level)}>{t(dry ? "drinks.truthDare.dry" : "drinks.truthDare", { count: sips(level) })}</DrinkLine>
+            </div>
           </> : <FriendWheel key={`${session.id}-${turn.index}`} players={truthDareCandidates(session)}
             winner={turn.player} picked={picked} reduceMotion={reduceMotion}
             onPick={() => onAction({ type: "pick", index: turn.index })}>
@@ -163,7 +173,7 @@ export function TruthDareGame({ session, onAction, onReplay, onExit, reduceMotio
             {t(`truthDare.${card ? "rewriting" : "writing"}.${pending}`)}
           </LoadingState>}
           <div className="party-card-footer">
-            <p>{t("common.anyDrink")}</p>
+            <p>{t(dry ? "drinks.footer.dry" : "drinks.footer")}</p>
             {card ? <div className="action-row">
               <button className="button button-outline" disabled={Boolean(pending)}
                 onClick={() => void choose(card.choice)}>{t("truthDare.reroll")}</button>

@@ -1,10 +1,11 @@
 import { useId } from "react";
 import { Confetti, CheckCircle } from "@phosphor-icons/react";
+import { DrinkLevel, DrinkLevelMenu, DrinkLine, RulesInForce, Twist } from "./DrinkLevel.jsx";
 import { Celebration, RoundProgress } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { PlayerPicker } from "./PlayerPicker.jsx";
-import { partyPrefixes, partyTurn, readRoster } from "./party.mjs";
+import { partyDrinks, partyPrefixes, partyTurn, readRoster } from "./party.mjs";
 
 // `error` is one of readRoster's error codes, or "" when the list is fine.
 export function PartyRoster({ value, onChange, error }) {
@@ -23,7 +24,9 @@ export function PartyRoster({ value, onChange, error }) {
   );
 }
 
-export function PartySetup({ format, game, roster, onRosterChange, playerCount, onPlayerCountChange, onStart, onBack }) {
+export function PartySetup({
+  format, game, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onStart, onBack,
+}) {
   const { t } = useLanguage();
   const { names, error } = readRoster(roster, playerCount, (number) => t("roster.player", { number }));
   return (
@@ -39,6 +42,7 @@ export function PartySetup({ format, game, roster, onRosterChange, playerCount, 
           <div className="section-top"><h2>{t("common.whoIsPlaying")}</h2></div>
           <PartyRoster value={roster} onChange={onRosterChange} error={error} />
           {!roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
+          <DrinkLevel value={drinks} onChange={onDrinksChange} />
           <button type="submit" className="button" disabled={Boolean(error)}>{t("common.playSample")}</button>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
@@ -53,10 +57,12 @@ export function PartySetup({ format, game, roster, onRosterChange, playerCount, 
   );
 }
 
-export function PartyGame({ session, onAction, onReplay, onExit }) {
+export function PartyGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
   const { t } = useLanguage();
   const { format, game, completed, pick } = session;
   const turn = partyTurn(session);
+  const drinks = partyDrinks(session);
+  const dry = drinks.level === "dry";
   // The reader's name stays bold wherever the sentence puts it.
   const [beforeReader, afterReader] = t("party.reads").split("{name}");
 
@@ -64,8 +70,12 @@ export function PartyGame({ session, onAction, onReplay, onExit }) {
     <div className="standard-page party-play party-surface" data-party={format}>
       <div className="play-toolbar">
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
-        {completed.length > 0 && <button className="text-button" onClick={() => onAction({ type: "back" })}>{t("party.previous")}</button>}
+        <div>
+          {completed.length > 0 && <button className="text-button" onClick={() => onAction({ type: "back" })}>{t("party.previous")}</button>}
+          {turn && <DrinkLevelMenu value={drinks.level} onChange={onDrinksChange} />}
+        </div>
       </div>
+      {turn && <RulesInForce rules={drinks.rules} />}
       {turn ? (
         <div className="card-deck" data-left={Math.min(2, game.items.length - turn.index - 1)}>
         <section key={turn.index} className="panel question-panel party-card turn-enter">
@@ -74,6 +84,7 @@ export function PartyGame({ session, onAction, onReplay, onExit }) {
               label={t("party.cardOf", { number: turn.index + 1, total: game.items.length })} />
             <span>{beforeReader}<strong>{turn.reader}</strong>{afterReader}</span>
           </div>
+          <Twist drinks={drinks} reader={turn.reader} />
           <p className="party-prefix" lang={gameLanguage(game)}>{partyPrefixes[format][gameLanguage(game)]}</p>
           <h1 tabIndex={-1} data-page-heading lang={gameLanguage(game)}>{game.items[turn.index].prompt}</h1>
           {turn.nominees.length > 0 ? (
@@ -89,11 +100,19 @@ export function PartyGame({ session, onAction, onReplay, onExit }) {
                   ))}
                 </div>
               </fieldset>
-              {pick && <p className="party-pick" role="status">{t("party.picked", { name: pick })}</p>}
+              {pick && <div className="party-pick" role="status">
+                <DrinkLine sips={drinks.sips}>
+                  {t(dry ? "drinks.likely.dry" : "drinks.likely", { name: pick, count: drinks.sips })}
+                </DrinkLine>
+              </div>}
             </>
-          ) : <p className="party-instruction">{t(`format.${format}.rules`)}</p>}
+          ) : <div className="party-instruction">
+            <DrinkLine sips={drinks.sips}>
+              {t(dry ? "drinks.never.dry" : "drinks.never", { reader: turn.reader, count: drinks.sips })}
+            </DrinkLine>
+          </div>}
           <div className="party-card-footer">
-            <p>{t("common.anyDrink")}</p>
+            <p>{t(dry ? "drinks.footer.dry" : "drinks.footer")}</p>
             <button className="button" onClick={() => onAction({ type: "next", index: turn.index })}>
               {t(turn.index + 1 === game.items.length ? "party.finish" : "party.next")}
             </button>

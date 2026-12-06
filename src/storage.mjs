@@ -1,5 +1,5 @@
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
-import { isPartyFormat } from "./party.mjs";
+import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat } from "./truth-dare.mjs";
 
 export function readSaved(key, fallback) {
@@ -38,16 +38,22 @@ function truthDareCard(card) {
     typeof card.prompt === "string";
 }
 
-function truthDareSession({ players, turnOrder, completed, card, rounds, recentPrompts }) {
-  return names(players, 2) && names(turnOrder, 1) && turnOrder.every((name) => players.includes(name)) &&
+// A game saved before the drinking levels has none, and plays at the default.
+function drinksChoice(value) {
+  return value === undefined || isDrinkLevel(value);
+}
+
+function truthDareSession({ players, turnOrder, completed, card, rounds, recentPrompts, drinks }) {
+  return names(players, 2) && names(turnOrder, 1) && turnOrder.every((name) => players.includes(name)) && drinksChoice(drinks) &&
     completed.every((entry) => entry == null || truthDareCard(entry)) &&
     (card == null || truthDareCard(card)) &&
     (rounds === undefined || wholeNumber(rounds, 1, maxTruthDareTurns)) &&
     (recentPrompts === undefined || (Array.isArray(recentPrompts) && recentPrompts.every((prompt) => typeof prompt === "string")));
 }
 
-function partySession({ format, game, players, pick }) {
-  return hasGameShape(format, game) && names(players, 2) && (pick == null || typeof pick === "string");
+function partySession({ format, game, players, pick, drinks, steps }) {
+  return hasGameShape(format, game) && names(players, 2) && (pick == null || typeof pick === "string") && drinksChoice(drinks) &&
+    (steps === undefined || (Array.isArray(steps) && steps.every((step) => step == null || twists.includes(step))));
 }
 
 function hostSession({ format, game, teams, completed, current, last, penalty, betTile }) {
@@ -90,6 +96,10 @@ export function savedDraft(format, value) {
   if (!hasGameShape(format, draft.game)) delete draft.game;
   if (!wholeNumber(draft.rounds, 1, maxTruthDareTurns)) delete draft.rounds;
   return draft;
+}
+
+export function savedDrinkLevel(value) {
+  return isDrinkLevel(value) ? value : defaultDrinkLevel;
 }
 
 export function savedRoster(value) {

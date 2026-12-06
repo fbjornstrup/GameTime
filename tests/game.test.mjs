@@ -19,7 +19,8 @@ import {
 import { samples } from "../src/samples.mjs";
 import { legacyBoard, sequence } from "./legacy.mjs";
 import { surpriseGame, surpriseTopic } from "../src/surprise.mjs";
-import { createPartySession, partyAction, partyTurn, readRoster } from "../src/party.mjs";
+import { createPartySession, drinkLevels, lastingTwists, partyAction, partyDrinks, partyTurn, planTwists, readRoster, sips,
+  twists } from "../src/party.mjs";
 import { createTruthDareSession, fallbackTruthDarePrompt, randomTruthDareChoice, truthDareAction, truthDareTurn, usedTruthDarePrompts } from "../src/truth-dare.mjs";
 import { friendWheelRotation, truthDareCandidates } from "../src/truth-dare.mjs";
 
@@ -539,4 +540,109 @@ test("a board with a final round is not over until that round is played", () => 
   session = hostAction(hostAction(session, { type: "open", index: 25 }), { type: "reveal" });
   session = hostAction(session, { type: "settle", results: [{ bet: 0, right: false }, { bet: 0, right: true }] });
   assert.equal(isOver(session), true);
+});
+
+// A repeatable stand-in for chance, so a failing plan can be found again.
+function chance(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    return state / 4294967296;
+  };
+}
+
+test("each drinking level is worth its sips, and an unknown one plays at one sip", () => {
+  assert.deepEqual(drinkLevels.map(sips), [0, 1, 2, 3]);
+  assert.equal(sips("bottomless"), 1);
+  assert.equal(sips(undefined), 1);
+});
+
+test("twists keep to their rules at every level and deck size", () => {
+  for (const level of drinkLevels) {
+    for (const count of [6, 12, 20]) {
+      for (let seed = 1; seed <= 200; seed++) {
+        const steps = planTwists(count, level, chance(seed));
+        const where = `${level}, ${count} cards, seed ${seed}: ${steps}`;
+        assert.equal(steps.length, count, where);
+        assert.ok(steps.every((step) => step === null || twists.includes(step)), where);
+        assert.ok(steps.slice(0, 3).every((step) => step === null), `a twist in the first three cards (${where})`);
+        assert.ok(steps.every((step, index) => !step || !steps[index + 1]), `two twists in a row (${where})`);
+        const used = steps.filter(Boolean);
+        if (level === "dry") assert.equal(used.length, 0, where);
+        else assert.ok(used.length >= 1, `no twist at all (${where})`);
+        assert.ok(used.filter((step) => step === "finish").length <= (level === "last" ? 1 : 0), `too many emptied glasses (${where})`);
+        assert.ok(steps.indexOf("finish") === -1 || steps.indexOf("finish") >= count * 2 / 3, `a glass emptied early (${where})`);
+        assert.ok(steps.slice(-2).every((step) => !Object.hasOwn(lastingTwists, step)), `a lasting rule with no cards left (${where})`);
+        if (count <= 12) assert.equal(new Set(used).size, used.length, `a twist twice in one short game (${where})`);
+      }
+    }
+  }
+  assert.equal(planTwists(12, "aperitif", chance(7)).filter(Boolean).length, 2);
+  assert.equal(planTwists(12, "house", chance(7)).filter(Boolean).length, 3);
+  assert.equal(planTwists(12, "last", chance(7)).filter(Boolean).length, 3);
+});
+
+test("a card game is dealt its twists once, and a rule stays in force for three cards", () => {
+  let session = createPartySession("never", samples.never, ["Ana", "Jo", "Kim"], { drinks: "house" }, chance(3));
+  assert.equal(session.drinks, "house");
+  assert.deepEqual(session.steps, planTwists(12, "house", chance(3)));
+  assert.deepEqual(partyDrinks(session), { level: "house", sips: 2, twist: null, rules: [] });
+
+  session = { ...session, steps: [null, null, null, "rule", null, "cheers", null, null, "buddy", null, null, null] };
+  const seen = [];
+  for (let index = 0; index < 12; index++) {
+    const { twist, rules } = partyDrinks(session);
+    seen.push([twist, rules.map(({ twist: rule, reader, left }) => `${rule}:${reader}:${left}`).join(" ")]);
+    session = partyAction(session, { type: "next", index });
+  }
+  assert.deepEqual(seen, [
+    [null, ""], [null, ""], [null, ""], ["rule", ""], [null, "rule:Ana:3"], ["cheers", "rule:Ana:2"], [null, "rule:Ana:1"],
+    [null, ""], ["buddy", ""], [null, "buddy:Kim:3"], [null, "buddy:Kim:2"], [null, "buddy:Kim:1"],
+  ]);
+});
+
+test("the drinking level can change mid-game without touching the cards already played", () => {
+  let session = createPartySession("likely", samples.likely, ["Ana", "Jo", "Kim"], { drinks: "last" }, chance(5));
+  for (let index = 0; index < 5; index++) session = partyAction(session, { type: "next", index });
+  const before = session.steps;
+  assert.equal(partyAction(session, { type: "drinks", level: "last" }), session);
+  assert.equal(partyAction(session, { type: "drinks", level: "bottomless" }), session);
+
+  const dry = partyAction(session, { type: "drinks", level: "dry" }, chance(9));
+  assert.equal(dry.drinks, "dry");
+  assert.deepEqual(dry.steps.slice(0, 6), before.slice(0, 6));
+  assert.ok(dry.steps.slice(6).every((step) => step === null));
+  assert.deepEqual(partyDrinks(dry), { level: "dry", sips: 0, twist: null, rules: [] });
+  assert.equal(dry.completed.length, 5);
+
+  for (let seed = 1; seed <= 100; seed++) {
+    const back = partyAction(dry, { type: "drinks", level: "last" }, chance(seed));
+    assert.deepEqual(back.steps.slice(0, 6), before.slice(0, 6));
+    assert.ok(back.steps.every((step, index) => !step || !back.steps[index + 1]), `two twists in a row (${back.steps})`);
+    assert.ok(back.steps.filter((step) => step === "finish").length <= 1, `two emptied glasses (${back.steps})`);
+  }
+  // A glass is only emptied at the top level, even on a card planned before the level was lowered.
+  const lowered = { ...session, drinks: "house", steps: session.steps.map((step, index) => index === 5 ? "finish" : step) };
+  assert.equal(partyDrinks(lowered).twist, "cheers");
+});
+
+test("a card game saved before the drinking levels plays at one sip without twists", () => {
+  const { drinks, steps, ...early } = createPartySession("likely", samples.likely, ["Ana", "Jo"]);
+  assert.deepEqual(partyDrinks(early), { level: "aperitif", sips: 1, twist: null, rules: [] });
+  const changed = partyAction(early, { type: "drinks", level: "house" }, chance(2));
+  assert.equal(changed.drinks, "house");
+  assert.equal(changed.steps.length, samples.likely.items.length);
+  assert.equal(changed.steps[0], null);
+});
+
+test("Truth or Dare keeps its drinking level and lets it change at any point", () => {
+  let session = createTruthDareSession(["Alex", "Sam"], { drinks: "last" }, () => 0);
+  assert.equal(session.drinks, "last");
+  assert.equal(createTruthDareSession(["Alex", "Sam"], { drinks: "bottomless" }).drinks, "aperitif");
+  assert.equal(createTruthDareSession(["Alex", "Sam"]).drinks, "aperitif");
+  session = truthDareAction(session, { type: "drinks", level: "dry" });
+  assert.equal(session.drinks, "dry");
+  assert.equal(truthDareAction(session, { type: "drinks", level: "bottomless" }), session);
+  // Play again keeps the choice.
+  assert.equal(createTruthDareSession(session.players, JSON.parse(JSON.stringify(session))).drinks, "dry");
 });
