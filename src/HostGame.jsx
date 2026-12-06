@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle, Coins, Crown, Lightning, Trophy } from "@phosphor-icons/react";
-import { Celebration, RoundProgress } from "./GameFeedback.jsx";
+import {
+  CheckCircle, Club, Coins, Crown, Diamond, Heart, Lightning, Spade, SpeakerHigh, SpeakerSlash, Star, Trophy,
+} from "@phosphor-icons/react";
+import { Celebration, Mascot, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
-import { betLimit, boardPoints, boardSize, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount, roundItem,
-  roundPoints, winners } from "./game.mjs";
+import { betLimit, boardPoints, boardSize, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount, pickingTeam,
+  roundItem, roundPoints, tileClaim, winners } from "./game.mjs";
+import { createGameSounds, soundFor, soundMuteKey } from "./game-sounds.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
+
+// Each category of a Jeopardy board carries a card suit, on its name and faintly on its tiles.
+const suits = [Spade, Heart, Diamond, Club, Star];
+// Tiles lie as if dealt by hand: each a touch off straight, the same way every time.
+const tilt = (index) => (((index * 37 + Math.floor(index / 5) * 11) % 9) - 4) * 0.3;
 
 // An iPhone cannot put a page in full screen, so the button is only offered where it works.
 const canFullscreen = typeof document !== "undefined" &&
@@ -30,7 +38,7 @@ function useCounted(value) {
   return motionOff() ? value : shown;
 }
 
-function TeamScore({ name, score, index, leading }) {
+function TeamScore({ name, score, index, leading, picking }) {
   const { language, t } = useLanguage();
   const shown = useCounted(score);
   // What the last change was worth, shown beside the score for a moment.
@@ -42,8 +50,13 @@ function TeamScore({ name, score, index, leading }) {
     before.current = score;
   }, [score]);
   return (
-    <li className={`team-score team-color-${index}`} data-leading={leading || undefined}>
-      <span>{leading && <Crown size={17} weight="fill" className="leader-mark" aria-hidden="true" />}{name}</span>
+    <li className={`team-score team-color-${index}`} data-leading={leading || undefined} data-picking={picking || undefined}>
+      {/* The animal is re-made when the score moves, so it can hop for points won and shake for points lost. */}
+      <span key={`mascot-${score}`} className="team-mascot" data-moved={change > 0 ? "up" : change < 0 ? "down" : undefined}>
+        <Mascot team={index} size={24} />
+        {leading && <Crown size={17} weight="fill" className="leader-mark" aria-hidden="true" />}
+      </span>
+      <span className="team-name">{name}</span>
       {/* The running number is for the eye; a screen reader is given the score itself, once. */}
       <strong key={score} className={score ? "score-change" : undefined}>
         <b aria-hidden="true">{shown.toLocaleString(language)}</b><span className="visually-hidden">{score.toLocaleString(language)}</span>
@@ -52,18 +65,19 @@ function TeamScore({ name, score, index, leading }) {
       {change !== 0 && <em key={`change-${score}`} className="score-delta" data-sign={change > 0 ? "up" : "down"} aria-hidden="true">
         {change > 0 ? "+" : "\u2212"}{Math.abs(change).toLocaleString(language)}
       </em>}
+      {change > 0 && <ScoreBurst key={`burst-${score}`} />}
     </li>
   );
 }
 
-function Scoreboard({ teams }) {
+function Scoreboard({ teams, picking }) {
   const { t } = useLanguage();
   const best = Math.max(...teams.map(({ score }) => score));
   const alone = best > 0 && teams.filter(({ score }) => score === best).length === 1;
   return (
     <ul className="scoreboard" aria-label={t("play.scores")} aria-live="polite">
       {teams.map(({ name, score }, index) => (
-        <TeamScore key={name} name={name} score={score} index={index} leading={alone && score === best} />
+        <TeamScore key={name} name={name} score={score} index={index} leading={alone && score === best} picking={index === picking} />
       ))}
     </ul>
   );
@@ -79,6 +93,7 @@ function Standings({ teams }) {
       {ranked.map(({ name, score, index }, place) => (
         <li key={name} className={`team-color-${index}`} style={{ "--order": place, "--share": best > 0 ? Math.max(0, score) / best : 0 }}>
           <span className="standing-name">
+            <Mascot team={index} size={20} />
             {best > 0 && score === best && <Crown size={18} weight="fill" aria-hidden="true" />}{name}
           </span>
           <span className="standing-bar" aria-hidden="true"><i /></span>
@@ -120,14 +135,15 @@ function TeamBuzzers({ current, teams, penalty, onAction }) {
           const first = team === buzzedTeam;
           const missed = missedTeams.includes(team);
           const buzz = () => onAction({ type: "buzz", index, team });
-          return <button key={team} className="buzzer-button" data-winner={first || undefined}
+          return <button key={team} className={`buzzer-button team-color-${team}`} data-winner={first || undefined}
             disabled={Boolean(winner) || missed} aria-label={t("buzzer.buzzFor", { team: name })}
             aria-keyshortcuts={String(team + 1)}
             // A mouse buzzes the moment it is pressed. A finger buzzes when it lifts, because a touch
             // that turns into a scroll must not count; the first finger to lift still wins.
             onPointerDown={(event) => { if (event.button === 0 && event.pointerType !== "touch") buzz(); }} onClick={buzz}>
             <span className="buzzer-key" aria-hidden="true">
-              {first ? <Lightning size={23} weight="fill" /> : team + 1}
+              <Mascot team={team} size={26} />
+              <small>{first ? <Lightning size={13} weight="fill" /> : team + 1}</small>
             </span>
             <span className="buzzer-copy"><strong>{name}</strong>
               <span>{t(`buzzer.state.${first ? "first" : missed ? "tried" : winner ? "locked" : "ready"}`)}</span></span>
@@ -179,7 +195,7 @@ function BetSetup({ session, onAction }) {
           aria-pressed={team === index} onClick={() => {
             setTeam(index);
             setAmount((value) => Math.min(value, betLimit(session, index)));
-          }}>{name}</button>)}
+          }}><Mascot team={index} size={18} />{name}</button>)}
       </div>
       {team !== null && <>
         <p className="field-note">{t("bet.limit", { points: limit.toLocaleString(language) })}</p>
@@ -192,7 +208,7 @@ function BetSetup({ session, onAction }) {
   );
 }
 
-function Countdown({ startedAt }) {
+function Countdown({ startedAt, onSecond }) {
   const { t } = useLanguage();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -201,6 +217,13 @@ function Countdown({ startedAt }) {
   }, []);
   const passed = startedAt == null ? 0 : Math.floor((now - startedAt) / 1000);
   const left = Math.max(0, Math.min(finalSeconds, finalSeconds - passed));
+  // The last ten seconds tick. A clock that is already there after a reload makes no sound.
+  const told = useRef(left);
+  useEffect(() => {
+    if (left === told.current) return;
+    told.current = left;
+    onSecond?.(left);
+  }, [left, onSecond]);
   const label = left ? t("final.secondsLeft", { count: left }) : t("final.timeUp");
   // A ring that empties as the minute runs out; the last ten seconds beat.
   return (
@@ -232,7 +255,7 @@ function FinalScoring({ session, onAction }) {
       {limits.every((limit) => limit === 0) && <p className="field-note">{t("final.nothing")}</p>}
       {teams.map(({ name }, team) => (
         <div className={`final-row team-color-${team}`} key={name}>
-          <strong>{name}</strong>
+          <strong><Mascot team={team} size={18} />{name}</strong>
           {limits[team] === 0 ? <span className="field-note">{t("final.noBet")}</span> : <>
             <BetInput value={bets[team]} max={limits[team]} label={t("bet.amount", { team: name })}
               onChange={(value) => setBets(bets.map((entry, index) => index === team ? value : entry))} />
@@ -257,6 +280,11 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   const { language, t } = useLanguage();
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [fullscreenError, setFullscreenError] = useState(false);
+  const [sounds] = useState(() => createGameSounds());
+  const [muted, setMuted] = useState(() => {
+    try { return localStorage.getItem(soundMuteKey) === "true"; } catch { return false; }
+  });
+  const heard = useRef(session);
   const answer = useRef(null);
   const { format, game, current, completed, teams, last } = session;
   const details = formats[format];
@@ -277,6 +305,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   const buzzers = format === "board" && !onBet && !onFinal;
   const points = !current ? 0 : onBet ? current.bet?.amount ?? 0 : roundPoints(format, current, game);
   const boardPlayed = completed.filter((index) => index < tiles).length === tiles;
+  const picker = format === "board" && !boardPlayed ? pickingTeam(session) : null;
   const scoringTeams = teams.map((team, index) => ({ ...team, index })).filter(({ index }) =>
     format !== "board" || !current || !Object.hasOwn(current, "buzzedTeam") || index === current.buzzedTeam);
 
@@ -289,6 +318,32 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   useEffect(() => {
     if (current?.revealed) answer.current?.focus();
   }, [current?.revealed]);
+
+  // Every step of the game has a short sound. The first tap or key press lets the browser play them.
+  useEffect(() => { sounds.setMuted(muted); }, [muted, sounds]);
+  useEffect(() => {
+    const unlock = () => sounds.unlock();
+    document.addEventListener("pointerdown", unlock);
+    document.addEventListener("keydown", unlock);
+    return () => {
+      document.removeEventListener("pointerdown", unlock);
+      document.removeEventListener("keydown", unlock);
+      sounds.dispose();
+    };
+  }, [sounds]);
+  useEffect(() => {
+    const cue = soundFor(heard.current, session);
+    heard.current = session;
+    if (cue) sounds.play(cue);
+  }, [session, sounds]);
+  const [tick] = useState(() => (left) => sounds.play(left === 0 ? "timeUp" : left <= 10 ? "tick" : ""));
+
+  function toggleSound() {
+    const next = !muted;
+    sounds.setMuted(next);
+    setMuted(next);
+    try { localStorage.setItem(soundMuteKey, String(next)); } catch { /* The button still works without storage. */ }
+  }
 
   async function toggleFullscreen() {
     setFullscreenError(false);
@@ -306,6 +361,10 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
         <div>
           {!current && last && <button className="text-button" onClick={() => onAction({ type: "undo" })}>{t("play.undo")}</button>}
+          <button className="sound-toggle" aria-pressed={muted} aria-label={t("sound.mute")}
+            title={t(muted ? "sound.unmute" : "sound.mute")} onClick={toggleSound}>
+            {muted ? <SpeakerSlash size={20} aria-hidden="true" /> : <SpeakerHigh size={20} aria-hidden="true" />}
+          </button>
           {canFullscreen && <button className="button button-outline" onClick={() => void toggleFullscreen()}>
             {t(fullscreen ? "play.exitFullscreen" : "play.fullscreen")}
           </button>}
@@ -313,7 +372,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
       </div>
       {fullscreenError && <p role="status" className="field-note">{t("play.fullscreenError")}</p>}
       {!finished && <>
-        <Scoreboard teams={teams} />
+        <Scoreboard teams={teams} picking={!current ? picker : null} />
         {format === "board" && teams.length > 2 && <p className="scoreboard-swipe-hint">{t("play.swipe")}</p>}
         <RoundProgress value={completed.length} total={rounds}
           label={t("play.progress", { done: completed.length, total: rounds })} />
@@ -385,7 +444,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                 <p><strong>{t("bet.locked", { team: bettor.name, points: points.toLocaleString(language) })}</strong>
                   <span>{t("bet.lockedHint")}</span></p>
               </div>}
-              {onFinal && !current.revealed && <Countdown startedAt={current.startedAt} />}
+              {onFinal && !current.revealed && <Countdown startedAt={current.startedAt} onSecond={tick} />}
               {current.revealed ? (
                 <>
                   <p className="revealed-answer" tabIndex={-1} ref={answer} lang={written}>
@@ -410,7 +469,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                       <legend>{scoringTeams.length ? t("play.award", { points }) : t("play.noPointsQuestion")}</legend>
                       <div className="action-row">
                         {scoringTeams.map(({ name, index }) => <button key={name} className="button"
-                          onClick={() => onAction({ type: "award", team: index })}>{name}</button>)}
+                          onClick={() => onAction({ type: "award", team: index })}><Mascot team={index} size={18} />{name}</button>)}
                         <button className={scoringTeams.length ? "text-button" : "button"} onClick={() => onAction({ type: "skip" })}>
                           {t(scoringTeams.length ? "play.noPoints" : "play.backToBoard")}
                         </button>
@@ -441,25 +500,43 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
             {gameName}
             {session.playerCount && ` · ${t("common.playerCount", { count: session.playerCount })}`}
           </p>
-          <h1 tabIndex={-1} data-page-heading lang={written}>{game.title}</h1>
+          <div className="stage-head">
+            <h1 tabIndex={-1} data-page-heading lang={written}>{game.title}</h1>
+            {picker !== null && <p key={`${picker}-${completed.length}`} className={`picker-line team-color-${picker}`} role="status">
+              <Mascot team={picker} size={22} />
+              <span>{t(completed.length ? "play.picks" : "play.picksFirst", { team: teams[picker].name })}</span>
+            </p>}
+          </div>
           {format === "board" ? (
             <div className="play-board" role="group" aria-label={gameName} data-size={size} style={{ "--board-size": size }}
               // A board nobody has played on yet is dealt out tile by tile.
               data-fresh={(completed.length === 0 && !last) || undefined}>
-              {game.categories.map(({ name }, column) => (
-                <div className={`board-column board-color-${column}`} key={name} style={{ "--column": column }}>
-                  <h2 lang={written}>{name}</h2>
-                  {boardPoints.slice(0, size).map((value, row) => {
-                    const index = column * size + row;
-                    const used = completed.includes(index);
-                    return <button key={value} disabled={used} style={{ "--row": row }}
-                      data-just={(used && last?.round?.index === index) || undefined}
-                      aria-label={t(used ? "play.tilePlayed" : "play.tile", { category: name, points: value })}
-                      onClick={() => onAction({ type: "open", index })}>{used ? "—" : value}</button>;
-                  })}
-                </div>
-              ))}
-              {final !== null && <div className="final-teaser">
+              {game.categories.map(({ name }, column) => {
+                const Suit = suits[column % suits.length];
+                return (
+                  <div className={`board-column board-color-${column}`} key={name} style={{ "--column": column }}>
+                    <h2 lang={written}><Suit size={15} weight="fill" className="column-suit" aria-hidden="true" /><span>{name}</span></h2>
+                    {boardPoints.slice(0, size).map((value, row) => {
+                      const index = column * size + row;
+                      const used = completed.includes(index);
+                      // A played tile shows the animal of the team that took it, when the game kept that.
+                      const owner = used ? tileClaim(session, index) : undefined;
+                      const taken = Number.isInteger(owner);
+                      return <button key={value} disabled={used} className={taken ? `team-color-${owner}` : undefined}
+                        style={{ "--row": row, "--tilt": `${tilt(index)}deg` }} data-taken={taken || undefined}
+                        data-just={(used && last?.round?.index === index) || undefined}
+                        aria-label={taken ? t("play.tileTaken", { category: name, points: value, team: teams[owner].name })
+                          : t(used ? "play.tilePlayed" : "play.tile", { category: name, points: value })}
+                        onClick={() => onAction({ type: "open", index })}>
+                        {!used && <Suit weight="fill" className="tile-suit" aria-hidden="true" />}
+                        {taken ? <><Mascot team={owner} size={26} /><small>{value}</small></> : used ? "—" : <span>{value}</span>}
+                      </button>;
+                    })}
+                  </div>
+                );
+              })}
+              {final !== null && <div className="final-teaser" data-ready={boardPlayed || undefined}>
+                <Star size={30} weight="fill" className="final-star" aria-hidden="true" />
                 <p><strong>{t("final.name")}</strong><span>{game.final.category}</span></p>
                 <p className="field-note">{t("final.hint")}</p>
                 <button className={boardPlayed ? "button" : "button button-outline"}

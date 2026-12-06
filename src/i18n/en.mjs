@@ -278,6 +278,11 @@ const ui = {
   "play.skip": "Skip",
   "play.tile": "{category}, {points} points",
   "play.tilePlayed": "{category}, {points} points, played",
+  "play.picksFirst": "{team} picks first",
+  "play.picks": "{team} picks the next clue",
+  "play.tileTaken": "{category}, {points} points, taken by {team}",
+  "sound.mute": "Mute sounds",
+  "sound.unmute": "Turn sounds on",
 
   // Jeopardy buzzers
   "buzzer.label": "Team buzzers",

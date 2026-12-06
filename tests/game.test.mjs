@@ -10,10 +10,12 @@ import {
   isOver,
   itemCount,
   pickBetTile,
+  pickingTeam,
   replaceItem,
   roundPoints,
   splitPlayers,
   suggestedTeams,
+  tileClaim,
   winners,
 } from "../src/game.mjs";
 import { samples } from "../src/samples.mjs";
@@ -645,4 +647,54 @@ test("Truth or Dare keeps its drinking level and lets it change at any point", (
   assert.equal(truthDareAction(session, { type: "drinks", level: "bottomless" }), session);
   // Play again keeps the choice.
   assert.equal(createTruthDareSession(session.players, JSON.parse(JSON.stringify(session))).drinks, "dry");
+});
+
+test("a Jeopardy tile remembers who took it, and that team picks next", () => {
+  const play = (session, steps) => steps.reduce(hostAction, session);
+  let session = createSession("board", samples.board, ["Reds", "Blues", "Greens"], 6, { betTile: 7 });
+  assert.equal(pickingTeam(session), 0);
+  assert.equal(tileClaim(session, 0), undefined);
+
+  session = play(session, [{ type: "open", index: 0 }, { type: "buzz", index: 0, team: 2 }, { type: "reveal" }, { type: "award", team: 2 }]);
+  assert.equal(tileClaim(session, 0), 2);
+  assert.equal(pickingTeam(session), 2);
+
+  // Nobody gets the next one: the tile is nobody's, and the same team picks again.
+  session = play(session, [{ type: "open", index: 1 }, { type: "reveal" }, { type: "skip" }]);
+  assert.equal(tileClaim(session, 1), null);
+  assert.equal(pickingTeam(session), 2);
+
+  // A lost hidden bet is nobody's tile either; a won one belongs to the team that bet.
+  const lost = play(session, [{ type: "open", index: 7 }, { type: "bet", index: 7, team: 1, amount: 300 }, { type: "reveal" },
+    { type: "miss", index: 7, team: 1 }]);
+  assert.equal(tileClaim(lost, 7), null);
+  assert.equal(pickingTeam(lost), 2);
+  const won = play(session, [{ type: "open", index: 7 }, { type: "bet", index: 7, team: 1, amount: 300 }, { type: "reveal" },
+    { type: "award", team: 1 }]);
+  assert.equal(tileClaim(won, 7), 1);
+  assert.equal(pickingTeam(won), 1);
+
+  // Undo hands the tile back and returns the pick to whoever had it.
+  const undone = hostAction(won, { type: "undo" });
+  assert.equal(tileClaim(undone, 7), undefined);
+  assert.equal(pickingTeam(undone), 2);
+  assert.equal(tileClaim(undone, 0), 2);
+
+  // The final round is nobody's tile, and the other games keep no claims at all.
+  const quiz = play(createSession("quiz", samples.quiz, ["A", "B"]), [{ type: "open", index: 0 }, { type: "reveal" }, { type: "award", team: 1 }]);
+  assert.equal(quiz.claims, undefined);
+  assert.equal(quiz.picker, undefined);
+});
+
+test("a board saved before tiles were claimed still plays, and starts keeping them", () => {
+  let { penalty, betTile, ...session } = createSession("board", legacyBoard, ["A", "B"]);
+  session = { ...session, completed: [0], teams: [{ name: "A", score: 0 }, { name: "B", score: 100 }] };
+  assert.equal(tileClaim(session, 0), undefined);
+  assert.equal(pickingTeam(session), 0);
+  session = [{ type: "open", index: 5 }, { type: "buzz", index: 5, team: 1 }, { type: "reveal" }, { type: "award", team: 1 }]
+    .reduce(hostAction, session);
+  assert.equal(tileClaim(session, 5), 1);
+  assert.equal(tileClaim(session, 0), undefined);
+  assert.equal(pickingTeam(session), 1);
+  assert.equal(pickingTeam({ ...session, picker: 9 }), 0);
 });

@@ -360,7 +360,7 @@ textarea { resize: vertical; }
 .team-color-3 { --team-color: #466b91; }
 .team-color-4 { --team-color: #677346; }
 .team-color-5 { --team-color: #686391; }
-.round-stage > h1 { margin-bottom: 19px; }
+.round-stage h1 { margin-bottom: 19px; }
 .play-board { display: grid; grid-template-columns: repeat(var(--board-size, 4), minmax(0, 1fr)); gap: 11px; }
 .board-column { display: grid; grid-template-rows: minmax(57px, auto) repeat(var(--board-size, 4), 1fr); gap: 8px; }
 .board-column h2 {
@@ -834,9 +834,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .play-board[data-size="5"] .board-column button { min-height: clamp(46px, 6.1vw, 80px); font-size: clamp(26px, 4.2vw, 54px); }
 .final-teaser { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; padding-top: 17px; border-top: 1px solid var(--line); }
 .final-teaser p { margin: 0; }
-.final-teaser p:first-child { display: grid; gap: 2px; }
+.final-teaser p:first-of-type { display: grid; gap: 2px; }
 .final-teaser strong { font: 400 clamp(23px, 2.4vw, 33px)/1.1 var(--display); }
-.final-teaser p:first-child span { color: var(--accent); font-weight: 720; overflow-wrap: anywhere; }
+.final-teaser p:first-of-type span { color: var(--accent); font-weight: 720; overflow-wrap: anywhere; }
 .final-teaser .field-note { flex: 1 1 230px; }
 .item-picker .final-tile { grid-column: 1 / -1; }
 .jeopardy-question .round-progress { width: min(330px, 100%); margin: 0 0 22px; font-size: 16px; font-variant-numeric: tabular-nums; }
@@ -1130,6 +1130,156 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .check-row input[role="switch"]:checked::before { transform: translateX(18px); }
 .setup-grid > form .segmented { max-width: 430px; }
 
+/* A livelier table. Tiles are blue cards laid by hand with a suit for each category, every team has an animal
+   that sits on its score, its buzzer and the tiles it takes, and the board says who picks next. */
+:root { --ease-bounce: cubic-bezier(.34, 1.56, .64, 1); --gold: #f2c35f; --gold-deep: #c9983a; }
+.team-color-0 { --team-color: #2f64ad; }
+.team-color-1 { --team-color: #1d7f72; }
+.team-color-2 { --team-color: #a04a7a; }
+.team-color-3 { --team-color: #a2690f; }
+.team-color-4 { --team-color: #587a2c; }
+.team-color-5 { --team-color: #6657ad; }
+.mascot { display: inline-grid; flex: none; place-items: center; padding: 6px; border-radius: 50%; background: var(--team-color); color: #fffefa; box-shadow: 0 2px 0 color-mix(in srgb, var(--team-color) 68%, #0c2145); line-height: 0; }
+.button .mascot { padding: 4px; box-shadow: 0 0 0 2px rgb(255 254 250 / .75); }
+.button-outline[aria-pressed="true"] .mascot { box-shadow: 0 0 0 2px #fffefa; }
+
+/* Scores: a card for each team, its animal at the front, a crown on the one ahead. */
+.scoreboard { gap: 10px; }
+.team-score { justify-content: flex-start; gap: 6px 12px; min-height: 68px; padding: 9px 16px 9px 11px; border: 1px solid #d5dde8; border-left: 1px solid #d5dde8; border-radius: 18px; background: var(--field); box-shadow: 0 3px 0 #dde5ef, 0 10px 22px rgb(21 47 88 / .06); }
+.team-score .team-name { flex: 1 1 auto; }
+.team-mascot { position: relative; display: grid; flex: none; }
+.team-mascot .mascot { padding: 8px; transition: box-shadow 300ms; }
+.team-mascot[data-moved="up"] { animation: mascot-hop 760ms var(--ease-bounce); }
+.team-mascot[data-moved="down"] { animation: mascot-shake 460ms ease-in-out; }
+.team-score .leader-mark { position: absolute; top: -12px; left: 50%; margin: 0; translate: -50% 0; rotate: -10deg; color: var(--gold); filter: drop-shadow(0 1px 0 var(--gold-deep)); animation: crown-drop 620ms var(--ease-bounce); }
+.team-score[data-leading] { border-color: #ead7a4; background: #fffdf4; box-shadow: 0 3px 0 #ead7a4, 0 12px 24px rgb(164 104 11 / .12); }
+.team-score[data-picking] .mascot { box-shadow: 0 0 0 3px var(--field), 0 0 0 5px var(--team-color); }
+@keyframes mascot-hop { 0% { transform: none; } 28% { transform: translateY(-13px) rotate(-12deg) scale(1.12); } 55% { transform: translateY(0) rotate(7deg); } 76% { transform: translateY(-4px) rotate(-3deg); } 100% { transform: none; } }
+@keyframes mascot-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-5px) rotate(-8deg); } 45% { transform: translateX(5px) rotate(7deg); } 70% { transform: translateX(-3px) rotate(-4deg); } }
+@keyframes crown-drop { from { opacity: 0; translate: -50% -14px; rotate: 20deg; } }
+.score-burst { position: absolute; top: 50%; right: 46px; width: 0; height: 0; pointer-events: none; }
+.score-burst i { position: absolute; top: -3px; left: -3px; width: 7px; height: 7px; border-radius: 2px; background: var(--team-color); opacity: 0; rotate: var(--turn); animation: burst-fly 820ms var(--ease-settle) forwards; }
+.score-burst i[data-color="1"] { border-radius: 50%; background: var(--gold); }
+.score-burst i[data-color="2"] { background: #9fbfe6; }
+@keyframes burst-fly { 0% { opacity: 1; transform: translateY(0) scale(.4); } 65% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(var(--reach) * -1)) scale(1); } }
+
+/* With three teams or more, or on a phone, the name sits above the score so neither is squeezed. */
+.scoreboard:has(> li:nth-child(3)) .team-score { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1px 11px; }
+.scoreboard:has(> li:nth-child(3)) .team-mascot { grid-row: 1 / span 2; }
+.scoreboard:has(> li:nth-child(3)) .team-name { align-self: end; font-size: 14px; line-height: 1.2; }
+.scoreboard:has(> li:nth-child(3)) .team-score > strong { align-self: start; justify-self: start; }
+@media (max-width: 740px) {
+  .team-score { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1px 10px; }
+  .team-mascot { grid-row: 1 / span 2; }
+  .team-score .team-name { align-self: end; font-size: 13px; line-height: 1.2; }
+  .team-score > strong { align-self: start; justify-self: start; }
+}
+
+/* Who picks the next tile, beside the game's name. */
+.stage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: 19px; }
+.stage-head > h1 { margin: 0; }
+.picker-line { display: inline-flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 18px 6px 7px; border: 1px solid color-mix(in srgb, var(--team-color) 34%, #fffefa); border-radius: 40px; background: color-mix(in srgb, var(--team-color) 8%, #fffefa); font-weight: 700; overflow-wrap: anywhere; animation: picker-in 560ms var(--ease-bounce); }
+.picker-line .mascot { animation: mascot-bob 1900ms ease-in-out infinite; }
+@keyframes picker-in { from { opacity: 0; transform: translateX(18px) scale(.9); } }
+@keyframes mascot-bob { 50% { translate: 0 -3px; rotate: -7deg; } }
+
+/* The board itself. */
+.play-board { gap: 13px; padding: 2px 2px 8px; }
+.board-column { gap: 11px; }
+.board-column h2 { grid-auto-flow: row; align-content: center; gap: 5px; border-radius: 14px 14px 7px 7px; background: var(--ink); box-shadow: inset 0 -4px 0 var(--gold); }
+.board-column h2 > span { min-width: 0; max-width: 100%; }
+.column-suit { color: var(--gold); }
+.board-color-0 { --tile-top: #3b70b8; --tile-bottom: #244e87; }
+.board-color-1 { --tile-top: #2f66ad; --tile-bottom: #1c437e; }
+.board-color-2 { --tile-top: #437bc0; --tile-bottom: #29599a; }
+.board-color-3 { --tile-top: #345f9e; --tile-bottom: #1b3f77; }
+.board-color-4 { --tile-top: #3d75b6; --tile-bottom: #22508d; }
+.board-column button { position: relative; overflow: hidden; border: 0; border-radius: 14px; background: linear-gradient(165deg, var(--tile-top), var(--tile-bottom)); color: #fffefa; text-shadow: 0 2px 0 rgb(12 33 69 / .32); box-shadow: 0 5px 0 #14305a, 0 12px 18px rgb(21 47 88 / .16); rotate: var(--tilt, 0deg); transition: rotate 340ms var(--ease-bounce), translate 340ms var(--ease-bounce), scale 340ms var(--ease-bounce), box-shadow 200ms, filter 200ms; }
+.board-column button:nth-of-type(4) { color: #fdf1cf; }
+.board-column button:nth-of-type(5) { color: #f8dfa0; }
+/* A fine frame inside the edge, as on the back of a playing card. */
+.board-column button::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgb(255 254 250 / .2); border-radius: 10px; pointer-events: none; }
+.board-column button > span { position: relative; }
+.tile-suit { position: absolute; top: 10px; left: 11px; width: clamp(9px, 1.25vw, 16px); height: auto; color: rgb(255 254 250 / .32); }
+/* Now and then a gleam runs across the tiles still in play. */
+.board-column button:not(:disabled)::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .26), transparent); opacity: 0; transform: skewX(-18deg); pointer-events: none; animation: tile-sheen 7600ms ease-in-out infinite; animation-delay: calc(var(--column) * 170ms + var(--row) * 130ms + 2200ms); }
+@keyframes tile-sheen { 0%, 80% { opacity: 0; translate: 0 0; } 82% { opacity: 1; } 100% { opacity: 0; translate: 430% 0; } }
+.board-column button:not(:disabled):active { transform: none; translate: 0 4px; scale: .98; box-shadow: 0 1px 0 #14305a; }
+.play-board[data-fresh] .board-column h2 { animation: tile-deal 520ms var(--ease-bounce) backwards; animation-delay: calc(var(--column) * 70ms); }
+.play-board[data-fresh] .board-column button { animation: tile-deal 620ms var(--ease-bounce) backwards; animation-delay: calc(var(--column) * 70ms + var(--row) * 60ms + 120ms); }
+@keyframes tile-deal { from { opacity: 0; transform: translateY(-44px) rotate(-10deg) scale(.72); } }
+/* A played tile is an empty place on the table. A tile a team took keeps that team's animal. */
+.board-column button:disabled { border: 1.5px dashed #c3ccd8; background: rgb(255 254 250 / .5); box-shadow: none; color: #8693a4; text-shadow: none; }
+.board-column button:disabled::before { display: none; }
+.board-column button[data-taken] { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1.5px solid color-mix(in srgb, var(--team-color) 46%, #fffefa); background: color-mix(in srgb, var(--team-color) 14%, #fffefa); }
+.board-column button[data-taken] .mascot { padding: clamp(4px, .55vw, 8px); }
+.board-column button[data-taken] small { color: var(--team-color); font: 750 12px/1 "DM Sans Variable", sans-serif; letter-spacing: .05em; }
+.board-column button[data-just] { animation: tile-turn 640ms var(--ease-settle); }
+.board-column button[data-just] .mascot { animation: mascot-pop 640ms var(--ease-bounce) 160ms backwards; }
+@keyframes tile-turn { from { opacity: .3; transform: perspective(600px) rotateY(-120deg) scale(1.08); } }
+@keyframes mascot-pop { from { opacity: 0; transform: scale(.2) rotate(-40deg); } }
+@media (hover: hover) and (pointer: fine) {
+  .board-column button:hover:not(:disabled) { z-index: 1; transform: none; rotate: 0deg; translate: 0 -6px; scale: 1.05; filter: brightness(1.08); box-shadow: 0 9px 0 #14305a, 0 20px 26px rgb(21 47 88 / .24); }
+  .board-column button:hover:not(:disabled) .tile-suit { color: var(--gold); }
+}
+.tile-suit { transition: color 200ms; }
+
+/* The Final round waits under the board like a prize. */
+.final-teaser { margin-top: 20px; padding: 16px 20px; border: 1.5px dashed #dcc48b; border-radius: 18px; background: linear-gradient(135deg, #fdf5df, #fffdf5 70%); }
+.final-star { flex: none; color: var(--gold); filter: drop-shadow(0 2px 0 var(--gold-deep)); }
+.final-teaser[data-ready] { border-style: solid; box-shadow: 0 8px 20px rgb(164 104 11 / .14); }
+.final-teaser[data-ready] .final-star { animation: star-turn 2600ms var(--ease-settle) infinite; }
+@keyframes star-turn { 0%, 55% { transform: none; } 78% { transform: rotate(144deg) scale(1.25); } 100% { transform: rotate(144deg); } }
+
+/* On a clue: the value is a gold token, and the buzzers wear the teams' colours. */
+.point-count { border: 1px solid #dcb155; background: linear-gradient(#fae6ae, #f2c35f); color: #56380a; box-shadow: 0 3px 0 var(--gold-deep); }
+.turn-enter .point-count { animation: token-flip 700ms var(--ease-bounce) 200ms backwards; }
+@keyframes token-flip { from { opacity: 0; transform: rotateX(-180deg) scale(.6); } }
+.buzzer-button { border-color: color-mix(in srgb, var(--team-color) 38%, #fffefa); border-radius: 18px; background: color-mix(in srgb, var(--team-color) 9%, #fffefa); box-shadow: 0 5px 0 color-mix(in srgb, var(--team-color) 42%, #fffefa); }
+.buzzer-button:not(:disabled):active { box-shadow: 0 1px 0 color-mix(in srgb, var(--team-color) 42%, #fffefa); }
+.buzzer-key { position: relative; width: auto; height: auto; border: 0; }
+.buzzer-key .mascot { padding: 9px; }
+.buzzer-key small { position: absolute; right: -7px; bottom: -6px; display: grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px; border: 1px solid var(--line); border-radius: 21px; background: var(--field); color: var(--ink); font: 750 12px/1 "DM Sans Variable", sans-serif; }
+.buzzer-button[data-winner] { border-color: var(--team-color); background: var(--team-color); box-shadow: 0 5px 0 color-mix(in srgb, var(--team-color) 60%, #0c2145), 0 14px 26px rgb(21 47 88 / .22); }
+.buzzer-button[data-winner] .buzzer-key { border: 0; background: none; }
+.buzzer-button[data-winner] .mascot { background: #fffefa; color: var(--team-color); box-shadow: none; animation: mascot-hop 760ms var(--ease-bounce); }
+.buzzer-button[data-winner] .buzzer-key small { border-color: transparent; background: var(--gold); color: #56380a; }
+@media (hover: hover) {
+  .buzzer-button:hover:not(:disabled) { border-color: var(--team-color); background: color-mix(in srgb, var(--team-color) 17%, #fffefa); }
+}
+.final-row > strong { display: flex; align-items: center; gap: 8px; }
+.standing-name .mascot svg { color: inherit; }
+
+/* The clue itself is a card turned face up. */
+.play-page .question-panel { border: 1px solid #c3d2e5; border-radius: 22px; box-shadow: 0 5px 0 #d3e0f1, 0 18px 36px rgb(21 47 88 / .1); }
+
+/* Sound on or off, beside Full screen. */
+.sound-toggle { display: grid; flex: none; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--field); color: var(--accent); transition: border-color 180ms, color 180ms, transform 180ms var(--ease-settle); }
+.sound-toggle[aria-pressed="true"] { color: var(--muted); background: transparent; }
+.sound-toggle:active { transform: scale(.92); }
+@media (hover: hover) { .sound-toggle:hover { border-color: var(--accent); } }
+
+@media (max-width: 740px) {
+  .play-board { gap: 6px; }
+  .board-column { gap: 7px; }
+  .board-column h2 { gap: 2px; border-radius: 9px 9px 5px 5px; box-shadow: inset 0 -3px 0 var(--gold); }
+  .column-suit { width: 10px; height: 10px; }
+  .board-column button { border-radius: 9px; box-shadow: 0 3px 0 #14305a, 0 6px 10px rgb(21 47 88 / .14); }
+  .board-column button::before { inset: 3px; border-radius: 7px; }
+  .tile-suit { display: none; }
+  .board-column button[data-taken] small { display: none; }
+  .board-column button[data-taken] .mascot { padding: 4px; }
+  .board-column button[data-taken] .mascot svg { width: 18px; height: 18px; }
+  .team-mascot .mascot { padding: 6px; }
+  .team-mascot .mascot svg { width: 20px; height: 20px; }
+  .team-score { border-radius: 14px; }
+  .picker-line { font-size: 15px; }
+  .buzzer-key .mascot { padding: 7px; }
+  .buzzer-key .mascot svg { width: 22px; height: 22px; }
+  .final-teaser { padding: 14px; }
+  .play-page .question-panel { border-radius: 16px; }
+}
+
 /* How thirsty is the table: four glasses that fill, and the surprises on the cards. */
 .drink-level { gap: 9px; margin-bottom: 20px; container-type: inline-size; }
 .drink-glasses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -1227,10 +1377,12 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* With motion reduced the scenery stands still, and what an animation would have brought in is simply there. */
 @media (prefers-reduced-motion: reduce) {
   .backdrop-bubble { bottom: var(--rest); opacity: .7; }
-  .score-delta, .celebration { display: none; }
+  .score-delta, .celebration, .score-burst { display: none; }
+  .board-column button:hover:not(:disabled), .board-column button:not(:disabled):active { rotate: var(--tilt, 0deg); translate: none; scale: none; }
 }
 .app-shell[data-reduce-motion] .backdrop-bubble { bottom: var(--rest); opacity: .7; }
-.app-shell[data-reduce-motion] :is(.score-delta, .celebration) { display: none; }
+.app-shell[data-reduce-motion] :is(.score-delta, .celebration, .score-burst) { display: none; }
+.app-shell[data-reduce-motion] .board-column button:is(:hover, :active) { rotate: var(--tilt, 0deg); translate: none; scale: none; }
 
 /* Japanese headings: a Mincho face beside the serif display type, named so every system picks one. */
 :lang(ja) { --display: "DM Serif Display", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif; }
@@ -1249,6 +1401,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .card-cta, .game-actions-inner .card-cta { min-height: 44px; }
   .wheel-roster summary { padding: 12px; }
   .drink-toggle { min-width: 44px; min-height: 44px; justify-content: center; }
+  .sound-toggle { width: 44px; height: 44px; }
 }
 
 /* A phone held sideways is wide but only about 350 pixels tall: the same screens, packed tighter. */
@@ -1269,7 +1422,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .team-score, .play-page[data-format="board"] .team-score { min-height: 44px; padding: 5px 10px; }
   .scoreboard-swipe-hint { margin-bottom: 6px; }
   .play-page > .round-progress { margin-bottom: 10px; }
-  .round-stage > h1 { font-size: 28px; margin-bottom: 10px; }
+  .round-stage h1 { font-size: 28px; margin-bottom: 10px; }
   .play-board, .board-column { gap: 5px; }
   .play-board { row-gap: 5px; }
   .board-column { grid-template-rows: minmax(38px, auto) repeat(var(--board-size, 4), 1fr); }

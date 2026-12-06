@@ -56,7 +56,7 @@ function partySession({ format, game, players, pick, drinks, steps }) {
     (steps === undefined || (Array.isArray(steps) && steps.every((step) => step == null || twists.includes(step))));
 }
 
-function hostSession({ format, game, teams, completed, current, last, penalty, betTile }) {
+function hostSession({ format, game, teams, completed, current, last, penalty, betTile, claims, picker }) {
   if (!hasGameShape(format, game) || !Array.isArray(teams) || teams.length < 1 || teams.length > maxTeams ||
       !teams.every((team) => typeof team?.name === "string" && Number.isFinite(team.score))) return false;
   // A Jeopardy board saved by an earlier build is smaller and has no final clue, bet tile or penalty rule.
@@ -69,7 +69,12 @@ function hostSession({ format, game, teams, completed, current, last, penalty, b
     (value.startedAt == null || Number.isFinite(value.startedAt));
   const changes = (value) => value === undefined ||
     (Array.isArray(value) && value.length === teams.length && value.every(Number.isFinite));
-  return (penalty === undefined || typeof penalty === "boolean") &&
+  // Who took each tile and who picks next are kept from this build on; an earlier save has neither.
+  const team = (value) => wholeNumber(value, 0, teams.length - 1);
+  const taken = claims === undefined || (Boolean(claims) && typeof claims === "object" && !Array.isArray(claims) &&
+    Object.entries(claims).every(([index, owner]) => wholeNumber(Number(index), 0, tiles - 1) && (owner === null || team(owner))));
+  return (penalty === undefined || typeof penalty === "boolean") && taken && (picker === undefined || team(picker)) &&
+    (last?.picker === undefined || team(last.picker)) &&
     (betTile == null || wholeNumber(betTile, 0, tiles - 1)) &&
     completed.every((index) => wholeNumber(index, 0, lastIndex)) &&
     (current == null || round(current)) &&

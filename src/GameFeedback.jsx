@@ -1,4 +1,4 @@
-import { Cards, Check, CircleNotch, Play, UsersThree } from "@phosphor-icons/react";
+import { Bird, Butterfly, Cards, Cat, Check, CircleNotch, Dog, Fish, Play, Rabbit, UsersThree } from "@phosphor-icons/react";
 import { useLanguage } from "./Language.jsx";
 
 export function GameJourney({ page, party }) {
@@ -59,5 +59,22 @@ export function Celebration() {
           "--spin": `${spin}deg`, animationDuration: `${time}ms`, animationDelay: `${wait}ms` }} />
       ))}
     </div>
+  );
+}
+
+// Every team has an animal: on its score, its buzzer and the tiles it takes.
+export const mascots = [Cat, Bird, Fish, Rabbit, Butterfly, Dog];
+
+export function Mascot({ team, size = 22 }) {
+  const Animal = mascots[team % mascots.length];
+  return <span className={`mascot team-color-${team}`} aria-hidden="true"><Animal size={size} weight="fill" /></span>;
+}
+
+// A handful of paper bits thrown from a score that has just gone up.
+export function ScoreBurst() {
+  return (
+    <span className="score-burst" aria-hidden="true">
+      {Array.from({ length: 10 }, (_, index) => <i key={index} style={{ "--turn": `${index * 36 + 12}deg`, "--reach": `${34 + (index * 17) % 22}px` }} data-color={index % 3} />)}
+    </span>
   );
 }

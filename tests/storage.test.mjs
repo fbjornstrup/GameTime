@@ -180,7 +180,29 @@ test("damaged bet, penalty and final-round values are not handed to the play scr
     { ...board, last: { round: { ...round, index: 25 }, team: null, points: 0, changes: [100] } },
     { ...board, game: { ...samples.board, final: { category: "Only a category" } } },
     { ...board, game: { ...samples.board, final: undefined } },
+    { ...board, claims: [1, 0] },
+    { ...board, claims: { 3: 2 } },
+    { ...board, claims: { 25: 0 } },
+    { ...board, claims: { first: 0 } },
+    { ...board, picker: 2 },
+    { ...board, picker: "A" },
+    { ...board, last: { round, team: 0, points: 100, picker: 5 } },
   ]) assert.equal(savedSession(broken), null, JSON.stringify(broken).slice(-90));
+});
+
+test("claimed tiles and the picking team survive a reload", () => {
+  let session = createSession("board", samples.board, ["A", "B"], 2, { betTile: 7 });
+  for (const action of [
+    { type: "open", index: 3 }, { type: "buzz", index: 3, team: 1 }, { type: "reveal" }, { type: "award", team: 1 },
+    { type: "open", index: 4 }, { type: "reveal" }, { type: "skip" },
+  ]) {
+    session = hostAction(session, action);
+    assert.deepEqual(savedSession(stored(session)), stored(session), action.type);
+  }
+  const reloaded = savedSession(stored(session));
+  assert.deepEqual(reloaded.claims, { 3: 1, 4: null });
+  assert.equal(reloaded.picker, 1);
+  assert.deepEqual(savedSession(stored(hostAction(session, { type: "undo" }))).claims, { 3: 1 });
 });
 
 test("a draft keeps its Jeopardy topics when they are usable", () => {

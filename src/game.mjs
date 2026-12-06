@@ -226,6 +226,19 @@ export function isOver({ format, game, completed }) {
   return final === null ? completed.length === itemCount(format, game) : completed.includes(final);
 }
 
+// On a Jeopardy board the team that took the last tile picks the next one; the first team starts.
+// A game saved before this was kept has no picker and starts again from the first team.
+export function pickingTeam(session) {
+  const { picker, teams } = session;
+  return Number.isInteger(picker) && picker >= 0 && picker < teams.length ? picker : 0;
+}
+
+// Who took a played tile: a team's number, null when nobody did, undefined when the game did not keep it.
+export function tileClaim(session, index) {
+  const team = session.claims?.[index];
+  return Number.isInteger(team) && team >= 0 && team < session.teams.length ? team : team === null ? null : undefined;
+}
+
 export function hostAction(session, action) {
   const { current, format, game, completed, teams, last } = session;
   const final = finalIndex(format, game);
@@ -234,13 +247,21 @@ export function hostAction(session, action) {
   const isTeam = (team) => Number.isInteger(team) && team >= 0 && team < teams.length;
   const score = (team, points) => teams.map((entry, index) => index === team ? { ...entry, score: entry.score + points } : entry);
   // Closes the round in play, giving `points` (which may be negative) to `team`.
-  const finish = (team, points) => ({
-    ...session,
-    teams: score(team, points),
-    completed: [...completed, current.index],
-    current: null,
-    last: { round: current, team, points },
-  });
+  // On a Jeopardy board the tile remembers who took it, and that team picks the next one.
+  const finish = (team, points) => {
+    const won = team !== null && points > 0;
+    return {
+      ...session,
+      teams: score(team, points),
+      completed: [...completed, current.index],
+      current: null,
+      last: { round: current, team, points, ...(format === "board" ? { picker: pickingTeam(session) } : {}) },
+      ...(format === "board" ? {
+        claims: { ...session.claims, [current.index]: won ? team : null },
+        picker: won ? team : pickingTeam(session),
+      } : {}),
+    };
+  };
 
   switch (action.type) {
     case "open": {
@@ -327,8 +348,9 @@ export function hostAction(session, action) {
         last: { round: current, team: null, points: 0, changes },
       };
     }
-    case "undo":
+    case "undo": {
       if (current || !last) return session;
+      const { [last.round.index]: undone, ...claims } = session.claims ?? {};
       return {
         ...session,
         teams: teams.map((entry, index) => ({ ...entry,
@@ -336,7 +358,10 @@ export function hostAction(session, action) {
         completed: completed.slice(0, -1),
         current: last.round,
         last: null,
+        ...(session.claims ? { claims } : {}),
+        ...(Number.isInteger(last.picker) ? { picker: last.picker } : {}),
       };
+    }
     default:
       return session;
   }
