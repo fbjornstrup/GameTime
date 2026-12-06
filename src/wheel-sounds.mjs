@@ -40,7 +40,8 @@ export function createWheelSounds(AudioContext = globalThis.AudioContext ?? glob
     if (muted || !AudioContext) return;
     try {
       audio ??= new AudioContext();
-      if (audio.state === "suspended") void audio.resume().catch(() => {});
+      // A phone also pauses sound after a call or a switch to another app ("interrupted").
+      if (audio.state !== "running") void audio.resume().catch(() => {});
       schedule(audio);
     } catch {
       // Audio support or playback permissions must never interrupt the game.

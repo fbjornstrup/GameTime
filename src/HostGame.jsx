@@ -4,6 +4,11 @@ import { RoundProgress } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { betLimit, boardPoints, boardSize, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount, roundItem,
   roundPoints, winners } from "./game.mjs";
+import { gameLanguage } from "./i18n/languages.mjs";
+
+// An iPhone cannot put a page in full screen, so the button is only offered where it works.
+const canFullscreen = typeof document !== "undefined" &&
+  Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
 
 function Scoreboard({ teams }) {
   const { language, t } = useLanguage();
@@ -54,7 +59,9 @@ function TeamBuzzers({ current, teams, penalty, onAction }) {
           return <button key={team} className="buzzer-button" data-winner={first || undefined}
             disabled={Boolean(winner) || missed} aria-label={t("buzzer.buzzFor", { team: name })}
             aria-keyshortcuts={String(team + 1)}
-            onPointerDown={(event) => { if (event.button === 0) buzz(); }} onClick={buzz}>
+            // A mouse buzzes the moment it is pressed. A finger buzzes when it lifts, because a touch
+            // that turns into a scroll must not count; the first finger to lift still wins.
+            onPointerDown={(event) => { if (event.button === 0 && event.pointerType !== "touch") buzz(); }} onClick={buzz}>
             <span className="buzzer-key" aria-hidden="true">
               {first ? <Lightning size={23} weight="fill" /> : team + 1}
             </span>
@@ -177,6 +184,8 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   const { format, game, current, completed, teams, last } = session;
   const details = formats[format];
   const gameName = t(`format.${format}.name`);
+  // The game's own words are marked with the language they were written in, so they hyphenate and wrap by its rules.
+  const written = gameLanguage(game);
   const size = format === "board" ? boardSize(game) : 0;
   const tiles = itemCount(format, game);
   const final = finalIndex(format, game);
@@ -220,9 +229,9 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
         <div>
           {!current && last && <button className="text-button" onClick={() => onAction({ type: "undo" })}>{t("play.undo")}</button>}
-          <button className="button button-outline" onClick={() => void toggleFullscreen()}>
+          {canFullscreen && <button className="button button-outline" onClick={() => void toggleFullscreen()}>
             {t(fullscreen ? "play.exitFullscreen" : "play.fullscreen")}
-          </button>
+          </button>}
         </div>
       </div>
       {fullscreenError && <p role="status" className="field-note">{t("play.fullscreenError")}</p>}
@@ -268,15 +277,17 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
             </>
           ) : (
             <>
-              <h1 tabIndex={-1} data-page-heading>{format === "connection" ? t("play.connectionQuestion") : item.question}</h1>
-              {format === "quiz" && <ol className="quiz-choices" type="A">
+              <h1 tabIndex={-1} data-page-heading lang={format === "connection" ? undefined : written}>
+                {format === "connection" ? t("play.connectionQuestion") : item.question}
+              </h1>
+              {format === "quiz" && <ol className="quiz-choices" type="A" lang={written}>
                 {item.options.map((option, index) => (
                   <li key={index} className={current.revealed && index === item.correct ? "correct-choice" : ""}>
                     <span>{String.fromCharCode(65 + index)}</span>{option}
                   </li>
                 ))}
               </ol>}
-              {format === "connection" && <ol className="clue-list" aria-live="polite">
+              {format === "connection" && <ol className="clue-list" aria-live="polite" lang={written}>
                 {item.clues.slice(0, current.clues).map((clue, index) => <li key={index}>{clue}</li>)}
               </ol>}
               {buzzers && !current.revealed && <TeamBuzzers current={current} teams={teams} onAction={onAction}
@@ -289,8 +300,8 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
               {onFinal && !current.revealed && <Countdown startedAt={current.startedAt} />}
               {current.revealed ? (
                 <>
-                  <p className="revealed-answer" tabIndex={-1} ref={answer}>
-                    <span>{t(format === "connection" ? "play.connection" : "play.answer")}</span>
+                  <p className="revealed-answer" tabIndex={-1} ref={answer} lang={written}>
+                    <span lang={language}>{t(format === "connection" ? "play.connection" : "play.answer")}</span>
                     {format === "quiz" ? item.options[item.correct] : item.answer}
                   </p>
                   {onFinal ? <FinalScoring session={session} onAction={onAction} /> : bettor ? (
@@ -342,12 +353,12 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
             {gameName}
             {session.playerCount && ` · ${t("common.playerCount", { count: session.playerCount })}`}
           </p>
-          <h1 tabIndex={-1} data-page-heading>{game.title}</h1>
+          <h1 tabIndex={-1} data-page-heading lang={written}>{game.title}</h1>
           {format === "board" ? (
             <div className="play-board" role="group" aria-label={gameName} data-size={size} style={{ "--board-size": size }}>
               {game.categories.map(({ name }, column) => (
                 <div className={`board-column board-color-${column}`} key={name}>
-                  <h2>{name}</h2>
+                  <h2 lang={written}>{name}</h2>
                   {boardPoints.slice(0, size).map((value, row) => {
                     const index = column * size + row;
                     const used = completed.includes(index);

@@ -32,6 +32,30 @@ function finishedSession(session) {
   return isPartyFormat(session.format) ? session.completed.length === formats[session.format].count : isOver(session);
 }
 
+// Keeps the screen on while a game is played: a phone locks itself sooner than a question takes.
+function useScreenAwake(active) {
+  useEffect(() => {
+    if (!active || !navigator.wakeLock) return undefined;
+    let lock = null;
+    let ended = false;
+    const request = () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.wakeLock.request("screen").then((sentinel) => {
+        if (ended) void sentinel.release().catch(() => {});
+        else lock = sentinel;
+      }, () => {});
+    };
+    request();
+    // The browser drops the lock whenever the page is hidden, so it is asked for again on return.
+    document.addEventListener("visibilitychange", request);
+    return () => {
+      ended = true;
+      document.removeEventListener("visibilitychange", request);
+      void lock?.release().catch(() => {});
+    };
+  }, [active]);
+}
+
 function Heading({ children, ...props }) {
   return <h1 tabIndex={-1} data-page-heading {...props}>{children}</h1>;
 }
@@ -209,6 +233,9 @@ export function App() {
     return playerCounts.includes(savedCount) ? savedCount : 4;
   });
   const main = useRef(null);
+  // False when the browser refused the last save. The game on screen is then the one to trust,
+  // not the older one still in storage.
+  const stored = useRef(true);
   const startConfirmation = useRef(null);
   const confirmationOpener = useRef(null);
   const { page, format } = screen;
@@ -224,9 +251,10 @@ export function App() {
     main.current?.querySelector("[data-page-heading]")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [page, format, round, finished]);
-  useEffect(() => save(playerKey, playerCount), [playerCount]);
-  useEffect(() => save(rosterKey, roster), [roster]);
-  useEffect(() => save("roundcraft.reduced-motion.1", reduceMotion), [reduceMotion]);
+  useEffect(() => { save(playerKey, playerCount); }, [playerCount]);
+  useEffect(() => { save(rosterKey, roster); }, [roster]);
+  useEffect(() => { save("roundcraft.reduced-motion.1", reduceMotion); }, [reduceMotion]);
+  useScreenAwake(page === "play" && Boolean(session) && !sessionIsFinished);
   useEffect(() => {
     if (nextSession) startConfirmation.current?.focus();
   }, [nextSession]);
@@ -251,9 +279,11 @@ export function App() {
   const openSample = (selectedFormat) => setScreen({ page: "setup", format: selectedFormat, sample: true });
 
   function persistSession(next) {
-    save(sessionKey, next);
+    stored.current = save(sessionKey, next);
     setSession(next);
   }
+
+  const latestSession = () => stored.current ? readSession(session) : session;
 
   function launch(next) {
     persistSession({ ...next, id: newSessionId() });
@@ -261,7 +291,7 @@ export function App() {
   }
 
   function start(next) {
-    const active = readSession(session);
+    const active = latestSession();
     if (active && !finishedSession(active)) {
       confirmationOpener.current = document.activeElement;
       setSession(active);
@@ -272,7 +302,7 @@ export function App() {
   }
 
   function currentSession() {
-    const active = readSession(session);
+    const active = latestSession();
     if (active && active.id === session?.id) return active;
     setSession(active);
     setScreen({ page: "home" });

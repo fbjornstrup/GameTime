@@ -75,7 +75,9 @@ export function LanguageMenu() {
 
   return (
     <div className="language-switch" ref={root} onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      // Safari does not move focus to a button that is tapped, so a blur with nowhere to go is not
+      // a reason to close: the menu would vanish before the tap reached it. A tap outside closes it above.
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <button ref={toggle} className="language-toggle" aria-label={`${t("header.language")}: ${current.name}`}
         aria-expanded={open} aria-controls={list} onClick={() => setOpen((previous) => !previous)}>

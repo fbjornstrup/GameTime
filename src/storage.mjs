@@ -10,11 +10,13 @@ export function readSaved(key, fallback) {
   }
 }
 
+// Returns whether the value was stored. Play remains available when the browser blocks storage or it is full.
 export function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // Play remains available when the browser blocks storage.
+    return false;
   }
 }
 

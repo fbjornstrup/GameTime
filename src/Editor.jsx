@@ -16,6 +16,49 @@ function problem(key) {
   return Object.assign(new Error(key), { key });
 }
 
+// A refusal that did not come from the game's own server code: the host's limit on requests, or its time limit.
+function serverProblem(response, data) {
+  if (response.status === 429) return problem("error.busy");
+  if (response.status === 504) return problem("error.timeout");
+  return data?.error ? new Error(data.error) : problem("editor.error.offline");
+}
+
+// Sends one request to the game's AI address. A phone that locks while waiting drops the connection,
+// so a request that failed while the page was hidden is sent once more when the page is back.
+export async function askServer(body, signal) {
+  const send = () => fetch("/api/generate", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    signal,
+    body: JSON.stringify(body),
+  });
+  let hidden = document.visibilityState === "hidden";
+  const noteHidden = () => { hidden ||= document.visibilityState === "hidden"; };
+  document.addEventListener("visibilitychange", noteHidden);
+  let response;
+  try {
+    try {
+      response = await send();
+    } catch (issue) {
+      if (!(issue instanceof TypeError) || !hidden || signal?.aborted) throw issue;
+      await new Promise((resolve) => {
+        if (document.visibilityState === "visible") return resolve();
+        const back = () => {
+          if (document.visibilityState !== "visible") return;
+          document.removeEventListener("visibilitychange", back);
+          resolve();
+        };
+        document.addEventListener("visibilitychange", back);
+      });
+      response = await send();
+    }
+  } finally {
+    document.removeEventListener("visibilitychange", noteHidden);
+  }
+  // The body is the game's own JSON, or a page from the host when it refused the request itself.
+  return { response, data: await response.json().catch(() => null) };
+}
+
 function ItemFields({ format, item, writtenIn, onChange }) {
   const { t } = useLanguage();
 
@@ -213,21 +256,16 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
     setError(null);
     setNotice("");
     try {
-      const response = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          format, topic: requestTopic, notes: surprise ? "" : notes, difficulty,
-          ...(board && !replace ? { topics: requestTopics.map(topicLabel) } : {}),
-          ...(avoid.length ? { avoid } : {}),
-          // A rewrite stays in the language the rest of the draft was written in.
-          language: replace ? gameLanguage(game) : language,
-          ...(replace ? { replace: { game, index: picked, instruction } } : {}),
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw t.has(`error.${data.code}`) ? problem(`error.${data.code}`) : new Error(data.error);
+      const { response, data } = await askServer({
+        format, topic: requestTopic, notes: surprise ? "" : notes, difficulty,
+        ...(board && !replace ? { topics: requestTopics.map(topicLabel) } : {}),
+        ...(avoid.length ? { avoid } : {}),
+        // A rewrite stays in the language the rest of the draft was written in.
+        language: replace ? gameLanguage(game) : language,
+        ...(replace ? { replace: { game, index: picked, instruction } } : {}),
+      }, controller.signal);
+      if (!response.ok) throw t.has(`error.${data?.code}`) ? problem(`error.${data.code}`) : serverProblem(response, data);
+      if (!data) throw problem("editor.error.offline");
       if (replace) {
         onUpdate((previous) => {
           if (!validReplacement(format, previous?.game, picked, data.item)) {

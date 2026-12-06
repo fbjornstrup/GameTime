@@ -73,8 +73,8 @@ export function PartyGame({ session, onAction, onReplay, onExit }) {
               label={t("party.cardOf", { number: turn.index + 1, total: game.items.length })} />
             <span>{beforeReader}<strong>{turn.reader}</strong>{afterReader}</span>
           </div>
-          <p className="party-prefix">{partyPrefixes[format][gameLanguage(game)]}</p>
-          <h1 tabIndex={-1} data-page-heading>{game.items[turn.index].prompt}</h1>
+          <p className="party-prefix" lang={gameLanguage(game)}>{partyPrefixes[format][gameLanguage(game)]}</p>
+          <h1 tabIndex={-1} data-page-heading lang={gameLanguage(game)}>{game.items[turn.index].prompt}</h1>
           {turn.nominees.length > 0 ? (
             <>
               <fieldset className="party-vote">
