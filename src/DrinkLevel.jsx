@@ -115,7 +115,7 @@ export function DrinkLevelMenu({ value, onChange }) {
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <button ref={toggle} type="button" className="drink-toggle" aria-expanded={open} aria-controls={panel}
-        aria-label={`${t("drinks.change")}: ${t(`drinks.level.${value}`)}`} onClick={() => setOpen((previous) => !previous)}>
+        aria-label={t("common.labelled", { label: t("drinks.change"), value: t(`drinks.level.${value}`) })} onClick={() => setOpen((previous) => !previous)}>
         <Glass level={value} />
         <span aria-hidden="true">{t(`drinks.level.${value}`)}</span>
       </button>

@@ -14,8 +14,8 @@ export default {
     "common.back": "← Retour",
     "common.allGames": "← Tous les jeux",
     "common.players": "Joueurs",
-    "stepper.less": "Un de moins",
-    "stepper.more": "Un de plus",
+    "stepper.less": "Diminuer",
+    "stepper.more": "Augmenter",
     "common.playerCount": "{count} joueurs",
     "common.optional": "Facultatif",
     "common.vibe": "Ambiance",
@@ -26,6 +26,7 @@ export default {
     "common.whoIsPlaying": "Qui joue ?",
     "common.rules": "Règles du jeu",
     "common.roundOf": "Manche {number} sur {total}",
+    "common.labelled": "{label} : {value}",
     "journey.label": "Étapes du jeu",
     "journey.make": "Personnaliser",
     "journey.teams": "Les équipes",
@@ -51,7 +52,7 @@ export default {
     "format.connection.name": "Le point commun",
     "format.connection.tagline": "Trois indices. Une réponse.",
     "format.connection.rules": "Laissez les équipes deviner après chaque indice. Chaque indice supplémentaire coûte 100 points.",
-    "format.likely.name": "Le plus susceptible de",
+    "format.likely.name": "Le plus du genre à",
     "format.likely.tagline": "On tranche au vote.",
     "format.likely.rules": "Votez entre les deux prénoms affichés sur chaque carte. La personne désignée raconte l’anecdote, et boit si la table boit. Chaque carte peut être passée.",
     "format.never.name": "Je n’ai jamais",
@@ -174,7 +175,7 @@ export default {
     "editor.facts.checked": "Faits vérifiés.",
     "editor.facts.clean": "Rien à corriger.",
     "editor.facts.fixed": { one: "{count} correction, signalée par un point vert.", other: "{count} corrections, signalées par un point vert." },
-    "editor.facts.doubts": { one: "{count} point mérite un second regard, signalé en orange.", other: "{count} points méritent un second regard, signalés en orange." },
+    "editor.facts.doubts": { one: "{count} élément mérite un second regard, signalé en orange.", other: "{count} éléments méritent un second regard, signalés en orange." },
     "editor.facts.partial": "Une partie du jeu n’a pas pu être vérifiée.",
     "editor.facts.failed": "Les faits n’ont pas pu être vérifiés cette fois. Jette un œil aux réponses avant de jouer.",
     "editor.facts.corrected": "Corrigé par la vérification",
@@ -303,7 +304,7 @@ export default {
     "final.noBet": "Rien à miser",
     "final.nothing": "Personne n’a de points à miser : les scores ne bougent pas.",
     "final.apply": "Voir les scores finaux",
-    "party.setupIntro": "Essaie l’exemple avec ta bande. Règle la soif de la table, et passe les cartes que tu veux.",
+    "party.setupIntro": "Essaie l’exemple avec ta bande. Choisis le niveau de soif, et passe les cartes que tu veux.",
     "party.setup": "Configuration des joueurs",
     "party.previous": "Carte précédente",
     "party.cardOf": "Carte {number} sur {total}",
@@ -315,7 +316,7 @@ export default {
     "party.played": "{count} cartes jouées.",
 
     // How much the table drinks, and the twists on the cards
-    "drinks.heading": "On a soif à quel point ?",
+    "drinks.heading": "On a soif à quel point ?",
     "drinks.level.dry": "Soirée à sec",
     "drinks.level.aperitif": "Apéro",
     "drinks.level.house": "Cuvée maison",
@@ -324,10 +325,10 @@ export default {
     "drinks.hint.aperitif": "Une gorgée à la fois.",
     "drinks.hint.house": "Deux gorgées, et un twist un peu plus souvent.",
     "drinks.hint.last": "Trois gorgées, et une carte peut vider un verre.",
-    "drinks.note": "Une gorgée, c’est de ce qu’il y a dans ton verre, et l’eau compte toujours. Chaque carte peut être passée. Pour les adultes en âge légal de boire.",
+    "drinks.note": "On boit une gorgée de ce qu’on a dans son verre, et l’eau compte toujours. Chaque carte peut être passée. Réservé aux adultes en âge de boire de l’alcool.",
     "drinks.change": "Niveau de soif",
-    "drinks.never": { one: "Déjà fait ? Bois {count} gorgée. Si personne ne l’a fait, c’est {reader} qui boit.", other: "Déjà fait ? Bois {count} gorgées. Si personne ne l’a fait, c’est {reader} qui boit." },
-    "drinks.never.dry": "Déjà fait ? Baisse un doigt, et raconte si ça te dit.",
+    "drinks.never": { one: "Déjà fait ? Bois {count} gorgée. Si personne ne l’a fait, c’est {reader} qui boit.", other: "Déjà fait ? Bois {count} gorgées. Si personne ne l’a fait, c’est {reader} qui boit." },
+    "drinks.never.dry": "Déjà fait ? Baisse un doigt, et raconte si ça te dit.",
     "drinks.likely": { one: "{name} boit {count} gorgée, puis raconte l’anecdote.", other: "{name} boit {count} gorgées, puis raconte l’anecdote." },
     "drinks.likely.dry": "{name} raconte l’anecdote, ou passe.",
     "drinks.truthDare": { one: "Fais-le et distribue {count} gorgée. Si tu passes, c’est toi qui la bois.", other: "Fais-le et distribue {count} gorgées. Si tu passes, c’est toi qui les bois." },
@@ -335,7 +336,7 @@ export default {
     "drinks.footer": "Toute boisson compte, l’eau aussi. On peut toujours passer.",
     "drinks.footer.dry": "On ne boit pas ce soir. On peut toujours passer.",
     "twist.label": "Twist",
-    "twist.cheers.name": "Santé !",
+    "twist.cheers.name": "Santé !",
     "twist.cheers.text": "On lève les verres. Tout le monde boit une gorgée.",
     "twist.give.name": "Distribution",
     "twist.give.text": { one: "{reader} offre {count} gorgée à la personne de son choix.", other: "{reader} distribue {count} gorgées, à une personne ou à plusieurs." },
@@ -364,8 +365,8 @@ export default {
     "truthDare.lorePlaceholder": "La valise spéciale grignotage d’urgence de notre voyage, ou la chanson qu’on choisit toujours au karaoké.",
     "truthDare.pickFriend": "Choisir un ami →",
     "truthDare.rulesHeading": "Un ami par manche",
-    "truthDare.rules": "Faites tourner la roue pour désigner un ami. Tout le monde passe une fois avant qu’un prénom ne revienne. Choisissez ensuite Vérité, Action ou Surprends-moi pour obtenir une carte toute fraîche.",
-    "truthDare.rulesNote": "Tu le fais : tu distribues des gorgées. Tu passes : c’est toi qui les bois. En soirée à sec, on joue juste les cartes.",
+    "truthDare.rules": "Faites tourner la roue pour désigner un ami. Tout le monde joue une fois avant qu’un prénom ne revienne. Choisissez ensuite Vérité, Action ou Surprends-moi pour obtenir une carte toute fraîche.",
+    "truthDare.rulesNote": "Tu le fais : tu distribues des gorgées. Tu passes : c’est toi qui les bois. En soirée à sec, on joue juste les cartes.",
     "truthDare.fallback": "Pour ce tour, voici une carte toute prête.",
     "truthDare.youAreUp": "{name}, à toi de jouer.",
     "truthDare.question": "Alors, ce sera quoi ?",
@@ -376,7 +377,7 @@ export default {
     "truthDare.rewriting.dare": "On cherche une autre action…",
     "truthDare.reroll": "Une autre",
     "truthDare.finish": "Terminer la partie",
-    "truthDare.next": "Au suivant →",
+    "truthDare.next": "Tour suivant →",
     "truthDare.pass": "Passer ce tour",
     "truthDare.done": "Clap de fin",
     "truthDare.roundsPlayed": {
@@ -398,8 +399,8 @@ export default {
     },
     "wheel.context": "La roue décide",
     "wheel.heading": "À qui le tour ?",
-    "wheel.instruction": "Appuyez sur « Lancer » et laissez le sort désigner l’heureux élu.",
-    "wheel.note": "Tout le monde passe une fois avant qu’un prénom ne revienne.",
+    "wheel.instruction": "Appuyez sur « Lancer » et laissez le sort choisir.",
+    "wheel.note": "Tout le monde joue une fois avant qu’un prénom ne revienne.",
     "wheel.status": "Ça tourne… sur qui ça va tomber ?"
   },
   "samples": {
@@ -422,7 +423,7 @@ export default {
               "answer": "Les Dents de la mer"
             },
             {
-              "question": "Quel film de 1995, premier long-métrage entièrement réalisé en images de synthèse, a pour héros un cow-boy et un ranger de l’espace ?",
+              "question": "Quel film de 1995, premier long métrage entièrement réalisé en images de synthèse, a pour héros un cow-boy et un ranger de l’espace ?",
               "answer": "Toy Story"
             },
             {
@@ -622,7 +623,7 @@ export default {
           "correct": 1
         },
         {
-          "question": "Sur quelle planète une journée dure-t-elle plus longtemps qu’une année ?",
+          "question": "Quelle planète met plus de temps à tourner une fois sur elle-même qu’à faire le tour du Soleil ?",
           "options": [
             "Vénus",
             "Mercure",
@@ -632,12 +633,12 @@ export default {
           "correct": 0
         },
         {
-          "question": "Le croissant a beau être un emblème français, il descend du kipferl, apporté à Paris par un boulanger venu de quel pays ?",
+          "question": "Dans quel pays la pizza hawaïenne, avec son jambon et son ananas, a-t-elle été inventée en 1962 ?",
           "options": [
+            "États-Unis",
             "Italie",
-            "Belgique",
-            "Autriche",
-            "Suisse"
+            "Canada",
+            "Australie"
           ],
           "correct": 2
         }
@@ -862,7 +863,7 @@ export default {
             "answer": "Un têtard"
           },
           {
-            "question": "Quel oiseau pond le plus gros œuf de tous les animaux vivants, mais ne peut pas voler ?",
+            "question": "Quel oiseau incapable de voler pond le plus gros œuf de tous les oiseaux actuels ?",
             "answer": "L’autruche"
           },
           {
@@ -870,11 +871,11 @@ export default {
             "answer": "Les chauves-souris"
           },
           {
-            "question": "Quelle salamandre rose du Mexique garde ses branchies plumeuses à l’âge adulte et peut faire repousser une patte perdue ?",
+            "question": "Quelle salamandre du Mexique garde ses branchies plumeuses à l’âge adulte et peut faire repousser une patte perdue ?",
             "answer": "L’axolotl"
           },
           {
-            "question": "Quel animal a des empreintes digitales si semblables aux nôtres qu’on peut les confondre ?",
+            "question": "Quel marsupial a des empreintes digitales si semblables aux nôtres qu’on peut les confondre ?",
             "answer": "Le koala"
           }
         ]
@@ -896,7 +897,7 @@ export default {
           },
           {
             "question": "Au bowling, comment appelle-t-on trois strikes d’affilée ?",
-            "answer": "Un turkey (une « dinde », en anglais)"
+            "answer": "Un turkey (le mot anglais pour « dinde »)"
           },
           {
             "question": "Quel jeu de tour en bois tire son nom du mot swahili qui veut dire « construire » ?",
@@ -971,7 +972,7 @@ export default {
       {
         "question": "Où les ours polaires et les manchots se croisent-ils dans la nature ?",
         "options": [
-          "Nulle part : ils vivent chacun à un bout de la Terre",
+          "Nulle part : il n’y a pas de manchots en Arctique",
           "Au Groenland",
           "Dans le nord du Canada",
           "Au Svalbard"
@@ -1093,14 +1094,14 @@ export default {
       {
         "clues": [
           "Mentonnière",
-          "Archet",
+          "Paganini",
           "Stradivarius"
         ],
         "answer": "Le violon"
       },
       {
         "clues": [
-          "Balancier",
+          "Coucou",
           "Cadran",
           "Aiguilles"
         ],

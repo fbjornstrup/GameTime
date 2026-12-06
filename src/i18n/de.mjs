@@ -1,7 +1,7 @@
 export default {
   "ui": {
     "meta.title": "One More — Wählt euer Spiel für heute Abend",
-    "header.home": "One More Startseite",
+    "header.home": "Startseite von One More",
     "header.tagline": "Gute Leute, gute Spiele",
     "header.categories": "Spielkategorien",
     "header.trivia": "Quizspiele",
@@ -26,6 +26,7 @@ export default {
     "common.whoIsPlaying": "Wer spielt mit?",
     "common.rules": "Spielregeln",
     "common.roundOf": "Runde {number} von {total}",
+    "common.labelled": "{label}: {value}",
     "journey.label": "Schritte zum Spiel",
     "journey.make": "Spiel gestalten",
     "journey.teams": "Teams bilden",
@@ -54,7 +55,7 @@ export default {
     "format.likely.name": "Wer würde am ehesten?",
     "format.likely.tagline": "Die Mehrheit entscheidet.",
     "format.likely.rules": "Stimmt bei jeder Karte zwischen den zwei Namen ab. Wer gewählt wird, erzählt die Geschichte dazu – und trinkt, wenn die Runde trinkt. Passen geht bei jeder Karte.",
-    "format.never.name": "Ich hab noch nie",
+    "format.never.name": "Ich habe noch nie",
     "format.never.tagline": "Da steckt eine Geschichte drin.",
     "format.never.rules": "Lest die Karten reihum vor. Wer es schon gemacht hat, trinkt – oder nimmt an einem trockenen Abend einen Finger runter. Hat es niemand gemacht, trinkt, wer vorgelesen hat. Die Geschichte dazu erzählt ihr, wenn ihr mögt.",
     "home.hero.line1": "Bleibt noch",
@@ -126,7 +127,7 @@ export default {
     "editor.newDraft": "Neuen Entwurf erstellen",
     "editor.createDeck": "Karten erstellen",
     "editor.createGame": "Spiel erstellen",
-    "editor.picking": "Spiel wird gesucht…",
+    "editor.picking": "Spiel wird ausgewählt…",
     "editor.replaceQuestion": "Euren aktuellen Entwurf ersetzen?",
     "editor.replaceDraft": "Entwurf ersetzen",
     "editor.keepDraft": "Entwurf behalten",
@@ -157,7 +158,7 @@ export default {
     "editor.answer": "Antwort",
     "editor.choice": "Antwort {letter}",
     "editor.correct": "Richtige Antwort",
-    "editor.instructionPlaceholder": "Schwerer, oder mal ein anderer Ansatz",
+    "editor.instructionPlaceholder": "Schwerer oder mal ein anderer Ansatz",
     "editor.rewriting": "Wird neu geschrieben…",
     "editor.notReady.party": "Gebt einen Titel ein und achtet darauf, dass jede Karte einen anderen Text hat.",
     "editor.notReady.trivia": "Füllt alle Felder aus und verwendet unterschiedliche Kategorienamen, Hinweise und Antwortmöglichkeiten.",
@@ -169,7 +170,7 @@ export default {
     "editor.error.item": "Der neue Eintrag war unvollständig. Versucht es noch mal.",
     "editor.error.draft": "Der Entwurf war unvollständig. Versucht es noch mal.",
     "editor.error.offline": "Gerade lassen sich keine Spiele erstellen. Versucht es noch mal oder startet mit einem Beispiel.",
-    "editor.facts.checking": "Fakten werden geprüft …",
+    "editor.facts.checking": "Fakten werden geprüft…",
     "editor.facts.skip": "Prüfung überspringen",
     "editor.facts.checked": "Fakten geprüft.",
     "editor.facts.clean": "Es gab nichts zu korrigieren.",
@@ -216,10 +217,10 @@ export default {
     "error.busy": "Die KI ist gerade ausgelastet oder am Limit. Versucht es gleich noch mal.",
     "error.unavailable": "Die KI ist gerade nicht erreichbar. Versucht es noch mal oder spielt ein Beispiel.",
     "error.unfinished": "Die KI konnte dieses Spiel nicht fertigstellen. Probiert ein anderes Thema oder versucht es noch mal.",
-    "error.variety": "Den Karten fehlt noch Abwechslung. Versucht es noch mal für eine buntere Mischung.",
+    "error.variety": "Den Karten fehlt noch Abwechslung. Versucht es noch mal, dann wird die Mischung bunter.",
     "error.card": "Diese Karte hat nicht gepasst. Fordert einfach eine andere an.",
     "error.incomplete-item": "Die KI hat einen unvollständigen Ersatz geliefert. Versucht es noch mal.",
-    "error.incomplete-game": "Die KI hat ein unvollständiges Spiel geliefert. Versucht es noch mal für einen frischen Entwurf.",
+    "error.incomplete-game": "Die KI hat ein unvollständiges Spiel geliefert. Versucht es noch mal, dann gibt es einen frischen Entwurf.",
     "error.timeout": "Die KI hat zu lange gebraucht. Versucht es noch mal oder spielt ein Beispiel.",
     "error.failed": "Die KI konnte nichts erstellen. Versucht es noch mal oder spielt ein Beispiel.",
     "play.scores": "Punktestand der Teams",
@@ -242,9 +243,9 @@ export default {
     "play.award": "{points} Punkte vergeben",
     "play.noPointsQuestion": "Keine Punkte für diese Frage",
     "play.noPoints": "Keine Punkte",
-    "play.backToBoard": "Zurück zur Übersicht",
+    "play.backToBoard": "Zurück zum Spielfeld",
     "play.reveal": "Antwort aufdecken",
-    "play.revealClose": "Aufdecken & sperren",
+    "play.revealClose": "Aufdecken & Buzzer sperren",
     "play.nextClue": "Nächster Hinweis",
     "play.skip": "Überspringen",
     "play.tile": "{category}, {points} Punkte",
@@ -303,7 +304,7 @@ export default {
     "final.noBet": "Nichts zu setzen",
     "final.nothing": "Kein Team kann etwas setzen – der Punktestand bleibt.",
     "final.apply": "Endstand anzeigen",
-    "party.setupIntro": "Probiert das Beispiel mit eurer Runde aus. Stellt ein, wie durstig die Runde ist – passen geht bei jeder Karte.",
+    "party.setupIntro": "Probiert das Beispiel mit eurer Runde aus. Stellt ein, wie durstig die Runde ist – Passen geht bei jeder Karte.",
     "party.setup": "Spieler festlegen",
     "party.previous": "Vorherige Karte",
     "party.cardOf": "Karte {number} von {total}",
@@ -322,9 +323,9 @@ export default {
     "drinks.level.last": "Letzte Runde",
     "drinks.hint.dry": "Keine Schlucke, keine Twists – nur die Karten.",
     "drinks.hint.aperitif": "Immer nur ein Schluck.",
-    "drinks.hint.house": "Zwei Schlucke, und etwas öfter ein Twist.",
+    "drinks.hint.house": "Zwei Schlucke und etwas öfter ein Twist.",
     "drinks.hint.last": "Drei Schlucke, und eine Karte darf ein Glas leeren.",
-    "drinks.note": "Ein Schluck ist von dem, was im Glas ist – Wasser zählt immer. Passen geht bei jeder Karte. Für Erwachsene im gesetzlichen Trinkalter.",
+    "drinks.note": "Getrunken wird, was im Glas ist – Wasser zählt immer. Passen geht bei jeder Karte. Für Erwachsene, die Alkohol trinken dürfen.",
     "drinks.change": "Trinkstufe",
     "drinks.never": { one: "Schon gemacht? Nimm {count} Schluck. Hat es niemand gemacht, trinkt {reader}.", other: "Schon gemacht? Nimm {count} Schlucke. Hat es niemand gemacht, trinkt {reader}." },
     "drinks.never.dry": "Schon gemacht? Finger runter – und erzähl gern die Geschichte dazu.",
@@ -338,7 +339,7 @@ export default {
     "twist.cheers.name": "Prost!",
     "twist.cheers.text": "Gläser hoch. Alle nehmen einen Schluck.",
     "twist.give.name": "Verteilen",
-    "twist.give.text": { one: "{reader} gibt {count} Schluck an jemanden am Tisch.", other: "{reader} verteilt {count} Schlucke – an eine Person oder mehrere." },
+    "twist.give.text": { one: "{reader} vergibt {count} Schluck an jemanden am Tisch.", other: "{reader} verteilt {count} Schlucke – an eine Person oder mehrere." },
     "twist.buddy.name": "Trinkpartner",
     "twist.buddy.text": "{reader} wählt einen Trinkpartner. Bei den nächsten drei Karten gilt: Trinkt einer von euch, trinkt der andere mit.",
     "twist.rule.name": "Hausregel",
@@ -472,7 +473,7 @@ export default {
               "answer": "John Williams"
             },
             {
-              "question": "Welches italienische Wort heißt für Musiker „allmählich lauter werden“ und passt auch sonst, wenn sich etwas zum Höhepunkt steigert?",
+              "question": "Welches italienische Wort bedeutet in der Musik „allmählich lauter werden“ und passt auch sonst, wenn sich etwas zum Höhepunkt steigert?",
               "answer": "Crescendo"
             },
             {
@@ -622,7 +623,7 @@ export default {
           "correct": 1
         },
         {
-          "question": "Auf welchem Planeten dauert ein Tag, also eine Drehung um die eigene Achse, länger als ein Jahr?",
+          "question": "Welcher Planet braucht für eine Drehung um die eigene Achse länger als für einen Umlauf um die Sonne?",
           "options": [
             "Venus",
             "Merkur",
@@ -632,12 +633,12 @@ export default {
           "correct": 0
         },
         {
-          "question": "Das Croissant gilt als urfranzösisch. Aus welchem Land kam aber der Bäcker, der den Vorläufer nach Paris brachte?",
+          "question": "In welchem Land wurde 1962 die Pizza Hawaii mit Schinken und Ananas erfunden?",
           "options": [
+            "USA",
             "Italien",
-            "Belgien",
-            "Österreich",
-            "Schweiz"
+            "Kanada",
+            "Australien"
           ],
           "correct": 2
         }
@@ -650,7 +651,7 @@ export default {
           "clues": [
             "Rand",
             "Belag",
-            "Steinofen"
+            "Margherita"
           ],
           "answer": "Pizza"
         },
@@ -862,7 +863,7 @@ export default {
             "answer": "Kaulquappe"
           },
           {
-            "question": "Welcher Vogel legt das größte Ei aller lebenden Tiere, kann aber nicht fliegen?",
+            "question": "Welcher flugunfähige Vogel legt das größte Ei aller heute lebenden Vögel?",
             "answer": "Der Strauß"
           },
           {
@@ -870,11 +871,11 @@ export default {
             "answer": "Fledermäuse (und Flughunde)"
           },
           {
-            "question": "Welcher rosa Salamander aus Mexiko behält seine fedrigen Kiemen ein Leben lang und kann ein verlorenes Bein nachwachsen lassen?",
+            "question": "Welcher Salamander aus Mexiko behält seine fedrigen Kiemen ein Leben lang und kann ein verlorenes Bein nachwachsen lassen?",
             "answer": "Der Axolotl"
           },
           {
-            "question": "Welches Tier hat Fingerabdrücke, die denen von Menschen zum Verwechseln ähnlich sind?",
+            "question": "Welches Beuteltier hat Fingerabdrücke, die denen von Menschen zum Verwechseln ähnlich sind?",
             "answer": "Der Koala"
           }
         ]
@@ -971,7 +972,7 @@ export default {
       {
         "question": "Wo begegnen sich Eisbären und Pinguine in freier Wildbahn?",
         "options": [
-          "Nirgends: Sie leben an entgegengesetzten Enden der Erde",
+          "Nirgends: In der Arktis gibt es keine Pinguine",
           "Auf Grönland",
           "In Nordkanada",
           "Auf Spitzbergen"
@@ -1093,7 +1094,7 @@ export default {
       {
         "clues": [
           "Kinnhalter",
-          "Bogen",
+          "Paganini",
           "Stradivari"
         ],
         "answer": "Geige"
@@ -1128,7 +1129,7 @@ export default {
       ],
       "never": [
         "meinen Abschied angekündigt und danach noch eine Stunde weitergequatscht",
-        "bei einer Stadtführung aus Versehen die falsche Gruppe begleitet",
+        "aus Versehen die Stadtführung einer fremden Gruppe mitgemacht",
         "auf einer Party ein Kostüm getragen, obwohl es gar keine Mottoparty war",
         "jemandem sein eigenes Geschenk zurückgeschenkt",
         "bei einer Mail für nur eine Person auf „Allen antworten“ geklickt",
@@ -1149,27 +1150,27 @@ export default {
     "truth": [
       "Was hast du zuletzt nur aus Höflichkeit toll gefunden?",
       "Mit welcher Notlüge drückst du dich am häufigsten vor Verabredungen?",
-      "Was ist das Kindischste, das du immer noch machst, wenn keiner hinschaut?",
+      "Was ist das Kindischste, was du immer noch machst, wenn keiner hinschaut?",
       "Wessen Musikgeschmack gehört hier von der Box verbannt, und welche Beweise hast du?",
       "Was war das schlimmste Geschenk, über das du dich „riesig gefreut“ hast?",
       "Wer war dein erster Promi-Schwarm, und kannst du heute noch dazu stehen?",
       "Was ist deine Standardausrede fürs Zuspätkommen, und hat sie dir jemals jemand geglaubt?",
-      "Was ist das Lustigste, das dir passiert ist, als du cool wirken wolltest?",
+      "Was ist das Lustigste, was dir passiert ist, als du cool wirken wolltest?",
       "An welches Kompliment von vor Jahren denkst du heute noch?",
       "Wem am Tisch würdest du dein entsperrtes Handy am wenigsten anvertrauen, und warum?",
       "Wofür hast du in der Schule den größten Ärger bekommen?",
-      "Was hast du nach Mitternacht bestellt, das du bei der Lieferung erst mal erklären musstest?",
+      "Was hast du nach Mitternacht bestellt, was du bei der Lieferung erst mal erklären musstest?",
       "Wann hast du zuletzt so getan, als wärst du beschäftigt, und was hast du wirklich gemacht?",
       "In welchem Job wärst du die größte Katastrophe, und wie schnell würdest du rausfliegen?",
       "Wer in dieser Runde gibt die besten Ratschläge, und wer die unterhaltsamsten?",
       "Was war der lächerlichste Grund, aus dem jemand bei dir unten durch war?",
       "Wie lief dein schlimmstes Date, in drei Sätzen?",
       "Welche Nachricht hast du getippt, gelöscht und zum Glück nie abgeschickt?",
-      "Was hast du beim Feiern angestellt, von dem du erst am nächsten Tag erfahren hast?",
-      "Für welche deiner Meinungen würdest du aus dieser Runde fliegen, wenn du sie ernsthaft verteidigst?",
-      "Was lieben hier anscheinend alle, das du insgeheim nicht ausstehen kannst?",
+      "Was hast du beim Feiern angestellt, wovon du erst am nächsten Tag erfahren hast?",
+      "Für welche deiner Meinungen würdest du aus dieser Runde fliegen, wenn du sie ernsthaft verteidigen würdest?",
+      "Was lieben hier anscheinend alle, was du insgeheim nicht ausstehen kannst?",
       "Wer aus dieser Runde würde auf einer einsamen Insel am längsten durchhalten, und wer wäre zuerst raus?",
-      "Was ist das Peinlichste, das du diesen Monat gegoogelt hast und hier laut sagen würdest?",
+      "Was ist das Peinlichste, was du diesen Monat gegoogelt hast und hier laut sagen würdest?",
       "Wenn diese Runde Preise verleihen würde: Welchen würdest du bekommen, und welchen hättest du verdient?"
     ],
     "dare": [
@@ -1179,7 +1180,7 @@ export default {
       "Kommentiere zwanzig Sekunden lang wie in einer Tierdoku, was die Person dir gegenüber gerade macht.",
       "Zeig im Sitzen, wie du tanzt, wenn dein Lieblingssong läuft.",
       "Schau der Person rechts von dir fünfzehn Sekunden in die Augen, ohne zu lachen.",
-      "Gib den Wetterbericht für morgen früh durch: So wird sich diese Runde fühlen.",
+      "Gib als Wetterbericht durch, wie sich diese Runde morgen früh fühlen wird.",
       "Bestell eine erfundene Pizza wie in einem Shakespeare-Drama.",
       "Erzähl deinen Morgen als Märchen und fang mit „Es war einmal“ an.",
       "Spiel pantomimisch einen Film vor, bis ihn jemand errät.",

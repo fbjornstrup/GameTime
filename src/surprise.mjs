@@ -34,7 +34,7 @@ const extraCategories = [
     ["Which flightless bird lays the largest egg of any bird alive today?", "The ostrich"],
     ["Which are the only mammals that can truly fly?", "Bats"],
     ["Which Mexican salamander keeps its feathery gills as an adult and can regrow a lost leg?", "The axolotl"],
-    ["Which animal has fingerprints so close to a human’s that they can be mistaken for ours?", "The koala"],
+    ["Which marsupial has fingerprints so close to a human’s that they can be mistaken for ours?", "The koala"],
   ]),
   boardCategory("The Game Shelf", [
     ["Which game ends when one player says “checkmate”?", "Chess"],
@@ -62,7 +62,7 @@ const extraFinals = [
 const extraQuiz = [
   ["Which shape are the cells of a honeycomb?", ["Hexagons", "Squares", "Circles", "Triangles"]],
   ["Which spirit is the base of a classic margarita?", ["Tequila", "Gin", "Vodka", "White rum"]],
-  ["Where do polar bears and penguins meet in the wild?", ["Nowhere: they live at opposite ends of the Earth", "In Greenland", "In northern Canada", "On Svalbard"]],
+  ["Where do polar bears and penguins meet in the wild?", ["Nowhere: there are no penguins in the Arctic", "In Greenland", "In northern Canada", "On Svalbard"]],
   ["Which European capital is built on fourteen islands?", ["Stockholm", "Copenhagen", "Amsterdam", "Helsinki"]],
   ["Which animal builds dams so large that the biggest can be seen from space?", ["Beaver", "Otter", "Badger", "Muskrat"]],
   ["Which side of a ship is port, when you face the bow?", ["The left", "The right", "The front", "The back"]],
@@ -78,7 +78,7 @@ const extraConnections = [
   [["Cut", "Shuffle", "Deal"], "Playing cards"],
   [["Gutter", "Lane", "Pins"], "Bowling"],
   [["Pine nuts", "Parmesan", "Basil"], "Pesto"],
-  [["Chinrest", "Bow", "Stradivarius"], "Violin"],
+  [["Chinrest", "Paganini", "Stradivarius"], "Violin"],
   [["Pendulum", "Dial", "Hands"], "A clock"],
   [["Papyrus", "Pharaohs", "Pyramids"], "Ancient Egypt"],
 ].map(([clues, answer]) => ({ clues, answer }));

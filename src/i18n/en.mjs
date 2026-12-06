@@ -36,6 +36,7 @@ const ui = {
   "common.whoIsPlaying": "Who’s playing?",
   "common.rules": "Game rules",
   "common.roundOf": "Round {number} of {total}",
+  "common.labelled": "{label}: {value}",
 
   "journey.label": "Game steps",
   "journey.make": "Make it yours",

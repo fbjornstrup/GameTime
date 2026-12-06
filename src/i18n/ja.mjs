@@ -25,7 +25,8 @@ export default {
     "common.pickAnother": "別のゲームを選ぶ",
     "common.whoIsPlaying": "参加するのは誰？",
     "common.rules": "ゲームのルール",
-    "common.roundOf": "ラウンド{number}／全{total}",
+    "common.roundOf": "第{number}ラウンド／全{total}ラウンド",
+    "common.labelled": "{label}：{value}",
     "journey.label": "ゲームの流れ",
     "journey.make": "ゲーム作り",
     "journey.teams": "チーム分け",
@@ -53,7 +54,7 @@ export default {
     "format.connection.rules": "ヒントが出るたびに、各チームが答えを予想。次のヒントを開くごとに、ポイントが100ずつ減ります。",
     "format.likely.name": "やりそうなのは誰？",
     "format.likely.tagline": "多数決で決着をつけよう。",
-    "format.likely.rules": "カードごとに出る2人のどちらかに、みんなで投票しよう。選ばれた人がエピソードを話す。飲む日なら、ひと口も。どのカードもパスできます。",
+    "format.likely.rules": "カードごとに出る2人のどちらかに、みんなで投票しよう。選ばれた人がエピソードを話す。飲む夜なら、まず飲んでから。どのカードもパスOK。",
     "format.never.name": "今まで一度も",
     "format.never.tagline": "その話、くわしく聞かせて。",
     "format.never.rules": "順番にカードを読み上げよう。やったことがある人は飲む。飲まない夜なら指を1本折る。誰もいなければ、読んだ人が飲む。話したくなったら、エピソードも聞かせてね。",
@@ -61,7 +62,7 @@ export default {
     "home.hero.line2": "もう一回。",
     "home.hero.intro": "ゲームを選んで、仲間を入れて、自分たち仕様に。",
     "home.hero.photo": "キャンドルの灯るテーブルを囲んで、青いトランプを配る友人たち",
-    "home.hero.caption": "最初のラウンドから、あなたの仲間にぴったり。",
+    "home.hero.caption": "最初のラウンドから、いつもの仲間にぴったり。",
     "home.gallery": "ゲームを選ぶ",
     "home.heading.all": "今夜は何して遊ぶ？",
     "home.heading.party": "みんなでわいわい。",
@@ -72,7 +73,7 @@ export default {
     "home.sample": "サンプルで遊ぶ",
     "home.sampleGame": "「{game}」のサンプルで遊ぶ",
     "replace.label": "進行中のゲームの切り替え",
-    "replace.question": "進行中のゲームを切り替えますか？",
+    "replace.question": "進行中のゲームをやめて、新しく始めますか？",
     "replace.start": "新しいゲームを始める",
     "replace.keep": "今のゲームを続ける",
     "setup.heading": "チーム分け",
@@ -88,7 +89,7 @@ export default {
     },
     "setup.remove": "削除",
     "setup.removeTeam": "チーム{number}を削除",
-    "setup.distinct": "チームごとに違う名前をつけてね。",
+    "setup.distinct": "チームごとにちがう名前をつけてね。",
     "setup.penalty": "不正解は減点",
     "setup.penaltyHint": "早押しして間違えたチームは、その問題のポイントを失います。",
     "setup.start": "ゲームを始める",
@@ -142,7 +143,7 @@ export default {
     "editor.summary.connection": "8ラウンド · ヒント各3つ",
     "editor.summary.party": "{count}枚 · 飲みものは何でもOK",
     "editor.previewNote": "下書きはここに表示されます。遊ぶ前に、問題も答えも自由に編集できます。",
-    "editor.writingGame": "ゲームを書いています…",
+    "editor.writingGame": "ゲームの内容を書いています…",
     "editor.writingBoard": "25問と最終ラウンドを書いています…",
     "editor.writingItem": "差し替え案を書いています…",
     "editor.title": "ゲームのタイトル",
@@ -289,7 +290,7 @@ export default {
     "bet.wrong": "不正解 · −{points}点",
     "final.name": "最終ラウンド",
     "final.context": "最終ラウンド · {category}",
-    "final.hint": "問題が出る前に、各チームは賭けるポイントを書いておこう。上限は今のスコアまで。",
+    "final.hint": "問題が出る前に、各チームは賭けるポイントを書いておこう。賭けられるのは今のスコアまで。",
     "final.play": "最終ラウンドを始める",
     "final.playEarly": "今すぐ最終ラウンドへ",
     "final.secondsLeft": {
@@ -303,7 +304,7 @@ export default {
     "final.noBet": "賭けるポイントなし",
     "final.nothing": "賭けられるチームがないので、スコアはこのままです。",
     "final.apply": "最終スコアを見る",
-    "party.setupIntro": "まずはサンプルをみんなで試してみよう。飲むペースを決めたら、あとはどのカードもパスできます。",
+    "party.setupIntro": "まずはサンプルをみんなで試してみよう。飲むペースを選んでね。どのカードもパスできます。",
     "party.setup": "プレイヤーの設定",
     "party.previous": "前のカード",
     "party.cardOf": "カード{number}／全{total}枚",
@@ -320,9 +321,9 @@ export default {
     "drinks.level.aperitif": "ちびちび",
     "drinks.level.house": "いつものペース",
     "drinks.level.last": "ラストオーダー",
-    "drinks.hint.dry": "お酒もツイストもなし。カードだけで遊ぶ。",
-    "drinks.hint.aperitif": "一度にひと口ずつ。",
-    "drinks.hint.house": "2口ずつ。ツイストも少し多め。",
+    "drinks.hint.dry": "お酒もイベントもなし。カードだけで遊ぶ。",
+    "drinks.hint.aperitif": "1口ずつ。",
+    "drinks.hint.house": "2口ずつ。イベントも少し多め。",
     "drinks.hint.last": "3口ずつ。グラスを空けるカードが1枚出るかも。",
     "drinks.note": "飲むのはグラスの中身。お水でももちろんOK。どのカードもパスできます。お酒は20歳になってから。",
     "drinks.change": "飲むペース",
@@ -330,15 +331,15 @@ export default {
     "drinks.never.dry": "やったことがある人は指を1本折る。よかったらエピソードも聞かせてね。",
     "drinks.likely": { one: "{name}が{count}口飲んで、エピソードを話す。", other: "{name}が{count}口飲んで、エピソードを話す。" },
     "drinks.likely.dry": "{name}がエピソードを話す。パスもOK。",
-    "drinks.truthDare": { one: "やったら、好きな人に{count}口飲ませる。パスしたら自分で飲む。", other: "やったら、好きな人に{count}口飲ませる。パスしたら自分で飲む。" },
+    "drinks.truthDare": { one: "やったら、誰かに{count}口飲ませる。パスしたら自分で飲む。", other: "やったら、誰かに{count}口飲ませる。パスしたら自分で飲む。" },
     "drinks.truthDare.dry": "やるか、パスするか。今夜は飲まない。",
     "drinks.footer": "飲みものは何でもOK、お水でもOK。パスもいつでもどうぞ。",
     "drinks.footer.dry": "今夜は飲まない。パスもいつでもどうぞ。",
-    "twist.label": "ツイスト",
+    "twist.label": "イベント",
     "twist.cheers.name": "乾杯！",
     "twist.cheers.text": "グラスを上げて、全員ひと口。",
     "twist.give.name": "おすそわけ",
-    "twist.give.text": { one: "{reader}が{count}口を好きな人に配る。何人かに分けてもOK。", other: "{reader}が{count}口を好きな人に配る。何人かに分けてもOK。" },
+    "twist.give.text": { one: "{reader}が{count}口を配る。相手は誰でもOK。", other: "{reader}が{count}口を配る。相手は誰でもOK。" },
     "twist.buddy.name": "飲みバディ",
     "twist.buddy.text": "{reader}がバディを1人選ぶ。次の3枚の間、どちらかが飲んだらもう1人も飲む。",
     "twist.rule.name": "ローカルルール",
@@ -346,14 +347,14 @@ export default {
     "twist.categories.name": "山手線ゲーム",
     "twist.categories.text": "{reader}がお題を決める。順番に、お題に合うものを言っていく。最初に詰まった人がひと口。",
     "twist.table.name": "テーブルタッチ",
-    "twist.table.text": "最後にテーブルを触った人がひと口。",
+    "twist.table.text": "全員いっせいにテーブルにタッチ！　最後の人がひと口。",
     "twist.water.name": "お水タイム",
     "twist.water.text": "全員、お水をしっかりひと口。そう、お水です。",
     "twist.finish.name": "飲み干し",
     "twist.finish.text": "{reader}がグラスの残りを飲み干す。中身は何でもOK。パスもOK。",
-    "rules.inForce": "まだ有効",
-    "rules.buddy": { one: "{reader}の飲みバディ・あと{count}枚", other: "{reader}の飲みバディ・あと{count}枚" },
-    "rules.rule": { one: "{reader}のルール・あと{count}枚", other: "{reader}のルール・あと{count}枚" },
+    "rules.inForce": "発動中",
+    "rules.buddy": { one: "{reader}の飲みバディ · あと{count}枚", other: "{reader}の飲みバディ · あと{count}枚" },
+    "rules.rule": { one: "{reader}のローカルルール · あと{count}枚", other: "{reader}のローカルルール · あと{count}枚" },
     "truthDare.truth": "真実",
     "truthDare.dare": "挑戦",
     "truthDare.intro.sample": "すぐ遊べるお題で、みんなと試してみよう。",
@@ -368,7 +369,7 @@ export default {
     "truthDare.rulesNote": "やったら、誰かに飲ませる。パスしたら、自分で飲む。飲まない夜はカードだけで遊ぼう。",
     "truthDare.fallback": "今回は用意済みのお題を使っています。",
     "truthDare.youAreUp": "{name}の番！",
-    "truthDare.question": "さあ、どっちにする？",
+    "truthDare.question": "さあ、どれにする？",
     "truthDare.choose": "真実か挑戦かを選ぶ",
     "truthDare.writing.truth": "真実のお題を考えています…",
     "truthDare.writing.dare": "挑戦のお題を考えています…",
@@ -426,8 +427,8 @@ export default {
               "answer": "トイ・ストーリー"
             },
             {
-              "question": "『千と千尋の神隠し』『となりのトトロ』の監督で、引退宣言と復帰を何度も繰り返しているのは誰？",
-              "answer": "宮崎駿"
+              "question": "『千と千尋の神隠し』が2002年に受賞した、ベルリン国際映画祭の最高賞の名前は？",
+              "answer": "金熊賞"
             }
           ]
         },
@@ -451,7 +452,7 @@ export default {
               "answer": "プリングルズ"
             },
             {
-              "question": "ナチョスは1940年代、メキシコの町ピエドラス・ネグラスで生まれました。その名前は誰にちなんでいる？",
+              "question": "ナチョスが生まれたのは1940年代、メキシコの町ピエドラス・ネグラス。その名前は誰にちなんでいる？",
               "answer": "考案者のイグナシオ・アナヤ（愛称「ナチョ」）"
             }
           ]
@@ -518,7 +519,7 @@ export default {
               "answer": "スパイダーマン"
             },
             {
-              "question": "ルーク・スカイウォーカーに「私がお前の父親だ」と告げる悪役は？",
+              "question": "ルーク・スカイウォーカーに「私がお前の父だ」と告げる悪役は？",
               "answer": "ダース・ベイダー"
             },
             {
@@ -632,12 +633,12 @@ export default {
           "correct": 0
         },
         {
-          "question": "フランス名物のクロワッサンは、もとは「キプフェル」というパン。これをパリに持ちこんだ人の出身国は？",
+          "question": "ハムとパイナップルをのせたハワイアンピザが、1962年に生まれた国は？",
           "options": [
+            "アメリカ",
             "イタリア",
-            "ベルギー",
-            "オーストリア",
-            "スイス"
+            "カナダ",
+            "オーストラリア"
           ],
           "correct": 2
         }
@@ -781,7 +782,7 @@ export default {
           "prompt": "タクシーの運転手さんに、自分の人生をまるごと語ったことがない"
         },
         {
-          "prompt": "「今日は早めに帰る」と出たのに、1時間後に別の店で目撃されたことがない"
+          "prompt": "「今日は早めに帰る」と言って出たのに、1時間後に別の店で目撃されたことがない"
         },
         {
           "prompt": "ウソの急用でデートを切り上げたことがない"
@@ -870,7 +871,7 @@ export default {
             "answer": "コウモリ"
           },
           {
-            "question": "大人になってもエラが残り、失った足まで再生できる、メキシコ生まれのピンクのサンショウウオは？",
+            "question": "大人になってもエラが残り、失った足まで再生できる、メキシコ原産のサンショウウオは？",
             "answer": "ウーパールーパー（アホロートル）"
           },
           {
@@ -971,7 +972,7 @@ export default {
       {
         "question": "野生のホッキョクグマとペンギンが出会う場所は？",
         "options": [
-          "どこにもない（すむのは地球の反対側）",
+          "どこにもない（北極にペンギンはいない）",
           "グリーンランド",
           "カナダ北部",
           "スバールバル諸島"
@@ -1093,7 +1094,7 @@ export default {
       {
         "clues": [
           "あご当て",
-          "弓",
+          "パガニーニ",
           "ストラディバリウス"
         ],
         "answer": "バイオリン"
@@ -1118,8 +1119,8 @@ export default {
     "party": {
       "likely": [
         "ピザを注文するためだけにスプレッドシートを作る",
-        "カラオケの選曲を、まるで委員会のような会議にしてしまう",
-        "主催者でもないパーティーで、いつの間にか会場を仕切っている",
+        "カラオケの選曲で、なぜか本気の会議を始めてしまう",
+        "主催者でもないパーティーで、いつの間にか会場を仕切りはじめる",
         "一次会が始まる前に、二次会の店を予約する",
         "「軽くお茶でも」のはずが、5時間しゃべり倒す",
         "居酒屋の店長も、バーのマスターも、締めのラーメン屋の大将も名前で呼ぶ",
@@ -1167,7 +1168,7 @@ export default {
       "書いたけれど消して、送らなくて本当によかったメッセージは？",
       "飲んだ翌日、人から聞いて初めて知った自分のやらかしは？",
       "本気で主張したら、このグループから追放されそうな持論は？",
-      "ここのみんなは大好きなのに、実はこっそり苦手なものは？",
+      "ここのみんなは好きそうなのに、実はこっそり苦手なものは？",
       "無人島でいちばん長く生き残りそうなのは、この中の誰？　真っ先に脱落しそうなのは？",
       "今月の検索履歴から、ここで言える範囲でいちばん恥ずかしいものは？",
       "このグループで賞を贈るなら、自分がもらえそうな賞は？　本当にふさわしい賞は？"

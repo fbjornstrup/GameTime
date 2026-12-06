@@ -26,7 +26,7 @@ export const samples = {
       ]),
       boardCategory("Sound & Music", [
         ["Which band’s four members walk over a zebra crossing on the cover of Abbey Road?", "The Beatles"],
-        ["Which singer named her albums 19, 21, 25 and 30 after her age when she made them?", "Adele"],
+        ["Which singer named her albums 19, 21, 25 and 30 after her age when she wrote them?", "Adele"],
         ["Which composer wrote the music for Star Wars, E.T. and Jurassic Park?", "John Williams"],
         ["Which Italian word tells musicians to get gradually louder, and is also used when anything builds to a peak?", "Crescendo"],
         ["Which composer wrote the music for The Lion King, Inception, and Interstellar?", "Hans Zimmer"],
@@ -64,7 +64,7 @@ export const samples = {
       ["Which city was Japan’s capital for more than a thousand years before Tokyo?", ["Osaka", "Nara", "Nagasaki", "Kyoto"], 3],
       ["Which sport gave us the phrase “hat-trick”?", ["Football", "Cricket", "Ice hockey", "Rugby"], 1],
       ["Which planet takes longer to turn once on its axis than to travel once around the Sun?", ["Venus", "Mercury", "Mars", "Jupiter"], 0],
-      ["The croissant is a French classic, but it began as the kipferl, brought to Paris in the 1830s by a businessman from which country?", ["Italy", "Belgium", "Austria", "Switzerland"], 2],
+      ["Hawaiian pizza, with its ham and pineapple, was invented in 1962 in which country?", ["United States", "Italy", "Canada", "Australia"], 2],
     ].map(([question, options, correct]) => ({ question, options, correct })),
   },
   connection: {

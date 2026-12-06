@@ -79,7 +79,7 @@ export function LanguageMenu() {
       // a reason to close: the menu would vanish before the tap reached it. A tap outside closes it above.
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
-      <button ref={toggle} className="language-toggle" aria-label={`${t("header.language")}: ${current.name}`}
+      <button ref={toggle} className="language-toggle" aria-label={t("common.labelled", { label: t("header.language"), value: current.name })}
         aria-expanded={open} aria-controls={list} onClick={() => setOpen((previous) => !previous)}>
         <Globe size={20} aria-hidden="true" />
         <span aria-hidden="true">{language.toUpperCase()}</span>

@@ -26,6 +26,7 @@ export default {
     "common.whoIsPlaying": "Hvem er med?",
     "common.rules": "Spilleregler",
     "common.roundOf": "Runde {number} af {total}",
+    "common.labelled": "{label}: {value}",
     "journey.label": "Spillets trin",
     "journey.make": "Sæt jeres præg",
     "journey.teams": "Lav hold",
@@ -43,7 +44,7 @@ export default {
     "format.truth-dare.tagline": "Én ven. To valg.",
     "format.board.name": "Jeopardy",
     "format.board.tagline": "Vælg en kategori. Spil om point.",
-    "format.board.rules": "Vælg en kategori og et antal point. Tryk på jeres holds buzzer, eller tryk på holdets taltast. Det første hold svarer; et forkert svar åbner buzzerne igen for de andre. Vis svaret, og del pointene ud.",
+    "format.board.rules": "Vælg en kategori og et antal point. Tryk på jeres holds buzzer, eller tryk på holdets taltast. Det hurtigste hold svarer; et forkert svar åbner buzzerne igen for de andre. Vis svaret, og del pointene ud.",
     "format.board.rulesExtra": "Ét felt gemmer en skjult indsats, og til sidst satser alle hold på ét spørgsmål i finalerunden.",
     "format.quiz.name": "Lynquiz",
     "format.quiz.tagline": "En hurtig dyst på viden.",
@@ -56,7 +57,7 @@ export default {
     "format.likely.rules": "Stem mellem de to navne på hvert kort. Den, flertallet peger på, fortæller historien og drikker, hvis bordet drikker. I kan melde pas på alle kort.",
     "format.never.name": "Jeg har aldrig",
     "format.never.tagline": "Der gemmer sig en historie.",
-    "format.never.rules": "Skiftes til at læse kortene højt. Har du prøvet det, drikker du, eller tager en finger ned på en tør aften. Har ingen prøvet det, drikker oplæseren. Fortæl gerne historien, hvis du har lyst.",
+    "format.never.rules": "Skiftes til at læse kortene højt. Har du prøvet det, drikker du – eller tager en finger ned på en tør aften. Har ingen prøvet det, drikker oplæseren. Fortæl historien, hvis du har lyst.",
     "home.hero.line1": "Bliv til",
     "home.hero.line2": "en runde mere.",
     "home.hero.intro": "Vælg et spil. Saml vennerne. Gør det til jeres eget.",
@@ -179,7 +180,7 @@ export default {
     "editor.facts.failed": "Fakta kunne ikke tjekkes denne gang. Kig svarene igennem, inden I spiller.",
     "editor.facts.corrected": "Rettet af faktatjekket",
     "editor.facts.unsure": "Værd at se på en ekstra gang",
-    "editor.facts.restore": "Sæt den oprindelige tilbage",
+    "editor.facts.restore": "Sæt originalen tilbage",
     "topic.history": "Historie",
     "topic.science": "Videnskab",
     "topic.pop-culture": "Popkultur",
@@ -256,7 +257,7 @@ export default {
     "sound.unmute": "Slå lyde til",
     "buzzer.label": "Holdenes buzzere",
     "buzzer.open": "Buzzerne er åbne",
-    "buzzer.openHint": "Først på buzzeren svarer. Er holdene klar?",
+    "buzzer.openHint": "Det hold, der trykker først, svarer. Er I klar?",
     "buzzer.first": "{team} kom først!",
     "buzzer.firstHint": "I har ordet. Alle andre er låst ude.",
     "buzzer.exhausted": "Alle har haft et forsøg.",
@@ -301,7 +302,7 @@ export default {
     "final.right": "Rigtigt",
     "final.wrong": "Forkert",
     "final.noBet": "Intet at satse",
-    "final.nothing": "Ingen hold har point at satse, så stillingen står ved magt.",
+    "final.nothing": "Ingen hold har point at satse, så stillingen er uændret.",
     "final.apply": "Se slutstillingen",
     "party.setupIntro": "Prøv eksemplet med vennerne. Vælg, hvor tørstigt bordet er, og meld pas, når I vil.",
     "party.setup": "Spilleropsætning",
@@ -320,11 +321,11 @@ export default {
     "drinks.level.aperitif": "Aperitif",
     "drinks.level.house": "Husets glas",
     "drinks.level.last": "Sidste omgang",
-    "drinks.hint.dry": "Ingen drikker, ingen twists, kun kortene.",
+    "drinks.hint.dry": "Ingen slurke, ingen twists, kun kortene.",
     "drinks.hint.aperitif": "Én slurk ad gangen.",
-    "drinks.hint.house": "To slurke, og lidt oftere et twist.",
+    "drinks.hint.house": "To slurke og lidt oftere et twist.",
     "drinks.hint.last": "Tre slurke, og ét kort kan tømme et glas.",
-    "drinks.note": "En slurk er af det, du har i glasset, og vand tæller altid. I kan melde pas på alle kort. For voksne, der må drikke alkohol.",
+    "drinks.note": "Du drikker af det, du har i glasset, og vand tæller altid. I kan melde pas på alle kort. For voksne, der må drikke alkohol.",
     "drinks.change": "Drikkeniveau",
     "drinks.never": { one: "Har du prøvet det? Tag {count} slurk. Har ingen prøvet det, drikker {reader}.", other: "Har du prøvet det? Tag {count} slurke. Har ingen prøvet det, drikker {reader}." },
     "drinks.never.dry": "Har du prøvet det? Tag en finger ned, og fortæl gerne historien.",
@@ -338,13 +339,13 @@ export default {
     "twist.cheers.name": "Skål!",
     "twist.cheers.text": "Op med glassene. Alle tager en slurk.",
     "twist.give.name": "Del ud",
-    "twist.give.text": { one: "{reader} giver {count} slurk til én ved bordet.", other: "{reader} deler {count} slurke ud, til én eller flere." },
+    "twist.give.text": { one: "{reader} giver {count} slurk til én ved bordet.", other: "{reader} deler {count} slurke ud til én eller flere." },
     "twist.buddy.name": "Drikkemakker",
     "twist.buddy.text": "{reader} vælger en makker. På de næste tre kort drikker I begge, når én af jer drikker.",
     "twist.rule.name": "Husregel",
     "twist.rule.text": "{reader} finder på en regel for de næste tre kort. Bryder du den, tager du en slurk.",
     "twist.categories.name": "Kategorier",
-    "twist.categories.text": "{reader} vælger en kategori. Tag bordet rundt, og nævn noget, der hører til. Den første, der går i stå, tager en slurk.",
+    "twist.categories.text": "{reader} vælger en kategori. Gå bordet rundt, og nævn noget, der hører til. Den første, der går i stå, tager en slurk.",
     "twist.table.name": "Hænderne ned",
     "twist.table.text": "Den sidste, der rører bordet, tager en slurk.",
     "twist.water.name": "Vandrunde",
@@ -357,7 +358,7 @@ export default {
     "truthDare.truth": "Sandhed",
     "truthDare.dare": "Konsekvens",
     "truthDare.intro.sample": "Prøv en færdiglavet runde med vennerne.",
-    "truthDare.intro.custom": "Fortæl os om stemningen og lidt om jeres fælles historier. Så finder vi ud af, hvem der starter.",
+    "truthDare.intro.custom": "Fortæl os om stemningen og lidt om jeres fælles historier. Så vælger vi, hvem der starter.",
     "truthDare.setup": "Opsætning af Sandhed eller konsekvens",
     "truthDare.rounds": "Runder",
     "truthDare.lore": "Interne jokes eller fælles historier",
@@ -410,7 +411,7 @@ export default {
           "name": "På det store lærred",
           "items": [
             {
-              "question": "Hvilke små gule figurer kalder Gru for deres chef?",
+              "question": "Hvad hedder de små gule figurer, der har Gru som chef?",
               "answer": "Minions"
             },
             {
@@ -426,7 +427,7 @@ export default {
               "answer": "Toy Story"
             },
             {
-              "question": "Hvilken instruktør bag Chihiro og heksene og Min nabo Totoro har flere gange annonceret sin pension – og er vendt tilbage hver gang?",
+              "question": "Hvilken instruktør bag Chihiro og heksene og Min nabo Totoro er flere gange gået på pension – og er vendt tilbage hver gang?",
               "answer": "Hayao Miyazaki"
             }
           ]
@@ -444,7 +445,7 @@ export default {
             },
             {
               "question": "Hvilken bagt snack er ofte snoet som en knude og drysset med groft salt?",
-              "answer": "En saltkringle (pretzel)"
+              "answer": "En pretzel (saltkringle)"
             },
             {
               "question": "Hvilke chips har siden 1960’erne ligget stablet i et rør, så de ikke knækker undervejs?",
@@ -464,7 +465,7 @@ export default {
               "answer": "The Beatles"
             },
             {
-              "question": "Hvilken sangerinde har kaldt sine album 19, 21, 25 og 30 efter sin alder, da hun lavede dem?",
+              "question": "Hvilken sangerinde har kaldt sine album 19, 21, 25 og 30 efter sin alder, da hun skrev dem?",
               "answer": "Adele"
             },
             {
@@ -632,12 +633,12 @@ export default {
           "correct": 0
         },
         {
-          "question": "Croissanten er en fransk klassiker, men den begyndte som kipferl. Hvilket land kom bageren fra, som tog den med til Paris?",
+          "question": "I hvilket land blev hawaiipizzaen med skinke og ananas opfundet i 1962?",
           "options": [
+            "USA",
             "Italien",
-            "Belgien",
-            "Østrig",
-            "Schweiz"
+            "Canada",
+            "Australien"
           ],
           "correct": 2
         }
@@ -781,13 +782,13 @@ export default {
           "prompt": "fortalt en taxachauffør hele min livshistorie"
         },
         {
-          "prompt": "forladt festen ”tidligt” og en time senere været set et helt andet sted"
+          "prompt": "forladt festen ”tidligt” for så at blive spottet et helt andet sted en time senere"
         },
         {
           "prompt": "afsluttet en date med en opdigtet nødsituation"
         },
         {
-          "prompt": "opdaget næste morgen, at jeg har bestilt natmad, jeg intet husker om"
+          "prompt": "opdaget næste morgen, at jeg havde bestilt natmad, jeg intet huskede om"
         },
         {
           "prompt": "kysset nogen og glemt navnet inden morgenmaden"
@@ -818,7 +819,7 @@ export default {
       "Sidemissioner til hjemmefesten",
       "Ferieuheld og roadtrips",
       "Byture og dagen derpå",
-      "Madmanier og sene natteplaner",
+      "Madbesættelser og natlige planer",
       "Gruppechattens legender",
       "Datingbommerter og akavede første møder",
       "Rejsekatastrofer og heldige uheld",
@@ -862,19 +863,19 @@ export default {
             "answer": "En haletudse"
           },
           {
-            "question": "Hvilken fugl lægger det største æg af alle nulevende dyr – og kan ikke flyve?",
+            "question": "Hvilken fugl, der ikke kan flyve, lægger det største æg af alle nulevende fugle?",
             "answer": "Strudsen"
           },
           {
-            "question": "Hvilke pattedyr er de eneste, der rigtigt kan flyve?",
+            "question": "Hvilke pattedyr er de eneste, der virkelig kan flyve?",
             "answer": "Flagermus"
           },
           {
-            "question": "Hvilken lyserød mexicansk salamander beholder sine fjeragtige gæller som voksen og kan gro et mistet ben ud igen?",
+            "question": "Hvilken mexicansk salamander beholder sine fjeragtige gæller som voksen og kan få et mistet ben til at vokse ud igen?",
             "answer": "Axolotlen"
           },
           {
-            "question": "Hvilket dyr har fingeraftryk, der ligner menneskers så meget, at de kan forveksles med vores?",
+            "question": "Hvilket pungdyr har fingeraftryk, der ligner menneskers så meget, at de kan forveksles med vores?",
             "answer": "Koalaen"
           }
         ]
@@ -933,7 +934,7 @@ export default {
     "finals": [
       {
         "category": "På landkortet",
-        "question": "Hvilket land har flest øer i verden – over 260.000 af dem?",
+        "question": "Hvilket land har flest øer i verden – over 260.000?",
         "answer": "Sverige"
       },
       {
@@ -971,7 +972,7 @@ export default {
       {
         "question": "Hvor mødes isbjørne og pingviner i naturen?",
         "options": [
-          "Ingen steder – de bor i hver sin ende af Jorden",
+          "Ingen steder – der er ingen pingviner i Arktis",
           "I Grønland",
           "I det nordlige Canada",
           "På Svalbard"
@@ -1092,8 +1093,8 @@ export default {
       },
       {
         "clues": [
-          "Hagestøtte",
-          "Bue",
+          "Hagebræt",
+          "Paganini",
           "Stradivarius"
         ],
         "answer": "Violin"
@@ -1119,7 +1120,7 @@ export default {
       "likely": [
         "sætte pizzabestillingen op i et regneark",
         "nedsætte et udvalg, der skal vælge karaokesang",
-        "ende med at dirigere trafikken til en andens fest",
+        "ende med at dirigere trafikken ved en andens fest",
         "planlægge efterfesten, før festen er begyndt",
         "trække en hurtig kop kaffe ud til fem timers hyggesnak",
         "være på fornavn med dørmanden, dj’en og pølsemanden",
@@ -1155,21 +1156,21 @@ export default {
       "Hvem var den første kendte, du var lun på – og holder det stadig?",
       "Hvad er din mest brugte undskyldning for at komme for sent, og har nogen nogensinde troet på den?",
       "Hvad er det sjoveste, du har gjort i et forsøg på at se sej ud?",
-      "Hvilken kompliment fik du for flere år siden og tænker stadig på?",
+      "Hvilken kompliment fik du for flere år siden, som du stadig tænker på?",
       "Hvem ved bordet ville du nødigst give din ulåste telefon, og hvorfor?",
-      "Hvad er den værste ballade, du nogensinde lavede i skolen?",
+      "Hvad er det værste, du nogensinde har fået ballade for i skolen?",
       "Hvad har du købt efter midnat, som du måtte forklare, da pakken kom?",
       "Hvornår lod du sidst, som om du havde travlt – og hvad lavede du i virkeligheden?",
       "Hvilket job ville du være dårligst til, og hvor hurtigt ville du blive fyret?",
       "Hvem her giver de bedste råd – og hvem giver de mest underholdende?",
       "Hvad er den mest smålige grund til, at du har mistet interessen for nogen?",
       "Hvad er den værste date, du har været på – fortalt i tre sætninger?",
-      "Hvilken besked har du skrevet, slettet og er glad for, at du aldrig sendte?",
+      "Hvilken besked er du glad for, at du slettede i stedet for at sende?",
       "Hvad har du lavet på en bytur, som du først hørte om dagen efter?",
       "Hvilken af dine holdninger ville få dig smidt ud af den her flok, hvis du for alvor forsvarede den?",
       "Hvad er alle her vilde med, som du i al hemmelighed ikke kan fordrage?",
       "Hvem her ville klare sig længst på en øde ø – og hvem ville ryge først?",
-      "Hvad er det pinligste, du har googlet i denne måned og tør sige højt?",
+      "Hvad er det pinligste, du har googlet i denne måned, som du tør sige højt?",
       "Hvis den her flok uddelte priser, hvilken ville du så vinde – og hvilken ville du fortjene?"
     ],
     "dare": [
