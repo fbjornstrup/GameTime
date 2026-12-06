@@ -189,6 +189,17 @@ const ui = {
   "editor.error.item": "The new item was incomplete. Try again.",
   "editor.error.draft": "The draft was incomplete. Try again.",
   "editor.error.offline": "Game creation is unavailable right now. Try again or start from a sample.",
+  "editor.facts.checking": "Checking the facts…",
+  "editor.facts.skip": "Skip the check",
+  "editor.facts.checked": "Facts checked.",
+  "editor.facts.clean": "Nothing needed correcting.",
+  "editor.facts.fixed": { one: "{count} correction, marked with a green dot.", other: "{count} corrections, marked with a green dot." },
+  "editor.facts.doubts": { one: "{count} is worth a second look, marked in amber.", other: "{count} are worth a second look, marked in amber." },
+  "editor.facts.partial": "Part of the game could not be checked.",
+  "editor.facts.failed": "The facts could not be checked this time. Give the answers a look before you play.",
+  "editor.facts.corrected": "Corrected by the fact check",
+  "editor.facts.unsure": "Worth a second look",
+  "editor.facts.restore": "Put the original back",
 
   // Jeopardy topics
   "topic.history": "History",

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CircleNotch } from "@phosphor-icons/react";
 import { LoadingState } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
@@ -57,6 +58,11 @@ export async function askServer(body, signal) {
   }
   // The body is the game's own JSON, or a page from the host when it refused the request itself.
   return { response, data: await response.json().catch(() => null) };
+}
+
+// What an item says, whatever order its fields were saved in.
+function itemKey(item) {
+  return JSON.stringify([item?.category, item?.question, item?.clues, item?.options, item?.correct, item?.answer]);
 }
 
 function ItemFields({ format, item, writtenIn, onChange }) {
@@ -193,6 +199,10 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState("");
   const [replacement, setReplacement] = useState(null);
+  // The second reading an AI-written trivia game gets: how it went, and what it said about which items.
+  const [facts, setFacts] = useState(null);
+  const [marks, setMarks] = useState({});
+  const checking = useRef(null);
   const request = useRef(null);
   const draftHeading = useRef(null);
   const focusDraft = useRef(false);
@@ -214,7 +224,10 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
   const needsTopic = board ? !topics.length : !party && !topic.trim();
   const categoryName = (column) => game.categories[column].name || t("editor.category", { number: column + 1 });
 
-  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => () => {
+    request.current?.abort();
+    checking.current?.abort();
+  }, []);
   useEffect(() => {
     if (focusDraft.current) {
       focusDraft.current = false;
@@ -226,7 +239,50 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
     onUpdate((previous) => ({ ...previous, ...patch }));
   }
 
+  function stopCheck(outcome = null) {
+    checking.current?.abort();
+    checking.current = null;
+    setFacts(outcome);
+  }
+
+  // Asks for a second reading of a game the AI has just written, and applies what it corrects.
+  // The host can read and edit meanwhile: an item they have changed since is left as they wrote it.
+  async function checkFacts(sent, writtenIn, hostNotes) {
+    checking.current?.abort();
+    const controller = new AbortController();
+    checking.current = controller;
+    setFacts({ state: "checking" });
+    try {
+      const { response, data } = await askServer({ format, check: { game: sent }, notes: hostNotes, language: writtenIn }, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!response.ok || !Array.isArray(data?.fixes)) throw new Error("unchecked");
+      const next = {};
+      onUpdate((previous) => {
+        let current = previous?.game;
+        if (!current || !canPlay(format, sent)) return previous;
+        for (const { index, item, note } of data.fixes) {
+          if (itemKey(roundItem(format, current, index)) !== itemKey(roundItem(format, sent, index))) continue;
+          const usable = Boolean(item) && validReplacement(format, current, index, item);
+          if (usable) current = replaceItem(format, current, index, item);
+          next[index] = { note: typeof note === "string" ? note : "", changed: usable,
+            ...(usable ? { original: roundItem(format, sent, index) } : {}) };
+        }
+        return { ...previous, game: current };
+      });
+      const found = Object.values(next);
+      setMarks(next);
+      setFacts({ state: "done", fixed: found.filter(({ changed }) => changed).length,
+        unsure: found.filter(({ changed }) => !changed).length, partial: data.checked < data.total });
+    } catch {
+      if (!controller.signal.aborted) setFacts({ state: "failed" });
+    } finally {
+      if (checking.current === controller) checking.current = null;
+    }
+  }
+
   function showDraft(nextGame, message, nextTopic = topic, nextTopics) {
+    stopCheck();
+    setMarks({});
     focusDraft.current = true;
     update({ game: { ...nextGame, language }, topic: nextTopic, ...(nextTopics ? { topics: nextTopics } : {}) });
     setPicked(0);
@@ -275,9 +331,12 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
         });
         setInstruction("");
         setNotice(`${kind}.replaced`);
+        // The new item was read a second time on the way: what that found replaces the item's old mark.
+        setMarks(({ [picked]: old, ...others }) => data.note ? { ...others, [picked]: { note: data.note, changed: !data.doubt } } : others);
       } else {
         if (!canPlay(format, data.game)) throw problem("editor.error.draft");
         showDraft(data.game, "editor.notice.ready", requestTopic, requestTopics);
+        if (!party) void checkFacts(data.game, language, surprise ? "" : notes);
       }
     } catch (issue) {
       if (controller.signal.aborted) return;
@@ -306,6 +365,10 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
     setInstruction("");
   };
   const errorText = error && (error.key ? t(error.key) : error.message);
+  const checkingFacts = facts?.state === "checking";
+  const mark = marks[picked];
+  const markLabel = (index) => marks[index] ? ` (${t(marks[index].changed ? "editor.facts.corrected" : "editor.facts.unsure")})` : "";
+  const markKind = (index) => marks[index] ? marks[index].changed ? "corrected" : "unsure" : undefined;
 
   return (
     <div className="standard-page" data-party={party ? format : undefined}>
@@ -375,7 +438,7 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
             <h2 ref={draftHeading} tabIndex={-1}>
               {t(game ? party ? "editor.reviewDeck" : "editor.reviewGame" : "editor.preview")}
             </h2>
-            {game && <button className="button" disabled={!ready || Boolean(pending) || Boolean(partyRoster?.error)}
+            {game && <button className="button" disabled={!ready || Boolean(pending) || Boolean(partyRoster?.error) || checkingFacts}
               onClick={() => onPlay(game, partyRoster?.names)}>{t(party ? "editor.playDeck" : "editor.toTeams")}</button>}
           </div>
           {!game && <div className="preview-placeholder">
@@ -390,7 +453,21 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
           {pending && <LoadingState>
             {t(pending === "item" ? "editor.writingItem" : board ? "editor.writingBoard" : "editor.writingGame")}
           </LoadingState>}
-          {notice && <p role="status" className="notice">{t(notice)}</p>}
+          {notice && !(facts && notice === "editor.notice.ready") && <p role="status" className="notice">{t(notice)}</p>}
+          {game && !pending && checkingFacts && <p role="status" className="facts-status facts-status--checking">
+            <CircleNotch size={20} className="loading-icon" aria-hidden="true" />
+            <span>{t("editor.facts.checking")}</span>
+            <button className="text-button" type="button" onClick={() => stopCheck({ state: "skipped" })}>{t("editor.facts.skip")}</button>
+          </p>}
+          {game && !pending && facts?.state === "done" && <p role="status" className="facts-status">
+            {[t("editor.facts.checked"),
+              ...(facts.fixed ? [t("editor.facts.fixed", { count: facts.fixed })] : []),
+              ...(facts.unsure ? [t("editor.facts.doubts", { count: facts.unsure })] : []),
+              ...(!facts.fixed && !facts.unsure && !facts.partial ? [t("editor.facts.clean")] : []),
+              ...(facts.partial ? [t("editor.facts.partial")] : [])].join(language === "ja" ? "" : " ")}
+          </p>}
+          {game && !pending && facts?.state === "failed" && <p role="status" className="facts-status facts-status--failed">
+            {t("editor.facts.failed")}</p>}
           {game && (
             <fieldset disabled={Boolean(pending)}>
               <label><span>{t("editor.title")}</span>
@@ -403,16 +480,17 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
                     <span>{categoryName(column)}</span>
                     {boardPoints.slice(0, size).map((points, row) => {
                       const index = column * size + row;
-                      return <button type="button" key={points} aria-pressed={picked === index}
-                        aria-label={t("editor.tile", { category: categoryName(column), points })}
+                      return <button type="button" key={points} aria-pressed={picked === index} data-fact={markKind(index)}
+                        aria-label={t("editor.tile", { category: categoryName(column), points }) + markLabel(index)}
                         onClick={() => pick(index)}>{points}</button>;
                     })}
                   </div>
                 )) : items.map((_, index) => (
-                  <button type="button" key={index} aria-pressed={picked === index}
-                    aria-label={t(`${kind}.numbered`, { number: index + 1 })} onClick={() => pick(index)}>{index + 1}</button>
+                  <button type="button" key={index} aria-pressed={picked === index} data-fact={markKind(index)}
+                    aria-label={t(`${kind}.numbered`, { number: index + 1 }) + markLabel(index)} onClick={() => pick(index)}>{index + 1}</button>
                 ))}
                 {final !== null && <button type="button" className="final-tile" aria-pressed={picked === final}
+                  data-fact={markKind(final)} aria-label={marks[final] ? t("final.name") + markLabel(final) : undefined}
                   onClick={() => pick(final)}>{t("final.name")}</button>}
               </div>
               {board && picked !== final && <label><span>{t("editor.categoryName")}</span>
@@ -423,8 +501,20 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
                       ? { ...category, name: event.target.value } : category),
                   } })} />
               </label>}
+              {mark && <p className="fact-note" data-fact={markKind(picked)}>
+                <strong>{t(mark.changed ? "editor.facts.corrected" : "editor.facts.unsure")}</strong>
+                {mark.note && <span lang={gameLanguage(game)}>{mark.note}</span>}
+                {mark.original && <button className="text-button" type="button" onClick={() => {
+                  update({ game: replaceItem(format, game, picked, mark.original) });
+                  setMarks(({ [picked]: old, ...others }) => others);
+                }}>{t("editor.facts.restore")}</button>}
+              </p>}
               <ItemFields format={format} item={pickedItem} writtenIn={gameLanguage(game)}
-                onChange={(item) => update({ game: replaceItem(format, game, picked, item) })} />
+                onChange={(item) => {
+                  update({ game: replaceItem(format, game, picked, item) });
+                  // An item the host has rewritten is theirs: what the check said about it no longer applies.
+                  if (mark) setMarks(({ [picked]: old, ...others }) => others);
+                }} />
               <div className="replace-row">
                 <label><span>{t(`${kind}.different`)}</span>
                   <input value={instruction} maxLength={240} placeholder={t("editor.instructionPlaceholder")}

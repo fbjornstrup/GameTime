@@ -260,6 +260,28 @@ textarea { resize: vertical; }
   font-variant-numeric: tabular-nums;
 }
 .item-picker button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+/* The fact check leaves a dot on what it corrected (green) and on what it could not vouch for (amber). */
+.item-picker button[data-fact] { position: relative; }
+.item-picker button[data-fact]::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2f8a63;
+  box-shadow: 0 0 0 2px #f4f6f9;
+}
+.item-picker button[data-fact="unsure"]::after { background: #c98512; }
+.facts-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 13px; padding: 9px 11px; border-radius: 7px; background: #e1eee7; color: #20533c; }
+.facts-status--checking { background: #e7edf6; color: var(--cream); }
+.facts-status--checking .text-button { margin-left: auto; }
+.facts-status--failed { background: #f7efdc; color: #6a4a0b; }
+.fact-note { display: grid; gap: 2px; margin: 0 0 14px; padding: 9px 12px; border-left: 3px solid #2f8a63; border-radius: 0 7px 7px 0; background: #eaf3ee; color: #20533c; }
+.fact-note[data-fact="unsure"] { border-left-color: #c98512; background: #f7efdc; color: #6a4a0b; }
+.fact-note strong { font-weight: 750; }
+.fact-note .text-button { justify-self: start; color: inherit; }
 @media (hover: hover) { .item-picker button:hover:not([aria-pressed="true"], :disabled) { background: #dce6f3; } }
 .answer-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
 .replace-row {
