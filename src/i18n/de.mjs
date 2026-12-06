@@ -418,15 +418,15 @@ export default {
               "answer": "Kevin – Allein zu Haus"
             },
             {
-              "question": "Wie heißt das Königreich in „Die Eiskönigin“?",
-              "answer": "Arendelle"
+              "question": "Welcher Film von 1975 hat einer ganzen Generation das Baden im Meer vermiest, obwohl sein mechanisches Monster beim Dreh ständig kaputtging?",
+              "answer": "Der weiße Hai"
             },
             {
-              "question": "In welchem Film von 1995 treten Woody, Buzz und Sid auf?",
+              "question": "In welchem Film von 1995, dem ersten komplett computeranimierten Kinofilm, spielen ein Cowboy und ein Space Ranger die Hauptrollen?",
               "answer": "Toy Story"
             },
             {
-              "question": "Welcher Regisseur hat „Chihiros Reise ins Zauberland“ und „Mein Nachbar Totoro“ gedreht?",
+              "question": "Welcher Regisseur von „Chihiros Reise ins Zauberland“ und „Mein Nachbar Totoro“ hat schon mehrmals seinen Ruhestand angekündigt und dann doch weitergemacht?",
               "answer": "Hayao Miyazaki"
             }
           ]
@@ -447,8 +447,8 @@ export default {
               "answer": "Die Brezel"
             },
             {
-              "question": "Aus welchem Mehl wird der dünne, knusprige indische Snack Sev traditionell gemacht?",
-              "answer": "Kichererbsenmehl (Besan)"
+              "question": "Welche Stapelchips stecken seit den 1960ern in einer Röhre, damit sie heil ankommen?",
+              "answer": "Pringles"
             },
             {
               "question": "Nachos wurden in den 1940ern zum ersten Mal in der mexikanischen Stadt Piedras Negras serviert. Nach wem sind sie benannt?",
@@ -460,19 +460,19 @@ export default {
           "name": "Klang & Musik",
           "items": [
             {
-              "question": "Welches Instrument hat normalerweise 88 Tasten?",
-              "answer": "Das Klavier"
-            },
-            {
-              "question": "Welche Band hat „Here Comes the Sun“ im Original aufgenommen?",
+              "question": "Welche Band läuft auf dem Cover von „Abbey Road“ zu viert über einen Zebrastreifen?",
               "answer": "The Beatles"
             },
             {
-              "question": "Wer hat die Filmmusik zu „Jurassic Park“ komponiert?",
+              "question": "Welche Sängerin hat ihre Alben „19“, „21“, „25“ und „30“ nach ihrem jeweiligen Alter benannt?",
+              "answer": "Adele"
+            },
+            {
+              "question": "Welcher Komponist steckt hinter der Musik von „Star Wars“, „E.T.“ und „Jurassic Park“?",
               "answer": "John Williams"
             },
             {
-              "question": "Wie lautet der musikalische Fachbegriff für „allmählich lauter werden“?",
+              "question": "Welches italienische Wort heißt für Musiker „allmählich lauter werden“ und passt auch sonst, wenn sich etwas zum Höhepunkt steigert?",
               "answer": "Crescendo"
             },
             {
@@ -485,11 +485,11 @@ export default {
           "name": "Bunt gemischt",
           "items": [
             {
-              "question": "Wie viele Seiten hat ein Hexagon?",
-              "answer": "Sechs"
+              "question": "Welches Tier trägt schwarz-weiße Streifen, die so einzigartig sind wie ein Fingerabdruck?",
+              "answer": "Das Zebra"
             },
             {
-              "question": "Welcher ist der größte Planet unseres Sonnensystems?",
+              "question": "Auf welchem Planeten tobt der Große Rote Fleck, ein Sturm, der größer ist als die Erde?",
               "answer": "Jupiter"
             },
             {
@@ -497,8 +497,8 @@ export default {
               "answer": "Der Oktopus (Krake)"
             },
             {
-              "question": "Wie heißt die gedachte Linie auf etwa 23,5° nördlicher Breite?",
-              "answer": "Der nördliche Wendekreis (Wendekreis des Krebses)"
+              "question": "Welches Land liegt dank seiner Überseegebiete in mehr Zeitzonen als jedes andere, nämlich in zwölf?",
+              "answer": "Frankreich"
             },
             {
               "question": "Welcher Planet dreht sich auf der Seite liegend, mit einer um etwa 98 Grad geneigten Achse?",
@@ -542,104 +542,104 @@ export default {
       "title": "Von allem ein bisschen",
       "items": [
         {
-          "question": "Welche Stadt ist für das Kolosseum bekannt?",
+          "question": "Welchem Land verdankt die Welt sowohl die Sauna als auch die Mumins?",
           "options": [
-            "Athen",
-            "Rom",
-            "Paris",
-            "Istanbul"
+            "Schweden",
+            "Finnland",
+            "Norwegen",
+            "Estland"
           ],
           "correct": 1
         },
         {
-          "question": "Wie viele Ringe hat das olympische Symbol?",
+          "question": "Welches Tier hält beim Schlafen Händchen, um nicht von den anderen wegzutreiben?",
           "options": [
-            "Vier",
-            "Fünf",
-            "Sechs",
-            "Sieben"
-          ],
-          "correct": 1
-        },
-        {
-          "question": "Welches dieser Tiere ist ein Säugetier?",
-          "options": [
-            "Pinguin",
-            "Hai",
-            "Delfin",
-            "Oktopus"
+            "Robbe",
+            "Biber",
+            "Seeotter",
+            "Pinguin"
           ],
           "correct": 2
         },
         {
-          "question": "In welchem Brettspiel gibt es eine Figur namens Turm?",
+          "question": "Welches Gemälde wurde 1911 aus dem Louvre gestohlen und kehrte zwei Jahre später berühmter denn je zurück?",
           "options": [
-            "Dame",
-            "Backgammon",
-            "Go",
-            "Schach"
+            "Die Sternennacht",
+            "Das Mädchen mit dem Perlenohrring",
+            "Die Nachtwache",
+            "Mona Lisa"
           ],
           "correct": 3
         },
         {
-          "question": "Was bereitet ein Barista normalerweise zu?",
+          "question": "Welche Sprache hat weltweit die meisten Muttersprachler?",
           "options": [
-            "Kaffee",
-            "Sushi",
-            "Eis",
-            "Brot"
+            "Mandarin-Chinesisch",
+            "Englisch",
+            "Spanisch",
+            "Hindi"
           ],
           "correct": 0
         },
         {
-          "question": "Welcher Planet ist der Sonne am nächsten?",
+          "question": "Welches Brettspiel geht auf „The Landlord’s Game“ zurück, ein 1904 patentiertes Spiel, das zeigen sollte, wie Vermieter auf Kosten ihrer Mieter reich werden?",
           "options": [
-            "Venus",
-            "Merkur",
-            "Erde",
-            "Mars"
+            "Risiko",
+            "Monopoly",
+            "Cluedo",
+            "Spiel des Lebens"
           ],
           "correct": 1
         },
         {
-          "question": "Was bedeutet das französische Wort „fromage“?",
+          "question": "Welches Organ wächst wieder zur vollen Größe heran, selbst wenn mehr als die Hälfte davon entfernt wurde?",
           "options": [
-            "Brot",
-            "Marmelade",
-            "Käse",
-            "Butter"
+            "Herz",
+            "Niere",
+            "Leber",
+            "Lunge"
           ],
           "correct": 2
         },
         {
-          "question": "Wer hat die „Sternennacht“ gemalt?",
+          "question": "Welche Stadt war mehr als tausend Jahre lang Japans Hauptstadt, bevor Tokio übernahm?",
           "options": [
-            "Frida Kahlo",
-            "Vincent van Gogh",
-            "Claude Monet",
-            "Salvador Dalí"
-          ],
-          "correct": 1
-        },
-        {
-          "question": "In welchem Land liegt die Stadt Kyoto?",
-          "options": [
-            "Südkorea",
-            "Thailand",
-            "China",
-            "Japan"
+            "Osaka",
+            "Nara",
+            "Nagasaki",
+            "Kyoto"
           ],
           "correct": 3
         },
         {
-          "question": "Welches ist das größte innere Organ des Menschen?",
+          "question": "Welcher Sportart verdanken wir den Begriff „Hattrick“?",
           "options": [
-            "Herz",
-            "Leber",
-            "Gehirn",
-            "Lunge"
+            "Fußball",
+            "Cricket",
+            "Eishockey",
+            "Rugby"
           ],
           "correct": 1
+        },
+        {
+          "question": "Auf welchem Planeten dauert ein Tag, also eine Drehung um die eigene Achse, länger als ein Jahr?",
+          "options": [
+            "Venus",
+            "Merkur",
+            "Mars",
+            "Jupiter"
+          ],
+          "correct": 0
+        },
+        {
+          "question": "Das Croissant gilt als urfranzösisch. Aus welchem Land kam aber der Bäcker, der den Vorläufer nach Paris brachte?",
+          "options": [
+            "Italien",
+            "Belgien",
+            "Österreich",
+            "Schweiz"
+          ],
+          "correct": 2
         }
       ]
     },
@@ -656,11 +656,11 @@ export default {
         },
         {
           "clues": [
-            "Stempel",
-            "Marke",
-            "Umschlag"
+            "Seide",
+            "Wachs",
+            "Honig"
           ],
-          "answer": "Ein Brief"
+          "answer": "Von Insekten hergestellt"
         },
         {
           "clues": [
@@ -680,33 +680,33 @@ export default {
         },
         {
           "clues": [
-            "Merkur",
-            "Venus",
-            "Uranus"
+            "Angola",
+            "Brasilien",
+            "Portugal"
           ],
-          "answer": "Planeten unseres Sonnensystems"
+          "answer": "Portugiesischsprachige Länder"
         },
         {
           "clues": [
-            "Regal",
-            "Rücken",
-            "Kapitel"
+            "Cheddar",
+            "Marathon",
+            "Champagner"
           ],
-          "answer": "Bücher"
+          "answer": "Nach Orten benannt"
         },
         {
           "clues": [
+            "Siegertreppchen",
             "Fackel",
-            "Medaille",
-            "Siegertreppchen"
+            "Fünf Ringe"
           ],
           "answer": "Die Olympischen Spiele"
         },
         {
           "clues": [
-            "Kiefer",
-            "Fichte",
-            "Tanne"
+            "Lärche",
+            "Zeder",
+            "Kiefer"
           ],
           "answer": "Nadelbäume"
         }
@@ -722,34 +722,34 @@ export default {
           "prompt": "aus einem Einkauf im Supermarkt eine dreistündige Nebenquest machen"
         },
         {
-          "prompt": "im Ausland aus Versehen Stammgast in einem Café werden"
-        },
-        {
-          "prompt": "die Route für einen Roadtrip danach planen, wo es die besten Pommes gibt"
-        },
-        {
-          "prompt": "eine komplett beschriftete Notfall-Snacktasche mitbringen"
-        },
-        {
-          "prompt": "nach einem Sieg bei Schere, Stein, Papier eine dramatische Dankesrede halten"
-        },
-        {
-          "prompt": "auf einer fremden Party plötzlich die Gäste herumdirigieren"
-        },
-        {
-          "prompt": "einer Pflanze einen Namen geben und sie den Gästen vorstellen"
-        },
-        {
           "prompt": "für eine einzige Übernachtung sieben Outfits einpacken"
         },
         {
-          "prompt": "extra eine Playlist fürs Schrankaufbauen erstellen"
+          "prompt": "eine Sprachnachricht in Podcast-Länge schicken"
+        },
+        {
+          "prompt": "„nur auf ein Getränk“ mitkommen und am Ende das Licht ausmachen"
+        },
+        {
+          "prompt": "drei Tage später auf eine Nachricht antworten, als wäre nichts gewesen"
         },
         {
           "prompt": "einen Gruppenchat gründen, nur um zu klären, wie der Gruppenchat heißen soll"
         },
         {
-          "prompt": "von der Rückbank eines Taxis aus eine Quizshow moderieren"
+          "prompt": "auf einer Hochzeit ungefragt eine Rede halten"
+        },
+        {
+          "prompt": "nachts um zwei einen Flug buchen und sich erst beim Frühstück daran erinnern"
+        },
+        {
+          "prompt": "sein Herz ans Barpersonal verlieren, bevor die erste Runde da ist"
+        },
+        {
+          "prompt": "vom Feiern mit der Lebensgeschichte eines Wildfremden und dem Rezept seiner Mama heimkommen"
+        },
+        {
+          "prompt": "eine ganze Karaokebar zum schiefen Mitsingen bringen"
         }
       ]
     },
@@ -757,40 +757,40 @@ export default {
       "title": "Kleine Geständnisse",
       "items": [
         {
-          "prompt": "zwei Desserts bestellt, weil mir die Entscheidung unfair vorkam"
+          "prompt": "mit der Filmauswahl mehr Zeit verbracht als mit dem Film selbst"
         },
         {
-          "prompt": "unter der Dusche ein Gespräch geübt"
+          "prompt": "unter der Dusche einen Streit geprobt und gewonnen"
         },
         {
-          "prompt": "ein Buch in den Urlaub mitgenommen und es erst auf der Heimreise zum ersten Mal aufgeschlagen"
+          "prompt": "eine Verabredung abgesagt und mich einfach nur gefreut"
         },
         {
-          "prompt": "beim Kochen einen Song als Timer benutzt"
+          "prompt": "über einen Witz gelacht, ohne ihn zu kapieren, und gehofft, dass keiner nachfragt"
         },
         {
-          "prompt": "jemandem zurückgewinkt, der eigentlich die Person hinter mir gemeint hat"
+          "prompt": "einen Anruf vorgetäuscht, um einem Gespräch zu entkommen"
         },
         {
-          "prompt": "einem Haushaltsgerät einen Namen gegeben"
+          "prompt": "beim Stalken aus Versehen ein uraltes Foto gelikt"
         },
         {
           "prompt": "mein bestes Outfit für einen Abend angezogen, der dann in Jogginghose mit Lieferessen endete"
         },
         {
-          "prompt": "über einen Witz erst zu Hause gelacht"
+          "prompt": "im Taxi meine ganze Lebensgeschichte erzählt"
         },
         {
-          "prompt": "für eine fremde Person im Zug eine komplette Lebensgeschichte erfunden"
+          "prompt": "einen „frühen“ Abgang gemacht und mich eine Stunde später woanders erwischen lassen"
         },
         {
-          "prompt": "den ganzen Vormittag mein Oberteil auf links getragen"
+          "prompt": "ein Date mit einem erfundenen Notfall beendet"
         },
         {
-          "prompt": "mit der Filmauswahl mehr Zeit verbracht als mit dem Film selbst"
+          "prompt": "morgens eine Essensbestellung entdeckt, an die ich mich nicht erinnern konnte"
         },
         {
-          "prompt": "meine Dankesrede für einen erfundenen Preis geprobt"
+          "prompt": "jemanden geküsst und den Namen bis zum Frühstück vergessen"
         }
       ]
     }
@@ -817,40 +817,40 @@ export default {
     "partyTopics": [
       "Nebenquests auf der WG-Party",
       "Urlaubspannen und Roadtrips",
-      "Nostalgie und alberne Angewohnheiten",
+      "Partynächte und der Morgen danach",
       "Essens-Ticks und nächtliche Pläne",
       "Legenden aus dem Gruppenchat",
-      "Feiertagstraditionen und spontane Abenteuer",
+      "Datingpannen und peinliche erste Begegnungen",
       "Reisechaos und glückliche Zufälle",
       "Guilty Pleasures und harmlose Macken",
-      "Schulzeit und erste Jobs",
+      "Erste Jobs, schlechte Chefs und Firmenfeiern",
       "Karaoke, Tanzen und fragwürdige Talente",
       "Handygewohnheiten und Versacken im Internet",
-      "Kochexperimente und Küchenpannen"
+      "WG-Chaos und Küchenpannen"
     ],
     "categories": [
       {
         "name": "Einmal um die Welt",
         "items": [
           {
-            "question": "In welchem Land steht der Eiffelturm?",
-            "answer": "Frankreich"
+            "question": "Welches Land hat die Form eines Stiefels, der einen Ball kickt?",
+            "answer": "Italien"
           },
           {
-            "question": "Vor der Küste welches Landes liegt das Great Barrier Reef?",
+            "question": "Vor der Nordostküste welches Landes liegt das größte Korallenriff der Welt?",
             "answer": "Australien"
           },
           {
-            "question": "Welcher Fluss fließt durch Budapest?",
+            "question": "Welcher Fluss fließt auf dem Weg ins Schwarze Meer durch Wien, Budapest und Belgrad?",
             "answer": "Die Donau"
           },
           {
-            "question": "Welches Reich hatte Cusco als Hauptstadt?",
-            "answer": "Das Inkareich"
+            "question": "Welche Stadt in den peruanischen Anden war die Hauptstadt des Inkareichs?",
+            "answer": "Cusco"
           },
           {
-            "question": "Welcher Staat liegt als einziger auf allen vier Erdhalbkugeln – Nord, Süd, Ost und West?",
-            "answer": "Kiribati"
+            "question": "Welches Land hat mit über 200.000 Kilometern die längste Küste der Welt?",
+            "answer": "Kanada"
           }
         ]
       },
@@ -862,16 +862,16 @@ export default {
             "answer": "Kaulquappe"
           },
           {
-            "question": "Welcher flugunfähige Vogel ist der größte lebende Vogel der Welt?",
+            "question": "Welcher Vogel legt das größte Ei aller lebenden Tiere, kann aber nicht fliegen?",
             "answer": "Der Strauß"
           },
           {
-            "question": "Welche Säugetiere sind die einzigen, die aktiv fliegen können?",
-            "answer": "Fledertiere (Fledermäuse und Flughunde)"
+            "question": "Welche Säugetiere können als einzige wirklich fliegen?",
+            "answer": "Fledermäuse (und Flughunde)"
           },
           {
-            "question": "Was für ein Tier ist ein Axolotl?",
-            "answer": "Ein Schwanzlurch, verwandt mit Salamandern und Molchen"
+            "question": "Welcher rosa Salamander aus Mexiko behält seine fedrigen Kiemen ein Leben lang und kann ein verlorenes Bein nachwachsen lassen?",
+            "answer": "Der Axolotl"
           },
           {
             "question": "Welches Tier hat Fingerabdrücke, die denen von Menschen zum Verwechseln ähnlich sind?",
@@ -883,12 +883,12 @@ export default {
         "name": "Aus dem Spiele­regal",
         "items": [
           {
-            "question": "Wie viele Seiten hat ein normaler Spielwürfel?",
-            "answer": "Sechs"
+            "question": "Welches Spiel ist vorbei, sobald jemand „Matt!“ sagt?",
+            "answer": "Schach"
           },
           {
-            "question": "Aus wie vielen Feldern besteht ein Tic-Tac-Toe-Spielfeld?",
-            "answer": "Neun"
+            "question": "Welche Summe ergeben zwei gegenüberliegende Seiten eines Würfels immer?",
+            "answer": "Sieben"
           },
           {
             "question": "Unter welchem Namen ist Federball eine olympische Sportart?",
@@ -899,8 +899,8 @@ export default {
             "answer": "Turkey"
           },
           {
-            "question": "Wie viele Felder hat ein normales Scrabble-Spielbrett?",
-            "answer": "225 (15 × 15)"
+            "question": "Welches Turmbauspiel ist nach dem Swahili-Wort für „bauen“ benannt?",
+            "answer": "Jenga"
           }
         ]
       },
@@ -912,16 +912,16 @@ export default {
             "answer": "Die Schwerkraft (Gravitation)"
           },
           {
-            "question": "Welches Gas macht den größten Teil der Erdatmosphäre aus?",
+            "question": "Welches Gas macht rund 78 Prozent unserer Atemluft aus? Sauerstoff ist es nicht.",
             "answer": "Stickstoff"
           },
           {
-            "question": "Wie lautet das chemische Symbol für Silber?",
-            "answer": "Ag"
+            "question": "Welches Metall ist bei Zimmertemperatur flüssig und steckte früher in Thermometern?",
+            "answer": "Quecksilber"
           },
           {
-            "question": "Welcher ist der größte Mond unseres Sonnensystems?",
-            "answer": "Ganymed"
+            "question": "Welcher Planet ist für seine Größe so leicht, dass er in einer ausreichend großen Badewanne schwimmen würde?",
+            "answer": "Saturn"
           },
           {
             "question": "Wie heißt die Grenze um ein Schwarzes Loch, hinter der nichts mehr entkommen kann?",
@@ -937,24 +937,24 @@ export default {
         "answer": "Schweden"
       },
       {
-        "category": "Glückliche Zufälle",
-        "question": "Welches Küchengerät wurde erfunden, nachdem ein Ingenieur bemerkt hatte, dass neben einer Radaranlage ein Schokoriegel in seiner Tasche schmolz?",
-        "answer": "Die Mikrowelle"
+        "category": "Aus der Spielzeug­kiste",
+        "question": "Welches Spielzeug hat seinen Namen von den dänischen Wörtern für „spiel gut“?",
+        "answer": "Lego"
       },
       {
         "category": "Unser Körper",
-        "question": "Welcher Knochen im menschlichen Körper ist als einziger mit keinem anderen Knochen direkt verbunden?",
-        "answer": "Das Zungenbein"
+        "question": "Welches Organ verbraucht rund ein Fünftel der Energie des Körpers, obwohl es nur etwa zwei Prozent seines Gewichts ausmacht?",
+        "answer": "Das Gehirn"
       }
     ],
     "quiz": [
       {
-        "question": "Welche Form hat fünf Seiten?",
+        "question": "Welche Form haben die Zellen einer Bienenwabe?",
         "options": [
-          "Pentagon",
-          "Hexagon",
-          "Oktogon",
-          "Trapez"
+          "Sechsecke",
+          "Quadrate",
+          "Kreise",
+          "Dreiecke"
         ],
         "correct": 0
       },
@@ -964,87 +964,87 @@ export default {
           "Tequila",
           "Gin",
           "Wodka",
-          "Whisky"
+          "Weißer Rum"
         ],
         "correct": 0
       },
       {
-        "question": "Welches Gas geben Pflanzen bei der Fotosynthese ab?",
+        "question": "Wo begegnen sich Eisbären und Pinguine in freier Wildbahn?",
         "options": [
-          "Sauerstoff",
-          "Helium",
-          "Methan",
-          "Wasserstoff"
+          "Nirgends: Sie leben an entgegengesetzten Enden der Erde",
+          "Auf Grönland",
+          "In Nordkanada",
+          "Auf Spitzbergen"
         ],
         "correct": 0
       },
       {
-        "question": "Wie heißt die Hauptstadt von Portugal?",
+        "question": "Welche europäische Hauptstadt ist auf vierzehn Inseln gebaut?",
         "options": [
-          "Lissabon",
-          "Porto",
-          "Madrid",
-          "Coimbra"
+          "Stockholm",
+          "Kopenhagen",
+          "Amsterdam",
+          "Helsinki"
         ],
         "correct": 0
       },
       {
-        "question": "Welches Tier baut Dämme aus Ästen?",
+        "question": "Welches Tier baut Dämme, von denen der größte sogar aus dem All zu sehen ist?",
         "options": [
           "Biber",
-          "Dachs",
           "Otter",
-          "Luchs"
+          "Dachs",
+          "Bisamratte"
         ],
         "correct": 0
       },
       {
-        "question": "Wie viele Tasten hat ein normales Klavier?",
+        "question": "Welche Seite eines Schiffs ist Backbord, wenn man zum Bug schaut?",
         "options": [
-          "88",
-          "76",
-          "61",
-          "96"
+          "Die linke",
+          "Die rechte",
+          "Die vordere",
+          "Die hintere"
         ],
         "correct": 0
       },
       {
-        "question": "Welche Zutat macht aus Milch eine einfache Schokomilch?",
+        "question": "Welche Bohnen dienten den Azteken als Geld?",
         "options": [
-          "Kakaopulver",
-          "Kaffeepulver",
-          "Natron",
-          "Vanilleextrakt"
+          "Kakaobohnen",
+          "Kaffeebohnen",
+          "Tonkabohnen",
+          "Schwarze Bohnen"
         ],
         "correct": 0
       },
       {
-        "question": "Auf welchem Kontinent leben Kaiserpinguine in freier Wildbahn?",
+        "question": "Welches Gemüse war meist lila oder gelb, bis niederländische Züchter die orange Sorte beliebt machten?",
         "options": [
-          "Antarktika",
-          "Europa",
-          "Nordamerika",
-          "Asien"
+          "Karotte",
+          "Kürbis",
+          "Süßkartoffel",
+          "Paprika"
         ],
         "correct": 0
       },
       {
-        "question": "Welche ist die kleinste Primzahl?",
+        "question": "Welche Summe ergeben alle Zahlen im Roulettekessel?",
         "options": [
-          "2",
-          "0",
-          "1",
-          "3"
+          "666",
+          "365",
+          "500",
+          "777"
         ],
         "correct": 0
       },
       {
-        "question": "Welcher Teil eines Segelboots trägt das Segel?",
+        "question": "Welches Instrument spielt man, ohne es zu berühren, indem man die Hände vor zwei Antennen bewegt?",
         "options": [
-          "Mast",
-          "Kiel",
-          "Ruder",
-          "Bug"
+          "Theremin",
+          "Glasharmonika",
+          "Akkordeon",
+          "Kazoo"
         ],
         "correct": 0
       }
@@ -1084,57 +1084,57 @@ export default {
       },
       {
         "clues": [
-          "Parmesan",
           "Pinienkerne",
+          "Parmesan",
           "Basilikum"
         ],
         "answer": "Pesto"
       },
       {
         "clues": [
+          "Kinnhalter",
           "Bogen",
-          "Saiten",
-          "Kinnhalter"
+          "Stradivari"
         ],
         "answer": "Geige"
       },
       {
         "clues": [
-          "Krone",
-          "Zeiger",
-          "Zifferblatt"
+          "Pendel",
+          "Zifferblatt",
+          "Zeiger"
         ],
-        "answer": "Analoge Uhr"
+        "answer": "Eine Uhr"
       },
       {
         "clues": [
-          "Delta",
-          "Nil",
-          "Pharaonen"
+          "Papyrus",
+          "Pharaonen",
+          "Pyramiden"
         ],
         "answer": "Das alte Ägypten"
       }
     ],
     "party": {
       "likely": [
-        "für den Freundeskreis ein Maskottchen adoptieren",
-        "in der eigenen Küche eine Silent Disco veranstalten",
         "fürs Pizzabestellen erst mal eine Tabelle anlegen",
-        "bei einer Schnitzeljagd einfach jemanden mit Hund nach dem Weg fragen und damit gewinnen",
-        "ein Urlaubsziel nur wegen eines Fotos von einem richtig guten Sandwich aussuchen",
-        "bei der Geburtstagsfeier von Wildfremden inoffiziell das Fotografieren übernehmen",
-        "zum Brunch für alle einen winzigen Pokal mitbringen",
-        "die Wahl des Karaoke-Songs in eine Ausschusssitzung verwandeln"
+        "die Wahl des Karaoke-Songs in eine Ausschusssitzung verwandeln",
+        "auf einer fremden Party plötzlich die Gäste herumdirigieren",
+        "die Afterparty planen, bevor die Party überhaupt angefangen hat",
+        "bei einem „schnellen Kaffee“ fünf Stunden hängen bleiben",
+        "Türsteher, DJ und Dönermann beim Vornamen kennen",
+        "beim Vorglühen einschlafen und die Party verpassen",
+        "vom ersten Date mit einem Businessplan zurückkommen"
       ],
       "never": [
-        "bei einer Stadtführung aus Versehen die falsche Gruppe begleitet",
-        "so getan, als wäre das bestellte Essen für zwei Personen",
-        "erst einen fremden Hund fotografiert und dann gefragt, wie sein Mensch heißt",
         "meinen Abschied angekündigt und danach noch eine Stunde weitergequatscht",
-        "in der falschen Filiale desselben Restaurants auf die anderen gewartet",
-        "ein Souvenir für mich selbst gekauft und es als Geschenk einpacken lassen",
-        "im Theater an der falschen Stelle geklatscht",
-        "auf einer Party ein Kostüm getragen, obwohl es gar keine Mottoparty war"
+        "bei einer Stadtführung aus Versehen die falsche Gruppe begleitet",
+        "auf einer Party ein Kostüm getragen, obwohl es gar keine Mottoparty war",
+        "jemandem sein eigenes Geschenk zurückgeschenkt",
+        "bei einer Mail für nur eine Person auf „Allen antworten“ geklickt",
+        "nach einer durchfeierten Nacht blaugemacht",
+        "in der letzten Bahn meine Haltestelle verschlafen und es erst an der Endstation gemerkt",
+        "auf einer Dating-App jemanden gematcht, den ich kenne, und Panik geschoben"
       ]
     },
     "titles": {
@@ -1147,56 +1147,56 @@ export default {
   },
   "truthDare": {
     "truth": [
-      "Welche harmlose Angewohnheit von dir wäre der perfekte Running Gag in einer Sitcom über dich?",
-      "Was ist das lustigste Detail, an das du dich von einem Ausflug mit dieser Runde erinnerst?",
-      "Für welchen Snack würdest du heimlich einen ganzen Nachmittag verplanen?",
-      "Welchen Song kannst du viel besser auswendig, als irgendjemand hier vermuten würde?",
-      "Welches deiner früheren Outfits gehört ins Museum der fragwürdigen Entscheidungen?",
-      "Was ist dein absurd spezifisches Wohlfühlessen?",
-      "In welcher völlig alltäglichen Sache bist du überraschend gut?",
-      "Welche alberne Meinung würdest du in einer Debatte mit Freude verteidigen?",
-      "Welchen Spruch hast du dir von dieser Runde abgeschaut?",
-      "Was ist das Albernste, das du je „für alle Fälle“ eingepackt hast?",
-      "Bei welchem Spiel aus deiner Kindheit würdest du heute noch gewinnen?",
-      "Über welches kleine Alltagsärgernis musst du jedes Mal lachen?",
-      "Welchen Film würdest du mit dieser Runde nachspielen?",
+      "Was hast du zuletzt nur aus Höflichkeit toll gefunden?",
+      "Mit welcher Notlüge drückst du dich am häufigsten vor Verabredungen?",
+      "Was ist das Kindischste, das du immer noch machst, wenn keiner hinschaut?",
+      "Wessen Musikgeschmack gehört hier von der Box verbannt, und welche Beweise hast du?",
+      "Was war das schlimmste Geschenk, über das du dich „riesig gefreut“ hast?",
+      "Wer war dein erster Promi-Schwarm, und kannst du heute noch dazu stehen?",
+      "Was ist deine Standardausrede fürs Zuspätkommen, und hat sie dir jemals jemand geglaubt?",
       "Was ist das Lustigste, das dir passiert ist, als du cool wirken wolltest?",
-      "Welches Hobby hast du genau einmal ausprobiert und erzählst bis heute davon?",
-      "Welche kleine Katastrophe ist zu einer Geschichte geworden, die du heute gern erzählst?",
-      "Welche fiktive Figur würde perfekt in deinen Freundeskreis passen?",
-      "Was ist das seltsamste Kompliment, das du je bekommen hast?",
-      "Welchen Alltagsgegenstand würdest du bei einem erfundenen Museumsraub als Erstes retten?",
-      "Was hast du zuletzt gekauft, nur weil es dich zum Lächeln gebracht hat?",
-      "Welcher längst vergangene Trend sollte für einen Tag zurückkommen?",
-      "Aus welcher Alltagsaufgabe machst du eine Show, wenn du allein bist?",
-      "Welche Tradition dieser Runde gibt es hoffentlich auch in zehn Jahren noch?",
-      "Mit welchem einen Satz sollte man dich in einer Quizshow vorstellen?"
+      "An welches Kompliment von vor Jahren denkst du heute noch?",
+      "Wem am Tisch würdest du dein entsperrtes Handy am wenigsten anvertrauen, und warum?",
+      "Wofür hast du in der Schule den größten Ärger bekommen?",
+      "Was hast du nach Mitternacht bestellt, das du bei der Lieferung erst mal erklären musstest?",
+      "Wann hast du zuletzt so getan, als wärst du beschäftigt, und was hast du wirklich gemacht?",
+      "In welchem Job wärst du die größte Katastrophe, und wie schnell würdest du rausfliegen?",
+      "Wer in dieser Runde gibt die besten Ratschläge, und wer die unterhaltsamsten?",
+      "Was war der lächerlichste Grund, aus dem jemand bei dir unten durch war?",
+      "Wie lief dein schlimmstes Date, in drei Sätzen?",
+      "Welche Nachricht hast du getippt, gelöscht und zum Glück nie abgeschickt?",
+      "Was hast du beim Feiern angestellt, von dem du erst am nächsten Tag erfahren hast?",
+      "Für welche deiner Meinungen würdest du aus dieser Runde fliegen, wenn du sie ernsthaft verteidigst?",
+      "Was lieben hier anscheinend alle, das du insgeheim nicht ausstehen kannst?",
+      "Wer aus dieser Runde würde auf einer einsamen Insel am längsten durchhalten, und wer wäre zuerst raus?",
+      "Was ist das Peinlichste, das du diesen Monat gegoogelt hast und hier laut sagen würdest?",
+      "Wenn diese Runde Preise verleihen würde: Welchen würdest du bekommen, und welchen hättest du verdient?"
     ],
     "dare": [
-      "Halte eine zehnsekündige Dankesrede für den Preis „Beste Snack-Strategie“.",
-      "Erfinde einen Werbejingle für ein frei erfundenes Müsli.",
-      "Beschreibe den Raum wie die todernste Erzählstimme einer Tierdoku.",
-      "Zeig im Sitzen deine Siegerpose: Du hast gerade die Meisterschaft im Mittagsschlaf gewonnen.",
-      "Verkauf uns dein liebstes Wohlfühlessen als Luxus-Erfindung.",
-      "Sag einen Satz wie ein Bösewicht, der einen ungewöhnlich netten Plan verkündet.",
-      "Erfinde ein Maskottchen für diese Runde und stell es vor.",
-      "Spiel pantomimisch, wie du einen Umschlag mit der kleinsten Überraschung der Welt öffnest.",
-      "Gib einen kurzen Wetterbericht zur Stimmung im Raum.",
-      "Erzähl in fünf Wörtern die Geschichte eines verirrten Pinguins.",
-      "Denk dir einen Filmtitel über den letzten Snack aus, den du gegessen hast.",
-      "Nenn so schnell du kannst drei erfundene Eissorten.",
-      "Kündige wie im Radio einen Song namens „Die verlorene Socke“ an.",
-      "Sprich einer erfundenen, nervösen Zimmerpflanze mit einem Satz Mut zu.",
-      "Erfinde ein neues Wort für das Gefühl, einen vergessenen Snack wiederzufinden.",
-      "Sag den Satz „Wo sind die Pommes hin?“ so dramatisch wie möglich.",
-      "Stell in einem Satz die Fortsetzung eines bekannten Märchens vor.",
-      "Gib einem erfundenen Haustier-Stein einen Namen und einen sehr speziellen Job.",
-      "Denk dir die höfliche Beschwerde aus, die ein Gespenst in einer Hotelbewertung hinterlassen würde.",
-      "Beschreibe deine Schuhe, als wären sie ein Kunstwerk bei einer Auktion.",
-      "Bring in einem Satz einen Toast auf ein völlig unterschätztes Gemüse aus.",
-      "Moderiere die ersten Sekunden deines neuen Podcasts über einen Alltagsgegenstand an.",
-      "Kommentiere wie beim Sport, wie eine erfundene Schnecke über die Ziellinie kriecht.",
-      "Preise das Sofa an, als wäre es der Hauptgewinn in einer Spielshow."
+      "Verkauf der Runde den nächstbesten Gegenstand, als wäre er ein Vermögen wert.",
+      "Verkünde mit Kinotrailer-Stimme, was du heute gefrühstückt hast.",
+      "Verpass allen am Tisch spontan einen Spitznamen.",
+      "Kommentiere zwanzig Sekunden lang wie in einer Tierdoku, was die Person dir gegenüber gerade macht.",
+      "Zeig im Sitzen, wie du tanzt, wenn dein Lieblingssong läuft.",
+      "Schau der Person rechts von dir fünfzehn Sekunden in die Augen, ohne zu lachen.",
+      "Gib den Wetterbericht für morgen früh durch: So wird sich diese Runde fühlen.",
+      "Bestell eine erfundene Pizza wie in einem Shakespeare-Drama.",
+      "Erzähl deinen Morgen als Märchen und fang mit „Es war einmal“ an.",
+      "Spiel pantomimisch einen Film vor, bis ihn jemand errät.",
+      "Sprich nur noch in Fragen, bis du wieder dran bist.",
+      "Mach allen am Tisch ein Kompliment, jeweils in höchstens zehn Wörtern.",
+      "Halte dreißig Sekunden lang eine Trauzeugenrede auf die Person links von dir.",
+      "Komm noch mal zur Tür rein, so wie du einen Club betrittst – in Zeitlupe.",
+      "Mach jemanden aus dieser Runde nach, bis die anderen erraten, wen.",
+      "Stell uns den heutigen Abend als Realityshow vor, mit einer Rolle für alle am Tisch.",
+      "Entschuldige dich für deinen letzten Fehler wie in der Politik: ohne dich zu entschuldigen.",
+      "Die Runde wählt einen Song, und du trägst den Refrain als dramatisches Gedicht vor.",
+      "Kommentiere die nächste Runde wie ein Pokalfinale.",
+      "Tausch mit jemandem den Platz und benimm dich wie diese Person, bis du wieder dran bist.",
+      "Denk dir eine Hymne für diese Runde aus und sing die erste Zeile.",
+      "Erstarre zur Statue: Die Runde hat zehn Sekunden, um dich zum Lachen zu bringen.",
+      "Bring einen Toast auf die Person aus, die dich hier am längsten kennt – mit einer wahren Geschichte darin.",
+      "Bis du wieder dran bist, hörst du nur auf einen neuen Namen, den die Runde aussucht."
     ]
   }
 };

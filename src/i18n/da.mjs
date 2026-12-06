@@ -418,15 +418,15 @@ export default {
               "answer": "Alene hjemme"
             },
             {
-              "question": "Hvad hedder kongeriget i Disneys Frost?",
-              "answer": "Arendal"
+              "question": "Hvilken film fra 1975 gjorde en hel generation nervøs for at bade, selvom den mekaniske haj hele tiden gik i stykker?",
+              "answer": "Dødens gab (Jaws)"
             },
             {
-              "question": "Hvilken film fra 1995 har figurer, der hedder Woody, Buzz og Sid?",
+              "question": "Hvilken film fra 1995 var den første helt computeranimerede spillefilm – med en cowboy og en rumhelt i hovedrollerne?",
               "answer": "Toy Story"
             },
             {
-              "question": "Hvilken instruktør står bag både Chihiro og heksene og Min nabo Totoro?",
+              "question": "Hvilken instruktør bag Chihiro og heksene og Min nabo Totoro har flere gange annonceret sin pension – og er vendt tilbage hver gang?",
               "answer": "Hayao Miyazaki"
             }
           ]
@@ -447,8 +447,8 @@ export default {
               "answer": "En saltkringle (pretzel)"
             },
             {
-              "question": "Hvilken slags mel laver man traditionelt den tynde, sprøde indiske snack sev af?",
-              "answer": "Kikærtemel (besan)"
+              "question": "Hvilke chips har siden 1960’erne ligget stablet i et rør, så de ikke knækker undervejs?",
+              "answer": "Pringles"
             },
             {
               "question": "Nachos blev første gang serveret i 1940’erne i den mexicanske by Piedras Negras. Hvem er de opkaldt efter?",
@@ -460,19 +460,19 @@ export default {
           "name": "Lyd og musik",
           "items": [
             {
-              "question": "Hvilket instrument har som regel 88 tangenter?",
-              "answer": "Klaveret"
-            },
-            {
-              "question": "Hvilket band indspillede oprindeligt ”Here Comes the Sun”?",
+              "question": "Hvilket band går i gåsegang over et fodgængerfelt på coveret til albummet Abbey Road?",
               "answer": "The Beatles"
             },
             {
-              "question": "Hvem komponerede den originale filmmusik til Jurassic Park?",
+              "question": "Hvilken sangerinde har kaldt sine album 19, 21, 25 og 30 efter sin alder, da hun lavede dem?",
+              "answer": "Adele"
+            },
+            {
+              "question": "Hvilken komponist skrev musikken til Star Wars, E.T. og Jurassic Park?",
               "answer": "John Williams"
             },
             {
-              "question": "Hvad er det musikalske udtryk for gradvist at blive kraftigere?",
+              "question": "Hvilket italiensk ord beder musikere om gradvist at spille kraftigere – og bruges også om alt andet, der bygger op til et højdepunkt?",
               "answer": "Crescendo"
             },
             {
@@ -485,11 +485,11 @@ export default {
           "name": "Blandet landhandel",
           "items": [
             {
-              "question": "Hvor mange sider har en heksagon?",
-              "answer": "Seks"
+              "question": "Hvilket dyr har sort-hvide striber, der er lige så unikke som et fingeraftryk?",
+              "answer": "En zebra"
             },
             {
-              "question": "Hvad er den største planet i vores solsystem?",
+              "question": "Hvilken planet har en storm, der er større end Jorden og kendes som Den Store Røde Plet?",
               "answer": "Jupiter"
             },
             {
@@ -497,8 +497,8 @@ export default {
               "answer": "En blæksprutte"
             },
             {
-              "question": "Hvad hedder den tænkte linje ved cirka 23,5° nordlig bredde?",
-              "answer": "Krebsens vendekreds"
+              "question": "Hvilket land spænder over flest tidszoner i verden – hele tolv – takket være sine oversøiske territorier?",
+              "answer": "Frankrig"
             },
             {
               "question": "Hvilken planet ligger på siden og roterer med en aksehældning på cirka 98 grader?",
@@ -542,104 +542,104 @@ export default {
       "title": "Lidt af hvert",
       "items": [
         {
-          "question": "Hvilken by er kendt for Colosseum?",
+          "question": "Hvilket land har givet verden både saunaen og Mumitroldene?",
           "options": [
-            "Athen",
-            "Rom",
-            "Paris",
-            "Istanbul"
+            "Sverige",
+            "Finland",
+            "Norge",
+            "Estland"
           ],
           "correct": 1
         },
         {
-          "question": "Hvor mange ringe er der i det olympiske symbol?",
+          "question": "Hvilket dyr holder i hånd, når det sover, så det ikke driver væk fra de andre?",
           "options": [
-            "Fire",
-            "Fem",
-            "Seks",
-            "Syv"
-          ],
-          "correct": 1
-        },
-        {
-          "question": "Hvilket af disse dyr er et pattedyr?",
-          "options": [
-            "Pingvin",
-            "Haj",
-            "Delfin",
-            "Blæksprutte"
+            "Sæl",
+            "Bæver",
+            "Havodder",
+            "Pingvin"
           ],
           "correct": 2
         },
         {
-          "question": "Hvilket brætspil har en brik, der hedder tårnet?",
+          "question": "Hvilket maleri blev stjålet fra Louvre i 1911 og vendte tilbage to år senere, mere berømt end nogensinde?",
           "options": [
-            "Dam",
-            "Backgammon",
-            "Go",
-            "Skak"
+            "Stjernenatten",
+            "Pige med perleørering",
+            "Nattevagten",
+            "Mona Lisa"
           ],
           "correct": 3
         },
         {
-          "question": "Hvad laver en barista som regel?",
+          "question": "Hvilket sprog er modersmål for flest mennesker i verden?",
           "options": [
-            "Kaffe",
-            "Sushi",
-            "Is",
-            "Brød"
+            "Mandarin (kinesisk)",
+            "Engelsk",
+            "Spansk",
+            "Hindi"
           ],
           "correct": 0
         },
         {
-          "question": "Hvilken planet er tættest på Solen?",
+          "question": "Hvilket brætspil udspringer af The Landlord’s Game, der blev patenteret i 1904 for at vise, hvordan udlejere bliver rige på lejernes bekostning?",
           "options": [
-            "Venus",
-            "Merkur",
-            "Jorden",
-            "Mars"
+            "Risk",
+            "Matador (Monopoly)",
+            "Cluedo",
+            "Ludo"
           ],
           "correct": 1
         },
         {
-          "question": "Hvad betyder det franske ord fromage?",
+          "question": "Hvilket organ kan vokse ud til fuld størrelse igen, selv efter at over halvdelen er fjernet?",
           "options": [
-            "Brød",
-            "Dessert",
-            "Ost",
-            "Smør"
+            "Hjertet",
+            "Nyren",
+            "Leveren",
+            "Lungen"
           ],
           "correct": 2
         },
         {
-          "question": "Hvem malede Stjernenatten?",
+          "question": "Hvilken by var Japans hovedstad i over tusind år før Tokyo?",
           "options": [
-            "Frida Kahlo",
-            "Vincent van Gogh",
-            "Claude Monet",
-            "Salvador Dalí"
-          ],
-          "correct": 1
-        },
-        {
-          "question": "I hvilket land ligger byen Kyoto?",
-          "options": [
-            "Sydkorea",
-            "Thailand",
-            "Kina",
-            "Japan"
+            "Osaka",
+            "Nara",
+            "Nagasaki",
+            "Kyoto"
           ],
           "correct": 3
         },
         {
-          "question": "Hvad er det største indre organ i menneskekroppen?",
+          "question": "Hvilken sport har givet os udtrykket ”hattrick”?",
           "options": [
-            "Hjertet",
-            "Leveren",
-            "Hjernen",
-            "Lungen"
+            "Fodbold",
+            "Cricket",
+            "Ishockey",
+            "Rugby"
           ],
           "correct": 1
+        },
+        {
+          "question": "Hvilken planet er længere om at dreje én gang om sig selv end om at kredse én gang om Solen?",
+          "options": [
+            "Venus",
+            "Merkur",
+            "Mars",
+            "Jupiter"
+          ],
+          "correct": 0
+        },
+        {
+          "question": "Croissanten er en fransk klassiker, men den begyndte som kipferl. Hvilket land kom bageren fra, som tog den med til Paris?",
+          "options": [
+            "Italien",
+            "Belgien",
+            "Østrig",
+            "Schweiz"
+          ],
+          "correct": 2
         }
       ]
     },
@@ -656,11 +656,11 @@ export default {
         },
         {
           "clues": [
-            "Stempel",
-            "Konvolut",
-            "Frimærke"
+            "Silke",
+            "Voks",
+            "Honning"
           ],
-          "answer": "Breve og post"
+          "answer": "Laves af insekter"
         },
         {
           "clues": [
@@ -680,33 +680,33 @@ export default {
         },
         {
           "clues": [
-            "Merkur",
-            "Venus",
-            "Neptun"
+            "Angola",
+            "Brasilien",
+            "Portugal"
           ],
-          "answer": "Planeter i vores solsystem"
+          "answer": "Portugisisktalende lande"
         },
         {
           "clues": [
-            "Hylde",
-            "Ryg",
-            "Kapitel"
+            "Cheddar",
+            "Maraton",
+            "Champagne"
           ],
-          "answer": "Bøger"
+          "answer": "Opkaldt efter steder"
         },
         {
           "clues": [
+            "Sejrsskammel",
             "Fakkel",
-            "Medalje",
-            "Sejrsskammel"
+            "Fem ringe"
           ],
           "answer": "De Olympiske Lege (OL)"
         },
         {
           "clues": [
             "Lærk",
-            "Fyr",
-            "Gran"
+            "Ceder",
+            "Fyr"
           ],
           "answer": "Nåletræer"
         }
@@ -722,34 +722,34 @@ export default {
           "prompt": "forvandle en tur i supermarkedet til en tre timer lang sidemission"
         },
         {
-          "prompt": "komme til at blive stamgæst på en café i udlandet"
-        },
-        {
-          "prompt": "planlægge et roadtrip efter, hvor man får de bedste pomfritter"
-        },
-        {
-          "prompt": "medbringe en nødtaske med snacks, hvor alt er forsynet med etiket"
-        },
-        {
-          "prompt": "holde en dramatisk takketale efter at have vundet i sten, saks, papir"
-        },
-        {
-          "prompt": "ende med at dirigere trafikken til en andens fest"
-        },
-        {
-          "prompt": "give en plante et navn og præsentere den for gæsterne"
-        },
-        {
           "prompt": "pakke syv sæt tøj til en enkelt overnatning"
         },
         {
-          "prompt": "lave en playliste til en aften med samle-selv-møbler"
+          "prompt": "sende en talebesked så lang, at den burde have kapitler"
+        },
+        {
+          "prompt": "sige ”bare en enkelt” og være den sidste, der går hjem"
+        },
+        {
+          "prompt": "svare på en besked tre dage senere, som om intet var hændt"
         },
         {
           "prompt": "oprette en gruppechat bare for at finde ud af, hvad gruppechatten skal hedde"
         },
         {
-          "prompt": "være vært for et quizshow fra bagsædet af en taxa"
+          "prompt": "holde en bryllupstale, ingen har bedt om"
+        },
+        {
+          "prompt": "bestille flybilletter klokken to om natten og først huske det ved morgenbordet"
+        },
+        {
+          "prompt": "falde for bartenderen, før første omgang er kommet på bordet"
+        },
+        {
+          "prompt": "komme hjem fra byen med en vildfremmeds livshistorie og opskriften på morens frikadeller"
+        },
+        {
+          "prompt": "få en hel karaokebar til at skråle med – falsk"
         }
       ]
     },
@@ -757,40 +757,40 @@ export default {
       "title": "Små tilståelser",
       "items": [
         {
-          "prompt": "bestilt to desserter, fordi det føltes uretfærdigt at skulle vælge"
+          "prompt": "brugt længere tid på at vælge en film end på at se den"
         },
         {
-          "prompt": "øvet en samtale under bruseren"
+          "prompt": "øvet et skænderi under bruseren og vundet det"
         },
         {
-          "prompt": "pakket en bog til ferien og først åbnet den på vej hjem"
+          "prompt": "aflyst en aftale og kun følt ren og skær glæde"
         },
         {
-          "prompt": "sat en sang på som æggeur, mens jeg lavede mad"
+          "prompt": "grinet af en joke, jeg ikke fattede, og håbet, at ingen spurgte ind til den"
         },
         {
-          "prompt": "vinket tilbage til en, der vinkede til personen bag mig"
+          "prompt": "ladet, som om min telefon ringede, for at slippe ud af en samtale"
         },
         {
-          "prompt": "døbt min støvsuger, vaskemaskine eller et andet apparat derhjemme"
+          "prompt": "liket et flere år gammelt billede, mens jeg snagede i en andens profil"
         },
         {
           "prompt": "taget pænt tøj på til en aften, der endte i joggingbukser med takeaway"
         },
         {
-          "prompt": "grinet af en joke flere timer for sent"
+          "prompt": "fortalt en taxachauffør hele min livshistorie"
         },
         {
-          "prompt": "digtet en hel livshistorie til en fremmed i toget"
+          "prompt": "forladt festen ”tidligt” og en time senere været set et helt andet sted"
         },
         {
-          "prompt": "haft trøjen på med vrangen ud en hel formiddag"
+          "prompt": "afsluttet en date med en opdigtet nødsituation"
         },
         {
-          "prompt": "brugt længere tid på at vælge en film end på at se den"
+          "prompt": "opdaget næste morgen, at jeg har bestilt natmad, jeg intet husker om"
         },
         {
-          "prompt": "indstuderet en takketale til en pris, jeg ikke har vundet"
+          "prompt": "kysset nogen og glemt navnet inden morgenmaden"
         }
       ]
     }
@@ -817,40 +817,40 @@ export default {
     "partyTopics": [
       "Sidemissioner til hjemmefesten",
       "Ferieuheld og roadtrips",
-      "Nostalgi og fjollede vaner",
+      "Byture og dagen derpå",
       "Madmanier og sene natteplaner",
       "Gruppechattens legender",
-      "Højtidstraditioner og spontane eventyr",
+      "Datingbommerter og akavede første møder",
       "Rejsekatastrofer og heldige uheld",
       "Guilty pleasures og uskyldige uvaner",
-      "Skoletiden og det første job",
+      "Første job, dårlige chefer og julefrokoster",
       "Karaoke, dans og tvivlsomme talenter",
       "Mobilvaner og kaninhuller på nettet",
-      "Madeksperimenter og køkkenfiaskoer"
+      "Kollektivkaos og køkkenfiaskoer"
     ],
     "categories": [
       {
         "name": "Jorden rundt",
         "items": [
           {
-            "question": "I hvilket land står Eiffeltårnet?",
-            "answer": "Frankrig"
+            "question": "Hvilket land har form som en støvle, der sparker til en bold?",
+            "answer": "Italien"
           },
           {
-            "question": "Hvilket land ligger Great Barrier Reef ud for?",
+            "question": "Ud for hvilket lands nordøstkyst ligger verdens største koralrev?",
             "answer": "Australien"
           },
           {
-            "question": "Hvilken flod løber gennem Budapest?",
+            "question": "Hvilken flod løber gennem Wien, Budapest og Beograd på vej mod Sortehavet?",
             "answer": "Donau"
           },
           {
-            "question": "Hvilket rige havde Cusco som hovedstad?",
-            "answer": "Inkariget"
+            "question": "Hvilken bjergby i Peru var hovedstad i Inkariget?",
+            "answer": "Cusco"
           },
           {
-            "question": "Hvilket land er det eneste, der ligger på alle fire halvkugler?",
-            "answer": "Kiribati"
+            "question": "Hvilket land har verdens længste kystlinje – over 200.000 kilometer?",
+            "answer": "Canada"
           }
         ]
       },
@@ -862,16 +862,16 @@ export default {
             "answer": "En haletudse"
           },
           {
-            "question": "Hvilken fugl, der ikke kan flyve, er verdens største nulevende fugl?",
+            "question": "Hvilken fugl lægger det største æg af alle nulevende dyr – og kan ikke flyve?",
             "answer": "Strudsen"
           },
           {
-            "question": "Hvilken gruppe pattedyr er den eneste, der kan flyve aktivt?",
+            "question": "Hvilke pattedyr er de eneste, der rigtigt kan flyve?",
             "answer": "Flagermus"
           },
           {
-            "question": "Hvilken slags dyr er en axolotl?",
-            "answer": "En salamander"
+            "question": "Hvilken lyserød mexicansk salamander beholder sine fjeragtige gæller som voksen og kan gro et mistet ben ud igen?",
+            "answer": "Axolotlen"
           },
           {
             "question": "Hvilket dyr har fingeraftryk, der ligner menneskers så meget, at de kan forveksles med vores?",
@@ -883,12 +883,12 @@ export default {
         "name": "Spilhylden",
         "items": [
           {
-            "question": "Hvor mange sider har en almindelig terning?",
-            "answer": "Seks"
+            "question": "Hvilket brætspil er slut, når den ene spillers konge ikke kan undslippe?",
+            "answer": "Skak"
           },
           {
-            "question": "Hvor mange felter er der på en plade til kryds og bolle?",
-            "answer": "Ni"
+            "question": "Hvad giver øjnene på to modsatte sider af en terning altid tilsammen?",
+            "answer": "Syv"
           },
           {
             "question": "Hvilken sport bruger en fjerbold i stedet for en almindelig bold?",
@@ -899,8 +899,8 @@ export default {
             "answer": "En turkey"
           },
           {
-            "question": "Hvor mange felter er der på en almindelig Scrabble-plade?",
-            "answer": "225"
+            "question": "Hvilket spil med et tårn af klodser har navn efter swahili-ordet for ”at bygge”?",
+            "answer": "Jenga"
           }
         ]
       },
@@ -912,16 +912,16 @@ export default {
             "answer": "Tyngdekraften"
           },
           {
-            "question": "Hvilken gas udgør størstedelen af Jordens atmosfære?",
+            "question": "Hvilken gas udgør cirka 78 procent af den luft, vi indånder? Det er ikke ilt.",
             "answer": "Kvælstof (nitrogen)"
           },
           {
-            "question": "Hvad er det kemiske symbol for sølv?",
-            "answer": "Ag"
+            "question": "Hvilket metal er flydende ved stuetemperatur og blev engang brugt i termometre?",
+            "answer": "Kviksølv"
           },
           {
-            "question": "Hvad hedder den største måne i vores solsystem?",
-            "answer": "Ganymedes"
+            "question": "Hvilken planet er så let i forhold til sin størrelse, at den ville flyde på vand – hvis man kunne finde et badekar, der var stort nok?",
+            "answer": "Saturn"
           },
           {
             "question": "Hvad hedder den grænse omkring et sort hul, som intet kan slippe væk fra?",
@@ -937,24 +937,24 @@ export default {
         "answer": "Sverige"
       },
       {
-        "category": "Heldige uheld",
-        "question": "Hvilket køkkenapparat blev opfundet, efter at en ingeniør opdagede, at en chokoladebar smeltede i hans lomme tæt på radarudstyr?",
-        "answer": "Mikrobølgeovnen"
+        "category": "Legetøjskassen",
+        "question": "Hvilket legetøjsfirma laver flere dæk om året end nogen anden producent i verden?",
+        "answer": "Lego"
       },
       {
         "category": "Kroppen",
-        "question": "Hvilken knogle er den eneste i menneskekroppen, der ikke danner led med nogen anden knogle?",
-        "answer": "Tungebenet"
+        "question": "Hvilket organ bruger omkring en femtedel af kroppens energi, selvom det kun udgør cirka to procent af vægten?",
+        "answer": "Hjernen"
       }
     ],
     "quiz": [
       {
-        "question": "Hvilken figur har fem sider?",
+        "question": "Hvilken form har cellerne i en bikage?",
         "options": [
-          "Pentagon",
-          "Heksagon",
-          "Oktagon",
-          "Trapez"
+          "Sekskanter",
+          "Kvadrater",
+          "Cirkler",
+          "Trekanter"
         ],
         "correct": 0
       },
@@ -964,87 +964,87 @@ export default {
           "Tequila",
           "Gin",
           "Vodka",
-          "Whisky"
+          "Hvid rom"
         ],
         "correct": 0
       },
       {
-        "question": "Hvilken gas afgiver planter under fotosyntesen?",
+        "question": "Hvor mødes isbjørne og pingviner i naturen?",
         "options": [
-          "Ilt",
-          "Helium",
-          "Metan",
-          "Brint"
+          "Ingen steder – de bor i hver sin ende af Jorden",
+          "I Grønland",
+          "I det nordlige Canada",
+          "På Svalbard"
         ],
         "correct": 0
       },
       {
-        "question": "Hvad hedder Portugals hovedstad?",
+        "question": "Hvilken europæisk hovedstad er bygget på fjorten øer?",
         "options": [
-          "Lissabon",
-          "Porto",
-          "Madrid",
-          "Coimbra"
+          "Stockholm",
+          "København",
+          "Amsterdam",
+          "Helsinki"
         ],
         "correct": 0
       },
       {
-        "question": "Hvilket dyr bygger dæmninger af grene?",
+        "question": "Hvilket dyr bygger dæmninger så store, at den største kan ses fra rummet?",
         "options": [
           "Bæver",
-          "Grævling",
           "Odder",
-          "Los"
+          "Grævling",
+          "Bisamrotte"
         ],
         "correct": 0
       },
       {
-        "question": "Hvor mange tangenter har et almindeligt klaver?",
+        "question": "Hvilken side af et skib er bagbord, når man ser frem mod stævnen?",
         "options": [
-          "88",
-          "76",
-          "61",
-          "96"
+          "Venstre side",
+          "Højre side",
+          "Forenden",
+          "Bagenden"
         ],
         "correct": 0
       },
       {
-        "question": "Hvilken ingrediens forvandler et glas mælk til chokolademælk?",
+        "question": "Hvilke bønner brugte aztekerne som penge?",
         "options": [
-          "Kakaopulver",
-          "Malet kaffe",
-          "Natron",
-          "Vaniljeekstrakt"
+          "Kakaobønner",
+          "Kaffebønner",
+          "Kidneybønner",
+          "Sorte bønner"
         ],
         "correct": 0
       },
       {
-        "question": "På hvilket kontinent lever der vilde kejserpingviner?",
+        "question": "Hvilken grøntsag var for det meste lilla eller gul, indtil hollandske avlere gjorde den orange udgave populær?",
         "options": [
-          "Antarktis",
-          "Europa",
-          "Nordamerika",
-          "Asien"
+          "Gulerod",
+          "Græskar",
+          "Sød kartoffel",
+          "Peberfrugt"
         ],
         "correct": 0
       },
       {
-        "question": "Hvad er det mindste primtal?",
+        "question": "Hvad giver alle tallene på et roulettehjul tilsammen?",
         "options": [
-          "2",
-          "0",
-          "1",
-          "3"
+          "666",
+          "365",
+          "500",
+          "777"
         ],
         "correct": 0
       },
       {
-        "question": "Hvilken del af en sejlbåd holder sejlet oppe?",
+        "question": "Hvilket instrument spiller man uden at røre ved det – ved at bevæge hænderne nær to antenner?",
         "options": [
-          "Masten",
-          "Kølen",
-          "Roret",
-          "Stævnen"
+          "Theremin",
+          "Glasharmonika",
+          "Akkordeon",
+          "Kazoo"
         ],
         "correct": 0
       }
@@ -1076,65 +1076,65 @@ export default {
       },
       {
         "clues": [
-          "Bane",
           "Rende",
+          "Bane",
           "Kegler"
         ],
         "answer": "Bowling"
       },
       {
         "clues": [
-          "Basilikum",
           "Pinjekerner",
-          "Parmesan"
+          "Parmesan",
+          "Basilikum"
         ],
         "answer": "Pesto"
       },
       {
         "clues": [
+          "Hagestøtte",
           "Bue",
-          "Strenge",
-          "Hagestøtte"
+          "Stradivarius"
         ],
         "answer": "Violin"
       },
       {
         "clues": [
-          "Krone",
+          "Pendul",
           "Skive",
-          "Viser"
+          "Visere"
         ],
-        "answer": "Et analogt ur"
+        "answer": "Et ur"
       },
       {
         "clues": [
-          "Delta",
-          "Nilen",
-          "Faraoer"
+          "Papyrus",
+          "Faraoer",
+          "Pyramider"
         ],
         "answer": "Det gamle Egypten"
       }
     ],
     "party": {
       "likely": [
-        "adoptere en maskot på hele vennegruppens vegne",
-        "arrangere silent disco i sit eget køkken",
         "sætte pizzabestillingen op i et regneark",
-        "vinde en skattejagt ved at spørge en hundelufter om vej",
-        "vælge feriemål efter at have set en enkelt lækker sandwich",
-        "blive uofficiel fotograf til en fremmeds fødselsdag",
-        "dukke op til brunch med en lillebitte pokal til hver",
-        "nedsætte et udvalg, der skal vælge karaokesang"
+        "nedsætte et udvalg, der skal vælge karaokesang",
+        "ende med at dirigere trafikken til en andens fest",
+        "planlægge efterfesten, før festen er begyndt",
+        "trække en hurtig kop kaffe ud til fem timers hyggesnak",
+        "være på fornavn med dørmanden, dj’en og pølsemanden",
+        "falde i søvn til forfesten og gå glip af selve festen",
+        "tage på første date og komme hjem med en forretningsplan"
       ],
       "never": [
-        "fulgt efter den forkerte gruppe på en byvandring",
-        "ladet, som om takeawayen var til to personer",
-        "fotograferet en fremmed hund og først bagefter hilst på ejeren",
         "sagt, at jeg var på vej hjem, og så brugt en time på at sige farvel",
-        "ventet på mine venner i den forkerte filial af den rigtige restaurant",
-        "købt en souvenir til mig selv og bedt om at få den pakket ind som gave",
-        "klappet på det helt forkerte tidspunkt i teatret",
-        "klædt mig ud til en fest, hvor ingen andre var udklædt"
+        "fulgt efter den forkerte gruppe på en byvandring",
+        "klædt mig ud til en fest, hvor ingen andre var udklædt",
+        "givet en gave videre til den, jeg selv havde fået den af",
+        "trykket ”Svar alle” på en mail, der kun var tiltænkt én",
+        "meldt mig syg dagen efter en bytur",
+        "sovet i sidste tog hjem og først slået øjnene op på endestationen",
+        "matchet med en, jeg kender, på en datingapp og fået panik"
       ]
     },
     "titles": {
@@ -1147,56 +1147,56 @@ export default {
   },
   "truthDare": {
     "truth": [
-      "Hvilken harmløs vane ville være den faste joke i en sitcom om dig?",
-      "Hvad er den sjoveste detalje, du husker fra en tur med de her mennesker?",
-      "Hvilken snack synes du i al hemmelighed er værd at planlægge en hel eftermiddag efter?",
-      "Hvilken sang kan du meget bedre, end nogen her ville gætte på?",
-      "Hvilket af dine gamle outfits hører hjemme på et museum for tvivlsomme beslutninger?",
-      "Hvad er din mest urimeligt specifikke livret, når du trænger til trøst?",
-      "Hvilken helt almindelig ting er du overraskende god til?",
-      "Hvilken fjollet holdning ville du med glæde forsvare i en debat?",
-      "Hvilket udtryk har du taget til dig fra den her flok?",
-      "Hvad er den mest latterlige ting, du nogensinde har pakket for en sikkerheds skyld?",
-      "Hvilken leg fra din barndom tror du, at du stadig ville vinde i dag?",
-      "Hvilket lille hverdagsbøvl får dig altid til at grine?",
-      "Hvilken film ville du vælge at genindspille med de her mennesker?",
+      "Hvad er det seneste, du har sagt, du kunne lide, bare for at være høflig?",
+      "Hvilken hvid løgn bruger du oftest for at slippe ud af en aftale?",
+      "Hvad er det mest barnlige, du stadig gør, når ingen kigger?",
+      "Hvis musiksmag her burde bandlyses fra højttaleren, og hvad er dine beviser?",
+      "Hvad er den værste gave, du har måttet spille begejstret over?",
+      "Hvem var den første kendte, du var lun på – og holder det stadig?",
+      "Hvad er din mest brugte undskyldning for at komme for sent, og har nogen nogensinde troet på den?",
       "Hvad er det sjoveste, du har gjort i et forsøg på at se sej ud?",
-      "Hvilken hobby har du prøvet en enkelt gang og taler stadig om?",
-      "Hvilken lille katastrofe er blevet til en historie, du elsker at fortælle?",
-      "Hvilken fiktiv figur ville passe perfekt ind i din vennegruppe?",
-      "Hvad er den mærkeligste kompliment, du nogensinde har fået?",
-      "Hvilken helt almindelig genstand ville du redde først under et opdigtet museumskup?",
-      "Hvad er det seneste, du har købt, bare fordi det fik dig til at smile?",
-      "Hvilken forældet trend ville du ønske kom tilbage for en enkelt dag?",
-      "Hvilken hverdagsopgave gør du til en hel forestilling, når du er alene?",
-      "Hvilken af gruppens traditioner håber du, at I stadig holder fast i om ti år?",
-      "Hvis du skulle præsenteres med én sætning i et quizshow, hvordan skulle den så lyde?"
+      "Hvilken kompliment fik du for flere år siden og tænker stadig på?",
+      "Hvem ved bordet ville du nødigst give din ulåste telefon, og hvorfor?",
+      "Hvad er den værste ballade, du nogensinde lavede i skolen?",
+      "Hvad har du købt efter midnat, som du måtte forklare, da pakken kom?",
+      "Hvornår lod du sidst, som om du havde travlt – og hvad lavede du i virkeligheden?",
+      "Hvilket job ville du være dårligst til, og hvor hurtigt ville du blive fyret?",
+      "Hvem her giver de bedste råd – og hvem giver de mest underholdende?",
+      "Hvad er den mest smålige grund til, at du har mistet interessen for nogen?",
+      "Hvad er den værste date, du har været på – fortalt i tre sætninger?",
+      "Hvilken besked har du skrevet, slettet og er glad for, at du aldrig sendte?",
+      "Hvad har du lavet på en bytur, som du først hørte om dagen efter?",
+      "Hvilken af dine holdninger ville få dig smidt ud af den her flok, hvis du for alvor forsvarede den?",
+      "Hvad er alle her vilde med, som du i al hemmelighed ikke kan fordrage?",
+      "Hvem her ville klare sig længst på en øde ø – og hvem ville ryge først?",
+      "Hvad er det pinligste, du har googlet i denne måned og tør sige højt?",
+      "Hvis den her flok uddelte priser, hvilken ville du så vinde – og hvilken ville du fortjene?"
     ],
     "dare": [
-      "Hold en takketale på ti sekunder for prisen for Årets Bedste Snackstrategi.",
-      "Find på en reklamejingle til et helt opdigtet morgenmadsprodukt.",
-      "Beskriv rummet som en meget alvorlig speaker i en naturudsendelse.",
-      "Lav en siddende sejrspositur, fordi du lige har vundet DM i middagslur.",
-      "Pitch din foretrukne trøstemad som en luksusopfindelse.",
-      "Sig én replik som en skurk, der afslører en usædvanligt venlig plan.",
-      "Opfind en maskot til gruppen, og præsentér den.",
-      "Mim, at du åbner en kuvert med verdens mindste overraskelse.",
-      "Giv en kort vejrudsigt for stemningen i rummet.",
-      "Fortæl en historie på fem ord om en pingvin, der er faret vild.",
-      "Find på en filmtitel om den seneste snack, du har spist.",
-      "Nævn tre opdigtede issmage, så hurtigt du kan.",
-      "Lad, som om du er radiovært, og præsentér sangen ”Den forsvundne sok”.",
-      "Hold en peptalk på én sætning for en opdigtet, nervøs stueplante.",
-      "Opfind et nyt ord for følelsen af at finde en snack, du havde glemt alt om.",
-      "Sig sætningen ”Hvor blev pomfritterne af?” så dramatisk, du kan.",
-      "Pitch en toer til et kendt H.C. Andersen-eventyr i én sætning.",
-      "Giv en opdigtet kælesten et navn og et meget specifikt job.",
-      "Find på en høflig klage, som et spøgelse kunne skrive i en hotelanmeldelse.",
-      "Beskriv dine sko, som om de var stor kunst på en auktion.",
-      "Udbring en skål på én sætning for en stærkt undervurderet grøntsag.",
-      "Lad, som om du lancerer en podcast om en helt almindelig hverdagsting.",
-      "Vær sportskommentator for en opdigtet snegl, der er ved at krydse målstregen.",
-      "Reklamér for sofaen, som om den var hovedpræmien i et tv-show."
+      "Sælg den nærmeste ting til bordet, som om den kostede en formue.",
+      "Fortæl, hvad du fik til morgenmad, med stemmen fra en filmtrailer.",
+      "Giv alle ved bordet et kælenavn – på stående fod.",
+      "Kommentér i tyve sekunder, hvad personen over for dig laver, som speaker i en naturudsendelse.",
+      "Vis, hvordan du danser, når din yndlingssang kommer på – uden at rejse dig.",
+      "Hold øjenkontakt med personen til højre for dig i femten sekunder uden at grine.",
+      "Giv en vejrudsigt for, hvordan det her bord har det i morgen tidlig.",
+      "Bestil en opdigtet pizza som en skuespiller i en Shakespeare-tragedie.",
+      "Fortæl om din morgen som et eventyr, der begynder med ”Der var engang”.",
+      "Mim en film uden en lyd, indtil nogen gætter den.",
+      "Tal kun i spørgsmål, indtil det er din tur igen.",
+      "Giv hver person ved bordet en kompliment på højst ti ord.",
+      "Hold en forlovertale på tredive sekunder for personen til venstre for dig.",
+      "Kom ind i rummet, som når du gør din entré på en natklub – i slowmotion.",
+      "Efterlign en ved bordet, så godt du kan, indtil nogen gætter, hvem det er.",
+      "Pitch denne aften som et realityprogram med en rolle til alle ved bordet.",
+      "Kom med en politikers ikke-undskyldning for det seneste, du har gjort forkert.",
+      "Lad bordet vælge en sang, og fremfør så omkvædet som et dramatisk digt.",
+      "Kommentér den næste spillers tur, som var det pokalfinalen i Parken.",
+      "Byt plads med en anden, og opfør dig som vedkommende, indtil det er din tur igen.",
+      "Find på en slagsang til den her flok, og syng første linje.",
+      "Frys som en statue – bordet har ti sekunder til at få dig til at grine.",
+      "Udbring en skål for den ved bordet, der har kendt dig længst – med én sand historie i.",
+      "Indtil det er din tur igen, reagerer du kun på et nyt navn, som bordet vælger."
     ]
   }
 };

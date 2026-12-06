@@ -31,9 +31,9 @@ const extraCategories = [
   ]),
   boardCategory("Animal Kingdom", [
     ["What is a young frog called before it grows legs?", "A tadpole"],
-    ["Which bird lays the largest egg of any living animal, and cannot fly?", "The ostrich"],
+    ["Which flightless bird lays the largest egg of any bird alive today?", "The ostrich"],
     ["Which are the only mammals that can truly fly?", "Bats"],
-    ["Which pink Mexican salamander keeps its feathery gills as an adult and can regrow a lost leg?", "The axolotl"],
+    ["Which Mexican salamander keeps its feathery gills as an adult and can regrow a lost leg?", "The axolotl"],
     ["Which animal has fingerprints so close to a human’s that they can be mistaken for ours?", "The koala"],
   ]),
   boardCategory("The Game Shelf", [

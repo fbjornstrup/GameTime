@@ -63,8 +63,8 @@ export const samples = {
       ["Which organ can grow back to its full size even after more than half of it has been removed?", ["Heart", "Kidney", "Liver", "Lung"], 2],
       ["Which city was Japan’s capital for more than a thousand years before Tokyo?", ["Osaka", "Nara", "Nagasaki", "Kyoto"], 3],
       ["Which sport gave us the phrase “hat-trick”?", ["Football", "Cricket", "Ice hockey", "Rugby"], 1],
-      ["On which planet does a day last longer than a year?", ["Venus", "Mercury", "Mars", "Jupiter"], 0],
-      ["The croissant is a French classic, but it began as the kipferl, brought to Paris by a baker from which country?", ["Italy", "Belgium", "Austria", "Switzerland"], 2],
+      ["Which planet takes longer to turn once on its axis than to travel once around the Sun?", ["Venus", "Mercury", "Mars", "Jupiter"], 0],
+      ["The croissant is a French classic, but it began as the kipferl, brought to Paris in the 1830s by a businessman from which country?", ["Italy", "Belgium", "Austria", "Switzerland"], 2],
     ].map(([question, options, correct]) => ({ question, options, correct })),
   },
   connection: {
