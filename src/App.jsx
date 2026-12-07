@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowCircleRight, ArrowRight, Pause, WaveSine } from "@phosphor-icons/react";
+import { ArrowCircleRight, ArrowRight } from "@phosphor-icons/react";
 import { Editor } from "./Editor.jsx";
 import { GameJourney } from "./GameFeedback.jsx";
 import { HostGame } from "./HostGame.jsx";
@@ -221,7 +221,6 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
 
 export function App() {
   const { language, t, content } = useLanguage();
-  const [reduceMotion, setReduceMotion] = useState(() => readSaved("roundcraft.reduced-motion.1", false) === true);
   const [catalogGroup, setCatalogGroup] = useState("all");
   const [screen, setPage] = useState({ page: "home" });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
@@ -258,7 +257,6 @@ export function App() {
   useEffect(() => { save(playerKey, playerCount); }, [playerCount]);
   useEffect(() => { save(rosterKey, roster); }, [roster]);
   useEffect(() => { save(drinksKey, drinks); }, [drinks]);
-  useEffect(() => { save("roundcraft.reduced-motion.1", reduceMotion); }, [reduceMotion]);
   useScreenAwake(page === "play" && Boolean(session) && !sessionIsFinished);
   useEffect(() => {
     if (nextSession) startConfirmation.current?.focus();
@@ -350,7 +348,7 @@ export function App() {
   };
 
   return (
-    <div className="app-shell" data-reduce-motion={reduceMotion || undefined}>
+    <div className="app-shell">
       <header className="site-header">
         <div className="brand-lockup">
           <button className="wordmark" onClick={home} aria-label={t("header.home")}>
@@ -385,11 +383,6 @@ export function App() {
           <button className="button button-outline resume" onClick={() => setScreen({
             page: "play", format: session.format,
           })}>{sessionIsFinished ? t("header.results") : t("header.resume")}</button>}
-          <button className="motion-toggle" aria-label={t("header.reduceMotion")} aria-pressed={reduceMotion}
-            title={reduceMotion ? t("header.reducedMotionOn") : t("header.reduceMotion")}
-            onClick={() => setReduceMotion((previous) => !previous)}>
-            {reduceMotion ? <Pause size={21} aria-hidden="true" /> : <WaveSine size={21} aria-hidden="true" />}
-          </button>
         </nav>
         <LanguageMenu />
       </header>
@@ -431,7 +424,7 @@ export function App() {
           onReplay={() => replay((previous) => createPartySession(previous.format, previous.game, previous.players,
             { drinks: drinkLevel(previous) }))}
           onExit={home} />}
-        {page === "play" && session && truthDare && <TruthDareGame session={session} reduceMotion={reduceMotion}
+        {page === "play" && session && truthDare && <TruthDareGame session={session}
           onAction={(action) => updateSession((previous) => truthDareAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(truthDareAction)}
           onReplay={() => replay((previous) => createTruthDareSession(previous.players, previous))}

@@ -15,7 +15,7 @@ const wheelColors = [
   { fill: "#edf2f8", text: "#152f58" },
 ];
 
-export function FriendWheel({ players, winner, picked, reduceMotion, onPick, children }) {
+export function FriendWheel({ players, winner, picked, onPick, children }) {
   const { t } = useLanguage();
   const canvas = useRef(null);
   const timer = useRef(null);
@@ -25,8 +25,7 @@ export function FriendWheel({ players, winner, picked, reduceMotion, onPick, chi
     try { return localStorage.getItem(muteKey) === "true"; } catch { return false; }
   });
   const [sound] = useState(() => createWheelSounds());
-  const [systemReduced, setSystemReduced] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const reduced = reduceMotion || systemReduced;
+  const [reduced, setReduced] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const landing = friendWheelRotation(players.length, players.indexOf(winner));
   const [rotation, setRotation] = useState(() => picked ? landing : 0);
   const duration = players.length === 1 ? 1800 : 3400;
@@ -34,7 +33,7 @@ export function FriendWheel({ players, winner, picked, reduceMotion, onPick, chi
 
   useEffect(() => {
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setSystemReduced(preference.matches);
+    const update = () => setReduced(preference.matches);
     preference.addEventListener("change", update);
     return () => preference.removeEventListener("change", update);
   }, []);

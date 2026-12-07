@@ -8,8 +8,6 @@ export default {
     "header.party": "Jeux de soirée",
     "header.resume": "Reprendre",
     "header.results": "Résultats",
-    "header.reduceMotion": "Réduire les animations",
-    "header.reducedMotionOn": "Animations réduites activées",
     "header.language": "Langue",
     "common.back": "← Retour",
     "common.allGames": "← Tous les jeux",

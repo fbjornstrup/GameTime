@@ -66,17 +66,17 @@ img { display: block; max-width: 100%; }
 .brand-arrow { transform-origin: 34px 38px; }
 @keyframes brand-arrow-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) {
-  .app-shell:not([data-reduce-motion]) .brand-card-back,
-  .app-shell:not([data-reduce-motion]) .brand-card-front {
+  .brand-card-back,
+  .brand-card-front {
     transition: transform 350ms cubic-bezier(.22, 1, .36, 1);
   }
-  .app-shell:not([data-reduce-motion]) .wordmark:is(:hover, :focus-visible) .brand-card-back {
+  .wordmark:is(:hover, :focus-visible) .brand-card-back {
     transform: translate(-2px, -1px) rotate(-8deg);
   }
-  .app-shell:not([data-reduce-motion]) .wordmark:is(:hover, :focus-visible) .brand-card-front {
+  .wordmark:is(:hover, :focus-visible) .brand-card-front {
     transform: translate(1px, -2px) rotate(5deg);
   }
-  .app-shell:not([data-reduce-motion]) .wordmark:is(:hover, :focus-visible) .brand-arrow {
+  .wordmark:is(:hover, :focus-visible) .brand-arrow {
     animation: brand-arrow-spin 800ms cubic-bezier(.22, 1, .36, 1);
   }
 }
@@ -729,12 +729,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .board-column button:not(:disabled):active { transform: none; }
 }
 
-.header-nav > button.motion-toggle { display: inline-flex; align-items: center; justify-content: center; width: 40px; min-height: 40px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--accent); }
-.header-nav > button.motion-toggle[aria-pressed="true"] { background: #e6edf7; border-color: var(--accent); }
-@media (max-width: 740px) { .header-nav > .motion-toggle { min-height: 40px; } }
-.app-shell[data-reduce-motion] *, .app-shell[data-reduce-motion] *::before, .app-shell[data-reduce-motion] *::after { animation: none !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
-.app-shell[data-reduce-motion] .cover, .app-shell[data-reduce-motion] .button,
-.app-shell[data-reduce-motion] .button > svg, .app-shell[data-reduce-motion] .board-column button { transform: none !important; }
 
 .page-scene:has(.party-play, .setup-page) > .game-journey { max-width: 1160px; }
 
@@ -1380,9 +1374,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .score-delta, .celebration, .score-burst { display: none; }
   .board-column button:hover:not(:disabled), .board-column button:not(:disabled):active { rotate: var(--tilt, 0deg); translate: none; scale: none; }
 }
-.app-shell[data-reduce-motion] .backdrop-bubble { bottom: var(--rest); opacity: .7; }
-.app-shell[data-reduce-motion] :is(.score-delta, .celebration, .score-burst) { display: none; }
-.app-shell[data-reduce-motion] .board-column button:is(:hover, :active) { rotate: var(--tilt, 0deg); translate: none; scale: none; }
 
 /* Japanese headings: a Mincho face beside the serif display type, named so every system picks one. */
 :lang(ja) { --display: "DM Serif Display", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif; }
@@ -1390,8 +1381,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* Touch screens: everything that can be tapped is at least 44 pixels tall. */
 @media (pointer: coarse) {
   .text-button { min-width: 44px; min-height: 44px; padding-block: 7px; }
-  .header-nav > button:not(.button), .header-nav .resume { min-height: 44px; }
-  .header-nav > button.motion-toggle { width: 44px; min-height: 44px; }
+  .header-nav > button:not(.button), .header-nav .resume { min-width: 44px; min-height: 44px; }
   .language-toggle, .language-menu button { min-height: 44px; }
   .item-picker button { min-width: 44px; min-height: 44px; }
   .topic-chips button { min-height: 44px; }

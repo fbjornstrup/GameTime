@@ -65,7 +65,7 @@ export function TruthDareSetup({
   );
 }
 
-export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onExit, reduceMotion }) {
+export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
   const { language, t, content } = useLanguage();
   const [pending, setPending] = useState(null);
   const request = useRef(null);
@@ -151,7 +151,7 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
               <DrinkLine sips={sips(level)}>{t(dry ? "drinks.truthDare.dry" : "drinks.truthDare", { count: sips(level) })}</DrinkLine>
             </div>
           </> : <FriendWheel key={`${session.id}-${turn.index}`} players={truthDareCandidates(session)}
-            winner={turn.player} picked={picked} reduceMotion={reduceMotion}
+            winner={turn.player} picked={picked}
             onPick={() => onAction({ type: "pick", index: turn.index })}>
             <div>
               <h1 className="friend-reveal" ref={friendHeading} tabIndex={-1} data-page-heading>{t("truthDare.youAreUp", { name: turn.player })}</h1>

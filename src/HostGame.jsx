@@ -29,7 +29,8 @@ function useCounted(value) {
     if (start === value || motionOff()) return undefined;
     const began = performance.now();
     let frame = requestAnimationFrame(function step(now) {
-      const part = Math.min(1, (now - began) / 520);
+      // A frame's own time can lie a moment before `began`; without the floor the score steps the wrong way for a frame.
+      const part = Math.min(1, Math.max(0, (now - began) / 520));
       setShown(Math.round(start + (value - start) * (1 - (1 - part) ** 3)));
       if (part < 1) frame = requestAnimationFrame(step);
     });
