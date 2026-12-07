@@ -1,5 +1,6 @@
-// Quiet scenery behind the game: slow pools of light, with drifting cards behind a trivia game
-// and rising bubbles behind a party game. It never takes a tap and stands still when motion is reduced.
+// Quiet scenery behind the game: slow pools of light, with drifting cards behind a trivia game,
+// rising bubbles behind a party game and rising embers behind the dragon. It never takes a tap and
+// stands still when motion is reduced.
 
 // Where each piece sits and how it moves. Fixed numbers, so the scene is the same on every visit.
 const cards = [
@@ -28,7 +29,7 @@ export function Backdrop({ kind }) {
         <i key={index} className="backdrop-card" style={{ left: `${x}%`, top: `${y}%`, "--turn": `${turn}deg`, "--size": size,
           animationDuration: `${time}s`, animationDelay: `${-index * 3}s` }} />
       ))}
-      {kind === "party" && bubbles.map(({ x, size, time, wait, sway, rest }, index) => (
+      {(kind === "party" || kind === "embers") && bubbles.map(({ x, size, time, wait, sway, rest }, index) => (
         <i key={index} className="backdrop-bubble" style={{ left: `${x}%`, width: size, height: size, "--sway": `${sway}px`, "--rest": `${rest}%`,
           animationDuration: `${time}s`, animationDelay: `${wait}s` }} />
       ))}

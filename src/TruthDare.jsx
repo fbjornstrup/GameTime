@@ -20,7 +20,7 @@ const mostNamesShown = 10;
 const choiceIcons = { truth: Question, dare: Lightning };
 
 // A sentence with a name in it, with the name in its own element: "{name}, truth or dare?"
-function withName(text, name, render) {
+export function withName(text, name, render) {
   const [before, after = ""] = text.split("{name}");
   return <>{before}{render(name)}{after}</>;
 }

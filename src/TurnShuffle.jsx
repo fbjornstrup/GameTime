@@ -8,8 +8,9 @@ import { createShuffleSounds, shuffleTicks } from "./shuffle-sounds.mjs";
 const shuffleTime = 1300;
 
 // Truth or Dare's sounds: the shuffle ticks and the chime, behind the speaker button the trivia games use too.
-export function useShuffleSounds() {
-  const [sounds] = useState(() => createShuffleSounds());
+// Dragon's Teeth passes its own sounds and shares the button's setting.
+export function useShuffleSounds(create = createShuffleSounds) {
+  const [sounds] = useState(() => create());
   const [muted, setMuted] = useState(() => {
     try { return localStorage.getItem(soundMuteKey) === "true"; } catch { return false; }
   });

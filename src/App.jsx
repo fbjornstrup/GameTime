@@ -6,12 +6,14 @@ import { HostGame } from "./HostGame.jsx";
 import { LanguageMenu, useLanguage } from "./Language.jsx";
 import { PartyGame } from "./PartyGame.jsx";
 import { Backdrop } from "./Backdrop.jsx";
+import { DragonGame, DragonSetup } from "./Dragon.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
 import { createSession, formats, hostAction, isOver, maxTeams, pickBetTile, playerCounts, splitPlayers, suggestedTeams } from "./game.mjs";
 import { createPartySession, drinkLevel, isPartyFormat, partyAction } from "./party.mjs";
 import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
+import { createDragonSession, dragonAction, dragonFinished, dragonFormat } from "./dragon.mjs";
 
 const sessionKey = "roundcraft.session.1";
 const playerKey = "roundcraft.players.1";
@@ -30,6 +32,7 @@ function newSessionId() {
 
 function finishedSession(session) {
   if (!session) return false;
+  if (session.format === dragonFormat) return dragonFinished(session);
   if (session.turnOrder) return session.completed.length === session.turnOrder.length;
   return isPartyFormat(session.format) ? session.completed.length === formats[session.format].count : isOver(session);
 }
@@ -65,7 +68,7 @@ function Heading({ children, ...props }) {
 // The library lists the trivia games first and the drinking games after them, each under its own label.
 const catalogGroups = [
   { id: "trivia", formats: ["board", "quiz", "connection"] },
-  { id: "party", formats: [truthDareFormat, "likely", "never"] },
+  { id: "party", formats: [truthDareFormat, "likely", "never", dragonFormat] },
 ];
 
 function Catalog({ onCreate, group, onGroupChange }) {
@@ -230,11 +233,11 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
 }
 
 export function App() {
-  const { t } = useLanguage();
+  const { t, content } = useLanguage();
   const [catalogGroup, setCatalogGroup] = useState("all");
   const [screen, setPage] = useState({ page: "home" });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
-    Object.keys(formats).map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
+    [...Object.keys(formats), dragonFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
   ));
   const [session, setSession] = useState(() => readSession(null));
   const [nextSession, setNextSession] = useState(null);
@@ -254,8 +257,12 @@ export function App() {
   const { page, format } = screen;
   const party = isPartyFormat(format);
   const truthDare = format === truthDareFormat;
+  const dragon = format === dragonFormat;
+  // The drinking games without a deck: each has its own setup and play screens.
+  const ownScreens = truthDare || dragon;
   const setupGame = screen.game;
-  const round = page === "play" && session ? (party || truthDare ? session.completed.length : session.current?.index) : null;
+  // Dragon's Teeth keeps its place between rounds, so a phone stays on the dragon; it moves the focus itself.
+  const round = page === "play" && session && !dragon ? (party || truthDare ? session.completed.length : session.current?.index) : null;
   const sessionIsFinished = finishedSession(session);
   const finished = page === "play" && sessionIsFinished;
 
@@ -394,9 +401,10 @@ export function App() {
         </nav>
         <LanguageMenu />
       </header>
-      {page !== "home" && <Backdrop kind={page !== "play" || !session ? "quiet" : party || truthDare ? "party" : "trivia"} />}
+      {page !== "home" && <Backdrop kind={page !== "play" || !session ? "quiet" : dragon ? "embers"
+        : party || ownScreens ? "party" : "trivia"} />}
       <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene">
-        {page !== "home" && <GameJourney page={page} party={party || truthDare} />}
+        {page !== "home" && <GameJourney page={page} party={party || ownScreens} />}
         {nextSession && <div className="standard-page pending-session">
           <section className="panel" aria-label={t("replace.label")}>
             <p ref={startConfirmation} tabIndex={-1}>{t("replace.question")}</p>
@@ -411,10 +419,13 @@ export function App() {
         {page === "edit" && truthDare && <TruthDareSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(createTruthDareSession(names, { ...settings, drinks }))} />}
-        {page === "edit" && !truthDare && <Editor key={format} format={format} draft={drafts[format]} onUpdate={updateDraft}
+        {page === "edit" && dragon && <DragonSetup draft={drafts[format]}
+          {...rosterProps} onUpdate={updateDraft} onBack={home}
+          onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks }, content.dragon))} />}
+        {page === "edit" && !ownScreens && <Editor key={format} format={format} draft={drafts[format]} onUpdate={updateDraft}
           {...rosterProps} onBack={home}
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
-        {page === "setup" && !party && !truthDare && <Setup format={format} game={setupGame}
+        {page === "setup" && !party && !ownScreens && <Setup format={format} game={setupGame}
           onStart={(names, rules) => start(createSession(format, setupGame, names, playerCount,
             { penalty: rules.penalty, betTile: pickBetTile(setupGame) }))}
           playerCount={playerCount} onPlayerCountChange={changePlayerCount} onEdit={withdrawStart}
@@ -430,7 +441,12 @@ export function App() {
           onDrinksChange={changeDrinksInPlay(truthDareAction)}
           onReplay={() => replay((previous) => createTruthDareSession(previous.players, previous))}
           onExit={home} />}
-        {page === "play" && session && !party && !truthDare && <HostGame session={session}
+        {page === "play" && session && dragon && <DragonGame session={session}
+          onAction={(action) => updateSession((previous) => dragonAction(previous, action))}
+          onDrinksChange={changeDrinksInPlay(dragonAction)}
+          onReplay={() => replay((previous) => createDragonSession(previous.players, previous, content.dragon))}
+          onExit={home} />}
+        {page === "play" && session && !party && !ownScreens && <HostGame session={session}
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}
           onRematch={() => replay((previous) => createSession(previous.format, previous.game,
             previous.teams.map(({ name }) => name), previous.playerCount,

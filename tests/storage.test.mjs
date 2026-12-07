@@ -7,6 +7,7 @@ import { samples } from "../src/samples.mjs";
 import { legacyBoard } from "./legacy.mjs";
 import { savedDraft, savedDrinkLevel, savedRoster, savedSession } from "../src/storage.mjs";
 import { createTruthDareSession, truthDareAction } from "../src/truth-dare.mjs";
+import { createDragonSession, dragonAction, dragonState } from "../src/dragon.mjs";
 
 // What the browser hands back: the session after a trip through JSON.
 const stored = (session) => JSON.parse(JSON.stringify({ ...session, id: "saved-game" }));
@@ -221,4 +222,38 @@ test("a draft keeps its Jeopardy topics when they are usable", () => {
   for (const broken of [["a", "b", "c", "d", "e", "f"], ["history", 3], [" "], ["x".repeat(61)], "history"]) {
     assert.deepEqual(savedDraft("board", { topics: broken, notes: "kept" }), { notes: "kept" });
   }
+});
+
+test("a dragon game reloads mid-round, after a bite and at the end, and damaged ones are ignored", () => {
+  let game = createDragonSession(["Anna", "Mads", "Sofie"], { rounds: 2, forfeit: true }, ["Roar."]);
+  assert.deepEqual(savedSession(stored(game)), stored(game));
+  const safe = [...Array(game.teeth).keys()].filter((tooth) => !game.plan[0].bites.includes(tooth) && !Object.values(game.plan[0].tricks).includes(tooth));
+  game = dragonAction(game, { type: "pull", tooth: safe[0] });
+  assert.deepEqual(savedSession(stored(game)), stored(game));
+  game = dragonAction(game, { type: "pull", tooth: game.plan[0].bites[0] });
+  assert.equal(dragonState(savedSession(stored(game))).phase, "bitten");
+  game = dragonAction(dragonAction(game, { type: "next" }), { type: "pull", tooth: game.plan[1].bites[0] });
+  game = dragonAction(game, { type: "next" });
+  assert.equal(dragonState(savedSession(stored(game))).phase, "over");
+
+  const fresh = stored(createDragonSession(["Anna", "Mads"], {}, []));
+  for (const broken of [
+    { ...fresh, teeth: 20 },
+    { ...fresh, players: ["Anna", "Anna"] },
+    { ...fresh, temper: "volcanic" },
+    { ...fresh, tricks: ["laser"] },
+    { ...fresh, plan: fresh.plan.slice(1) },
+    { ...fresh, plan: fresh.plan.map(() => ({ bites: [99], tricks: {} })) },
+    { ...fresh, plan: fresh.plan.map(({ bites }) => ({ bites, tricks: { gold: bites[0] } })) },
+    { ...fresh, pulls: [{ tooth: 0, player: "Mads" }] },
+    { ...fresh, pulls: "none" },
+    { ...fresh, started: 3 },
+    { ...fresh, forfeits: [7] },
+  ]) assert.equal(savedSession(broken), null);
+});
+
+test("a dragon game's settings are kept as a draft when they are usable", () => {
+  assert.deepEqual(savedDraft("dragon", { teeth: 8, rounds: 4, temper: "grumpy", tricks: ["gold"], forfeit: true, forfeitText: "Roar" }),
+    { teeth: 8, rounds: 4, temper: "grumpy", tricks: ["gold"], forfeit: true, forfeitText: "Roar" });
+  assert.deepEqual(savedDraft("dragon", { teeth: 40, rounds: 20, temper: "?", tricks: ["laser"], forfeit: "yes", forfeitText: 3 }), {});
 });

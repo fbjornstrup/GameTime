@@ -503,6 +503,7 @@ textarea { resize: vertical; }
 [data-party="likely"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
 [data-party="never"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
 [data-party="truth-dare"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
+[data-party="dragon"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
 .truth-dare-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 485px; }
 .truth-dare-choices .button:not(.button-outline) {
   min-height: clamp(59px, 8vw, 93px);
@@ -791,9 +792,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .truth-dare-tally li[data-kind="dare"] { border-color: var(--accent); background: var(--accent); color: #dce8f6; animation-delay: 90ms; }
 .truth-dare-tally li[data-kind="dare"] strong { color: #fffefa; }
 .truth-dare-tally li[data-kind="pass"] { border-style: dashed; background: transparent; animation-delay: 180ms; }
-.results p.truth-dare-bravest { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 8px 18px 8px 13px; border: 1px solid #e7cf9c; border-radius: 30px; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; font-size: clamp(16px, 1.8vw, 20px); animation: result-arrive 620ms var(--ease-bounce) 260ms backwards; }
-.truth-dare-bravest svg { flex: none; color: var(--gold); filter: drop-shadow(0 1px 0 var(--gold-deep)); }
-.truth-dare-bravest strong { color: var(--ink); }
+.results p:is(.truth-dare-bravest, .dragon-award) { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 8px 18px 8px 13px; border: 1px solid #e7cf9c; border-radius: 30px; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; font-size: clamp(16px, 1.8vw, 20px); animation: result-arrive 620ms var(--ease-bounce) 260ms backwards; }
+:is(.truth-dare-bravest, .dragon-award) svg { flex: none; color: var(--gold); filter: drop-shadow(0 1px 0 var(--gold-deep)); }
+:is(.truth-dare-bravest, .dragon-award) strong { color: var(--ink); }
 @media (max-width: 740px) {
   .turn-order { gap: 6px; }
   .turn-order li { min-height: 30px; padding: 3px 11px; font-size: 13px; }
@@ -1467,3 +1468,309 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
     .play-board { grid-template-rows: minmax(38px, auto) repeat(var(--board-size, 4), 1fr); }
   }
 }
+
+/* Dragon's Teeth: the dragon is drawn in src/DragonArt.jsx and moved from here. Every loop stops when the
+   device asks for less motion, and the dragon is then shown as it is: open, or closed after a bite. */
+.dragon-art { display: block; width: 100%; height: auto; overflow: visible; --lid: .42; }
+.dragon-skin { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.dragon-neck { fill: #1d3f73; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.dragon-chest { fill: none; stroke: #4a76b3; stroke-width: 3; stroke-linecap: round; opacity: .7; }
+.dragon-tail-line { fill: none; stroke: var(--ink); stroke-width: 22; stroke-linecap: round; }
+.dragon-tail-skin { fill: none; stroke: #2f62a6; stroke-width: 16; stroke-linecap: round; }
+.dragon-spade { fill: #2f62a6; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.dragon-frill path:first-child { fill: #6b98d3; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.dragon-rib { fill: none; stroke: #2f5f9e; stroke-width: 2; stroke-linecap: round; opacity: .7; }
+.dragon-horns > path:not(.dragon-ridge), .dragon-horns g > path:not(.dragon-ridge) { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.dragon-ridge { fill: none; stroke: #c9a865; stroke-width: 2; stroke-linecap: round; }
+.dragon-spikes path { fill: #f3e6c4; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.dragon-scales { fill: none; stroke: #79a2d8; stroke-width: 2; stroke-linecap: round; opacity: .5; }
+.dragon-snout { fill: #4c80c6; stroke: #244e87; stroke-width: 1.5; stroke-opacity: .5; }
+.dragon-brow path { fill: #1f4579; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.dragon-eye-line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.dragon-pupil { fill: var(--ink); }
+.dragon-glint { fill: #fffefa; }
+.dragon-lid { fill: #3a6db1; }
+.dragon-nostril { fill: var(--ink); }
+.dragon-smoke circle { fill: #dfe7f1; opacity: 0; }
+.dragon-mouth { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.dragon-throat { fill: #050e22; }
+.dragon-glow { opacity: .5; }
+.dragon-tongue { fill: #5d7dbd; stroke: #1b3a6a; stroke-width: 2; }
+.dragon-tongue-line { fill: none; stroke: #2e4f8a; stroke-width: 2.5; stroke-linecap: round; }
+.dragon-lip { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; }
+.dragon-jowl { fill: #3a6db1; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.dragon-chin { fill: none; stroke: #8fb0dd; stroke-width: 2.5; stroke-linecap: round; opacity: .5; }
+.dragon-paw > path:first-child { fill: #2f62a6; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.dragon-talon { fill: #f6ecd2; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.dragon-socket ellipse { fill: #050e22; }
+.dragon-socket .socket-gum { fill: #4d6fae; stroke: #1b3a6a; stroke-width: 1.5; }
+.dragon-hoard ellipse { fill: var(--gold); stroke: #a4680b; stroke-width: 2; }
+.dragon-hoard ellipse:nth-child(3n) { fill: #f6d58f; }
+.hoard-glint { fill: #fffefa; opacity: 0; transform-box: fill-box; transform-origin: center; animation: hoard-glint 5.5s ease-in-out infinite 1.5s; }
+@keyframes hoard-glint { 0%, 82%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 90% { opacity: 1; transform: scale(1) rotate(45deg); } }
+.tooth-shape { fill: #fffbf0; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.tooth-shine { fill: none; stroke: #e6d8b8; stroke-width: 2.5; stroke-linecap: round; }
+.tooth-reach { fill: transparent; }
+.tooth-focus { fill: none; stroke: var(--gold); stroke-width: 3.5; opacity: 0; }
+.dragon-tooth[role="button"] { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.dragon-tooth:focus-visible .tooth-focus { opacity: 1; }
+.dragon-tooth.is-biter .tooth-shape { fill: #ffe3a3; stroke: #a4680b; }
+.tooth-body { transform-box: fill-box; transform-origin: 50% 0; transition: transform 120ms; }
+.dragon-tooth[data-jaw="lower"] .tooth-body { transform-origin: 50% 100%; }
+.dragon-tooth[role="button"]:active .tooth-body { transform: scale(.92); }
+@media (hover: hover) {
+  .dragon-tooth[role="button"]:hover .tooth-shape { fill: #fff; }
+}
+@keyframes tooth-wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+
+/* The dragon breathes, blinks, smokes and sways its tail; it grows restless as the safe teeth run out. */
+.dragon-breath { transform-box: view-box; transform-origin: 200px 440px; animation: dragon-breathe 4.4s ease-in-out infinite; }
+@keyframes dragon-breathe { 50% { transform: translateY(-3px) scale(1.012); } }
+.dragon-art[data-mood="furious"] .dragon-shake { animation: dragon-tremble .2s linear infinite; }
+@keyframes dragon-tremble { 25% { transform: translate(-1.2px, .6px); } 75% { transform: translate(1.2px, -.6px); } }
+.dragon-tail { transform-box: view-box; transform-origin: 300px 136px; animation: tail-sway 3.8s ease-in-out infinite; }
+@keyframes tail-sway { 50% { transform: rotate(-8deg); } }
+.dragon-frill { transform-box: view-box; transform-origin: 66px 142px; animation: frill-flap 5.2s ease-in-out infinite; }
+.dragon-frill[data-side="right"] { transform-origin: 334px 142px; animation-name: frill-flap-right; }
+@keyframes frill-flap { 50% { transform: rotate(-5deg); } }
+@keyframes frill-flap-right { 50% { transform: rotate(5deg); } }
+.dragon-brow { transform-box: view-box; transition: transform .4s var(--ease-settle); }
+.dragon-brow[data-side="left"] { transform-origin: 96px 124px; }
+.dragon-brow[data-side="right"] { transform-origin: 304px 124px; }
+.dragon-art[data-mood="restless"] .dragon-brow[data-side="left"] { transform: rotate(6deg); }
+.dragon-art[data-mood="restless"] .dragon-brow[data-side="right"] { transform: rotate(-6deg); }
+.dragon-art[data-mood="furious"] .dragon-brow[data-side="left"] { transform: translateY(4px) rotate(13deg); }
+.dragon-art[data-mood="furious"] .dragon-brow[data-side="right"] { transform: translateY(4px) rotate(-13deg); }
+.dragon-art[data-mood="restless"] { --lid: .16; }
+.dragon-art[data-mood="furious"] { --lid: 0; }
+.dragon-art[data-phase="bitten"] { --lid: .58; }
+.dragon-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(var(--lid)); transition: transform .35s var(--ease-settle);
+  animation: dragon-blink 6.5s infinite; }
+.dragon-lid + .dragon-lid { animation-delay: .06s; }
+@keyframes dragon-blink { 0%, 93%, 100% { transform: scaleY(var(--lid)); } 95.5% { transform: scaleY(1); } }
+.dragon-pupils { transform: translate(calc(var(--look-x) * 6px), calc(var(--look-y) * 3px)); transition: transform .35s var(--ease-settle); }
+.dragon-pupil { transform-box: fill-box; transform-origin: center; transition: transform .4s var(--ease-settle); }
+.dragon-art[data-mood="furious"] .dragon-pupil { transform: scaleX(.5); }
+.dragon-smoke circle { transform-box: fill-box; transform-origin: center; animation: dragon-smoke 2.7s ease-out infinite; animation-delay: var(--wait); }
+@keyframes dragon-smoke {
+  0% { opacity: 0; transform: translate(0, 0) scale(.4); }
+  15% { opacity: .6; }
+  100% { opacity: 0; transform: translate(var(--drift), -74px) scale(1.9); }
+}
+.dragon-art[data-mood="restless"] .dragon-smoke circle { animation-duration: 1.8s; }
+.dragon-art[data-mood="furious"] .dragon-smoke circle { animation-duration: 1.05s; fill: #b9c6d8; }
+.dragon-glow { transform-box: fill-box; transform-origin: center; animation: dragon-glow 2.8s ease-in-out infinite; }
+@keyframes dragon-glow { 50% { opacity: .85; transform: scale(1.08); } }
+.dragon-art[data-mood="restless"] .dragon-glow { opacity: .75; }
+.dragon-art[data-mood="furious"] .dragon-glow { opacity: .95; animation-duration: .9s; }
+
+/* A bite: the jaw slams shut, the head dips and the dragon shakes. It opens again for the next round. */
+.dragon-jaw { transition: transform .65s var(--ease-settle); }
+.dragon-art[data-phase="bitten"] .dragon-jaw { transform: translateY(var(--gap)); transition: none; }
+/* With the jaw shut, what was inside the mouth is out of sight. */
+.dragon-mouth, .dragon-inside { transition: opacity .2s .15s; }
+.dragon-art[data-phase="bitten"] :is(.dragon-mouth, .dragon-inside) { opacity: 0; transition-delay: .26s; transition-duration: .05s; }
+.dragon-art[data-fresh="bite"] .dragon-jaw { animation: jaw-snap .36s cubic-bezier(.55, 0, .8, .3) both; }
+@keyframes jaw-snap {
+  0% { transform: translateY(0); }
+  72% { transform: translateY(calc(var(--gap) - 6px)); }
+  86% { transform: translateY(calc(var(--gap) + 5px)); }
+  100% { transform: translateY(var(--gap)); }
+}
+.dragon-art[data-fresh="bite"] .dragon-head { animation: head-chomp .4s ease-in both; }
+@keyframes head-chomp { 70% { transform: translateY(7px); } 100% { transform: translateY(0); } }
+.dragon-art[data-fresh="bite"] .dragon-shake { animation: dragon-chomp .5s .26s ease-out; }
+@keyframes dragon-chomp { 20% { transform: translate(-6px, 2px) rotate(-1.5deg); } 45% { transform: translate(5px, -1px) rotate(1.2deg); }
+  70% { transform: translate(-3px, 1px); } }
+.dragon-art[data-fresh="swish"] .dragon-tail { animation: tail-swish .9s var(--ease-bounce), tail-sway 3.8s ease-in-out .9s infinite; }
+@keyframes tail-swish { 30% { transform: rotate(32deg); } 62% { transform: rotate(-24deg); } }
+.dragon-teeth .tooth-body { animation: tooth-grow .5s var(--ease-bounce) backwards; animation-delay: calc(var(--order) * 45ms + 200ms); }
+@keyframes tooth-grow { from { transform: scale(0); } }
+@media (hover: hover) {
+  .dragon-tooth[role="button"]:hover .tooth-body { animation: tooth-wiggle .5s ease-in-out infinite; }
+}
+
+/* A tooth that comes out pops up and falls away; the golden one throws sparks; the dragon's breath bursts out. */
+.tooth-flight { pointer-events: none; transform-box: fill-box; transform-origin: center; animation: tooth-fly .85s cubic-bezier(.3, .6, .6, 1) forwards; }
+@keyframes tooth-fly {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  35% { transform: translate(calc(var(--away) * .45), -64px) rotate(calc(var(--spin) * .4)) scale(1.25); opacity: 1; }
+  100% { transform: translate(var(--away), 210px) rotate(var(--spin)) scale(.9); opacity: 0; }
+}
+.tooth-flight[data-kind="gold"] .tooth-shape { fill: var(--gold); stroke: #a4680b; }
+.gold-spark { fill: var(--gold); stroke: #a4680b; stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: gold-spark .75s ease-out forwards; }
+@keyframes gold-spark { to { transform: rotate(var(--turn)) translateX(46px) scale(.3); opacity: 0; } }
+.dragon-fire { pointer-events: none; }
+.flame { transform-box: view-box; transform-origin: 200px 262px; opacity: 0; animation: flame-burst 1.35s ease-out forwards; }
+.flame-outer { fill: #f0a03a; --grow: 1.2; }
+.flame-middle { fill: var(--gold); --grow: .88; animation-delay: .05s; }
+.flame-inner { fill: #fff3cf; --grow: .55; animation-delay: .1s; }
+@keyframes flame-burst {
+  0% { opacity: 0; transform: scale(.1); }
+  16% { opacity: .96; }
+  55% { opacity: .92; transform: scale(var(--grow)); }
+  100% { opacity: 0; transform: translateY(26px) scale(calc(var(--grow) * 1.12)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tooth-flight, .dragon-fire { display: none; }
+}
+
+/* The dragon asleep at the end of the game: eyes shut, mouth closed, and a few Zs instead of smoke. */
+.dragon-art[data-phase="asleep"] { --lid: 1; }
+.dragon-art[data-phase="asleep"] .dragon-jaw { transform: translateY(var(--gap)); transition: none; }
+.dragon-art[data-phase="asleep"] :is(.dragon-mouth, .dragon-inside, .dragon-smoke) { opacity: 0; }
+.dragon-art[data-phase="asleep"] .dragon-lid { animation: none; }
+.dragon-art[data-phase="asleep"] .dragon-breath { animation-duration: 6.5s; }
+.dragon-art:not([data-phase="asleep"]) .dragon-snore { display: none; }
+.dragon-snore text { fill: #fffefa; stroke: var(--ink); stroke-width: 3; paint-order: stroke; font-family: var(--display); opacity: 0; transform-box: fill-box; transform-origin: center; animation: dragon-snore 4.2s ease-out infinite; animation-delay: var(--wait); }
+@keyframes dragon-snore { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(70px, -150px) scale(1.2) rotate(12deg); } }
+
+/* Dragon's Teeth on the table: the dragon in its den beside who pulls now, what the last tooth did and the odds. */
+.dragon-stage { position: relative; overflow: clip; border-radius: 22px; background:
+  radial-gradient(70% 34% at 50% 100%, rgb(242 195 95 / .4), transparent 70%),
+  radial-gradient(90% 70% at 50% 38%, #f4f7fb, transparent 72%),
+  linear-gradient(180deg, #e3ebf5, #cddbee); box-shadow: inset 0 0 0 1px rgb(36 78 135 / .12); }
+.dragon-stage .dragon-art { max-width: 520px; margin: 0 auto; padding: 18px 12px 14px; }
+.dragon-preview .dragon-stage { border-radius: 0; }
+.dragon-preview .dragon-stage .dragon-art { max-width: 380px; padding-top: 22px; }
+.dragon-table { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 480px); grid-template-rows: auto 1fr auto; grid-template-areas: "head stage" "events stage" "footer footer"; align-items: start; gap: 0 clamp(22px, 3.4vw, 48px); padding: clamp(19px, 3.4vw, 42px); }
+.dragon-head-row { grid-area: head; min-width: 0; }
+.dragon-table > .dragon-stage { grid-area: stage; }
+.dragon-events { grid-area: events; display: grid; gap: 14px; min-width: 0; margin-top: 20px; }
+.dragon-table > .party-card-footer { grid-area: footer; }
+.dragon-table .party-card-meta { flex-wrap: wrap; }
+.dragon-heading { margin: 14px 0 10px; font: 400 clamp(38px, 4.6vw, 64px)/1.04 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.dragon-heading .turn-name { animation: name-land 640ms var(--ease-bounce); }
+.dragon-heading .turn-name::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: .02em; height: .09em; border-radius: 4px; background: var(--gold); transform-origin: left center; animation: name-underline 520ms var(--ease-settle) 120ms backwards; }
+.dragon-chomp-word { color: #a4680b; }
+@media (min-width: 861px) { .dragon-table[data-phase="bitten"] .dragon-heading { font-size: clamp(34px, 3.9vw, 54px); } }
+.dragon-odds { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-weight: 650; }
+.dragon-odds svg { flex: none; color: var(--accent); }
+
+/* How the dragon feels, as three bars that fill and warm as the safe teeth run out. */
+.dragon-mood { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 13px 4px 10px; border: 1px solid #c3d2e5; border-radius: 30px; background: var(--field); color: var(--ink); font-size: 14px; font-weight: 700; }
+.mood-meter { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; }
+.mood-meter i { width: 5px; height: 6px; border-radius: 3px; background: #cfdbea; transition: background-color .4s, height .4s var(--ease-bounce); }
+.mood-meter i:nth-child(2) { height: 11px; }
+.mood-meter i:nth-child(3) { height: 16px; }
+.dragon-mood i:first-child { background: var(--accent); }
+.dragon-mood[data-mood="restless"] i:nth-child(2) { background: var(--gold-deep); }
+.dragon-mood[data-mood="furious"] { border-color: #e7cf9c; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; }
+.dragon-mood[data-mood="furious"] i { background: #d9892a; }
+.dragon-mood[data-mood="furious"] .mood-meter { animation: mood-buzz .3s linear infinite; }
+@keyframes mood-buzz { 25% { transform: translateX(-1px); } 75% { transform: translateX(1px); } }
+
+/* The friends round the table, with the way the turn goes. A tail swish turns the arrow round. */
+.dragon-seats { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; }
+.dragon-seats .turn-order { margin: 0; }
+.seat-direction { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fffefa; animation: seat-turn 620ms var(--ease-bounce); }
+@keyframes seat-turn { from { transform: rotate(-180deg) scale(.6); } }
+.dragon-seats .turn-order li[data-state="lit"] { border-color: var(--ink); background: var(--ink); color: #fffefa; box-shadow: 0 0 0 3px var(--gold), 0 8px 18px rgb(21 47 88 / .22); animation: chip-land 520ms var(--ease-bounce); }
+.seat-bites { display: inline-flex; align-items: center; gap: 2px; margin-left: 2px; padding: 1px 6px 1px 4px; border-radius: 12px; background: #fbefd6; color: #7a4d0b; font-size: 12px; font-weight: 800; }
+
+/* What the last tooth did. */
+.dragon-safe { margin: 0; color: var(--muted); font-size: clamp(16px, 1.5vw, 19px); animation: scene-arrive 420ms var(--ease-settle); }
+.dragon-safe:not(.dragon-hint)::before { content: "✓"; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: #e3ebf5; color: var(--accent); font-size: 14px; font-weight: 800; }
+.dragon-trick { margin: 0; animation: twist-in 560ms var(--ease-lift); }
+.dragon-trick .drink-line { margin-top: 6px; }
+.dragon-trick[data-trick="swish"] { border-color: #bcd3ec; background: linear-gradient(135deg, #e4eef9, #f6f9fd 70%); box-shadow: 0 8px 18px rgb(36 78 135 / .08); }
+.dragon-trick[data-trick="swish"] .twist-icon { background: #cfe0f3; color: var(--accent); }
+.dragon-trick[data-trick="swish"] .twist-name small { color: var(--accent); }
+.dragon-trick .twist-icon svg { animation: twist-icon 900ms var(--ease-settle) 320ms backwards; }
+.dragon-trick .next-pick { justify-items: start; margin: 14px 0 0; }
+.dragon-trick .next-pick-names { justify-content: flex-start; }
+.dragon-bite { display: grid; justify-items: start; gap: 14px; animation: scene-arrive 460ms var(--ease-settle) 320ms backwards; }
+.dragon-bite .drink-line { font-size: clamp(18px, 1.8vw, 22px); }
+.dragon-forfeit { display: grid; gap: 3px; max-width: 46ch; margin: 0; padding: 12px 16px 13px; border: 1px dashed #dcc48b; border-radius: 14px; background: #fffaf0; font: 400 clamp(20px, 2vw, 25px)/1.25 var(--display); rotate: .5deg; }
+.dragon-forfeit small { color: #8a5a12; font: 700 12px/1.4 "DM Sans Variable", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.dragon-bite .button { margin-top: 4px; }
+
+/* A bite: the den shakes, and "Chomp!" is stamped across it. */
+.dragon-stage[data-fresh="bite"] { animation: den-shake .5s .26s ease-out; }
+@keyframes den-shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+.dragon-chomp { position: absolute; top: 9%; left: 50%; margin: 0; padding: 4px 18px 6px; border: 3px solid var(--ink); border-radius: 14px; background: var(--gold); color: var(--ink); font: 400 clamp(34px, 5vw, 56px)/1 var(--display); box-shadow: 0 6px 0 var(--ink); translate: -50% 0; rotate: -8deg; pointer-events: none; }
+.dragon-stage[data-fresh="bite"] .dragon-chomp { animation: chomp-stamp .5s var(--ease-bounce) .28s backwards; }
+@keyframes chomp-stamp { from { opacity: 0; transform: scale(2.2) rotate(10deg); } }
+.dragon-chomp .score-burst { top: 50%; right: 50%; --team-color: var(--ink); }
+.dragon-chomp small { display: block; max-width: 12em; margin-top: 2px; font: 700 clamp(14px, 1.4vw, 17px)/1.2 "DM Sans Variable", sans-serif; text-align: center; overflow-wrap: anywhere; }
+/* Whose turn it is, inside the den: on a phone the heading has scrolled away by the time a finger reaches a tooth. */
+.dragon-turn-tag { position: absolute; top: 12px; left: 12px; display: none; align-items: center; gap: 6px; max-width: calc(100% - 24px); margin: 0; padding: 5px 13px 5px 9px; border-radius: 30px; background: var(--ink); color: #fffefa; font-weight: 700; box-shadow: 0 0 0 3px var(--gold), 0 6px 14px rgb(21 47 88 / .22); animation: chip-land 520ms var(--ease-bounce); }
+.dragon-turn-tag svg { flex: none; color: var(--gold); }
+.dragon-turn-tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The trick teeth on the setup screen: three tiles that switch on and off. */
+.dragon-tricks { min-width: 0; margin: 0 0 18px; padding: 0; border: 0; container-type: inline-size; }
+.dragon-tricks legend { margin-bottom: 9px; }
+.dragon-tricks .field-note { margin: 8px 0 0; font-size: 14px; }
+.dragon-trick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dragon-trick-grid button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 96px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--ink); line-height: 1.2; text-align: center; overflow-wrap: anywhere; hyphens: auto; transition: background-color 180ms, color 180ms, border-color 180ms, box-shadow 180ms, transform 180ms var(--ease-settle); }
+.dragon-trick-grid button > span { display: grid; gap: 2px; min-width: 0; }
+.dragon-trick-grid strong { font-weight: 700; }
+.dragon-trick-grid small { margin: 0; color: var(--muted); font-size: 13px; }
+.dragon-trick-grid button > svg:first-child { flex: none; color: #a4680b; transition: color 180ms, transform 300ms var(--ease-settle); }
+.dragon-trick-grid button[aria-pressed="true"] { border-color: #dcc48b; background: linear-gradient(160deg, #fbefd6, #fdf8ea 75%); box-shadow: 0 5px 12px rgb(164 104 11 / .14); }
+.dragon-trick-grid button[aria-pressed="true"] > svg:first-child { transform: rotate(-8deg) scale(1.12); }
+.dragon-trick-grid button[aria-pressed="false"] { border-style: dashed; color: var(--muted); }
+.dragon-trick-grid button[aria-pressed="false"] > svg:first-child { color: #8fa3bd; }
+.dragon-trick-grid button:active { transform: scale(.97); }
+.dragon-trick-grid .topic-check { border-color: #a4680b; color: #a4680b; }
+@container (max-width: 420px) {
+  .dragon-trick-grid { grid-template-columns: minmax(0, 1fr); }
+  .dragon-trick-grid button { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 56px; padding: 8px 14px; text-align: left; }
+}
+.dragon-forfeits textarea { min-height: 84px; }
+
+/* The end: the dragon asleep, who it liked best, and everyone's bites in a row of bars. */
+.dragon-asleep { width: min(240px, 60%); margin: 0 0 6px; }
+.dragon-standings li { --team-color: var(--accent); }
+.dragon-standings strong { color: var(--ink); }
+.results p.dragon-award + p.dragon-award { margin-left: 8px; }
+
+@media (max-width: 860px) {
+  .dragon-table { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "stage" "events" "footer"; }
+  .dragon-turn-tag { display: flex; }
+  .dragon-table > .dragon-stage { margin-top: 16px; }
+}
+@media (max-width: 520px) {
+  .dragon-table { padding: 20px 16px; }
+  /* The dragon takes the phone's full width, so even a twelve-tooth mouth leaves every tooth a finger's room. */
+  .dragon-table > .dragon-stage { margin-inline: -16px; border-radius: 0; }
+  .dragon-stage .dragon-art { padding: 14px 4px 12px; }
+  .dragon-heading { margin: 10px 0 8px; font-size: clamp(29px, 8vw, 38px); }
+  .dragon-seats { margin-top: 12px; }
+  .seat-direction { width: 30px; height: 30px; }
+  .dragon-bite .button, .dragon-trick .next-pick-names .button { flex: 1 1 auto; }
+  .results p.dragon-award + p.dragon-award { margin-left: 0; }
+}
+/* A phone held sideways: the dragon beside the words, as large as the height allows. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dragon-table { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr auto; grid-template-areas: "head stage" "events stage" "footer footer"; }
+  .dragon-turn-tag { display: none; }
+  .dragon-table > .dragon-stage { margin: 0; border-radius: 22px; }
+  .dragon-heading { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dragon-snore text { opacity: 1; }
+  .dragon-snore text:nth-child(2) { transform: translate(30px, -60px); }
+  .dragon-snore text:nth-child(3) { transform: translate(62px, -124px); }
+}
+
+/* A safe tooth: the dragon flinches. Dragon's breath: it rears up to roar. Two names for the flinch, so it
+   plays again on the very next pull. */
+.dragon-art[data-fresh="pull"][data-beat="0"] .dragon-breath, .dragon-art[data-fresh="gold"][data-beat="0"] .dragon-breath { animation: dragon-breathe 4.4s ease-in-out infinite, flinch-a .42s ease-out; }
+.dragon-art[data-fresh="pull"][data-beat="1"] .dragon-breath, .dragon-art[data-fresh="gold"][data-beat="1"] .dragon-breath { animation: dragon-breathe 4.4s ease-in-out infinite, flinch-b .42s ease-out; }
+@keyframes flinch-a { 30% { transform: translateY(5px) scale(.985, .97); } 65% { transform: translateY(-2px) scale(1.005, 1.012); } }
+@keyframes flinch-b { 30% { transform: translateY(5px) scale(.985, .97); } 65% { transform: translateY(-2px) scale(1.005, 1.012); } }
+.dragon-art[data-fresh="fire"] .dragon-breath { animation: dragon-breathe 4.4s ease-in-out infinite, dragon-roar 1.1s var(--ease-settle); }
+@keyframes dragon-roar { 18% { transform: translateY(-12px) scale(1.04); } 60% { transform: translateY(-6px) scale(1.025); } }
+
+/* The den warms as the dragon loses its patience. */
+.dragon-stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 50% at 50% 70%, rgb(242 164 58 / .35), transparent 70%); opacity: 0; transition: opacity .8s; pointer-events: none; }
+.dragon-stage[data-mood="restless"]::before { opacity: .45; }
+.dragon-stage[data-mood="furious"]::before { opacity: 1; animation: den-glow 1.2s ease-in-out infinite; }
+@keyframes den-glow { 50% { opacity: .65; } }
+.dragon-stage > .dragon-art { position: relative; }
+
+/* Embers rise behind the dragon instead of bubbles. */
+.backdrop[data-kind="embers"] .backdrop-bubble { border: 0; background: radial-gradient(circle, rgb(255 236 186 / .95), rgb(242 164 58 / .5) 45%, transparent 70%); scale: .55; }
+.backdrop[data-kind="embers"] .backdrop-bubble:nth-child(3n) { background: radial-gradient(circle, rgb(255 254 250 / .9), rgb(122 160 214 / .45) 45%, transparent 70%); }

@@ -1,3 +1,6 @@
+import {
+  dragonFormat, dragonRounds, dragonState, dragonTeeth, dragonTempers, dragonTricks, maxForfeitLength, maxForfeits,
+} from "./dragon.mjs";
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
@@ -89,7 +92,37 @@ function hostSession({ format, game, teams, completed, current, last, penalty, b
     (last == null || (round(last.round) && Number.isFinite(last.points) && changes(last.changes)));
 }
 
+const texts = (value, most, length) => Array.isArray(value) && value.length <= most &&
+  value.every((text) => typeof text === "string" && text.length <= length);
+
+// One round of a dragon game: one or two biting teeth, and trick teeth that are not among them.
+function dragonRound(teeth) {
+  return (round) => Boolean(round) && typeof round === "object" && Array.isArray(round.bites) &&
+    round.bites.length >= 1 && round.bites.length <= 2 && new Set(round.bites).size === round.bites.length &&
+    round.bites.every((tooth) => wholeNumber(tooth, 0, teeth - 1)) &&
+    Boolean(round.tricks) && typeof round.tricks === "object" && !Array.isArray(round.tricks) &&
+    Object.entries(round.tricks).every(([trick, tooth]) => dragonTricks.includes(trick) &&
+      wholeNumber(tooth, 0, teeth - 1) && !round.bites.includes(tooth));
+}
+
+function dragonSession(value) {
+  const { players, teeth, rounds, temper, tricks, forfeit, ownForfeits, drinks, plan, forfeits, pulls, started } = value;
+  const usable = names(players, 2) && new Set(players).size === players.length &&
+    wholeNumber(teeth, dragonTeeth.min, dragonTeeth.max) && wholeNumber(rounds, dragonRounds.min, dragonRounds.max) &&
+    dragonTempers.includes(temper) && Array.isArray(tricks) && tricks.every((trick) => dragonTricks.includes(trick)) &&
+    typeof forfeit === "boolean" && texts(ownForfeits, maxForfeits, maxForfeitLength) && drinksChoice(drinks) &&
+    Array.isArray(plan) && plan.length === rounds && plan.every(dragonRound(teeth)) &&
+    (forfeits === null || texts(forfeits, rounds, maxForfeitLength)) &&
+    Array.isArray(pulls) && pulls.every((pull) => Boolean(pull) && typeof pull === "object" &&
+      wholeNumber(pull.tooth, 0, teeth - 1) && typeof pull.player === "string" &&
+      (pull.next === undefined || typeof pull.next === "string")) &&
+    wholeNumber(started, 1, rounds + 1);
+  // The pulls are played through once more: a pull out of turn or after the last bite is refused there.
+  return usable && dragonState(value) !== null;
+}
+
 export function savedSession(value) {
+  if (value?.format === dragonFormat) return dragonSession(value) ? value : null;
   if (!value || typeof value !== "object" || !Object.hasOwn(formats, value.format) ||
       !Array.isArray(value.completed)) return null;
   const usable = value.format === truthDareFormat ? truthDareSession(value)
@@ -108,6 +141,14 @@ export function savedDraft(format, value) {
   if (!difficulties.includes(draft.difficulty)) delete draft.difficulty;
   if (!hasGameShape(format, draft.game)) delete draft.game;
   if (!wholeNumber(draft.rounds, 1, maxTruthDareTurns)) delete draft.rounds;
+  if (format === dragonFormat) {
+    if (!wholeNumber(draft.rounds, dragonRounds.min, dragonRounds.max)) delete draft.rounds;
+    if (!wholeNumber(draft.teeth, dragonTeeth.min, dragonTeeth.max)) delete draft.teeth;
+    if (!dragonTempers.includes(draft.temper)) delete draft.temper;
+    if (!Array.isArray(draft.tricks) || !draft.tricks.every((trick) => dragonTricks.includes(trick))) delete draft.tricks;
+    if (typeof draft.forfeit !== "boolean") delete draft.forfeit;
+    if (typeof draft.forfeitText !== "string" || draft.forfeitText.length > 4000) delete draft.forfeitText;
+  }
   return draft;
 }
 

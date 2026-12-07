@@ -1,0 +1,234 @@
+import { defaultDrinkLevel, isDrinkLevel, shuffle } from "./party.mjs";
+
+// Dragon's Teeth: a dragon lies with its mouth open and the friends take turns pulling its teeth.
+// One tooth (two when it is grumpy) makes it bite, and whoever pulled that tooth drinks. Some teeth
+// hide a trick. Everything left to chance is planned when the game starts and saved with it, so a
+// reload or an undo never changes which tooth bites.
+
+export const dragonFormat = "dragon";
+export const dragonTeeth = { min: 6, max: 12, start: 10 };
+export const dragonRounds = { min: 1, max: 12, start: 5 };
+export const dragonTempers = ["sleepy", "grumpy"];
+export const dragonTricks = ["gold", "fire", "swish"];
+export const maxDragonPlayers = 24;
+export const maxForfeits = 30;
+export const maxForfeitLength = 120;
+
+export function bitingTeeth(temper) {
+  return temper === "grumpy" ? 2 : 1;
+}
+
+// How many teeth sit in the upper jaw: the rest are in the lower one.
+export function upperTeeth(teeth) {
+  return Math.ceil(teeth / 2);
+}
+
+// The host's own forfeits, one a line, or none: then the game uses its ready-made ones.
+export function readForfeits(text) {
+  if (typeof text !== "string") return [];
+  return [...new Set(text.split(/\r?\n+/).map((line) => line.replace(/^\s*(?:[-*•·]|\d{1,2}[.)])\s*/u, "").trim())
+    .filter((line) => /\p{L}/u.test(line)).map((line) => line.slice(0, maxForfeitLength)))].slice(0, maxForfeits);
+}
+
+// One round: which teeth bite and which hide a trick. A round hides one trick, or two in a mouth
+// of nine teeth or more, chosen from the tricks the host switched on.
+function planRound(teeth, temper, tricks, random) {
+  const order = shuffle(Array.from({ length: teeth }, (_, index) => index), random);
+  const bites = order.slice(0, bitingTeeth(temper)).sort((a, b) => a - b);
+  const hidden = shuffle(tricks, random).slice(0, Math.min(tricks.length, teeth >= 9 ? 2 : 1));
+  return { bites, tricks: Object.fromEntries(hidden.map((trick, index) => [trick, order[bites.length + index]])) };
+}
+
+// A forfeit for each round's bite, without repeats until the list runs out.
+function planForfeits(list, rounds, random) {
+  const planned = [];
+  while (list.length && planned.length < rounds) planned.push(...shuffle(list, random));
+  return planned.slice(0, rounds);
+}
+
+export function createDragonSession(players, {
+  teeth = dragonTeeth.start, rounds = dragonRounds.start, temper = "sleepy", tricks = dragonTricks,
+  forfeit = false, ownForfeits = [], drinks = defaultDrinkLevel,
+} = {}, ready = [], random = Math.random) {
+  if (players.length < 2 || players.length > maxDragonPlayers) throw new RangeError("Dragon's Teeth needs 2 to 24 players.");
+  if (!Number.isInteger(teeth) || teeth < dragonTeeth.min || teeth > dragonTeeth.max) throw new RangeError("The dragon has 6 to 12 teeth.");
+  if (!Number.isInteger(rounds) || rounds < dragonRounds.min || rounds > dragonRounds.max) throw new RangeError("Play 1 to 12 rounds.");
+  const chosenTricks = dragonTricks.filter((trick) => tricks.includes(trick));
+  const own = Array.isArray(ownForfeits) ? ownForfeits.filter((line) => typeof line === "string" && line.trim()) : [];
+  return {
+    format: dragonFormat,
+    players: [...players],
+    teeth,
+    rounds,
+    temper: dragonTempers.includes(temper) ? temper : "sleepy",
+    tricks: chosenTricks,
+    forfeit: Boolean(forfeit),
+    ownForfeits: own,
+    drinks: isDrinkLevel(drinks) ? drinks : defaultDrinkLevel,
+    plan: Array.from({ length: rounds }, () => planRound(teeth, temper, chosenTricks, random)),
+    forfeits: forfeit ? planForfeits(own.length ? own : ready, rounds, random) : null,
+    pulls: [],
+    started: 1,
+  };
+}
+
+// What a tooth is in a round: "bite", a trick, or "safe".
+export function toothKind(round, tooth) {
+  if (round.bites.includes(tooth)) return "bite";
+  return dragonTricks.find((trick) => round.tricks[trick] === tooth) ?? "safe";
+}
+
+// Everything the screens show, worked out from the pulls so far. Null when the saved pulls do not fit
+// the game: a tooth pulled twice in a round, a pull out of turn, or a pull after the last bite.
+export function dragonState(session) {
+  const { players, plan, pulls, started } = session;
+  const count = players.length;
+  const step = (seat, direction) => (seat + direction + count) % count;
+  let round = 0;
+  let pulled = [];
+  let seat = 0;
+  let direction = 1;
+  let pick = false;
+  const bitten = [];
+  const tally = Object.fromEntries(players.map((name) => [name, { pulled: 0, bitten: 0, tricks: 0 }]));
+  let last = null;
+  for (const [index, pull] of pulls.entries()) {
+    const current = plan[round];
+    if (!current || pick || round >= started || pulled.includes(pull.tooth) || pull.player !== players[seat]) return null;
+    const kind = toothKind(current, pull.tooth);
+    last = { ...pull, kind, round, index };
+    if (kind === "bite") {
+      if (pull.next !== undefined) return null;
+      bitten.push(pull.player);
+      tally[pull.player].bitten += 1;
+      round += 1;
+      pulled = [];
+      seat = step(seat, direction);
+      continue;
+    }
+    pulled.push(pull.tooth);
+    tally[pull.player].pulled += 1;
+    if (kind !== "safe") tally[pull.player].tricks += 1;
+    if (kind === "swish") direction = -direction;
+    if (kind === "gold") {
+      // The friend who found the golden tooth picks who pulls next.
+      if (pull.next === undefined) {
+        if (index !== pulls.length - 1) return null;
+        pick = true;
+        continue;
+      }
+      const chosen = players.indexOf(pull.next);
+      if (chosen < 0 || chosen === seat) return null;
+      seat = chosen;
+    } else {
+      if (pull.next !== undefined) return null;
+      seat = step(seat, direction);
+    }
+  }
+  // The round on screen is the one being played, or the one the dragon has just closed with a bite.
+  if ((started !== round && started !== round + 1) || started > plan.length + 1) return null;
+  const phase = started > plan.length ? "over" : round === started ? "bitten" : "pull";
+  const open = phase === "pull" ? plan[round] : null;
+  return {
+    phase,
+    round: phase === "pull" ? round : Math.min(started - 1, plan.length - 1),
+    started,
+    pulled: phase === "pull" ? pulled : [],
+    left: open ? session.teeth - pulled.length : 0,
+    biting: open ? open.bites.length : 0,
+    puller: phase === "pull" ? players[seat] : null,
+    direction,
+    pick,
+    bitten,
+    tally,
+    last,
+  };
+}
+
+// How the dragon feels: calm with plenty of safe teeth, restless, then furious near the end.
+export function dragonMood(state) {
+  if (!state || state.phase !== "pull") return "calm";
+  const odds = state.biting / state.left;
+  return odds > 0.34 ? "furious" : odds > 0.15 ? "restless" : "calm";
+}
+
+export function dragonFinished(session) {
+  return session.started > session.plan.length;
+}
+
+// The teeth pulled in the round on screen, the biting one included once it has bitten.
+export function roundPulls(session, state = dragonState(session)) {
+  if (!state) return [];
+  const roundIndex = state.phase === "bitten" ? state.started - 1 : state.round;
+  let round = 0;
+  const pulls = [];
+  for (const pull of session.pulls) {
+    if (round === roundIndex) pulls.push(pull);
+    if (toothKind(session.plan[round], pull.tooth) === "bite") round += 1;
+    if (round > roundIndex) break;
+  }
+  return pulls;
+}
+
+export function dragonAction(session, action) {
+  const state = dragonState(session);
+  if (!state) return session;
+  if (action.type === "drinks") return isDrinkLevel(action.level) ? { ...session, drinks: action.level } : session;
+  if (action.type === "pull") {
+    if (state.phase !== "pull" || state.pick || !Number.isInteger(action.tooth) || action.tooth < 0 ||
+        action.tooth >= session.teeth || state.pulled.includes(action.tooth)) return session;
+    return { ...session, pulls: [...session.pulls, { tooth: action.tooth, player: state.puller }] };
+  }
+  if (action.type === "pick") {
+    if (!state.pick || action.name === state.last.player || !session.players.includes(action.name)) return session;
+    return { ...session, pulls: [...session.pulls.slice(0, -1), { ...session.pulls.at(-1), next: action.name }] };
+  }
+  if (action.type === "next") {
+    return state.phase === "bitten" ? { ...session, started: session.started + 1 } : session;
+  }
+  if (action.type === "undo") {
+    if (state.phase === "over") return session;
+    // A round that has just opened goes back to the bite that closed the one before.
+    if (state.phase === "pull" && !state.pulled.length && state.started > 1 && !state.pick) {
+      return { ...session, started: session.started - 1 };
+    }
+    const lastPull = session.pulls.at(-1);
+    if (!lastPull) return session;
+    if (lastPull.next !== undefined) {
+      const { next, ...pull } = lastPull;
+      return { ...session, pulls: [...session.pulls.slice(0, -1), pull] };
+    }
+    return { ...session, pulls: session.pulls.slice(0, -1) };
+  }
+  return session;
+}
+
+export function canUndo(session, state = dragonState(session)) {
+  return Boolean(state) && state.phase !== "over" && session.pulls.length > 0;
+}
+
+// The end of the game: who the dragon liked best, and who pulled the most teeth without a bite.
+export function dragonSummary(session, state = dragonState(session)) {
+  const rows = session.players.map((name) => ({ name, ...state.tally[name] }));
+  const most = Math.max(...rows.map((row) => row.bitten));
+  const snacks = rows.filter((row) => row.bitten === most);
+  const steadiest = Math.max(...rows.map((row) => row.pulled));
+  const steady = rows.filter((row) => row.pulled === steadiest);
+  return {
+    rows,
+    favourite: most > 0 && snacks.length === 1 ? snacks[0].name : null,
+    steadiest: steadiest > 0 && steady.length === 1 ? steady[0].name : null,
+    teeth: rows.reduce((sum, row) => sum + row.pulled, 0),
+  };
+}
+
+// The sound for a change in the game, so a reload or an undo stays quiet.
+export function dragonSoundFor(before, after) {
+  if (!before || !after || before.id !== after.id) return null;
+  if (after.pulls.length === before.pulls.length + 1) {
+    const state = dragonState(after);
+    return state?.last ? state.last.kind === "safe" ? "pull" : state.last.kind : null;
+  }
+  if (after.started === before.started + 1) return dragonFinished(after) ? "end" : "regrow";
+  return null;
+}
