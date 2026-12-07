@@ -4,7 +4,7 @@ import { Editor } from "./Editor.jsx";
 import { GameJourney } from "./GameFeedback.jsx";
 import { HostGame } from "./HostGame.jsx";
 import { LanguageMenu, useLanguage } from "./Language.jsx";
-import { PartyGame, PartySetup } from "./PartyGame.jsx";
+import { PartyGame } from "./PartyGame.jsx";
 import { Backdrop } from "./Backdrop.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
@@ -68,7 +68,7 @@ const catalogGroups = [
   { id: "party", formats: [truthDareFormat, "likely", "never"] },
 ];
 
-function Catalog({ onCreate, onSample, group, onGroupChange }) {
+function Catalog({ onCreate, group, onGroupChange }) {
   const { t } = useLanguage();
   const [expanded, setExpanded] = useState("board");
   const groups = catalogGroups.filter(({ id }) => group === "all" || id === group);
@@ -116,8 +116,6 @@ function Catalog({ onCreate, onSample, group, onGroupChange }) {
                     <div className="game-actions-inner">
                     <button className="button card-cta" onClick={() => onCreate(format)}
                       aria-label={t("home.makeGame", { game: name })}>{t("home.make")} <ArrowRight size={19} aria-hidden="true" /></button>
-                    <button className="text-button card-sample" onClick={() => onSample(format)}
-                      aria-label={t("home.sampleGame", { game: name })}>{t("home.sample")}</button>
                     </div>
                   </div>
                 </div>
@@ -130,7 +128,7 @@ function Catalog({ onCreate, onSample, group, onGroupChange }) {
   );
 }
 
-function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart, onBack, onEditSample }) {
+function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart, onBack }) {
   const { t } = useLanguage();
   const teamName = (number) => t("setup.team", { number });
   const defaultNames = Array.from({ length: maxTeams }, (_, index) => teamName(index + 1));
@@ -224,7 +222,6 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
             <h2>{game.title}</h2>
             <p>{t(`format.${format}.rules`)}</p>
             {game.final && <p>{t("format.board.rulesExtra")}</p>}
-            {onEditSample && <button className="text-button" type="button" onClick={onEditSample}>{t("setup.editSample")}</button>}
           </div>
         </aside>
       </div>
@@ -233,7 +230,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
 }
 
 export function App() {
-  const { language, t, content } = useLanguage();
+  const { t } = useLanguage();
   const [catalogGroup, setCatalogGroup] = useState("all");
   const [screen, setPage] = useState({ page: "home" });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
@@ -257,8 +254,7 @@ export function App() {
   const { page, format } = screen;
   const party = isPartyFormat(format);
   const truthDare = format === truthDareFormat;
-  // A sample follows the language, so it is read when shown instead of being kept with the screen.
-  const setupGame = screen.sample ? { ...content.samples[format], language } : screen.game;
+  const setupGame = screen.game;
   const round = page === "play" && session ? (party || truthDare ? session.completed.length : session.current?.index) : null;
   const sessionIsFinished = finishedSession(session);
   const finished = page === "play" && sessionIsFinished;
@@ -292,7 +288,6 @@ export function App() {
     save(key, next);
     setDrafts((existing) => ({ ...existing, [format]: next }));
   };
-  const openSample = (selectedFormat) => setScreen({ page: "setup", format: selectedFormat, sample: true });
 
   function persistSession(next) {
     stored.current = save(sessionKey, next);
@@ -412,25 +407,18 @@ export function App() {
           </section>
         </div>}
         {page === "home" && <Catalog group={catalogGroup} onGroupChange={setCatalogGroup}
-          onCreate={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })}
-          onSample={openSample} />}
-        {(page === "edit" || page === "setup") && truthDare && <TruthDareSetup draft={drafts[format]}
-          {...rosterProps} sample={Boolean(screen.sample)} onUpdate={updateDraft} onBack={home}
+          onCreate={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
+        {page === "edit" && truthDare && <TruthDareSetup draft={drafts[format]}
+          {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(createTruthDareSession(names, { ...settings, drinks }))} />}
         {page === "edit" && !truthDare && <Editor key={format} format={format} draft={drafts[format]} onUpdate={updateDraft}
           {...rosterProps} onBack={home}
-          onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game, sample: false })} />}
-        {page === "setup" && party && <PartySetup format={format} game={setupGame}
-          {...rosterProps} onBack={home} onStart={startParty} />}
+          onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
         {page === "setup" && !party && !truthDare && <Setup format={format} game={setupGame}
           onStart={(names, rules) => start(createSession(format, setupGame, names, playerCount,
             { penalty: rules.penalty, betTile: pickBetTile(setupGame) }))}
           playerCount={playerCount} onPlayerCountChange={changePlayerCount} onEdit={withdrawStart}
-          onBack={() => screen.sample ? home() : setScreen({ page: "edit", format })}
-          onEditSample={screen.sample && !drafts[format]?.game ? () => {
-            updateDraft((existing) => ({ ...existing, game: structuredClone(setupGame) }));
-            setScreen({ page: "edit", format });
-          } : null} />}
+          onBack={() => setScreen({ page: "edit", format })} />}
         {page === "play" && session && party && <PartyGame session={session}
           onAction={(action) => updateSession((previous) => partyAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(partyAction)}

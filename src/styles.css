@@ -172,7 +172,6 @@ img { display: block; max-width: 100%; }
 .game-card.is-selected .game-actions-inner { padding-top: 8px; }
 .game-actions-inner .card-cta { min-height: 40px; }
 .card-cta { min-height: 40px; padding: 9px 18px; font-size: 16px; gap: 9px; }
-.card-sample { font-size: 16px; }
 
 .standard-page {
   max-width: 1280px;
@@ -604,7 +603,7 @@ input, select, textarea { border-radius: 3px; }
   .game-card { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding-inline: 12px; }
   .cover { width: 96px; }
   .game-actions-inner { gap: 8px 14px; }
-  .card-cta, .card-sample { font-size: 14px; }
+  .card-cta { font-size: 14px; }
   .catalog-heading { min-height: 75px; }
 }
 @media (max-width: 900px) {

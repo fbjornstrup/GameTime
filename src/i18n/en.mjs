@@ -28,7 +28,6 @@ const ui = {
   "common.optional": "Optional",
   "common.vibe": "Vibe",
   "common.surprise": "Surprise me",
-  "common.playSample": "Play sample",
   "common.playAgain": "Play again",
   "common.pickAnother": "Pick another game",
   "common.whoIsPlaying": "Who’s playing?",
@@ -86,8 +85,6 @@ const ui = {
   "home.group.party": "Sips only · or play it dry · 18+",
   "home.make": "Make your own",
   "home.makeGame": "Make your own {game}",
-  "home.sample": "Try sample",
-  "home.sampleGame": "Try {game} sample",
 
   // Replacing a game in progress
   "replace.label": "Replace current game",
@@ -110,7 +107,6 @@ const ui = {
   "setup.penalty": "Wrong answers lose points",
   "setup.penaltyHint": "A team that buzzes and gets it wrong loses the clue’s value.",
   "setup.start": "Start game",
-  "setup.editSample": "Edit this sample",
 
   // Friends list
   "roster.label": "Friends’ names",
@@ -153,7 +149,6 @@ const ui = {
   "editor.replaceQuestion": "Replace the draft you’re editing?",
   "editor.replaceDraft": "Replace draft",
   "editor.keepDraft": "Keep draft",
-  "editor.fromSample": "Start from a sample",
   "editor.draft": "Game draft",
   "editor.reviewDeck": "Review your deck",
   "editor.reviewGame": "Review your game",
@@ -187,11 +182,10 @@ const ui = {
   "editor.notice.ready": "Your draft is ready to review.",
   "editor.notice.shuffled": "A shuffled party deck is ready to review.",
   "editor.notice.library": "A mixed-difficulty game from our question library is ready.",
-  "editor.notice.sample": "Sample loaded. Make any edits you like.",
   "editor.error.card": "This card couldn’t be used. Try asking for a different card.",
   "editor.error.item": "The new item was incomplete. Try again.",
   "editor.error.draft": "The draft was incomplete. Try again.",
-  "editor.error.offline": "Game creation is unavailable right now. Try again or start from a sample.",
+  "editor.error.offline": "Game creation is unavailable right now. Try again or use Surprise me.",
   "editor.facts.checking": "Checking the facts…",
   "editor.facts.skip": "Skip the check",
   "editor.facts.checked": "Facts checked.",
@@ -241,16 +235,16 @@ const ui = {
   "error.body": "The game request is invalid or too large.",
   "error.settings": "Check the topic and game settings, then try again.",
   "error.replace": "Choose a question or round to replace.",
-  "error.key": "AI needs an OpenAI API key on the server. You can still play a sample.",
+  "error.key": "AI needs an OpenAI API key on the server. Surprise me still works.",
   "error.busy": "AI is busy or has reached its limit. Try again shortly.",
-  "error.unavailable": "AI is unavailable right now. Try again or play a sample.",
+  "error.unavailable": "AI is unavailable right now. Try again or use Surprise me.",
   "error.unfinished": "AI couldn’t finish this game. Try a different topic or try again.",
   "error.variety": "The deck still needs more variety. Try again for a more varied mix.",
   "error.card": "This card couldn’t be used. Try asking for a different card.",
   "error.incomplete-item": "AI returned an incomplete replacement. Try again.",
   "error.incomplete-game": "AI returned an incomplete game. Try again to get a fresh draft.",
-  "error.timeout": "AI took too long to reply. Try again or play a sample.",
-  "error.failed": "AI generation failed. Try again or play a sample.",
+  "error.timeout": "AI took too long to reply. Try again or use Surprise me.",
+  "error.failed": "AI generation failed. Try again or use Surprise me.",
 
   // Playing a trivia game
   "play.scores": "Team scores",
@@ -339,8 +333,6 @@ const ui = {
   "final.apply": "See the final scores",
 
   // Most Likely To and Never Have I Ever
-  "party.setupIntro": "Try the sample with your group. Set how thirsty the table is, and pass any card you like.",
-  "party.setup": "Player setup",
   "party.previous": "Previous card",
   "party.cardOf": "Card {number} of {total}",
   "party.reads": "{name} reads",
@@ -396,7 +388,6 @@ const ui = {
   // Truth or Dare
   "truthDare.truth": "Truth",
   "truthDare.dare": "Dare",
-  "truthDare.intro.sample": "Try a ready-to-play round with your group.",
   "truthDare.intro.custom": "Give us your group’s vibe and a little of its lore. We’ll pick who goes first.",
   "truthDare.setup": "Truth or Dare setup",
   "truthDare.rounds": "Rounds",

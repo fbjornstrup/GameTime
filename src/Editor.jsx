@@ -442,9 +442,6 @@ export function Editor({
                 </div>
               )}
               {error?.target === "game" && <p role="alert" className="error">{errorText}</p>}
-              {!game && <button className="text-button" type="button" onClick={() =>
-                showDraft(structuredClone(content.samples[format]), "editor.notice.sample")
-              }>{t("editor.fromSample")}</button>}
             </fieldset>
           </form>
         </aside>

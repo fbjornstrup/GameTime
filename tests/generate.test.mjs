@@ -165,7 +165,7 @@ test("a structurally incomplete AI draft is rejected", async () => {
   assert.equal(typeof (await response.json()).error, "string");
 });
 
-test("a timeout returns a retryable failure and a missing key leaves samples available", async () => {
+test("a timeout returns a retryable failure and a missing key leaves Surprise me available", async () => {
   const fetcher = async () => { throw new DOMException("Timed out", "TimeoutError"); };
   assert.equal((await handleGenerate(request(input), { ...settings, fetcher })).status, 504);
   assert.equal((await handleGenerate(request(input), { apiKey: "" })).status, 503);

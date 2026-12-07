@@ -339,7 +339,7 @@ function provider({ apiKey, model, fetcher, signal }) {
       }),
     });
     if (response.status === 429) return { refusal: error("AI is busy or has reached its limit. Try again shortly.", 429, "busy") };
-    if (!response.ok) return { refusal: error("AI is unavailable right now. Try again or play a sample.", 502, "unavailable") };
+    if (!response.ok) return { refusal: error("AI is unavailable right now. Try again or use Surprise me.", 502, "unavailable") };
     const payload = await response.json();
     const output = payload.output?.flatMap((entry) => entry.content ?? [])
       .find((entry) => entry.type === "output_text")?.text;
@@ -425,7 +425,7 @@ async function checkPart(ask, { format, game, part, notes, language, today }) {
   if (refusal) return { refusal };
   const results = draft?.results;
   if (!Array.isArray(results) || results.length !== originals.length) {
-    return { refusal: error("AI generation failed. Try again or play a sample.", 502, "failed") };
+    return { refusal: error("AI generation failed. Try again or use Surprise me.", 502, "failed") };
   }
   return { fixes: results.flatMap(({ verdict, note, item }, position) => {
     if (verdict === "ok") return [];
@@ -458,7 +458,7 @@ async function checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, n
       typeof notes !== "string" || notes.length > 1_500 || !isLanguage(language)) {
     return error("Check the topic and game settings, then try again.", 400, "settings");
   }
-  if (!apiKey) return error("AI needs an OpenAI API key on the server. You can still play a sample.", 503, "key");
+  if (!apiKey) return error("AI needs an OpenAI API key on the server. Surprise me still works.", 503, "key");
   const game = gameContent(format, check.game);
   const signal = deadline(request, timeoutMs ?? 45_000);
   const ask = provider({ apiKey, model, fetcher, signal });
@@ -466,8 +466,8 @@ async function checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, n
   const parts = checkParts(format, game);
   const outcomes = await Promise.all(parts.map((part) => checkPart(ask, { format, game, part, notes, language, today })
     .catch((issue) => ({ refusal: issue?.name === "TimeoutError"
-      ? error("AI took too long to reply. Try again or play a sample.", 504, "timeout")
-      : error("AI generation failed. Try again or play a sample.", 502, "failed") }))));
+      ? error("AI took too long to reply. Try again or use Surprise me.", 504, "timeout")
+      : error("AI generation failed. Try again or use Surprise me.", 502, "failed") }))));
   const read = outcomes.flatMap(({ fixes }, part) => fixes ? [part] : []);
   if (!read.length) return outcomes[0].refusal;
   let fixes = settleFixes(format, game, outcomes.flatMap(({ fixes: found }) => found ?? []));
@@ -551,7 +551,7 @@ export async function handleGenerate(request, {
   }
   // Only the draft's own fields travel to the provider.
   const rewrite = replace && { game: gameContent(format, replace.game), index: replace.index, instruction: replace.instruction };
-  if (!apiKey) return error("AI needs an OpenAI API key on the server. You can still play a sample.", 503, "key");
+  if (!apiKey) return error("AI needs an OpenAI API key on the server. Surprise me still works.", 503, "key");
 
   const party = isPartyFormat(format);
   // A Truth or Dare turn is built on at most one fact about the group. The game sends one fact on about one turn
@@ -653,7 +653,7 @@ export async function handleGenerate(request, {
       }).catch((issue) => {
         // Running out of time ends the whole request; any other failure costs only this part.
         if (providerSignal.aborted || issue?.name === "TimeoutError") throw issue;
-        return { refusal: error("AI generation failed. Try again or play a sample.", 502, "failed") };
+        return { refusal: error("AI generation failed. Try again or use Surprise me.", 502, "failed") };
       });
       const usable = ({ draft }, part) => part === 5
         ? typeof draft?.title === "string" && draft.title.trim().length > 0 && draft.title.length <= 72 && validFinal(draft.final)
@@ -716,7 +716,7 @@ export async function handleGenerate(request, {
         name: `${format}_${part === 0 ? "first" : "second"}_half`, schema: halfSchema(format, part), limit: 8_000,
       }).catch((issue) => {
         if (providerSignal.aborted || issue?.name === "TimeoutError") throw issue;
-        return { refusal: error("AI generation failed. Try again or play a sample.", 502, "failed") };
+        return { refusal: error("AI generation failed. Try again or use Surprise me.", 502, "failed") };
       });
       const usable = ({ draft }, part) => Array.isArray(draft?.items) &&
         draft.items.length >= size && draft.items.length <= size + spareItems &&
@@ -799,7 +799,7 @@ export async function handleGenerate(request, {
       previousDraft = draft;
     }
   } catch (issue) {
-    if (issue?.name === "TimeoutError") return error("AI took too long to reply. Try again or play a sample.", 504, "timeout");
-    return error("AI generation failed. Try again or play a sample.", 502, "failed");
+    if (issue?.name === "TimeoutError") return error("AI took too long to reply. Try again or use Surprise me.", 504, "timeout");
+    return error("AI generation failed. Try again or use Surprise me.", 502, "failed");
   }
 }

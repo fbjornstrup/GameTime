@@ -6,7 +6,7 @@ function request(init) {
   return new Request("https://one-more.example/api/generate", init);
 }
 
-test("the Vercel function serves the same endpoint and leaves samples available without a key", async (t) => {
+test("the Vercel function serves the same endpoint and leaves Surprise me available without a key", async (t) => {
   const { OPENAI_API_KEY, OPENAI_MODEL } = process.env;
   delete process.env.OPENAI_API_KEY;
   delete process.env.OPENAI_MODEL;
@@ -21,7 +21,7 @@ test("the Vercel function serves the same endpoint and leaves samples available 
     body: JSON.stringify({ format: "quiz", topic: "Movie night", notes: "", difficulty: "mixed" }),
   }));
   assert.equal(response.status, 503);
-  assert.match((await response.json()).error, /play a sample/);
+  assert.match((await response.json()).error, /Surprise me still works/);
 
   assert.equal((await vercelFunction.fetch(request({ method: "GET" }))).status, 405);
 });

@@ -11,5 +11,5 @@ test("the packaged server handles generation and falls back to samples when AI i
     ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) },
   });
   assert.equal(response.status, 503);
-  assert.match((await response.json()).error, /play a sample/);
+  assert.match((await response.json()).error, /Surprise me still works/);
 });
