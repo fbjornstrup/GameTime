@@ -335,3 +335,22 @@ Evidence:
 - The house rules and the end: `qa/truth-dare-table-en-1440.jpg`, `qa/truth-dare-locked-en-1440.jpg`, `qa/truth-dare-hotseat-en-390.jpg`, `qa/truth-dare-pick-en-390.jpg`, `qa/truth-dare-results-en-1440.jpg` and `qa/truth-dare-results-ja-390.jpg`.
 
 These replace the `qa/wheel-*.jpg` pictures as the reference for Truth or Dare.
+
+## Dragon's Teeth
+
+final result: passed
+
+A fourth drinking game, our own take on the pull-a-tooth game. A blue dragon of our own drawing lies with its mouth open on a hoard of gold, and the friends take turns tapping a tooth to pull it. One tooth bites, two when the dragon is grumpy. Trick teeth sit among the safe ones: the Golden tooth (the finder hands out sips and picks who pulls next), Dragon's breath (everyone else drinks, or roars on a dry night) and Tail swish (the turn goes back the other way). A bite ends the round, the friend after the bitten one opens the next, and the teeth grow back. Every round is planned when the game starts and saved with it, and the screen is worked out by replaying the pulls, so a reload or an undo never moves the biting tooth.
+
+The host sets the friends, 6 to 12 teeth, the rounds, the temper, which trick teeth are in, the drink level and, if wanted, a forfeit with every bite, from their own list or a ready-made one in each language. The setup shows the dragon as a preview, and it looks restless when the temper is grumpy.
+
+The dragon is alive but never in the way. It breathes, blinks, smokes and sways its tail, watches the tooth under a finger or the mouse, flinches at every pull, rears up for its breath and snaps shut with a shake and a "Chomp!" stamp naming who it caught. As the safe teeth run out it grows restless and then furious, and the mood meter, the odds line ("1 of 4 teeth bites") and a warming den say so too. At the end it falls asleep on its coins and snores. With reduced motion it simply sits open, or shut after a bite.
+
+On a desktop the heading, the turn order and what just happened sit on the left and the dragon on the right. On a phone the dragon takes the full width, a turn tag inside the den says whose turn it is, the page keeps its place between rounds, and after a bite it scrolls on to who drinks. A tooth's tap area reaches to the next tooth, so even twelve teeth leave every finger at least 48 px. Focus moves on to the next tooth only after a keyboard pull, so no tooth looks picked out after a tap, and a held Enter pulls one tooth. The results show who was bitten most and who had the steadiest hand.
+
+Checks. The unit tests (141), the build and the build tests (5) pass. A real browser played the game at 1440, 390 and 320 pixels and in landscape at 844 and 667, in all five languages. Nothing scrolled sideways and the console showed no errors. The smallest tooth was 50.5 px wide in portrait, 48.3 px in landscape and 63.2 px on a desktop. Reduced motion left the jaw resting shut after a bite. The sounds and the short buzz on a bite were not tried on a real phone.
+
+Evidence:
+- The library and the setup: `qa/dragon-catalog-en-1440.jpg` and `qa/dragon-setup-en-1440.jpg`.
+- A game on a desktop: `qa/dragon-fire-en-1440.jpg`, `qa/dragon-furious-en-1440.jpg`, `qa/dragon-bite-en-1440.jpg` and `qa/dragon-results-en-1440.jpg`.
+- A game on a phone: `qa/dragon-play-da-390.jpg`, `qa/dragon-gold-da-390.jpg`, `qa/dragon-bite-da-390.jpg` and `qa/dragon-results-ja-390.jpg`.
