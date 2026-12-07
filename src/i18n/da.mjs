@@ -8,8 +8,6 @@ export default {
     "header.party": "Festlege",
     "header.resume": "Fortsæt spil",
     "header.results": "Se resultatet",
-    "header.reduceMotion": "Reducer bevægelse",
-    "header.reducedMotionOn": "Reduceret bevægelse er slået til",
     "header.language": "Sprog",
     "common.back": "← Tilbage",
     "common.allGames": "← Alle spil",

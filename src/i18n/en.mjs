@@ -16,8 +16,6 @@ const ui = {
   "header.party": "Party games",
   "header.resume": "Resume game",
   "header.results": "View results",
-  "header.reduceMotion": "Reduce motion",
-  "header.reducedMotionOn": "Reduced motion is on",
   "header.language": "Language",
 
   // Shared

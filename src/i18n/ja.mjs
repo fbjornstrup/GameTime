@@ -8,8 +8,6 @@ export default {
     "header.party": "パーティー",
     "header.resume": "続きから",
     "header.results": "結果を見る",
-    "header.reduceMotion": "動きを減らす",
-    "header.reducedMotionOn": "動きを減らす設定がオンです",
     "header.language": "言語",
     "common.back": "← 戻る",
     "common.allGames": "← ゲーム一覧",

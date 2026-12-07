@@ -1,4 +1,4 @@
-// True when movement should be left out: the system asks for less motion, or the switch in the header is on.
+// True when movement should be left out: the device asks for less motion.
 export function motionOff() {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(document.querySelector(".app-shell[data-reduce-motion]"));
+  return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

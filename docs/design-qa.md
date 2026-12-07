@@ -279,3 +279,17 @@ Translations. Danish, German, French and Japanese were each written by one trans
 Checks. The unit tests (119) and the build pass. After the corrections a real browser went through every screen, the whole Jeopardy run on desktop and phone, and each card game at each drinking level in Danish, German, French and Japanese, with no console errors and no text wider than its control.
 
 Not verified: a game on a physical phone, and an AI game on the live site, which waits for the OpenAI key to be added to the Vercel project.
+
+## The header without the motion switch
+
+final result: passed
+
+The host asked for the round wave button in the header to be removed. It was the "Reduce motion" switch. The button, its saved setting and its two texts are gone, and reduced motion now follows the device's own setting and nothing else: a phone or computer set to reduce motion still gets a game where nothing loops or flies. The header holds the logo, the two menu entries and the language menu.
+
+Two small things found while checking are repaired with it. On touch screens a short menu word (the Japanese for "Quiz") was 40 px wide and is now at least 44. A score that had just changed could step the wrong way for a single frame as it began to count, showing "-1" on the way from 0 to 100; it now starts where it stood.
+
+Checks. The unit tests (119) and the build pass. A real browser looked at the header at 1440, 1024, 390 and 320 pixels wide in English, German and Japanese: 86 of 86 checks, among them no sideways scrolling, the language menu at the end of the header and beside the logo on phones, 44-pixel tap targets, and the logo fanning on hover only when the device has not asked for less motion. With the device asking for reduced motion no animation ran on a card game, a quiz or the results; without it they ran as before. The English screen walk-through, the whole Jeopardy run on desktop and phone (25 of 25 each) and the phone and tablet run (158 of 158) pass.
+
+Earlier entries that mention the switch in the header describe the build they were written for.
+
+Evidence: `qa/header-no-motion-switch-1440.jpg` and `qa/header-no-motion-switch-390.jpg`.

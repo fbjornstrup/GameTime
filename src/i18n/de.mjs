@@ -8,8 +8,6 @@ export default {
     "header.party": "Partyspiele",
     "header.resume": "Weiterspielen",
     "header.results": "Ergebnisse",
-    "header.reduceMotion": "Bewegung reduzieren",
-    "header.reducedMotionOn": "Bewegung ist reduziert",
     "header.language": "Sprache",
     "common.back": "← Zurück",
     "common.allGames": "← Alle Spiele",
