@@ -153,3 +153,129 @@ Final evidence: `qa/jeopardy-buzzers-desktop.jpg`, `qa/jeopardy-buzzers-tablet.j
 ## Project archive
 
 The complete deliverable includes the app source, server and hosting source, assets and logos, tests, lockfile, setup documentation, visual-check captures, and production build. Installed dependencies, temporary files, logs, and private environment settings are excluded; `.env.example` is included for configuration.
+
+## Language checks
+
+final result: passed
+
+The game now speaks English, Danish, German, French and Japanese. A globe button at the end of the header opens the list of languages; on phones it sits beside the logo so the link row keeps its place. The button and menu use the existing outline-pill and panel styling. Switching changes every screen, the samples, the Surprise me library, the Truth or Dare prompts and the language the AI writes in. The choice is remembered on the device, and a first visit follows the browser's language.
+
+English is unchanged: screenshots of 27 screens at 1440 × 1024 and 390 × 844 match the earlier build pixel for pixel outside the header, apart from sub-pixel spacing where a sentence that used to be assembled from parts is now one text.
+
+Each language was driven through 31 screens at desktop and phone size, and the three home views at 320, 360, 768 and 1024 pixels wide, with an automated check for sideways scrolling, text wider than its control and controls outside the screen. Texts that did not fit were shortened in the language file. Four small style rules apply only outside English: Japanese line breaking and two smaller phone headings, a narrower Truth or Dare label in Danish, and buttons beside a section heading keeping their arrow on one line.
+
+Browser checks covered the browser-language default, remembering the choice across a reload, keyboard use of the menu (Enter, Tab, Escape, focus return), closing on an outside click, a card game keeping the language it was written in after a switch, AI requests carrying the right language, and AI refusals shown in the current language. No browser errors were observed. A live AI request was not made, so AI-written games in the four new languages are covered by tests of the request only.
+
+The translations are AI-written and have not been proofread by native speakers.
+
+Evidence: `qa/language-menu-desktop.jpg`, `qa/language-menu-phone.jpg`, `qa/language-home-danish.jpg`, `qa/language-jeopardy-german.jpg`, `qa/language-party-french-phone.jpg`, and `qa/language-wheel-japanese-phone.jpg`.
+
+## Jeopardy rounds and question quality
+
+final result: passed
+
+Jeopardy now resembles the structure of jeopardy.life while keeping its own look, wording and buzzers. A new game is five categories of five clues worth 100–500, written from up to five topics picked as chips in the game builder, plus a final clue. One tile below the top row hides a bet: the host taps the team that picked it, the team bets up to its score (or 500 if it has less), and the clue is played without buzzers. The game ends with a Final round: its category shows under the board, the clue has a 60-second countdown that never ends the round by itself, and the host enters each team's bet and whether it was right. "Wrong answers lose points" is a switch on the team setup screen, off by default. The board, bet and final screens reuse the existing panel, button and progress styles; the board has a fifth tile blue from the same family, and category headings shrink on phones so five columns fit.
+
+Jeopardy games, drafts and games in progress saved by earlier builds keep their four-by-four board without the new rounds. A saved game from the earlier format was put into browser storage, resumed, and played to the end with the earlier scoring; its draft opened in the game builder with the typed topic as one chip.
+
+A real browser played the whole flow in English, Danish, German, French and Japanese at 1440 × 1024 and 390 × 844: the wrong-answer rule and its refund, the hidden bet (all in, a lost bet, undo, a won bet, a reload with the bet locked), the Final round (a reload on the open clue, a team with nothing to bet, all in and right), the results, and the game builder (the five-topic limit, an own topic, the final clue's fields and rewrite, the request sent for a new draft). All 25 checks passed in every language at both sizes, with an automated check for sideways scrolling, clipped board text and text wider than its control. The five-by-five board was also checked at 320 pixels wide in every language. No browser errors were observed.
+
+Screenshots of the other screens at 1440 × 1024 and 390 × 844 match the previous build pixel for pixel, apart from the line under the difficulty choice in the trivia game builders and the screens whose card, friend or prompt is drawn at random.
+
+The AI brief for all six games now asks for surprising, story-rich questions with one clear answer, varied angles, plausible wrong choices and local references outside English, and the server cleans up repeated answers and lopsided quiz choices. Tests cover the requests and the clean-up with a stand-in for the AI.
+
+Real AI output was then judged with an OpenAI key: about fifty requests across the six formats and the five languages. The earlier model, `gpt-5.4-mini`, wrote a nonsense fifth category and got facts wrong, so the default is now `gpt-6-luna`. At its normal reasoning level the questions were accurate, varied and local (Danish television and sport, German football, French cooking, Japanese anime and school life), and the group's inside jokes appeared in different categories. A lower reasoning level was faster but wrote muddled and wrong questions, and was rejected. Reading the output led to these changes: connection clues are now short things or names instead of sentences; a clue no longer starts with its point value; the final clue is not built on the host's notes; a record is asked about with the year it was set; answers are plain text.
+
+One request for a whole board took 28 to 52 seconds, too close to the 60 seconds a hosted request is given, so a board is now written as six requests at once and put together on the server. Through the game builder in a browser a board arrived in 14 and 22 seconds; direct runs took 18 to 36 seconds, the longer ones including a second request for a category that repeated an answer. A quiz took 5 to 36 seconds, a connection game 21 to 26, a card deck 3 to 14, a single rewrite 4 to 13 and a Truth or Dare prompt about 2. The end-to-end browser run created a board from two topic chips, an own topic and inside jokes, rewrote one clue and the final clue, and played the board at desktop and phone width; it also created a Japanese quiz, a German connection game and a French card deck. All ten checks passed with no browser errors.
+
+Not every AI fact was verified. Reading the boards closely turned up a handful of wrong or doubtful clues among roughly three hundred (a handball final, a product's launch year, a muddled film question), which is why the game builder asks the host to review a game before playing.
+
+Evidence: `qa/jeopardy-five-by-five-board.jpg`, `qa/jeopardy-hidden-bet.jpg`, `qa/jeopardy-final-round.jpg`, `qa/jeopardy-wrong-answer-switch.jpg`, `qa/jeopardy-topics-editor.jpg`, `qa/jeopardy-five-by-five-phone.jpg`, `qa/jeopardy-final-round-phone.jpg`, `qa/jeopardy-five-by-five-small-phone-german.jpg`, and `qa/jeopardy-earlier-four-by-four.jpg`. These are browser viewport checks, not tests on physical phones.
+
+## Controls, scenery and motion
+
+final result: passed
+
+This pass was asked for with a screenshot of the Jeopardy builder, where the ten topic chips wrapped unevenly beside two native dropdowns: tidy the topics, find the other places like it, and give a game in play scenery and motion. It stays inside the approved theme: warm ivory, navy serif headings, French blue, fine dividers.
+
+Forms. The native dropdowns are gone. A number (players, Truth or Dare rounds) is set with a − / + stepper, and one choice out of a few (difficulty, vibe, the correct quiz choice) with a switch whose blue thumb slides to the pick; both are in `src/Controls.jsx` and work with the keyboard. Jeopardy topics are a grid of equal tiles, two across, each with an icon; a picked tile turns blue with a tick on its corner, five pips count the picks, and a topic the host typed is a removable pill below the grid. "Wrong answers lose points" is drawn as a switch. While the AI writes, the preview picture breathes and a bar runs along its foot.
+
+Scenery. Every page except the home page has slow pools of blue and warm light behind it; a trivia game adds card outlines drifting at the screen edges and a party game adds rising bubbles. The layer sits under everything, takes no taps and keeps text contrast as it was.
+
+A game in play. A fresh board is dealt out tile by tile under navy category names, and tiles have a little depth; the tile just played lets go of its colour. A clue opens like a card turned over, with its heading, buzzers and buttons following one after another. The bolt beats while buzzers are open and the first buzz sends out a ring. A score runs to its new value with the change beside it ("+200"), the team in front wears a crown, and the scoreboard blurs what scrolls under it. The hidden bet arrives with a seal that catches the light. The Final round counts down on a ring that turns warm for the last ten seconds. A revealed quiz dims the wrong choices and ticks the right one; a connection round keeps a dashed place for each clue still to come. The results drop confetti once and list every team with a bar as long as its share of the best score. A party card is the top card of a deck: it is dealt on to the pile, and the pile thins over the last two cards.
+
+Reduced motion. With the system preference or the switch in the header on, nothing loops or flies: the scenery stands still, scores change at once, and the change chip and confetti are left out.
+
+Checks. The unit tests (101) and the build pass. A real browser played the whole Jeopardy flow in English, Danish, German, French and Japanese at 1440 × 1024 and 390 × 844: all 25 checks passed in every language at both sizes, with no sideways scrolling, clipped board text or text wider than its control. Each language was also driven through its 31 screens at desktop and phone size with the same layout checks. The phone run on emulated iPhone, Pixel, small phone and iPad in both orientations passed 158 of 158 checks, including 44-pixel tap targets measured after the entrance animations; it caught the fanned deck making the page 27 pixels too wide on phones, which is fixed (smaller angles on phones, and a play page never scrolls sideways). The new controls were read at 320 pixels wide in all five languages; long topic names hyphenate inside their tile. Frames were captured while the animations ran, at both sizes, to see the motion as a player would. No browser errors were observed.
+
+These pictures replace the earlier ones as the reference for the screens they show; the earlier pictures stay as the record of how the screens looked before.
+
+Evidence: `qa/polish-topics-editor.jpg`, `qa/polish-topics-editor-phone.jpg`, `qa/polish-truth-dare-setup.jpg`, `qa/polish-board-dealing.jpg`, `qa/polish-board.jpg`, `qa/polish-buzzed.jpg`, `qa/polish-score.jpg`, `qa/polish-hidden-bet.jpg`, `qa/polish-final-ring.jpg`, `qa/polish-results.jpg`, `qa/polish-party-card.jpg`, `qa/polish-phone-board.jpg`, `qa/polish-phone-results.jpg`, and `qa/polish-phone-party-card.jpg`. These are browser viewport checks, not tests on physical phones.
+
+## Phones
+
+final result: passed
+
+A review of the code against how real phones behave found seventeen differences, and all are fixed. The ones a host would have met: the Full screen button is only offered where the browser can do it (an iPhone cannot); a buzzer counts when the finger lifts, so starting to scroll on one no longer buzzes, while a mouse and the number keys still buzz at once; the language menu no longer closes before a tap lands in Safari; a phone turned sideways keeps its text size and has its own tighter layout; nothing zooms on a double tap and no hover colour sticks after a tap; everything a finger presses is at least 44 px in both directions; the screen stays awake while a game is on the table; the wheel's sound comes back after a call or an app switch; an AI request cut off by the phone locking is sent once more; and a save that fails no longer sends the host back to the start. Japanese headings have a matching font, a game's words hyphenate in the game's own language, and the page stays light.
+
+Checks. A real browser with touch emulation ran the game as an iPhone, a Pixel, a small phone (320 px) and an iPad, upright and sideways: 158 of 158 checks passed, among them tap-target sizes measured after the entrance animations, sideways scrolling, clipped text, and the buzzers under a scrolling finger.
+
+These are emulated phones. Nobody has held a real one against this build yet; the live link is there for that.
+
+## The second reading of AI trivia
+
+final result: passed
+
+Every trivia game the AI writes is read once more before it is played. The game builder sends the finished draft back as a `check` request, and a sceptical checker reads it a few items at a time: is the fact right, and is there exactly one correct answer? A correction is itself read once more before it counts. While this runs the builder holds the play button and offers "Skip the check"; afterwards a green dot marks what was corrected and an amber one what deserves a second look, the checker's note is shown with the item, and "Put the original back" undoes a correction. An item the host has edited is never touched, and a check that fails never blocks a game.
+
+Measured on 30 real games in five languages with errors planted in them, the checker caught 108 of 110. It is restrained on purpose and changes nothing for taste. It lowers the number of wrong facts a great deal; it does not bring it to zero, and the host's glance through a game before a big night still has a purpose.
+
+A quiz and a connection game are written as two halves at the same time, like the board's six parts.
+
+## How thirsty is the table
+
+final result: passed
+
+The three card games ask how much the table wants to drink: Dry night, Aperitif, House pour or Last call, worth no drinks or one, two or three sips. The choice is a row of four glasses; the picked one pours itself full and the dry one stands upside down. It is on every card-game setup screen, remembered on the device, and can be changed during a game from the glass button in the toolbar. Every card says in one line who drinks, with a drop per sip.
+
+Never Have I Ever and Most Likely To carry twists on about one card in six: Cheers, Hand it out, Drinking buddy, House rule, Categories, Hands down, Water round and, once, late and only at Last call, Bottoms up. A drinking buddy and a house rule last three cards and show in a "Still in force" strip above the card. The twists are chosen when the game starts and saved with it, so a reload keeps them.
+
+It is sips only, never shots; a sip is of whatever is in the glass and water counts; any card can be passed; a dry night has no drinks and no twists; and the setup screen says the games are for adults of legal drinking age. The AI never writes drink amounts.
+
+Checks. A real browser played each card game at each level in English, Danish, German, French and Japanese at 1440 × 1000 and 390 × 844, and in German at 320 × 640 and Japanese on a phone held sideways: the glasses and their keyboard control, the line on each card, a twist, the rule strip counting down, a level changed mid-game, and a reload. A game saved before the levels existed plays at one sip without twists.
+
+Evidence: `qa/drinks-setup-last-en-1440.jpg`, `qa/drinks-setup-last-de-390.jpg`, `qa/drinks-never-twist-en-1440.jpg`, `qa/drinks-never-rules-en-1440.jpg`, and `qa/drinks-never-menu-en-390.jpg`.
+
+## A playful board
+
+final result: passed
+
+The host looked at the first Jeopardy board and called it boring, so a game on the table was made to feel like one. It stays blue and ivory, with warm gold as the one extra accent.
+
+The tiles are French-blue cards with ivory numbers, a fine inner frame and a card suit for their category; they lie a touch off straight as if dealt by hand, lift under a mouse, and a gleam crosses them now and then. Every team has an animal (cat, bird, fish, rabbit, butterfly, dog) on its score card, its buzzer, its buttons and the tiles it takes; it hops when the team scores and shakes when it loses points, and the leader wears a gold crown. A played tile shows the animal of the team that took it. The board says who picks next: the first team starts, and whoever took the last tile picks the next one. The clue's value is a gold token, and the Final round waits under the board on a gold-edged card with a star.
+
+Trivia games have short synthesised sounds: a tile turning, the hidden bet, a buzz, right, wrong, the answer, the last ten seconds of the Final round and the win. A reload or an undo is silent, and the speaker button in the toolbar turns them off.
+
+With either reduced-motion preference on, nothing loops or flies, and a game saved before this pass still plays.
+
+Checks. The whole Jeopardy flow passed 25 of 25 checks in the five languages on desktop and phone, the phone run passed 158 of 158, and the reduced-motion check found no running animation.
+
+Evidence: `qa/playful-en-1440-02-board.jpg`, `qa/playful-en-1440-04-buzzed.jpg`, `qa/playful-en-1440-08-midgame.jpg`, `qa/playful-en-390-04-buzzed.jpg`, and `qa/playful-en-390-08-midgame.jpg`. These replace `qa/polish-board.jpg` and its neighbours as the reference for the board.
+
+## Cards, questions and translations
+
+final result: passed
+
+The ready-made games were rewritten to the rules the AI is given, and the library kept its size. Every trivia question has a way in, a detail to reason from, and an answer most of the table has heard of; a harder question has a subtler route, never an obscurer answer. The card games are written for adults on a night with friends: nights out, dates told with a smile, work, group chats, the morning after. Cheeky is welcome; cruel, explicit or humiliating is not, and nothing is about bodies, money, health or grief. A deck opens light and gets bolder.
+
+The AI's briefs ask for the same. Truth or Dare is told how far the game has come and is given one everyday thing to build each turn around. The two halves of a quiz or a connection game cannot see each other and reached for the same famous facts in about three games out of four, so each half now writes one spare item and the game leaves out what the other half asks as well. Only a half that repeats more than its spare covers is written once more. In the last ten test games nine were finished in a single pass, and all took between 20 and 41 seconds; the hosted limit is 60.
+
+Cost, measured at OpenAI's listed price for the model (0.10 US dollars per million tokens in, 0.50 out): a Jeopardy board with its second reading 0.0079 dollars, a quiz 0.0031, a connection game 0.0048, a card deck 0.0006, and one Truth or Dare prompt 0.0001.
+
+The ready-made trivia went through the same second reading as AI games, in all five languages. A handful of items changed because of it: a question on the croissant, whose story is contested, became one on Hawaiian pizza; the answer to where polar bears and penguins meet now says there are no penguins in the Arctic; a violin round lost a clue that fits a viola as well; the German pizza round lost one that fits Flammkuchen; the koala question asks for a marsupial, since apes have fingerprints too; the Adele clue says she named the albums after her age when she wrote them; and the French clock round opens with a cuckoo, because a watch has a balance wheel under the same French word as a pendulum. After these the changed items came back from the second reading without a remark. The reading is not the same twice, and what it still raised was a matter of taste (whether a Danish table says "slice", whether Lego still makes the most tyres), so it was left.
+
+Translations. Danish, German, French and Japanese were each written by one translator, read against the English by a reviewer that had not written them, and then read once more by a second reviewer on a different AI model. The first reviewers corrected 16 Danish, 12 German, 17 French and 19 Japanese texts. The second readers made 13, 14, 4 and 11 remarks; all but one in each language were taken. The four kept were a Danish possessive that already points at the right person, the German word "Twist", a French idiom in everyday use, and the Japanese separators, which match the other languages. In Japanese the surprises are now called イベント, the word Japanese party games use, because ツイスト reads as the dance. Nobody who speaks these languages natively has proofread them.
+
+Checks. The unit tests (119) and the build pass. After the corrections a real browser went through every screen, the whole Jeopardy run on desktop and phone, and each card game at each drinking level in Danish, German, French and Japanese, with no console errors and no text wider than its control.
+
+Not verified: a game on a physical phone, and an AI game on the live site, which waits for the OpenAI key to be added to the Vercel project.

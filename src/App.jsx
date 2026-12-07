@@ -3,24 +3,21 @@ import { ArrowCircleRight, ArrowRight, Pause, WaveSine } from "@phosphor-icons/r
 import { Editor } from "./Editor.jsx";
 import { GameJourney } from "./GameFeedback.jsx";
 import { HostGame } from "./HostGame.jsx";
+import { LanguageMenu, useLanguage } from "./Language.jsx";
 import { PartyGame, PartySetup } from "./PartyGame.jsx";
+import { Backdrop } from "./Backdrop.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
-import { createSession, formats, hostAction, maxTeams, playerCounts, splitPlayers, suggestedTeams } from "./game.mjs";
-import { createPartySession, isPartyFormat, partyAction } from "./party.mjs";
-import { samples } from "./samples.mjs";
-import { readSaved, save, savedDraft, savedRoster, savedSession } from "./storage.mjs";
+import { createSession, formats, hostAction, isOver, maxTeams, pickBetTile, playerCounts, splitPlayers, suggestedTeams } from "./game.mjs";
+import { createPartySession, drinkLevel, isPartyFormat, partyAction } from "./party.mjs";
+import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
 
 const sessionKey = "roundcraft.session.1";
 const playerKey = "roundcraft.players.1";
 const rosterKey = "roundcraft.party-roster.1";
+const drinksKey = "roundcraft.drinks.1";
 const draftKey = (format) => `roundcraft.draft.1.${format}`;
-const defaultTeamNames = Array.from({ length: maxTeams }, (_, index) => `Team ${index + 1}`);
-
-function unusedTeamName(names) {
-  return defaultTeamNames.find((name) => !names.some((used) => used.trim().toLowerCase() === name.toLowerCase()));
-}
 
 function readSession(fallback) {
   return savedSession(readSaved(sessionKey, fallback));
@@ -32,7 +29,33 @@ function newSessionId() {
 }
 
 function finishedSession(session) {
-  return Boolean(session && session.completed.length === (session.turnOrder?.length ?? formats[session.format]?.count));
+  if (!session) return false;
+  if (session.turnOrder) return session.completed.length === session.turnOrder.length;
+  return isPartyFormat(session.format) ? session.completed.length === formats[session.format].count : isOver(session);
+}
+
+// Keeps the screen on while a game is played: a phone locks itself sooner than a question takes.
+function useScreenAwake(active) {
+  useEffect(() => {
+    if (!active || !navigator.wakeLock) return undefined;
+    let lock = null;
+    let ended = false;
+    const request = () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.wakeLock.request("screen").then((sentinel) => {
+        if (ended) void sentinel.release().catch(() => {});
+        else lock = sentinel;
+      }, () => {});
+    };
+    request();
+    // The browser drops the lock whenever the page is hidden, so it is asked for again on return.
+    document.addEventListener("visibilitychange", request);
+    return () => {
+      ended = true;
+      document.removeEventListener("visibilitychange", request);
+      void lock?.release().catch(() => {});
+    };
+  }, [active]);
 }
 
 function Heading({ children, ...props }) {
@@ -40,13 +63,9 @@ function Heading({ children, ...props }) {
 }
 
 const catalogOrder = [truthDareFormat, "board", "quiz", "likely", "never", "connection"];
-const catalogDescriptions = {
-  "truth-dare": "One friend. Two choices.", board: "Pick a category. Play for points.",
-  quiz: "A quick battle of wits.", likely: "Settle it with a vote.",
-  never: "There’s a story in there.", connection: "Three clues. One answer.",
-};
 
 function Catalog({ onCreate, onSample, group, onGroupChange }) {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(truthDareFormat);
   const visible = catalogOrder.filter((format) => group === "all" ||
     (isPartyFormat(format) || format === truthDareFormat) === (group === "party"));
@@ -55,40 +74,39 @@ function Catalog({ onCreate, onSample, group, onGroupChange }) {
   return (
     <div className="catalog">
       <section className="hero">
-        <Heading ref={heading}>Stay for<br />another round.</Heading>
-        <p>Pick a game. Add your people. Make it yours.</p>
-        <img className="club-hero" src="/art/club-hero.jpg"
-          alt="Friends dealing blue playing cards around a candlelit table" fetchPriority="high" />
-        <p className="hero-caption">Made for your group, from the first round.</p>
+        <Heading ref={heading}>{t("home.hero.line1")}<br />{t("home.hero.line2")}</Heading>
+        <p>{t("home.hero.intro")}</p>
+        <img className="club-hero" src="/art/club-hero.jpg" alt={t("home.hero.photo")} fetchPriority="high" />
+        <p className="hero-caption">{t("home.hero.caption")}</p>
       </section>
-      <section className="game-gallery" key={group} aria-label="Choose a game" id="drinking-games">
+      <section className="game-gallery" key={group} aria-label={t("home.gallery")} id="drinking-games">
         <div className="catalog-heading">
-          <h2>{group === "all" ? "What are we playing?" : group === "party" ? "A little party spirit." : "A friendly battle of wits."}</h2>
+          <h2>{t(`home.heading.${group}`)}</h2>
           {group !== "all" && <button className="text-button" onClick={() => {
             onGroupChange("all");
             // This button leaves the page with the filter, so hand focus to the page heading.
             heading.current?.focus({ preventScroll: true });
-          }}>All games</button>}
+          }}>{t("home.showAll")}</button>}
         </div>
         {visible.map((format, index) => {
-          const details = formats[format];
+          const name = t(`format.${format}.name`);
           const open = selected === format;
           return <article className={`game-card${open ? " is-selected" : ""}`} key={format}
-            style={{ "--item-order": index }} aria-label={details.name}>
+            style={{ "--item-order": index }} aria-label={name}>
             <img className="cover" src={`/art/club-${format}.jpg`} alt="" />
             <div className="game-card-body">
               <button className="game-row-trigger" aria-expanded={open} aria-controls={`actions-${format}`}
                 onClick={() => setExpanded(format)}>
-                <h3>{details.name}</h3>
-                <span>{catalogDescriptions[format]}</span>
+                <h3>{name}</h3>
+                <span>{t(`format.${format}.tagline`)}</span>
                 <ArrowCircleRight size={42} weight="thin" aria-hidden="true" />
               </button>
               <div className="game-card-actions" id={`actions-${format}`} inert={!open} aria-hidden={!open}>
                 <div className="game-actions-inner">
                 <button className="button card-cta" onClick={() => onCreate(format)}
-                  aria-label={`Make your own ${details.name}`}>Make your own <ArrowRight size={19} aria-hidden="true" /></button>
+                  aria-label={t("home.makeGame", { game: name })}>{t("home.make")} <ArrowRight size={19} aria-hidden="true" /></button>
                 <button className="text-button card-sample" onClick={() => onSample(format)}
-                  aria-label={`Try ${details.name} sample`}>Try sample</button>
+                  aria-label={t("home.sampleGame", { game: name })}>{t("home.sample")}</button>
                 </div>
               </div>
             </div>
@@ -100,8 +118,12 @@ function Catalog({ onCreate, onSample, group, onGroupChange }) {
 }
 
 function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart, onBack, onEditSample }) {
-  const [names, setNames] = useState(defaultTeamNames);
+  const { t } = useLanguage();
+  const teamName = (number) => t("setup.team", { number });
+  const defaultNames = Array.from({ length: maxTeams }, (_, index) => teamName(index + 1));
+  const [names, setNames] = useState(defaultNames);
   const [teamPreference, setTeamPreference] = useState(null);
+  const [penalty, setPenalty] = useState(false);
   const addTeamButton = useRef(null);
   const focusAddTeam = useRef(false);
   const maxTeamCount = Math.min(maxTeams, playerCount);
@@ -117,6 +139,10 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
     focusAddTeam.current = false;
     addTeamButton.current?.focus();
   }, [teamCount]);
+
+  function unusedTeamName(taken) {
+    return defaultNames.find((name) => !taken.some((used) => used.trim().toLowerCase() === name.toLowerCase()));
+  }
 
   function addTeam() {
     onEdit();
@@ -137,47 +163,55 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
 
   return (
     <div className="standard-page setup-page">
-      <button className="text-button back-link" onClick={onBack}>← Back</button>
-      <Heading>Set up teams</Heading>
-      <p className="intro">Choose how many people are playing, then name your teams.</p>
+      <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
+      <Heading>{t("setup.heading")}</Heading>
+      <p className="intro">{t("setup.intro")}</p>
       <div className="setup-grid">
-        <form className="panel team-form" aria-label="Team setup" onSubmit={(event) => {
+        <form className="panel team-form" aria-label={t("setup.form")} onSubmit={(event) => {
           event.preventDefault();
-          if (ready) onStart(cleanNames);
+          if (ready) onStart(cleanNames, { penalty });
         }}>
           <div className="setup-player-settings">
             <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />
-            <p className="field-note">{playerCount} players across {teamCount} teams</p>
+            <p className="field-note">{t("setup.summary", { players: playerCount, teams: teamCount })}</p>
           </div>
           <div className="section-top">
-            <h2>Team names</h2>
+            <h2>{t("setup.teamNames")}</h2>
             <button type="button" className="button button-outline" ref={addTeamButton} onClick={addTeam}
               disabled={teamCount === maxTeamCount}>
-              + Add team
+              {t("setup.addTeam")}
             </button>
           </div>
           {activeNames.map((name, index) => (
             <div className={`team-row team-color-${index}`} key={index}>
               <label>
-                <span>Team {index + 1}<small className="team-size">{teamSizes[index]} {teamSizes[index] === 1 ? "player" : "players"}</small></span>
+                <span>{teamName(index + 1)}<small className="team-size">{t("setup.teamSize", { count: teamSizes[index] })}</small></span>
                 <input value={name} maxLength={24} required onChange={(event) => {
                   onEdit();
                   setNames(names.map((entry, position) => position === index ? event.target.value : entry));
                 }} />
               </label>
               {teamCount > 2 && <button type="button" className="text-button"
-                onClick={() => removeTeam(index)} aria-label={`Remove team ${index + 1}`}>Remove</button>}
+                onClick={() => removeTeam(index)} aria-label={t("setup.removeTeam", { number: index + 1 })}>{t("setup.remove")}</button>}
             </div>
           ))}
-          {!ready && <p className="field-note">Give every team a different name.</p>}
-          <button className="button" type="submit" disabled={!ready}>Start game</button>
+          {format === "board" && <label className="check-row">
+            <input type="checkbox" role="switch" checked={penalty} onChange={(event) => {
+              onEdit();
+              setPenalty(event.target.checked);
+            }} />
+            <span>{t("setup.penalty")}<small>{t("setup.penaltyHint")}</small></span>
+          </label>}
+          {!ready && <p className="field-note">{t("setup.distinct")}</p>}
+          <button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button>
         </form>
-        <aside className="panel setup-game" aria-label="Game rules">
+        <aside className="panel setup-game" aria-label={t("common.rules")}>
           <img src={`/art/club-${format}.jpg`} alt="" />
           <div className="setup-game-copy">
             <h2>{game.title}</h2>
-            <p>{formats[format].rules}</p>
-            {onEditSample && <button className="text-button" type="button" onClick={onEditSample}>Edit this sample</button>}
+            <p>{t(`format.${format}.rules`)}</p>
+            {game.final && <p>{t("format.board.rulesExtra")}</p>}
+            {onEditSample && <button className="text-button" type="button" onClick={onEditSample}>{t("setup.editSample")}</button>}
           </div>
         </aside>
       </div>
@@ -186,6 +220,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
 }
 
 export function App() {
+  const { language, t, content } = useLanguage();
   const [reduceMotion, setReduceMotion] = useState(() => readSaved("roundcraft.reduced-motion.1", false) === true);
   const [catalogGroup, setCatalogGroup] = useState("all");
   const [screen, setPage] = useState({ page: "home" });
@@ -195,16 +230,23 @@ export function App() {
   const [session, setSession] = useState(() => readSession(null));
   const [nextSession, setNextSession] = useState(null);
   const [roster, setRoster] = useState(() => savedRoster(readSaved(rosterKey, "")));
+  // How much the table drinks in the card games: remembered on the device, and changeable in a game.
+  const [drinks, setDrinks] = useState(() => savedDrinkLevel(readSaved(drinksKey, undefined)));
   const [playerCount, setPlayerCount] = useState(() => {
     const savedCount = readSaved(playerKey, 4);
     return playerCounts.includes(savedCount) ? savedCount : 4;
   });
   const main = useRef(null);
+  // False when the browser refused the last save. The game on screen is then the one to trust,
+  // not the older one still in storage.
+  const stored = useRef(true);
   const startConfirmation = useRef(null);
   const confirmationOpener = useRef(null);
   const { page, format } = screen;
   const party = isPartyFormat(format);
   const truthDare = format === truthDareFormat;
+  // A sample follows the language, so it is read when shown instead of being kept with the screen.
+  const setupGame = screen.sample ? { ...content.samples[format], language } : screen.game;
   const round = page === "play" && session ? (party || truthDare ? session.completed.length : session.current?.index) : null;
   const sessionIsFinished = finishedSession(session);
   const finished = page === "play" && sessionIsFinished;
@@ -213,9 +255,11 @@ export function App() {
     main.current?.querySelector("[data-page-heading]")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [page, format, round, finished]);
-  useEffect(() => save(playerKey, playerCount), [playerCount]);
-  useEffect(() => save(rosterKey, roster), [roster]);
-  useEffect(() => save("roundcraft.reduced-motion.1", reduceMotion), [reduceMotion]);
+  useEffect(() => { save(playerKey, playerCount); }, [playerCount]);
+  useEffect(() => { save(rosterKey, roster); }, [roster]);
+  useEffect(() => { save(drinksKey, drinks); }, [drinks]);
+  useEffect(() => { save("roundcraft.reduced-motion.1", reduceMotion); }, [reduceMotion]);
+  useScreenAwake(page === "play" && Boolean(session) && !sessionIsFinished);
   useEffect(() => {
     if (nextSession) startConfirmation.current?.focus();
   }, [nextSession]);
@@ -237,17 +281,14 @@ export function App() {
     save(key, next);
     setDrafts((existing) => ({ ...existing, [format]: next }));
   };
-  const openSample = (selectedFormat) => setScreen({
-    page: "setup",
-    format: selectedFormat,
-    game: samples[selectedFormat],
-    sample: true,
-  });
+  const openSample = (selectedFormat) => setScreen({ page: "setup", format: selectedFormat, sample: true });
 
   function persistSession(next) {
-    save(sessionKey, next);
+    stored.current = save(sessionKey, next);
     setSession(next);
   }
+
+  const latestSession = () => stored.current ? readSession(session) : session;
 
   function launch(next) {
     persistSession({ ...next, id: newSessionId() });
@@ -255,7 +296,7 @@ export function App() {
   }
 
   function start(next) {
-    const active = readSession(session);
+    const active = latestSession();
     if (active && !finishedSession(active)) {
       confirmationOpener.current = document.activeElement;
       setSession(active);
@@ -266,7 +307,7 @@ export function App() {
   }
 
   function currentSession() {
-    const active = readSession(session);
+    const active = latestSession();
     if (active && active.id === session?.id) return active;
     setSession(active);
     setScreen({ page: "home" });
@@ -296,14 +337,23 @@ export function App() {
     else main.current?.querySelector("[data-page-heading]")?.focus({ preventScroll: true });
   }
 
-  const startParty = (game, names) => start(createPartySession(format, game, names));
-  const rosterProps = { roster, onRosterChange: changeRoster, playerCount, onPlayerCountChange: changePlayerCount };
+  const changeDrinks = (value) => { withdrawStart(); setDrinks(value); };
+  const startParty = (game, names) => start(createPartySession(format, game, names, { drinks }));
+  const rosterProps = {
+    roster, onRosterChange: changeRoster, playerCount, onPlayerCountChange: changePlayerCount,
+    drinks, onDrinksChange: changeDrinks,
+  };
+  // A level changed during a game applies to that game at once and is what the next game starts with.
+  const changeDrinksInPlay = (action) => (level) => {
+    setDrinks(level);
+    updateSession((previous) => action(previous, { type: "drinks", level }));
+  };
 
   return (
     <div className="app-shell" data-reduce-motion={reduceMotion || undefined}>
       <header className="site-header">
         <div className="brand-lockup">
-          <button className="wordmark" onClick={home} aria-label="One More home">
+          <button className="wordmark" onClick={home} aria-label={t("header.home")}>
             <svg className="brand-symbol" viewBox="0 0 64 68" fill="none" aria-hidden="true">
               <defs>
                 <mask id="brand-again" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="68">
@@ -324,32 +374,34 @@ export function App() {
             </svg>
             <span className="brand-name" aria-hidden="true">one more</span>
           </button>
-          <span className="brand-tagline">Good company, great games</span>
+          <span className="brand-tagline">{t("header.tagline")}</span>
         </div>
-        <nav className="header-nav" aria-label="Game categories">
+        <nav className="header-nav" aria-label={t("header.categories")}>
           <button aria-pressed={page === "home" && catalogGroup === "trivia"}
-            onClick={() => { home(); setCatalogGroup("trivia"); }}>Trivia games</button>
+            onClick={() => { home(); setCatalogGroup("trivia"); }}>{t("header.trivia")}</button>
           <button aria-pressed={page === "home" && catalogGroup === "party"}
-            onClick={() => { home(); setCatalogGroup("party"); }}>Party games</button>
+            onClick={() => { home(); setCatalogGroup("party"); }}>{t("header.party")}</button>
         {page === "home" && session &&
           <button className="button button-outline resume" onClick={() => setScreen({
             page: "play", format: session.format,
-          })}>{sessionIsFinished ? "View results" : "Resume game"}</button>}
-          <button className="motion-toggle" aria-label="Reduce motion" aria-pressed={reduceMotion}
-            title={reduceMotion ? "Reduced motion is on" : "Reduce motion"}
+          })}>{sessionIsFinished ? t("header.results") : t("header.resume")}</button>}
+          <button className="motion-toggle" aria-label={t("header.reduceMotion")} aria-pressed={reduceMotion}
+            title={reduceMotion ? t("header.reducedMotionOn") : t("header.reduceMotion")}
             onClick={() => setReduceMotion((previous) => !previous)}>
             {reduceMotion ? <Pause size={21} aria-hidden="true" /> : <WaveSine size={21} aria-hidden="true" />}
           </button>
         </nav>
+        <LanguageMenu />
       </header>
+      {page !== "home" && <Backdrop kind={page !== "play" || !session ? "quiet" : party || truthDare ? "party" : "trivia"} />}
       <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene">
         {page !== "home" && <GameJourney page={page} party={party || truthDare} />}
         {nextSession && <div className="standard-page pending-session">
-          <section className="panel" aria-label="Replace current game">
-            <p ref={startConfirmation} tabIndex={-1}>Replace your game in progress?</p>
+          <section className="panel" aria-label={t("replace.label")}>
+            <p ref={startConfirmation} tabIndex={-1}>{t("replace.question")}</p>
             <div className="action-row">
-              <button className="button" onClick={() => launch(nextSession)}>Start new game</button>
-              <button className="text-button" onClick={keepCurrentGame}>Keep current game</button>
+              <button className="button" onClick={() => launch(nextSession)}>{t("replace.start")}</button>
+              <button className="text-button" onClick={keepCurrentGame}>{t("replace.keep")}</button>
             </div>
           </section>
         </div>}
@@ -358,32 +410,37 @@ export function App() {
           onSample={openSample} />}
         {(page === "edit" || page === "setup") && truthDare && <TruthDareSetup draft={drafts[format]}
           {...rosterProps} sample={Boolean(screen.sample)} onUpdate={updateDraft} onBack={home}
-          onStart={(names, settings) => start(createTruthDareSession(names, settings))} />}
+          onStart={(names, settings) => start(createTruthDareSession(names, { ...settings, drinks }))} />}
         {page === "edit" && !truthDare && <Editor key={format} format={format} draft={drafts[format]} onUpdate={updateDraft}
           {...rosterProps} onBack={home}
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game, sample: false })} />}
-        {page === "setup" && party && <PartySetup format={format} game={screen.game}
+        {page === "setup" && party && <PartySetup format={format} game={setupGame}
           {...rosterProps} onBack={home} onStart={startParty} />}
-        {page === "setup" && !party && !truthDare && <Setup format={format} game={screen.game}
-          onStart={(names) => start(createSession(format, screen.game, names, playerCount))}
+        {page === "setup" && !party && !truthDare && <Setup format={format} game={setupGame}
+          onStart={(names, rules) => start(createSession(format, setupGame, names, playerCount,
+            { penalty: rules.penalty, betTile: pickBetTile(setupGame) }))}
           playerCount={playerCount} onPlayerCountChange={changePlayerCount} onEdit={withdrawStart}
           onBack={() => screen.sample ? home() : setScreen({ page: "edit", format })}
           onEditSample={screen.sample && !drafts[format]?.game ? () => {
-            updateDraft((existing) => ({ ...existing, game: structuredClone(screen.game) }));
+            updateDraft((existing) => ({ ...existing, game: structuredClone(setupGame) }));
             setScreen({ page: "edit", format });
           } : null} />}
         {page === "play" && session && party && <PartyGame session={session}
           onAction={(action) => updateSession((previous) => partyAction(previous, action))}
-          onReplay={() => replay((previous) => createPartySession(previous.format, previous.game, previous.players))}
+          onDrinksChange={changeDrinksInPlay(partyAction)}
+          onReplay={() => replay((previous) => createPartySession(previous.format, previous.game, previous.players,
+            { drinks: drinkLevel(previous) }))}
           onExit={home} />}
         {page === "play" && session && truthDare && <TruthDareGame session={session} reduceMotion={reduceMotion}
           onAction={(action) => updateSession((previous) => truthDareAction(previous, action))}
+          onDrinksChange={changeDrinksInPlay(truthDareAction)}
           onReplay={() => replay((previous) => createTruthDareSession(previous.players, previous))}
           onExit={home} />}
         {page === "play" && session && !party && !truthDare && <HostGame session={session}
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}
           onRematch={() => replay((previous) => createSession(previous.format, previous.game,
-            previous.teams.map(({ name }) => name), previous.playerCount))}
+            previous.teams.map(({ name }) => name), previous.playerCount,
+            { penalty: previous.penalty, betTile: pickBetTile(previous.game) }))}
           onExit={home} />}
       </main>
     </div>

@@ -1,30 +1,40 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  betLimit,
   canPlay,
   createSession,
+  finalIndex,
   hostAction,
   formatItems,
+  isOver,
+  itemCount,
+  pickBetTile,
+  pickingTeam,
   replaceItem,
+  roundPoints,
   splitPlayers,
   suggestedTeams,
+  tileClaim,
   winners,
 } from "../src/game.mjs";
 import { samples } from "../src/samples.mjs";
+import { legacyBoard, sequence } from "./legacy.mjs";
 import { surpriseGame, surpriseTopic } from "../src/surprise.mjs";
-import { createPartySession, partyAction, partyTurn, readRoster } from "../src/party.mjs";
+import { createPartySession, drinkLevels, lastingTwists, partyAction, partyDrinks, partyTurn, planTwists, readRoster, sips,
+  twists } from "../src/party.mjs";
 import { createTruthDareSession, fallbackTruthDarePrompt, randomTruthDareChoice, truthDareAction, truthDareTurn, usedTruthDarePrompts } from "../src/truth-dare.mjs";
 import { friendWheelRotation, truthDareCandidates } from "../src/truth-dare.mjs";
 
 test("each built-in sample is complete and has the intended number of rounds", () => {
-  for (const [format, count] of [["board", 16], ["quiz", 10], ["connection", 8]]) {
+  for (const [format, count] of [["board", 25], ["quiz", 10], ["connection", 8]]) {
     assert.equal(canPlay(format, samples[format]), true);
     assert.equal(formatItems(format, samples[format]).length, count);
   }
 });
 
 test("all three formats play through to results with their own point values", () => {
-  for (const [format, last, expected] of [["board", 15, 400], ["quiz", 9, 100], ["connection", 7, 300]]) {
+  for (const [format, last, expected] of [["board", 24, 500], ["quiz", 9, 100], ["connection", 7, 300]]) {
     let session = createSession(format, samples[format], ["Team A", "Team B"]);
     for (let index = 0; index <= last; index++) {
       session = hostAction(session, { type: "open", index });
@@ -183,9 +193,9 @@ test("reshuffling quiz choices keeps the correct answer", () => {
     assert.equal(question.options[question.correct], original.options[original.correct]);
   }
   const shuffled = surpriseGame("quiz", () => 0);
-  const olympicRings = shuffled.items.find((item) => item.question.includes("Olympic"));
-  assert.equal(olympicRings.options[olympicRings.correct], "Five");
-  assert.equal(olympicRings.correct, 0);
+  const hatTrick = shuffled.items.find((item) => item.question.includes("hat-trick"));
+  assert.equal(hatTrick.options[hatTrick.correct], "Cricket");
+  assert.equal(hatTrick.correct, 0);
 });
 
 test("a surprise does not suggest the same topic as the current draft", () => {
@@ -196,8 +206,10 @@ test("a surprise does not suggest the same topic as the current draft", () => {
 
 test("the roster trims names, rejects duplicates, and supports anonymous players", () => {
   assert.deepEqual(readRoster(" Sam, Ana\nJo ", 4).names, ["Sam", "Ana", "Jo"]);
-  assert.match(readRoster("Sam, sam", 4).error, /different/);
-  assert.match(readRoster("Sam", 4).error, /at least two/);
+  assert.deepEqual(readRoster("ゆい、はると，さくら", 4).names, ["ゆい", "はると", "さくら"]);
+  assert.equal(readRoster("Sam, sam", 4).error, "duplicate");
+  assert.equal(readRoster("Sam", 4).error, "few");
+  assert.deepEqual(readRoster("", 2, (number) => `Spiller ${number}`).names, ["Spiller 1", "Spiller 2"]);
   assert.deepEqual(readRoster("", 2).names, ["Player 1", "Player 2"]);
 });
 
@@ -395,4 +407,294 @@ test("the spinning wheel lands on the chosen segment for every supported group s
       assert.equal(Math.floor(pointerAngle / (360 / count)), winnerIndex);
     }
   }
+});
+
+// Plays one ordinary tile: the team buzzes, the answer is shown, and the team scores.
+function win(session, index, team) {
+  for (const action of [{ type: "open", index }, { type: "buzz", index, team }, { type: "reveal" }, { type: "award", team }]) {
+    session = hostAction(session, action);
+  }
+  return session;
+}
+
+test("a Jeopardy board is five by five with a final clue, and its tiles are worth 100 to 500", () => {
+  const game = samples.board;
+  assert.equal(itemCount("board", game), 25);
+  assert.equal(finalIndex("board", game), 25);
+  assert.deepEqual([0, 4, 7, 24].map((index) => roundPoints("board", { index }, game)), [100, 500, 300, 500]);
+  assert.equal(replaceItem("board", game, 7, { question: "New?", answer: "Yes" }).categories[1].items[2].question, "New?");
+  const final = { category: "Last one", question: "New final?", answer: "Yes" };
+  assert.deepEqual(replaceItem("board", game, 25, final).final, final);
+  assert.equal(canPlay("board", { ...game, final: undefined }), false);
+  assert.equal(canPlay("board", { ...game, final: { ...game.final, answer: " " } }), false);
+  assert.equal(canPlay("board", { ...game, categories: game.categories.map((category) => ({ ...category, items: category.items.slice(0, 4) })) }), false);
+});
+
+test("a board saved before the final round existed still plays as four by four", () => {
+  assert.equal(canPlay("board", legacyBoard), true);
+  assert.equal(itemCount("board", legacyBoard), 16);
+  assert.equal(finalIndex("board", legacyBoard), null);
+  assert.equal(pickBetTile(legacyBoard, () => 0.5), null);
+  assert.equal(replaceItem("board", legacyBoard, 5, { question: "New?", answer: "Yes" }).categories[1].items[1].question, "New?");
+  // As an earlier build stored it: no penalty rule and no bet tile.
+  let { penalty, betTile, ...session } = createSession("board", legacyBoard, ["A", "B"]);
+  for (let index = 0; index < 16; index++) {
+    assert.equal(isOver(session), false);
+    session = win(session, index, index % 2);
+  }
+  assert.equal(isOver(session), true);
+  assert.deepEqual(session.teams.map(({ score }) => score), [1600, 2400]);
+  assert.equal(hostAction(session, { type: "open", index: 16 }), session);
+});
+
+test("wrong answers cost the clue's value only when the host turned the rule on", () => {
+  const play = (penalty) => {
+    let session = hostAction(createSession("board", samples.board, ["A", "B", "C"], 3, { penalty }), { type: "open", index: 1 });
+    for (const team of [0, 1]) {
+      session = hostAction(session, { type: "buzz", index: 1, team });
+      session = hostAction(session, { type: "miss", index: 1, team });
+    }
+    return session;
+  };
+  assert.deepEqual(play(false).teams.map(({ score }) => score), [0, 0, 0]);
+  let session = play(true);
+  assert.deepEqual(session.teams.map(({ score }) => score), [-200, -200, 0]);
+  // The third team gets it; undoing that leaves the two penalties in place.
+  session = hostAction(hostAction(hostAction(session, { type: "buzz", index: 1, team: 2 }), { type: "reveal" }), { type: "award", team: 2 });
+  assert.deepEqual(session.teams.map(({ score }) => score), [-200, -200, 200]);
+  assert.deepEqual(hostAction(session, { type: "undo" }).teams.map(({ score }) => score), [-200, -200, 0]);
+  // An accidental buzz is reset, and the points come back with it.
+  assert.deepEqual(hostAction(play(true), { type: "reset-buzzers", index: 1 }).teams.map(({ score }) => score), [0, 0, 0]);
+});
+
+test("one tile below the top row hides a bet, played by one team without buzzers", () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const tile = pickBetTile(samples.board, sequence(seed));
+    assert.ok(Number.isInteger(tile) && tile >= 0 && tile < 25 && tile % 5 !== 0, `tile ${tile}`);
+  }
+  assert.equal(pickBetTile(samples.board, () => 0.999999), 24);
+
+  let session = win(createSession("board", samples.board, ["A", "B"], 2, { betTile: 7 }), 4, 1);
+  session = hostAction(session, { type: "open", index: 7 });
+  assert.deepEqual(session.current, { index: 7, revealed: false, clues: 1, bet: null });
+  assert.equal(hostAction(session, { type: "buzz", index: 7, team: 0 }), session);
+  assert.equal(hostAction(session, { type: "reveal" }), session, "the bet comes before the clue");
+  assert.equal(betLimit(session, 0), 500, "a team with less may still bet the top tile's value");
+  assert.equal(betLimit(session, 1), 500);
+  for (const bet of [{ team: 0, amount: 501 }, { team: 0, amount: -1 }, { team: 0, amount: 12.5 }, { team: 2, amount: 100 }]) {
+    assert.equal(hostAction(session, { type: "bet", index: 7, ...bet }), session, JSON.stringify(bet));
+  }
+  session = hostAction(session, { type: "bet", index: 7, team: 0, amount: 400 });
+  assert.equal(hostAction(session, { type: "bet", index: 7, team: null }).current.bet, null);
+  session = hostAction(session, { type: "reveal" });
+  assert.equal(hostAction(session, { type: "bet", index: 7, team: 1, amount: 100 }), session, "no new bet once the answer is out");
+  assert.equal(hostAction(session, { type: "award", team: 1 }), session, "only the betting team can score");
+
+  const won = hostAction(session, { type: "award", team: 0 });
+  assert.deepEqual(won.teams.map(({ score }) => score), [400, 500]);
+  assert.deepEqual(hostAction(won, { type: "undo" }).teams.map(({ score }) => score), [0, 500]);
+  const lost = hostAction(session, { type: "miss", index: 7, team: 0 });
+  assert.deepEqual(lost.teams.map(({ score }) => score), [-400, 500]);
+  assert.deepEqual(lost.completed, [4, 7]);
+  const undone = hostAction(lost, { type: "undo" });
+  assert.deepEqual(undone.teams.map(({ score }) => score), [0, 500]);
+  assert.deepEqual(undone.current.bet, { team: 0, amount: 400 });
+});
+
+test("the final round is bet on by every team and ends the game", () => {
+  let session = win(win(createSession("board", samples.board, ["A", "B", "C"]), 4, 0), 3, 1);
+  assert.deepEqual(session.teams.map(({ score }) => score), [500, 400, 0]);
+  session = hostAction(session, { type: "open", index: 25, now: 1_000 });
+  assert.deepEqual(session.current, { index: 25, revealed: false, clues: 1, startedAt: 1_000 });
+  assert.equal(hostAction(session, { type: "buzz", index: 25, team: 0 }), session);
+  // Before the answer is shown the final clue can be put back for later.
+  const back = hostAction(session, { type: "skip" });
+  assert.equal(back.current, null);
+  assert.deepEqual(back.completed, [4, 3]);
+  session = hostAction(session, { type: "reveal" });
+  assert.equal(hostAction(session, { type: "skip" }), session);
+  assert.equal(hostAction(session, { type: "award", team: 0 }), session);
+
+  const results = [{ bet: 500, right: true }, { bet: 150, right: false }, { bet: 0, right: true }];
+  for (const wrong of [
+    results.slice(0, 2),
+    [{ bet: 501, right: true }, results[1], results[2]],
+    [results[0], results[1], { bet: 100, right: true }],
+    [results[0], { bet: 150 }, results[2]],
+  ]) assert.equal(hostAction(session, { type: "settle", results: wrong }), session);
+
+  const over = hostAction(session, { type: "settle", results });
+  assert.deepEqual(over.teams.map(({ score }) => score), [1000, 250, 0]);
+  assert.equal(isOver(over), true);
+  assert.deepEqual(winners(over).map(({ name }) => name), ["A"]);
+  assert.equal(hostAction(over, { type: "open", index: 0 }), over, "nothing opens after the final round");
+  const undone = hostAction(over, { type: "undo" });
+  assert.deepEqual(undone.teams.map(({ score }) => score), [500, 400, 0]);
+  assert.equal(undone.current.revealed, true);
+  assert.equal(isOver(undone), false);
+});
+
+test("a board with a final round is not over until that round is played", () => {
+  let session = createSession("board", samples.board, ["A", "B"]);
+  for (let index = 0; index < 25; index++) session = hostAction(hostAction(session, { type: "open", index }), { type: "skip" });
+  assert.equal(session.completed.length, 25);
+  assert.equal(isOver(session), false);
+  session = hostAction(hostAction(session, { type: "open", index: 25 }), { type: "reveal" });
+  session = hostAction(session, { type: "settle", results: [{ bet: 0, right: false }, { bet: 0, right: true }] });
+  assert.equal(isOver(session), true);
+});
+
+// A repeatable stand-in for chance, so a failing plan can be found again.
+function chance(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    return state / 4294967296;
+  };
+}
+
+test("each drinking level is worth its sips, and an unknown one plays at one sip", () => {
+  assert.deepEqual(drinkLevels.map(sips), [0, 1, 2, 3]);
+  assert.equal(sips("bottomless"), 1);
+  assert.equal(sips(undefined), 1);
+});
+
+test("twists keep to their rules at every level and deck size", () => {
+  for (const level of drinkLevels) {
+    for (const count of [6, 12, 20]) {
+      for (let seed = 1; seed <= 200; seed++) {
+        const steps = planTwists(count, level, chance(seed));
+        const where = `${level}, ${count} cards, seed ${seed}: ${steps}`;
+        assert.equal(steps.length, count, where);
+        assert.ok(steps.every((step) => step === null || twists.includes(step)), where);
+        assert.ok(steps.slice(0, 3).every((step) => step === null), `a twist in the first three cards (${where})`);
+        assert.ok(steps.every((step, index) => !step || !steps[index + 1]), `two twists in a row (${where})`);
+        const used = steps.filter(Boolean);
+        if (level === "dry") assert.equal(used.length, 0, where);
+        else assert.ok(used.length >= 1, `no twist at all (${where})`);
+        assert.ok(used.filter((step) => step === "finish").length <= (level === "last" ? 1 : 0), `too many emptied glasses (${where})`);
+        assert.ok(steps.indexOf("finish") === -1 || steps.indexOf("finish") >= count * 2 / 3, `a glass emptied early (${where})`);
+        assert.ok(steps.slice(-2).every((step) => !Object.hasOwn(lastingTwists, step)), `a lasting rule with no cards left (${where})`);
+        if (count <= 12) assert.equal(new Set(used).size, used.length, `a twist twice in one short game (${where})`);
+      }
+    }
+  }
+  assert.equal(planTwists(12, "aperitif", chance(7)).filter(Boolean).length, 2);
+  assert.equal(planTwists(12, "house", chance(7)).filter(Boolean).length, 3);
+  assert.equal(planTwists(12, "last", chance(7)).filter(Boolean).length, 3);
+});
+
+test("a card game is dealt its twists once, and a rule stays in force for three cards", () => {
+  let session = createPartySession("never", samples.never, ["Ana", "Jo", "Kim"], { drinks: "house" }, chance(3));
+  assert.equal(session.drinks, "house");
+  assert.deepEqual(session.steps, planTwists(12, "house", chance(3)));
+  assert.deepEqual(partyDrinks(session), { level: "house", sips: 2, twist: null, rules: [] });
+
+  session = { ...session, steps: [null, null, null, "rule", null, "cheers", null, null, "buddy", null, null, null] };
+  const seen = [];
+  for (let index = 0; index < 12; index++) {
+    const { twist, rules } = partyDrinks(session);
+    seen.push([twist, rules.map(({ twist: rule, reader, left }) => `${rule}:${reader}:${left}`).join(" ")]);
+    session = partyAction(session, { type: "next", index });
+  }
+  assert.deepEqual(seen, [
+    [null, ""], [null, ""], [null, ""], ["rule", ""], [null, "rule:Ana:3"], ["cheers", "rule:Ana:2"], [null, "rule:Ana:1"],
+    [null, ""], ["buddy", ""], [null, "buddy:Kim:3"], [null, "buddy:Kim:2"], [null, "buddy:Kim:1"],
+  ]);
+});
+
+test("the drinking level can change mid-game without touching the cards already played", () => {
+  let session = createPartySession("likely", samples.likely, ["Ana", "Jo", "Kim"], { drinks: "last" }, chance(5));
+  for (let index = 0; index < 5; index++) session = partyAction(session, { type: "next", index });
+  const before = session.steps;
+  assert.equal(partyAction(session, { type: "drinks", level: "last" }), session);
+  assert.equal(partyAction(session, { type: "drinks", level: "bottomless" }), session);
+
+  const dry = partyAction(session, { type: "drinks", level: "dry" }, chance(9));
+  assert.equal(dry.drinks, "dry");
+  assert.deepEqual(dry.steps.slice(0, 6), before.slice(0, 6));
+  assert.ok(dry.steps.slice(6).every((step) => step === null));
+  assert.deepEqual(partyDrinks(dry), { level: "dry", sips: 0, twist: null, rules: [] });
+  assert.equal(dry.completed.length, 5);
+
+  for (let seed = 1; seed <= 100; seed++) {
+    const back = partyAction(dry, { type: "drinks", level: "last" }, chance(seed));
+    assert.deepEqual(back.steps.slice(0, 6), before.slice(0, 6));
+    assert.ok(back.steps.every((step, index) => !step || !back.steps[index + 1]), `two twists in a row (${back.steps})`);
+    assert.ok(back.steps.filter((step) => step === "finish").length <= 1, `two emptied glasses (${back.steps})`);
+  }
+  // A glass is only emptied at the top level, even on a card planned before the level was lowered.
+  const lowered = { ...session, drinks: "house", steps: session.steps.map((step, index) => index === 5 ? "finish" : step) };
+  assert.equal(partyDrinks(lowered).twist, "cheers");
+});
+
+test("a card game saved before the drinking levels plays at one sip without twists", () => {
+  const { drinks, steps, ...early } = createPartySession("likely", samples.likely, ["Ana", "Jo"]);
+  assert.deepEqual(partyDrinks(early), { level: "aperitif", sips: 1, twist: null, rules: [] });
+  const changed = partyAction(early, { type: "drinks", level: "house" }, chance(2));
+  assert.equal(changed.drinks, "house");
+  assert.equal(changed.steps.length, samples.likely.items.length);
+  assert.equal(changed.steps[0], null);
+});
+
+test("Truth or Dare keeps its drinking level and lets it change at any point", () => {
+  let session = createTruthDareSession(["Alex", "Sam"], { drinks: "last" }, () => 0);
+  assert.equal(session.drinks, "last");
+  assert.equal(createTruthDareSession(["Alex", "Sam"], { drinks: "bottomless" }).drinks, "aperitif");
+  assert.equal(createTruthDareSession(["Alex", "Sam"]).drinks, "aperitif");
+  session = truthDareAction(session, { type: "drinks", level: "dry" });
+  assert.equal(session.drinks, "dry");
+  assert.equal(truthDareAction(session, { type: "drinks", level: "bottomless" }), session);
+  // Play again keeps the choice.
+  assert.equal(createTruthDareSession(session.players, JSON.parse(JSON.stringify(session))).drinks, "dry");
+});
+
+test("a Jeopardy tile remembers who took it, and that team picks next", () => {
+  const play = (session, steps) => steps.reduce(hostAction, session);
+  let session = createSession("board", samples.board, ["Reds", "Blues", "Greens"], 6, { betTile: 7 });
+  assert.equal(pickingTeam(session), 0);
+  assert.equal(tileClaim(session, 0), undefined);
+
+  session = play(session, [{ type: "open", index: 0 }, { type: "buzz", index: 0, team: 2 }, { type: "reveal" }, { type: "award", team: 2 }]);
+  assert.equal(tileClaim(session, 0), 2);
+  assert.equal(pickingTeam(session), 2);
+
+  // Nobody gets the next one: the tile is nobody's, and the same team picks again.
+  session = play(session, [{ type: "open", index: 1 }, { type: "reveal" }, { type: "skip" }]);
+  assert.equal(tileClaim(session, 1), null);
+  assert.equal(pickingTeam(session), 2);
+
+  // A lost hidden bet is nobody's tile either; a won one belongs to the team that bet.
+  const lost = play(session, [{ type: "open", index: 7 }, { type: "bet", index: 7, team: 1, amount: 300 }, { type: "reveal" },
+    { type: "miss", index: 7, team: 1 }]);
+  assert.equal(tileClaim(lost, 7), null);
+  assert.equal(pickingTeam(lost), 2);
+  const won = play(session, [{ type: "open", index: 7 }, { type: "bet", index: 7, team: 1, amount: 300 }, { type: "reveal" },
+    { type: "award", team: 1 }]);
+  assert.equal(tileClaim(won, 7), 1);
+  assert.equal(pickingTeam(won), 1);
+
+  // Undo hands the tile back and returns the pick to whoever had it.
+  const undone = hostAction(won, { type: "undo" });
+  assert.equal(tileClaim(undone, 7), undefined);
+  assert.equal(pickingTeam(undone), 2);
+  assert.equal(tileClaim(undone, 0), 2);
+
+  // The final round is nobody's tile, and the other games keep no claims at all.
+  const quiz = play(createSession("quiz", samples.quiz, ["A", "B"]), [{ type: "open", index: 0 }, { type: "reveal" }, { type: "award", team: 1 }]);
+  assert.equal(quiz.claims, undefined);
+  assert.equal(quiz.picker, undefined);
+});
+
+test("a board saved before tiles were claimed still plays, and starts keeping them", () => {
+  let { penalty, betTile, ...session } = createSession("board", legacyBoard, ["A", "B"]);
+  session = { ...session, completed: [0], teams: [{ name: "A", score: 0 }, { name: "B", score: 100 }] };
+  assert.equal(tileClaim(session, 0), undefined);
+  assert.equal(pickingTeam(session), 0);
+  session = [{ type: "open", index: 5 }, { type: "buzz", index: 5, team: 1 }, { type: "reveal" }, { type: "award", team: 1 }]
+    .reduce(hostAction, session);
+  assert.equal(tileClaim(session, 5), 1);
+  assert.equal(tileClaim(session, 0), undefined);
+  assert.equal(pickingTeam(session), 1);
+  assert.equal(pickingTeam({ ...session, picker: 9 }), 0);
 });

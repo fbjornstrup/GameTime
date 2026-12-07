@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createSession, hostAction } from "../src/game.mjs";
-import { createPartySession, partyAction } from "../src/party.mjs";
+import { gameLanguage } from "../src/i18n/languages.mjs";
+import { createPartySession, drinkLevels, partyAction } from "../src/party.mjs";
 import { samples } from "../src/samples.mjs";
-import { savedDraft, savedRoster, savedSession } from "../src/storage.mjs";
+import { legacyBoard } from "./legacy.mjs";
+import { savedDraft, savedDrinkLevel, savedRoster, savedSession } from "../src/storage.mjs";
 import { createTruthDareSession, truthDareAction } from "../src/truth-dare.mjs";
 
 // What the browser hands back: the session after a trip through JSON.
@@ -49,8 +51,25 @@ test("saves from older builds keep working", () => {
   const { id, playerCount, ...withoutNewerFields } = stored(createSession("quiz", samples.quiz, ["A", "B"]));
   assert.ok(savedSession(withoutNewerFields));
 
-  const { rounds, recentPrompts, pickedTurn, ...earlyTruthDare } = stored(createTruthDareSession(["Alex", "Sam"]));
+  const { rounds, recentPrompts, pickedTurn, drinks, ...earlyTruthDare } = stored(createTruthDareSession(["Alex", "Sam"]));
   assert.ok(savedSession(earlyTruthDare));
+
+  // Card games saved before the drinking levels have neither a level nor twists.
+  const { drinks: level, steps, ...earlyParty } = stored(createPartySession("never", samples.never, ["Alex", "Sam"]));
+  assert.ok(savedSession(earlyParty));
+});
+
+test("a game keeps its drinking level and twists across a reload, and only a known level is restored for the device", () => {
+  for (const drinks of drinkLevels) {
+    const party = savedSession(stored(createPartySession("likely", samples.likely, ["Alex", "Sam"], { drinks })));
+    assert.equal(party.drinks, drinks);
+    assert.equal(party.steps.length, samples.likely.items.length);
+    assert.equal(savedSession(stored(createTruthDareSession(["Alex", "Sam"], { drinks }))).drinks, drinks);
+    assert.equal(savedDrinkLevel(drinks), drinks);
+  }
+  const changed = partyAction(createPartySession("never", samples.never, ["Alex", "Sam"]), { type: "drinks", level: "last" });
+  assert.equal(savedSession(stored(changed)).drinks, "last");
+  for (const damaged of [undefined, null, "bottomless", 2, ["house"]]) assert.equal(savedDrinkLevel(damaged), "aperitif");
 });
 
 test("saved games the screens cannot draw are ignored", () => {
@@ -71,6 +90,10 @@ test("saved games the screens cannot draw are ignored", () => {
     { ...party, players: ["Solo"] },
     { ...party, pick: { name: "Alex" } },
     { ...party, game: { title: "Deck", items: [{ prompt: 4 }] } },
+    { ...party, drinks: "bottomless" },
+    { ...party, steps: "cheers" },
+    { ...party, steps: [null, "karaoke"] },
+    { ...truthDare, drinks: 3 },
     { ...truthDare, turnOrder: undefined },
     { ...truthDare, turnOrder: ["Someone else"] },
     { ...truthDare, card: { choice: "truth", prompt: { text: "?" } } },
@@ -96,4 +119,96 @@ test("a draft keeps its usable parts and drops the rest", () => {
 test("only a text roster is restored", () => {
   assert.equal(savedRoster("Alex, Sam"), "Alex, Sam");
   for (const value of [["Alex", "Sam"], { names: "Alex" }, 4, null]) assert.equal(savedRoster(value), "");
+});
+
+test("a saved game keeps the language it was written in, and older saves are English", () => {
+  const danish = { ...samples.never, language: "da" };
+  const session = savedSession(stored(createPartySession("never", danish, ["Alex", "Sam"])));
+  assert.equal(gameLanguage(session.game), "da");
+  assert.equal(gameLanguage(savedDraft("never", { game: danish }).game), "da");
+  assert.equal(gameLanguage(savedSession(stored(createSession("quiz", { ...samples.quiz, language: "ja" }, ["A", "B"]))).game), "ja");
+
+  // Saved before the game spoke several languages, or with a language it does not know.
+  const older = savedSession(stored(createPartySession("never", samples.never, ["Alex", "Sam"])));
+  assert.equal(gameLanguage(older.game), "en");
+  const unknown = savedDraft("likely", { game: { ...samples.likely, language: "klingon" } });
+  assert.ok(unknown.game);
+  assert.equal(gameLanguage(unknown.game), "en");
+  assert.equal(gameLanguage(undefined), "en");
+});
+
+test("a Jeopardy game from before the final round still reloads, in play and as a draft", () => {
+  // As an earlier build stored it: four by four, with no penalty rule or bet tile.
+  let { penalty, betTile, ...session } = createSession("board", legacyBoard, ["A", "B"]);
+  for (const action of [{ type: "open", index: 15 }, { type: "buzz", index: 15, team: 1 }, { type: "reveal" }, { type: "award", team: 1 }]) {
+    session = hostAction(session, action);
+    assert.equal(savedSession(stored(session))?.id, "saved-game", action.type);
+  }
+  assert.equal(savedSession({ ...stored(session), completed: [16] }), null);
+  const draft = { topic: "90s movies", notes: "", difficulty: "mixed", game: legacyBoard };
+  assert.deepEqual(savedDraft("board", draft), draft);
+});
+
+test("a game reloads in the middle of the hidden bet and of the final round", () => {
+  let session = createSession("board", samples.board, ["A", "B"], 2, { penalty: true, betTile: 7 });
+  const steps = [
+    { type: "open", index: 7 }, { type: "bet", index: 7, team: 1, amount: 300 }, { type: "reveal" },
+    { type: "miss", index: 7, team: 1 }, { type: "open", index: 25, now: 1_700_000_000_000 }, { type: "reveal" },
+    { type: "settle", results: [{ bet: 0, right: true }, { bet: 0, right: false }] },
+  ];
+  for (const action of steps) {
+    const next = hostAction(session, action);
+    assert.notEqual(next, session, action.type);
+    session = next;
+    assert.deepEqual(savedSession(stored(session)), stored(session), action.type);
+  }
+  assert.deepEqual(session.last.changes, [0, 0]);
+});
+
+test("damaged bet, penalty and final-round values are not handed to the play screen", () => {
+  const board = stored(createSession("board", samples.board, ["A", "B"], 2, { betTile: 7 }));
+  const round = { index: 7, revealed: false, clues: 1 };
+  for (const broken of [
+    { ...board, betTile: 25 },
+    { ...board, betTile: "seven" },
+    { ...board, penalty: "yes" },
+    { ...board, current: { ...round, bet: { team: 2, amount: 100 } } },
+    { ...board, current: { ...round, bet: { team: 0, amount: -5 } } },
+    { ...board, current: { ...round, bet: "all in" } },
+    { ...board, current: { index: 25, revealed: false, clues: 1, startedAt: "soon" } },
+    { ...board, current: { index: 26, revealed: false, clues: 1 } },
+    { ...board, last: { round: { ...round, index: 25 }, team: null, points: 0, changes: [100] } },
+    { ...board, game: { ...samples.board, final: { category: "Only a category" } } },
+    { ...board, game: { ...samples.board, final: undefined } },
+    { ...board, claims: [1, 0] },
+    { ...board, claims: { 3: 2 } },
+    { ...board, claims: { 25: 0 } },
+    { ...board, claims: { first: 0 } },
+    { ...board, picker: 2 },
+    { ...board, picker: "A" },
+    { ...board, last: { round, team: 0, points: 100, picker: 5 } },
+  ]) assert.equal(savedSession(broken), null, JSON.stringify(broken).slice(-90));
+});
+
+test("claimed tiles and the picking team survive a reload", () => {
+  let session = createSession("board", samples.board, ["A", "B"], 2, { betTile: 7 });
+  for (const action of [
+    { type: "open", index: 3 }, { type: "buzz", index: 3, team: 1 }, { type: "reveal" }, { type: "award", team: 1 },
+    { type: "open", index: 4 }, { type: "reveal" }, { type: "skip" },
+  ]) {
+    session = hostAction(session, action);
+    assert.deepEqual(savedSession(stored(session)), stored(session), action.type);
+  }
+  const reloaded = savedSession(stored(session));
+  assert.deepEqual(reloaded.claims, { 3: 1, 4: null });
+  assert.equal(reloaded.picker, 1);
+  assert.deepEqual(savedSession(stored(hostAction(session, { type: "undo" }))).claims, { 3: 1 });
+});
+
+test("a draft keeps its Jeopardy topics when they are usable", () => {
+  const topics = ["history", "Our trip to Lisbon"];
+  assert.deepEqual(savedDraft("board", { topics }), { topics });
+  for (const broken of [["a", "b", "c", "d", "e", "f"], ["history", 3], [" "], ["x".repeat(61)], "history"]) {
+    assert.deepEqual(savedDraft("board", { topics: broken, notes: "kept" }), { notes: "kept" });
+  }
 });

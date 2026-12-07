@@ -1,0 +1,55 @@
+import { useId } from "react";
+import { Minus, Plus } from "@phosphor-icons/react";
+import { useLanguage } from "./Language.jsx";
+
+// A number picked with two buttons: easier to hit with a thumb than a list of twenty.
+export function Stepper({ label, value, min, max, onChange }) {
+  const { t } = useLanguage();
+  const name = useId();
+  const set = (next) => onChange(Math.max(min, Math.min(max, next)));
+  return (
+    <div className="field stepper-field" role="group" aria-labelledby={name}>
+      <span id={name} className="field-label">{label}</span>
+      <div className="stepper">
+        <button type="button" aria-label={t("stepper.less")} disabled={value <= min} onClick={() => set(value - 1)}>
+          <Minus size={18} weight="bold" aria-hidden="true" />
+        </button>
+        {/* The number is re-made when it changes, so it can tick into place. */}
+        <output key={value} aria-live="polite">{value}</output>
+        <button type="button" aria-label={t("stepper.more")} disabled={value >= max} onClick={() => set(value + 1)}>
+          <Plus size={18} weight="bold" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// One choice out of a few, all visible at once. `options` are { value, label } pairs.
+export function Segmented({ label, value, options, onChange, hint }) {
+  const name = useId();
+  const picked = Math.max(0, options.findIndex((option) => option.value === value));
+
+  // Arrow keys move the choice, as they do in a group of radio buttons.
+  function move(event) {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = (picked + step + options.length) % options.length;
+    onChange(options[next].value);
+    event.currentTarget.querySelectorAll("button")[next]?.focus();
+  }
+
+  return (
+    <div className="field segmented-field">
+      <span id={name} className="field-label">{label}</span>
+      <div className="segmented" role="radiogroup" aria-labelledby={name} onKeyDown={move}
+        style={{ "--segments": options.length, "--picked": picked }}>
+        {options.map((option, index) => (
+          <button type="button" role="radio" key={option.value} aria-checked={index === picked}
+            tabIndex={index === picked ? 0 : -1} onClick={() => onChange(option.value)}>{option.label}</button>
+        ))}
+      </div>
+      {hint && <p className="field-note">{hint}</p>}
+    </div>
+  );
+}

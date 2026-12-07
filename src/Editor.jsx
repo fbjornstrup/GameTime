@@ -1,30 +1,105 @@
 import { useEffect, useRef, useState } from "react";
+import { Atom, BookOpen, Check, CircleNotch, Cpu, FilmSlate, ForkKnife, GlobeHemisphereWest, Hourglass, MusicNotes, SoccerBall,
+  Sparkle, X } from "@phosphor-icons/react";
+import { Segmented } from "./Controls.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
+import { useLanguage } from "./Language.jsx";
+import { DrinkLevel } from "./DrinkLevel.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
-import { boardPoints, canPlay, difficulties, formats, formatItems, replaceItem, validReplacement } from "./game.mjs";
-import { isPartyFormat, partyVibes, readRoster } from "./party.mjs";
-import { samples } from "./samples.mjs";
+import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex, formats, formatItems, maxTopics,
+  replaceItem, roundItem, validReplacement } from "./game.mjs";
+import { gameLanguage } from "./i18n/languages.mjs";
+import { isPartyFormat, partyPrefixes, readRoster, shuffle } from "./party.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
 
 const letters = ["A", "B", "C", "D"];
-const formatSummary = {
-  board: "4 categories · 16 questions",
-  quiz: "10 questions · 4 choices each",
-  connection: "8 rounds · 3 clues each",
-};
+// A picture for each ready-made Jeopardy topic.
+const topicIcons = { history: Hourglass, science: Atom, "pop-culture": Sparkle, geography: GlobeHemisphereWest, sports: SoccerBall,
+  movies: FilmSlate, music: MusicNotes, literature: BookOpen, technology: Cpu, food: ForkKnife };
 
-function ItemFields({ format, item, onChange }) {
+// A problem that is shown in the player's language: `key` names its text.
+function problem(key) {
+  return Object.assign(new Error(key), { key });
+}
+
+// A refusal that did not come from the game's own server code: the host's limit on requests, or its time limit.
+function serverProblem(response, data) {
+  if (response.status === 429) return problem("error.busy");
+  if (response.status === 504) return problem("error.timeout");
+  return data?.error ? new Error(data.error) : problem("editor.error.offline");
+}
+
+// Sends one request to the game's AI address. A phone that locks while waiting drops the connection,
+// so a request that failed while the page was hidden is sent once more when the page is back.
+export async function askServer(body, signal) {
+  const send = () => fetch("/api/generate", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    signal,
+    body: JSON.stringify(body),
+  });
+  let hidden = document.visibilityState === "hidden";
+  const noteHidden = () => { hidden ||= document.visibilityState === "hidden"; };
+  document.addEventListener("visibilitychange", noteHidden);
+  let response;
+  try {
+    try {
+      response = await send();
+    } catch (issue) {
+      if (!(issue instanceof TypeError) || !hidden || signal?.aborted) throw issue;
+      await new Promise((resolve) => {
+        if (document.visibilityState === "visible") return resolve();
+        const back = () => {
+          if (document.visibilityState !== "visible") return;
+          document.removeEventListener("visibilitychange", back);
+          resolve();
+        };
+        document.addEventListener("visibilitychange", back);
+      });
+      response = await send();
+    }
+  } finally {
+    document.removeEventListener("visibilitychange", noteHidden);
+  }
+  // The body is the game's own JSON, or a page from the host when it refused the request itself.
+  return { response, data: await response.json().catch(() => null) };
+}
+
+// What an item says, whatever order its fields were saved in.
+function itemKey(item) {
+  return JSON.stringify([item?.category, item?.question, item?.clues, item?.options, item?.correct, item?.answer]);
+}
+
+function ItemFields({ format, item, writtenIn, onChange }) {
+  const { t } = useLanguage();
+
   function write(field, value) {
     onChange({ ...item, [field]: value });
   }
 
   if (isPartyFormat(format)) {
     return (
-      <label><span>Card prompt</span>
-        <small>{formats[format].prefix}</small>
+      <label><span>{t("editor.cardPrompt")}</span>
+        <small>{partyPrefixes[format][writtenIn]}</small>
         <textarea maxLength={240} rows={2} value={item.prompt} onChange={(event) => write("prompt", event.target.value)} />
       </label>
+    );
+  }
+
+  if (Object.hasOwn(item, "category")) {
+    return (
+      <>
+        <label><span>{t("editor.finalCategory")}</span>
+          <input maxLength={28} value={item.category} onChange={(event) => write("category", event.target.value)} />
+        </label>
+        <label><span>{t("editor.question")}</span>
+          <textarea maxLength={240} rows={2} value={item.question} onChange={(event) => write("question", event.target.value)} />
+        </label>
+        <label><span>{t("editor.answer")}</span>
+          <input maxLength={120} value={item.answer} onChange={(event) => write("answer", event.target.value)} />
+        </label>
+      </>
     );
   }
 
@@ -32,13 +107,13 @@ function ItemFields({ format, item, onChange }) {
     return (
       <>
         {item.clues.map((clue, index) => (
-          <label key={index}><span>Clue {index + 1}</span>
+          <label key={index}><span>{t("editor.clue", { number: index + 1 })}</span>
             <input maxLength={100} value={clue} onChange={(event) => {
               write("clues", item.clues.map((entry, position) => position === index ? event.target.value : entry));
             }} />
           </label>
         ))}
-        <label><span>Connection</span>
+        <label><span>{t("editor.connection")}</span>
           <input maxLength={120} value={item.answer} onChange={(event) => write("answer", event.target.value)} />
         </label>
       </>
@@ -47,55 +122,129 @@ function ItemFields({ format, item, onChange }) {
 
   return (
     <>
-      <label><span>Question</span>
+      <label><span>{t("editor.question")}</span>
         <textarea maxLength={240} rows={2} value={item.question} onChange={(event) => write("question", event.target.value)} />
       </label>
       {format === "board" ? (
-        <label><span>Answer</span>
+        <label><span>{t("editor.answer")}</span>
           <input maxLength={120} value={item.answer} onChange={(event) => write("answer", event.target.value)} />
         </label>
       ) : (
         <>
           <div className="answer-edit-grid">
             {item.options.map((option, index) => (
-              <label key={index}><span>Choice {letters[index]}</span>
+              <label key={index}><span>{t("editor.choice", { letter: letters[index] })}</span>
                 <input maxLength={100} value={option} onChange={(event) => {
                   write("options", item.options.map((entry, position) => position === index ? event.target.value : entry));
                 }} />
               </label>
             ))}
           </div>
-          <label><span>Correct choice</span>
-            <select value={item.correct} onChange={(event) => write("correct", Number(event.target.value))}>
-              {letters.map((letter, index) => <option key={letter} value={index}>{letter}</option>)}
-            </select>
-          </label>
+          <Segmented label={t("editor.correct")} value={item.correct} onChange={(value) => write("correct", value)}
+            options={letters.map((letter, index) => ({ value: index, label: letter }))} />
         </>
       )}
     </>
   );
 }
 
-export function Editor({ format, draft, playerCount, onPlayerCountChange, roster, onRosterChange, onUpdate, onBack, onPlay }) {
+// Jeopardy topics: up to five, from the ready-made list or in the host's own words.
+function TopicPicker({ topics, onChange }) {
+  const { t } = useLanguage();
+  const [own, setOwn] = useState("");
+  const full = topics.length >= maxTopics;
+  const custom = topics.filter((topic) => !boardTopics.includes(topic));
+  const text = own.trim();
+  const known = (value) => topics.some((topic) => topic.toLowerCase() === value.toLowerCase());
+
+  function add() {
+    if (text && !full && !known(text)) onChange([...topics, text]);
+    setOwn("");
+  }
+
+  return (
+    <div className="topic-picker" role="group" aria-labelledby="topic-picker-label">
+      <div className="topic-picker-top">
+        <span id="topic-picker-label" className="field-label">{t("editor.topics")}</span>
+        <span className="topic-count">
+          <span className="topic-pips" aria-hidden="true">
+            {Array.from({ length: maxTopics }, (_, index) => <i key={index} data-on={index < topics.length || undefined} />)}
+          </span>
+          {t("editor.topicCount", { count: topics.length, max: maxTopics })}
+        </span>
+      </div>
+      <div className="topic-grid">
+        {boardTopics.map((topic) => {
+          const picked = topics.includes(topic);
+          const Icon = topicIcons[topic];
+          return <button type="button" key={topic} aria-pressed={picked} disabled={full && !picked}
+            onClick={() => onChange(picked ? topics.filter((entry) => entry !== topic) : [...topics, topic])}>
+            <Icon size={22} weight={picked ? "fill" : "regular"} aria-hidden="true" />
+            <span>{t(`topic.${topic}`)}</span>
+            {picked && <Check size={16} weight="bold" className="topic-check" aria-hidden="true" />}
+          </button>;
+        })}
+      </div>
+      {custom.length > 0 && <div className="topic-chips">
+        {custom.map((topic) => <button type="button" key={topic} aria-pressed="true"
+          aria-label={t("editor.topicRemove", { topic })}
+          onClick={() => onChange(topics.filter((entry) => entry !== topic))}>{topic} <X size={14} weight="bold" aria-hidden="true" /></button>)}
+      </div>}
+      <div className="topic-own">
+        <input value={own} maxLength={60} disabled={full} aria-label={t("editor.topicOwn")}
+          placeholder={t("editor.topicOwnPlaceholder")} onChange={(event) => setOwn(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            add();
+          }} />
+        <button type="button" className="button button-outline" disabled={full || !text} onClick={add}>{t("editor.topicAdd")}</button>
+      </div>
+      <p className="field-note">{t("editor.topicsHint")}</p>
+    </div>
+  );
+}
+
+export function Editor({
+  format, draft, playerCount, onPlayerCountChange, roster, onRosterChange, drinks, onDrinksChange, onUpdate, onBack, onPlay,
+}) {
+  const { language, t, content } = useLanguage();
   const [picked, setPicked] = useState(0);
   const [instruction, setInstruction] = useState("");
   const [pending, setPending] = useState("");
+  // Errors and notices are kept as the name of their text, so they follow a change of language.
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState("");
   const [replacement, setReplacement] = useState(null);
+  // The second reading an AI-written trivia game gets: how it went, and what it said about which items.
+  const [facts, setFacts] = useState(null);
+  const [marks, setMarks] = useState({});
+  const checking = useRef(null);
   const request = useRef(null);
   const draftHeading = useRef(null);
   const focusDraft = useRef(false);
   const details = formats[format];
+  const kind = `kind.${details.label}`;
   const party = isPartyFormat(format);
-  const partyRoster = party ? readRoster(roster, playerCount) : null;
+  const partyRoster = party ? readRoster(roster, playerCount, (number) => t("roster.player", { number })) : null;
   const { topic = "", notes = "", difficulty = "mixed", game } = draft ?? {};
-  const categoryIndex = Math.floor(picked / 4);
+  const board = format === "board";
+  // A topic typed into an earlier build's single topic box becomes the first Jeopardy topic.
+  const topics = board ? draft?.topics ?? (topic.trim() ? [topic.trim().slice(0, 60)] : []) : [];
+  const topicLabel = (entry) => boardTopics.includes(entry) ? t(`topic.${entry}`) : entry;
+  const size = board && game ? boardSize(game) : 0;
+  const final = game ? finalIndex(format, game) : null;
+  const categoryIndex = Math.floor(picked / size);
   const items = game ? formatItems(format, game) : [];
+  const pickedItem = game ? roundItem(format, game, picked) : null;
   const ready = canPlay(format, game);
-  const needsTopic = !party && !topic.trim();
+  const needsTopic = board ? !topics.length : !party && !topic.trim();
+  const categoryName = (column) => game.categories[column].name || t("editor.category", { number: column + 1 });
 
-  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => () => {
+    request.current?.abort();
+    checking.current?.abort();
+  }, []);
   useEffect(() => {
     if (focusDraft.current) {
       focusDraft.current = false;
@@ -107,9 +256,52 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
     onUpdate((previous) => ({ ...previous, ...patch }));
   }
 
-  function showDraft(nextGame, message, nextTopic = topic) {
+  function stopCheck(outcome = null) {
+    checking.current?.abort();
+    checking.current = null;
+    setFacts(outcome);
+  }
+
+  // Asks for a second reading of a game the AI has just written, and applies what it corrects.
+  // The host can read and edit meanwhile: an item they have changed since is left as they wrote it.
+  async function checkFacts(sent, writtenIn, hostNotes) {
+    checking.current?.abort();
+    const controller = new AbortController();
+    checking.current = controller;
+    setFacts({ state: "checking" });
+    try {
+      const { response, data } = await askServer({ format, check: { game: sent }, notes: hostNotes, language: writtenIn }, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!response.ok || !Array.isArray(data?.fixes)) throw new Error("unchecked");
+      const next = {};
+      onUpdate((previous) => {
+        let current = previous?.game;
+        if (!current || !canPlay(format, sent)) return previous;
+        for (const { index, item, note } of data.fixes) {
+          if (itemKey(roundItem(format, current, index)) !== itemKey(roundItem(format, sent, index))) continue;
+          const usable = Boolean(item) && validReplacement(format, current, index, item);
+          if (usable) current = replaceItem(format, current, index, item);
+          next[index] = { note: typeof note === "string" ? note : "", changed: usable,
+            ...(usable ? { original: roundItem(format, sent, index) } : {}) };
+        }
+        return { ...previous, game: current };
+      });
+      const found = Object.values(next);
+      setMarks(next);
+      setFacts({ state: "done", fixed: found.filter(({ changed }) => changed).length,
+        unsure: found.filter(({ changed }) => !changed).length, partial: data.checked < data.total });
+    } catch {
+      if (!controller.signal.aborted) setFacts({ state: "failed" });
+    } finally {
+      if (checking.current === controller) checking.current = null;
+    }
+  }
+
+  function showDraft(nextGame, message, nextTopic = topic, nextTopics) {
+    stopCheck();
+    setMarks({});
     focusDraft.current = true;
-    update({ game: nextGame, topic: nextTopic });
+    update({ game: { ...nextGame, language }, topic: nextTopic, ...(nextTopics ? { topics: nextTopics } : {}) });
     setPicked(0);
     setInstruction("");
     setError(null);
@@ -120,8 +312,16 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
     const replace = mode === "item";
     const surprise = mode === "surprise";
     if (request.current || (mode === "game" && needsTopic)) return;
-    const requestTopic = surprise ? surpriseTopic(topic, Math.random, format)
-      : party && !topic.trim() ? "Game night with friends" : topic;
+    // Jeopardy is built from up to five topics; a surprise board draws its own from the ready-made list.
+    const requestTopics = !board ? undefined : surprise ? shuffle(boardTopics, Math.random).slice(0, maxTopics) : topics;
+    const requestTopic = board ? requestTopics.map(topicLabel).join(", ")
+      : surprise ? surpriseTopic(topic, Math.random, format, content.library)
+      : party && !topic.trim() ? t("editor.defaultTheme") : topic;
+    // A new draft should not bring back what the host has just seen.
+    const avoid = !replace && !party && game ? [
+      ...formatItems(format, game).map(({ answer, options, correct }) => answer ?? options?.[correct]),
+      ...(game.final ? [game.final.answer] : []),
+    ].filter((entry) => typeof entry === "string" && entry.trim()).map((entry) => entry.slice(0, 120)) : [];
     const controller = new AbortController();
     request.current = controller;
     setReplacement(null);
@@ -129,43 +329,42 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
     setError(null);
     setNotice("");
     try {
-      const response = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          format, topic: requestTopic, notes: surprise ? "" : notes, difficulty,
-          ...(replace ? { replace: { game, index: picked, instruction } } : {}),
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
+      const { response, data } = await askServer({
+        format, topic: requestTopic, notes: surprise ? "" : notes, difficulty,
+        ...(board && !replace ? { topics: requestTopics.map(topicLabel) } : {}),
+        ...(avoid.length ? { avoid } : {}),
+        // A rewrite stays in the language the rest of the draft was written in.
+        language: replace ? gameLanguage(game) : language,
+        ...(replace ? { replace: { game, index: picked, instruction } } : {}),
+      }, controller.signal);
+      if (!response.ok) throw t.has(`error.${data?.code}`) ? problem(`error.${data.code}`) : serverProblem(response, data);
+      if (!data) throw problem("editor.error.offline");
       if (replace) {
         onUpdate((previous) => {
           if (!validReplacement(format, previous?.game, picked, data.item)) {
-            throw new Error(party ? "This card couldn’t be used. Try asking for a different card."
-              : "The new item was incomplete. Try again.");
+            throw problem(party ? "editor.error.card" : "editor.error.item");
           }
           return { ...previous, game: replaceItem(format, previous.game, picked, data.item) };
         });
         setInstruction("");
-        setNotice(`${details.label[0].toUpperCase() + details.label.slice(1)} replaced. Your other edits are saved.`);
+        setNotice(`${kind}.replaced`);
+        // The new item was read a second time on the way: what that found replaces the item's old mark.
+        setMarks(({ [picked]: old, ...others }) => data.note ? { ...others, [picked]: { note: data.note, changed: !data.doubt } } : others);
       } else {
-        if (!canPlay(format, data.game)) throw new Error("The draft was incomplete. Try again.");
-        showDraft(data.game, "Your draft is ready to review.", requestTopic);
+        if (!canPlay(format, data.game)) throw problem("editor.error.draft");
+        showDraft(data.game, "editor.notice.ready", requestTopic, requestTopics);
+        if (!party) void checkFacts(data.game, language, surprise ? "" : notes);
       }
     } catch (issue) {
       if (controller.signal.aborted) return;
       if (surprise) {
-        showDraft(surpriseGame(format), party ? "A shuffled party deck is ready to review."
-          : "A mixed-difficulty game from our question library is ready.");
+        showDraft(surpriseGame(format, Math.random, content), party ? "editor.notice.shuffled" : "editor.notice.library");
         return;
       }
       setError({
         target: replace ? "item" : "game",
-        message: issue instanceof SyntaxError || issue instanceof TypeError
-          ? "Game creation is unavailable right now. Try again or start from a sample."
-          : issue.message,
+        key: issue instanceof SyntaxError || issue instanceof TypeError ? "editor.error.offline" : issue.key,
+        message: issue.message,
       });
     } finally {
       request.current = null;
@@ -182,106 +381,133 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
     setPicked(index);
     setInstruction("");
   };
+  const errorText = error && (error.key ? t(error.key) : error.message);
+  const checkingFacts = facts?.state === "checking";
+  const mark = marks[picked];
+  const markLabel = (index) => marks[index] ? ` (${t(marks[index].changed ? "editor.facts.corrected" : "editor.facts.unsure")})` : "";
+  const markKind = (index) => marks[index] ? marks[index].changed ? "corrected" : "unsure" : undefined;
 
   return (
     <div className="standard-page" data-party={party ? format : undefined}>
-      <button className="text-button back-link" onClick={onBack}>← All games</button>
-      <h1 tabIndex={-1} data-page-heading>{details.name}</h1>
-      <p className="intro">{party ? "Add your friends, pick a vibe, and make a deck for your group." : "Make it about your group. Review the questions before you play."}</p>
+      <button className="text-button back-link" onClick={onBack}>{t("common.allGames")}</button>
+      <h1 tabIndex={-1} data-page-heading>{t(`format.${format}.name`)}</h1>
+      <p className="intro">{t(party ? "editor.intro.party" : "editor.intro.trivia")}</p>
       <div className="editor-grid">
-        <aside className="panel brief-panel" aria-label="Game details">
+        <aside className="panel brief-panel" aria-label={t("editor.details")}>
           <form onSubmit={(event) => {
             event.preventDefault();
             create("game");
           }}>
             <fieldset disabled={Boolean(pending)}>
-              <legend>{party ? "Make it yours" : "What’s it about?"}</legend>
+              <legend>{t(party ? "editor.legend.party" : "editor.legend.trivia")}</legend>
               {party && <PartyRoster value={roster} onChange={onRosterChange} error={partyRoster.error} />}
-              <label><span>{party ? "Theme" : "Topic"}{party && <small>Optional</small>}</span>
-                <textarea maxLength={240} rows={party ? 2 : 3} value={topic}
-                  placeholder={party ? "Road-trip mishaps or our years as roommates" : "90s movies, our last group trip, or a bit of both"}
-                  required={!party} onChange={(event) => update({ topic: event.target.value })} />
-              </label>
+              {board ? <TopicPicker topics={topics} onChange={(next) => update({ topics: next })} />
+                : <label><span>{t(party ? "editor.theme" : "editor.topic")}{party && <small>{t("common.optional")}</small>}</span>
+                  <textarea maxLength={240} rows={party ? 2 : 3} value={topic}
+                    placeholder={t(party ? "editor.themePlaceholder" : "editor.topicPlaceholder")}
+                    required={!party} onChange={(event) => update({ topic: event.target.value })} />
+                </label>}
               <div className="game-settings">
                 {(!party || !roster.trim()) && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
-                <label><span>{party ? "Vibe" : "Difficulty"}</span>
-                  <select value={difficulty} onChange={(event) => update({ difficulty: event.target.value })}>
-                    {difficulties.map((value) => <option key={value} value={value}>
-                      {party ? partyVibes[value] : value[0].toUpperCase() + value.slice(1)}
-                    </option>)}
-                  </select>
-                </label>
+                <Segmented label={t(party ? "common.vibe" : "editor.difficulty")} value={difficulty}
+                  onChange={(value) => update({ difficulty: value })}
+                  options={difficulties.map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
               </div>
-              <label><span>Facts or inside jokes <small>Optional</small></span>
+              {!party && <p className="field-note difficulty-hint">{t(`difficulty.hint.${difficulty}`)}</p>}
+              {party && <DrinkLevel value={drinks} onChange={onDrinksChange} />}
+              <label><span>{t("editor.notes")} <small>{t("common.optional")}</small></span>
                 <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}
-                  placeholder={party ? "Our group always packs too many snacks." : "Jamie ordered five desserts on our Lisbon trip."}
+                  placeholder={t(party ? "editor.notesPlaceholder.party" : "editor.notesPlaceholder.trivia")}
                   onChange={(event) => update({ notes: event.target.value })} />
               </label>
               <div className="game-create-actions">
                 <button type="submit" className="button" disabled={needsTopic}>
-                  {pending === "game" ? "Creating your game…" : game ? "Create a new draft" : party ? "Create deck" : "Create game"}
+                  {t(pending === "game" ? "editor.creating" : game ? "editor.newDraft"
+                    : party ? "editor.createDeck" : "editor.createGame")}
                 </button>
                 <button type="button" className="button button-outline" onClick={() => create("surprise")}>
-                  {pending === "surprise" ? "Picking a game…" : "Surprise me"}
+                  {t(pending === "surprise" ? "editor.picking" : "common.surprise")}
                 </button>
               </div>
               {replacement && (
                 <div className="draft-confirmation">
-                  <p role="status">Replace the draft you’re editing?</p>
+                  <p role="status">{t("editor.replaceQuestion")}</p>
                   <div className="action-row">
                     <button className="button" type="button"
                       disabled={replacement === "game" && needsTopic}
-                      onClick={() => void generate(replacement)}>Replace draft</button>
-                    <button className="text-button" type="button" onClick={() => setReplacement(null)}>Keep draft</button>
+                      onClick={() => void generate(replacement)}>{t("editor.replaceDraft")}</button>
+                    <button className="text-button" type="button" onClick={() => setReplacement(null)}>{t("editor.keepDraft")}</button>
                   </div>
                 </div>
               )}
-              {error?.target === "game" && <p role="alert" className="error">{error.message}</p>}
+              {error?.target === "game" && <p role="alert" className="error">{errorText}</p>}
               {!game && <button className="text-button" type="button" onClick={() =>
-                showDraft(structuredClone(samples[format]), "Sample loaded. Make any edits you like.")
-              }>Start from a sample</button>}
+                showDraft(structuredClone(content.samples[format]), "editor.notice.sample")
+              }>{t("editor.fromSample")}</button>}
             </fieldset>
           </form>
         </aside>
-        <section className="panel draft-panel" aria-label="Game draft" aria-busy={Boolean(pending)}>
+        <section className="panel draft-panel" aria-label={t("editor.draft")} aria-busy={Boolean(pending)}>
           <div className="section-top">
-            <h2 ref={draftHeading} tabIndex={-1}>{game ? party ? "Review your deck" : "Review your game" : "Game preview"}</h2>
-            {game && <button className="button" disabled={!ready || Boolean(pending) || Boolean(partyRoster?.error)}
-              onClick={() => onPlay(game, partyRoster?.names)}>{party ? "Play deck →" : "Set up teams →"}</button>}
+            <h2 ref={draftHeading} tabIndex={-1}>
+              {t(game ? party ? "editor.reviewDeck" : "editor.reviewGame" : "editor.preview")}
+            </h2>
+            {game && <button className="button" disabled={!ready || Boolean(pending) || Boolean(partyRoster?.error) || checkingFacts}
+              onClick={() => onPlay(game, partyRoster?.names)}>{t(party ? "editor.playDeck" : "editor.toTeams")}</button>}
           </div>
-          {!game && <div className="preview-placeholder">
+          {!game && <div className="preview-placeholder" data-busy={pending ? "" : undefined}>
             <img src={`/art/club-${format}.jpg`} alt="" />
             <div>
-              <p className="preview-format">{party ? `${details.count} cards · Any drink works` : formatSummary[format]}</p>
-              <p className="field-note">{party ? details.rules : "Your draft will appear here. You can edit any question or answer before you play."}</p>
+              <p className="preview-format">
+                {party ? t("editor.summary.party", { count: details.count }) : t(`editor.summary.${format}`)}
+              </p>
+              <p className="field-note">{party ? t(`format.${format}.rules`) : t("editor.previewNote")}</p>
             </div>
           </div>}
           {pending && <LoadingState>
-            {pending === "item" ? "Writing a replacement…" : "Writing your game…"}
+            {t(pending === "item" ? "editor.writingItem" : board ? "editor.writingBoard" : "editor.writingGame")}
           </LoadingState>}
-          {notice && <p role="status" className="notice">{notice}</p>}
+          {notice && !(facts && notice === "editor.notice.ready") && <p role="status" className="notice">{t(notice)}</p>}
+          {game && !pending && checkingFacts && <p role="status" className="facts-status facts-status--checking">
+            <CircleNotch size={20} className="loading-icon" aria-hidden="true" />
+            <span>{t("editor.facts.checking")}</span>
+            <button className="text-button" type="button" onClick={() => stopCheck({ state: "skipped" })}>{t("editor.facts.skip")}</button>
+          </p>}
+          {game && !pending && facts?.state === "done" && <p role="status" className="facts-status">
+            {[t("editor.facts.checked"),
+              ...(facts.fixed ? [t("editor.facts.fixed", { count: facts.fixed })] : []),
+              ...(facts.unsure ? [t("editor.facts.doubts", { count: facts.unsure })] : []),
+              ...(!facts.fixed && !facts.unsure && !facts.partial ? [t("editor.facts.clean")] : []),
+              ...(facts.partial ? [t("editor.facts.partial")] : [])].join(language === "ja" ? "" : " ")}
+          </p>}
+          {game && !pending && facts?.state === "failed" && <p role="status" className="facts-status facts-status--failed">
+            {t("editor.facts.failed")}</p>}
           {game && (
             <fieldset disabled={Boolean(pending)}>
-              <label><span>Game title</span>
+              <label><span>{t("editor.title")}</span>
                 <input maxLength={72} value={game.title} onChange={(event) => update({ game: { ...game, title: event.target.value } })} />
               </label>
-              <div className={`item-picker item-picker--${format}`} role="group" aria-label={`Choose a ${details.label} to edit`}>
-                {format === "board" ? game.categories.map((category, column) => (
+              <div className={`item-picker item-picker--${format}`} role="group" aria-label={t(`${kind}.choose`)}
+                data-size={board ? size : undefined} style={board ? { "--board-size": size } : undefined}>
+                {board ? game.categories.map((category, column) => (
                   <div className="editor-category" key={column}>
-                    <span>{category.name || `Category ${column + 1}`}</span>
-                    {boardPoints.map((points, row) => {
-                      const index = column * 4 + row;
-                      return <button type="button" key={points} aria-pressed={picked === index}
-                        aria-label={`${category.name || `Category ${column + 1}`}, ${points} points`}
+                    <span>{categoryName(column)}</span>
+                    {boardPoints.slice(0, size).map((points, row) => {
+                      const index = column * size + row;
+                      return <button type="button" key={points} aria-pressed={picked === index} data-fact={markKind(index)}
+                        aria-label={t("editor.tile", { category: categoryName(column), points }) + markLabel(index)}
                         onClick={() => pick(index)}>{points}</button>;
                     })}
                   </div>
                 )) : items.map((_, index) => (
-                  <button type="button" key={index} aria-pressed={picked === index}
-                    aria-label={`${details.label} ${index + 1}`} onClick={() => pick(index)}>{index + 1}</button>
+                  <button type="button" key={index} aria-pressed={picked === index} data-fact={markKind(index)}
+                    aria-label={t(`${kind}.numbered`, { number: index + 1 }) + markLabel(index)} onClick={() => pick(index)}>{index + 1}</button>
                 ))}
+                {final !== null && <button type="button" className="final-tile" aria-pressed={picked === final}
+                  data-fact={markKind(final)} aria-label={marks[final] ? t("final.name") + markLabel(final) : undefined}
+                  onClick={() => pick(final)}>{t("final.name")}</button>}
               </div>
-              {format === "board" && <label><span>Category name</span>
+              {board && picked !== final && <label><span>{t("editor.categoryName")}</span>
                 <input maxLength={28} value={game.categories[categoryIndex].name}
                   onChange={(event) => update({ game: {
                     ...game,
@@ -289,21 +515,33 @@ export function Editor({ format, draft, playerCount, onPlayerCountChange, roster
                       ? { ...category, name: event.target.value } : category),
                   } })} />
               </label>}
-              <ItemFields format={format} item={items[picked]}
-                onChange={(item) => update({ game: replaceItem(format, game, picked, item) })} />
+              {mark && <p className="fact-note" data-fact={markKind(picked)}>
+                <strong>{t(mark.changed ? "editor.facts.corrected" : "editor.facts.unsure")}</strong>
+                {mark.note && <span lang={gameLanguage(game)}>{mark.note}</span>}
+                {mark.original && <button className="text-button" type="button" onClick={() => {
+                  update({ game: replaceItem(format, game, picked, mark.original) });
+                  setMarks(({ [picked]: old, ...others }) => others);
+                }}>{t("editor.facts.restore")}</button>}
+              </p>}
+              <ItemFields format={format} item={pickedItem} writtenIn={gameLanguage(game)}
+                onChange={(item) => {
+                  update({ game: replaceItem(format, game, picked, item) });
+                  // An item the host has rewritten is theirs: what the check said about it no longer applies.
+                  if (mark) setMarks(({ [picked]: old, ...others }) => others);
+                }} />
               <div className="replace-row">
-                <label><span>Want a different {details.label}?</span>
-                  <input value={instruction} maxLength={240} placeholder="Make it harder, or try a different angle"
+                <label><span>{t(`${kind}.different`)}</span>
+                  <input value={instruction} maxLength={240} placeholder={t("editor.instructionPlaceholder")}
                     onChange={(event) => setInstruction(event.target.value)} />
                 </label>
                 <button className="button button-outline" type="button" onClick={() => void generate("item")}>
-                  {pending === "item" ? "Rewriting…" : `Rewrite ${details.label}`}
+                  {t(pending === "item" ? "editor.rewriting" : `${kind}.rewrite`)}
                 </button>
               </div>
-              {error?.target === "item" && <p role="alert" className="error">{error.message}</p>}
-              {!ready && <p role="status" className="field-note">{party
-                ? "Add a title and make sure every card has a different prompt."
-                : "Fill in every field and use distinct category names, clues, and answer choices."}</p>}
+              {error?.target === "item" && <p role="alert" className="error">{errorText}</p>}
+              {!ready && <p role="status" className="field-note">
+                {t(party ? "editor.notReady.party" : "editor.notReady.trivia")}
+              </p>}
             </fieldset>
           )}
         </section>

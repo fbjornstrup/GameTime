@@ -1,5 +1,5 @@
-import { difficulties, formats, hasGameShape, maxTeams } from "./game.mjs";
-import { isPartyFormat } from "./party.mjs";
+import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
+import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat } from "./truth-dare.mjs";
 
 export function readSaved(key, fallback) {
@@ -10,11 +10,13 @@ export function readSaved(key, fallback) {
   }
 }
 
+// Returns whether the value was stored. Play remains available when the browser blocks storage or it is full.
 export function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // Play remains available when the browser blocks storage.
+    return false;
   }
 }
 
@@ -36,28 +38,47 @@ function truthDareCard(card) {
     typeof card.prompt === "string";
 }
 
-function truthDareSession({ players, turnOrder, completed, card, rounds, recentPrompts }) {
-  return names(players, 2) && names(turnOrder, 1) && turnOrder.every((name) => players.includes(name)) &&
+// A game saved before the drinking levels has none, and plays at the default.
+function drinksChoice(value) {
+  return value === undefined || isDrinkLevel(value);
+}
+
+function truthDareSession({ players, turnOrder, completed, card, rounds, recentPrompts, drinks }) {
+  return names(players, 2) && names(turnOrder, 1) && turnOrder.every((name) => players.includes(name)) && drinksChoice(drinks) &&
     completed.every((entry) => entry == null || truthDareCard(entry)) &&
     (card == null || truthDareCard(card)) &&
     (rounds === undefined || wholeNumber(rounds, 1, maxTruthDareTurns)) &&
     (recentPrompts === undefined || (Array.isArray(recentPrompts) && recentPrompts.every((prompt) => typeof prompt === "string")));
 }
 
-function partySession({ format, game, players, pick }) {
-  return hasGameShape(format, game) && names(players, 2) && (pick == null || typeof pick === "string");
+function partySession({ format, game, players, pick, drinks, steps }) {
+  return hasGameShape(format, game) && names(players, 2) && (pick == null || typeof pick === "string") && drinksChoice(drinks) &&
+    (steps === undefined || (Array.isArray(steps) && steps.every((step) => step == null || twists.includes(step))));
 }
 
-function hostSession({ format, game, teams, completed, current, last }) {
-  const lastIndex = formats[format].count - 1;
+function hostSession({ format, game, teams, completed, current, last, penalty, betTile, claims, picker }) {
+  if (!hasGameShape(format, game) || !Array.isArray(teams) || teams.length < 1 || teams.length > maxTeams ||
+      !teams.every((team) => typeof team?.name === "string" && Number.isFinite(team.score))) return false;
+  // A Jeopardy board saved by an earlier build is smaller and has no final clue, bet tile or penalty rule.
+  const tiles = itemCount(format, game);
+  const lastIndex = finalIndex(format, game) ?? tiles - 1;
+  const bet = (value) => value == null || (typeof value === "object" &&
+    wholeNumber(value.team, 0, teams.length - 1) && wholeNumber(value.amount, 0, Number.MAX_SAFE_INTEGER));
   const round = (value) => Boolean(value) && typeof value === "object" && wholeNumber(value.index, 0, lastIndex) &&
-    (value.missedTeams === undefined || Array.isArray(value.missedTeams));
-  return hasGameShape(format, game) &&
-    Array.isArray(teams) && teams.length >= 1 && teams.length <= maxTeams &&
-    teams.every((team) => typeof team?.name === "string" && Number.isFinite(team.score)) &&
+    (value.missedTeams === undefined || Array.isArray(value.missedTeams)) && bet(value.bet) &&
+    (value.startedAt == null || Number.isFinite(value.startedAt));
+  const changes = (value) => value === undefined ||
+    (Array.isArray(value) && value.length === teams.length && value.every(Number.isFinite));
+  // Who took each tile and who picks next are kept from this build on; an earlier save has neither.
+  const team = (value) => wholeNumber(value, 0, teams.length - 1);
+  const taken = claims === undefined || (Boolean(claims) && typeof claims === "object" && !Array.isArray(claims) &&
+    Object.entries(claims).every(([index, owner]) => wholeNumber(Number(index), 0, tiles - 1) && (owner === null || team(owner))));
+  return (penalty === undefined || typeof penalty === "boolean") && taken && (picker === undefined || team(picker)) &&
+    (last?.picker === undefined || team(last.picker)) &&
+    (betTile == null || wholeNumber(betTile, 0, tiles - 1)) &&
     completed.every((index) => wholeNumber(index, 0, lastIndex)) &&
     (current == null || round(current)) &&
-    (last == null || (round(last.round) && Number.isFinite(last.points)));
+    (last == null || (round(last.round) && Number.isFinite(last.points) && changes(last.changes)));
 }
 
 export function savedSession(value) {
@@ -74,10 +95,16 @@ export function savedDraft(format, value) {
   const draft = { ...value };
   if (typeof draft.topic !== "string") delete draft.topic;
   if (typeof draft.notes !== "string") delete draft.notes;
+  if (!Array.isArray(draft.topics) || draft.topics.length > maxTopics ||
+      !draft.topics.every((topic) => typeof topic === "string" && topic.trim() && topic.length <= 60)) delete draft.topics;
   if (!difficulties.includes(draft.difficulty)) delete draft.difficulty;
   if (!hasGameShape(format, draft.game)) delete draft.game;
   if (!wholeNumber(draft.rounds, 1, maxTruthDareTurns)) delete draft.rounds;
   return draft;
+}
+
+export function savedDrinkLevel(value) {
+  return isDrinkLevel(value) ? value : defaultDrinkLevel;
 }
 
 export function savedRoster(value) {

@@ -1,0 +1,1203 @@
+export default {
+  "ui": {
+    "meta.title": "One More — Choisis le jeu de ce soir",
+    "header.home": "Accueil One More",
+    "header.tagline": "Bonne compagnie, bons jeux",
+    "header.categories": "Catégories de jeux",
+    "header.trivia": "Jeux de quiz",
+    "header.party": "Jeux de soirée",
+    "header.resume": "Reprendre",
+    "header.results": "Résultats",
+    "header.reduceMotion": "Réduire les animations",
+    "header.reducedMotionOn": "Animations réduites activées",
+    "header.language": "Langue",
+    "common.back": "← Retour",
+    "common.allGames": "← Tous les jeux",
+    "common.players": "Joueurs",
+    "stepper.less": "Diminuer",
+    "stepper.more": "Augmenter",
+    "common.playerCount": "{count} joueurs",
+    "common.optional": "Facultatif",
+    "common.vibe": "Ambiance",
+    "common.surprise": "Surprends-moi",
+    "common.playSample": "Jouer l’exemple",
+    "common.playAgain": "Rejouer",
+    "common.pickAnother": "Choisir un autre jeu",
+    "common.whoIsPlaying": "Qui joue ?",
+    "common.rules": "Règles du jeu",
+    "common.roundOf": "Manche {number} sur {total}",
+    "common.labelled": "{label} : {value}",
+    "journey.label": "Étapes du jeu",
+    "journey.make": "Personnaliser",
+    "journey.teams": "Les équipes",
+    "journey.play": "Jouer ensemble",
+    "vibe.easy": "Tranquille",
+    "vibe.mixed": "Espiègle",
+    "vibe.hard": "Chaotique",
+    "difficulty.easy": "Facile",
+    "difficulty.mixed": "Moyenne",
+    "difficulty.hard": "Difficile",
+    "difficulty.hint.easy": "Niveau famille : des questions à la portée de tous.",
+    "difficulty.hint.mixed": "Niveau quiz de bar : tout le monde joue à armes égales.",
+    "difficulty.hint.hard": "Niveau expert : il va falloir se creuser la tête.",
+    "format.truth-dare.name": "Action ou vérité",
+    "format.truth-dare.tagline": "Un ami. Deux choix.",
+    "format.board.name": "Jeopardy",
+    "format.board.tagline": "Une catégorie. Des points en jeu.",
+    "format.board.rules": "Choisissez une catégorie et une valeur en points. Appuyez sur le buzzer de votre équipe ou sur la touche de son numéro. La première équipe à buzzer répond ; une mauvaise réponse rouvre les buzzers pour les autres. Révélez la réponse et attribuez les points.",
+    "format.board.rulesExtra": "Une case cache un pari, et la partie s’achève par une finale où chaque équipe mise sur une dernière question.",
+    "format.quiz.name": "Quiz éclair",
+    "format.quiz.tagline": "Un duel de neurones express.",
+    "format.quiz.rules": "Lisez la question et ses quatre propositions. Chaque bonne réponse rapporte 100 points.",
+    "format.connection.name": "Le point commun",
+    "format.connection.tagline": "Trois indices. Une réponse.",
+    "format.connection.rules": "Laissez les équipes deviner après chaque indice. Chaque indice supplémentaire coûte 100 points.",
+    "format.likely.name": "Le plus du genre à",
+    "format.likely.tagline": "On tranche au vote.",
+    "format.likely.rules": "Votez entre les deux prénoms affichés sur chaque carte. La personne désignée raconte l’anecdote, et boit si la table boit. Chaque carte peut être passée.",
+    "format.never.name": "Je n’ai jamais",
+    "format.never.tagline": "Ça sent l’anecdote.",
+    "format.never.rules": "Lisez les cartes à tour de rôle. Si vous l’avez déjà fait, vous buvez, ou vous baissez un doigt si c’est une soirée à sec. Si personne ne l’a fait, c’est la personne qui lit qui boit. Racontez l’anecdote si ça vous dit.",
+    "home.hero.line1": "Encore une",
+    "home.hero.line2": "petite partie.",
+    "home.hero.intro": "Choisis un jeu. Ajoute tes amis. Fais-le à ta sauce.",
+    "home.hero.photo": "Des amis distribuent des cartes à jouer bleues autour d’une table éclairée à la bougie",
+    "home.hero.caption": "Pensé pour ta bande, dès la première manche.",
+    "home.gallery": "Choisir un jeu",
+    "home.heading.all": "On joue à quoi ?",
+    "home.heading.party": "Un petit air de fête.",
+    "home.heading.trivia": "Un duel de neurones bon enfant.",
+    "home.showAll": "Tous les jeux",
+    "home.make": "Créer mon jeu",
+    "home.makeGame": "Créer mon jeu : {game}",
+    "home.sample": "Essayer l’exemple",
+    "home.sampleGame": "Essayer l’exemple : {game}",
+    "replace.label": "Remplacer la partie en cours",
+    "replace.question": "Remplacer ta partie en cours ?",
+    "replace.start": "Nouvelle partie",
+    "replace.keep": "Garder ma partie",
+    "setup.heading": "On fait les équipes",
+    "setup.intro": "Indiquez combien vous êtes, puis donnez un nom à vos équipes.",
+    "setup.form": "Composition des équipes",
+    "setup.summary": "{players} joueurs répartis en {teams} équipes",
+    "setup.teamNames": "Noms des équipes",
+    "setup.addTeam": "+ Une équipe",
+    "setup.team": "Équipe {number}",
+    "setup.teamSize": {
+      "one": "{count} joueur",
+      "other": "{count} joueurs"
+    },
+    "setup.remove": "Retirer",
+    "setup.removeTeam": "Retirer l’équipe {number}",
+    "setup.distinct": "Donnez un nom différent à chaque équipe.",
+    "setup.penalty": "Les erreurs coûtent des points",
+    "setup.penaltyHint": "Une équipe qui buzze et se trompe perd la valeur de la question.",
+    "setup.start": "Lancer la partie",
+    "setup.editSample": "Modifier cet exemple",
+    "roster.label": "Prénoms des amis",
+    "roster.placeholder": "Camille, Hugo, Inès",
+    "roster.help": "Sépare les prénoms par des virgules ou des retours à la ligne. La liste reste sur cet appareil.",
+    "roster.player": "Joueur {number}",
+    "roster.error.few": "Saisis au moins deux prénoms, ou laisse la liste vide.",
+    "roster.error.many": "24 prénoms maximum.",
+    "roster.error.long": "24 caractères maximum par prénom.",
+    "roster.error.duplicate": "Donne à chacun un prénom ou un surnom différent.",
+    "editor.intro.party": "Ajoute tes amis, choisis une ambiance et crée des cartes sur mesure pour ta bande.",
+    "editor.intro.trivia": "Fais-en un jeu à l’image de ta bande. Relis les questions avant de jouer.",
+    "editor.details": "Détails du jeu",
+    "editor.legend.party": "À ta sauce",
+    "editor.legend.trivia": "Ça parle de quoi ?",
+    "editor.theme": "Thème",
+    "editor.themePlaceholder": "Nos galères de road trip ou nos années de coloc",
+    "editor.defaultTheme": "Soirée jeux entre amis",
+    "editor.topic": "Sujet",
+    "editor.topicPlaceholder": "Les films des années 90, notre dernier voyage entre amis, ou un peu des deux",
+    "editor.topics": "Sujets",
+    "editor.topicCount": "{count} sur {max}",
+    "editor.topicsHint": "Choisis-en jusqu’à cinq. Les cinq catégories se répartissent entre eux.",
+    "editor.topicOwn": "Ton propre sujet",
+    "editor.topicOwnPlaceholder": "Ou ajoute le tien, comme notre dernier voyage",
+    "editor.topicAdd": "Ajouter",
+    "editor.topicRemove": "Retirer {topic}",
+    "editor.difficulty": "Difficulté",
+    "editor.notes": "Anecdotes ou blagues entre nous",
+    "editor.notesPlaceholder.party": "Dans notre bande, on emporte toujours beaucoup trop de choses à grignoter.",
+    "editor.notesPlaceholder.trivia": "Thomas a commandé cinq desserts pendant notre voyage à Lisbonne.",
+    "editor.creating": "Création de ton jeu…",
+    "editor.newDraft": "Créer un nouveau brouillon",
+    "editor.createDeck": "Créer les cartes",
+    "editor.createGame": "Créer le jeu",
+    "editor.picking": "On te pioche un jeu…",
+    "editor.replaceQuestion": "Remplacer le brouillon en cours ?",
+    "editor.replaceDraft": "Oui, remplacer",
+    "editor.keepDraft": "Non, le garder",
+    "editor.fromSample": "Partir d’un exemple",
+    "editor.draft": "Brouillon du jeu",
+    "editor.reviewDeck": "Relis tes cartes",
+    "editor.reviewGame": "Relis ton jeu",
+    "editor.preview": "Aperçu du jeu",
+    "editor.playDeck": "C’est parti →",
+    "editor.toTeams": "Les équipes →",
+    "editor.summary.board": "5 catégories · 25 questions · une finale",
+    "editor.summary.quiz": "10 questions · 4 propositions chacune",
+    "editor.summary.connection": "8 manches · 3 indices chacune",
+    "editor.summary.party": "{count} cartes · Peu importe la boisson",
+    "editor.previewNote": "Ton brouillon apparaîtra ici. Tu pourras modifier chaque question et chaque réponse avant de jouer.",
+    "editor.writingGame": "On écrit ton jeu…",
+    "editor.writingBoard": "On écrit 25 questions et une finale…",
+    "editor.writingItem": "On t’en écrit une autre…",
+    "editor.title": "Titre du jeu",
+    "editor.category": "Catégorie {number}",
+    "editor.categoryName": "Nom de la catégorie",
+    "editor.finalCategory": "Catégorie de la finale",
+    "editor.tile": "{category}, {points} points",
+    "editor.cardPrompt": "Texte de la carte",
+    "editor.clue": "Indice {number}",
+    "editor.connection": "Point commun",
+    "editor.question": "Question",
+    "editor.answer": "Réponse",
+    "editor.choice": "Proposition {letter}",
+    "editor.correct": "Bonne réponse",
+    "editor.instructionPlaceholder": "Plus difficile, ou sous un autre angle",
+    "editor.rewriting": "Réécriture…",
+    "editor.notReady.party": "Ajoute un titre et vérifie que chaque carte a un texte différent.",
+    "editor.notReady.trivia": "Remplis tous les champs et veille à ce que les noms de catégories, les indices et les propositions soient tous différents.",
+    "editor.notice.ready": "Ton brouillon est prêt à être relu.",
+    "editor.notice.shuffled": "Un paquet de cartes bien mélangé est prêt à être relu.",
+    "editor.notice.library": "Un jeu de difficulté variée, tiré de notre réserve de questions, est prêt.",
+    "editor.notice.sample": "Exemple chargé. Modifie tout ce que tu veux.",
+    "editor.error.card": "Cette carte n’a pas pu être utilisée. Demande-en une autre.",
+    "editor.error.item": "Le nouvel élément était incomplet. Réessaie.",
+    "editor.error.draft": "Le brouillon était incomplet. Réessaie.",
+    "editor.error.offline": "La création de jeux est indisponible pour le moment. Réessaie ou pars d’un exemple.",
+    "editor.facts.checking": "Vérification des faits…",
+    "editor.facts.skip": "Passer la vérification",
+    "editor.facts.checked": "Faits vérifiés.",
+    "editor.facts.clean": "Rien à corriger.",
+    "editor.facts.fixed": { one: "{count} correction, signalée par un point vert.", other: "{count} corrections, signalées par un point vert." },
+    "editor.facts.doubts": { one: "{count} élément mérite un second regard, signalé en orange.", other: "{count} éléments méritent un second regard, signalés en orange." },
+    "editor.facts.partial": "Une partie du jeu n’a pas pu être vérifiée.",
+    "editor.facts.failed": "Les faits n’ont pas pu être vérifiés cette fois. Jette un œil aux réponses avant de jouer.",
+    "editor.facts.corrected": "Corrigé par la vérification",
+    "editor.facts.unsure": "Mérite un second regard",
+    "editor.facts.restore": "Remettre l’original",
+    "topic.history": "Histoire",
+    "topic.science": "Sciences",
+    "topic.pop-culture": "Pop culture",
+    "topic.geography": "Géographie",
+    "topic.sports": "Sport",
+    "topic.movies": "Cinéma et séries",
+    "topic.music": "Musique",
+    "topic.literature": "Livres",
+    "topic.technology": "Technologie",
+    "topic.food": "Gastronomie",
+    "kind.question.choose": "Choisir une question à modifier",
+    "kind.question.numbered": "question {number}",
+    "kind.question.different": "Envie d’une autre question ?",
+    "kind.question.rewrite": "Réécrire la question",
+    "kind.question.replaced": "Question remplacée. Tes autres modifications sont conservées.",
+    "kind.question.first": "Première question →",
+    "kind.question.next": "Question suivante →",
+    "kind.round.choose": "Choisir une manche à modifier",
+    "kind.round.numbered": "manche {number}",
+    "kind.round.different": "Envie d’une autre manche ?",
+    "kind.round.rewrite": "Réécrire la manche",
+    "kind.round.replaced": "Manche remplacée. Tes autres modifications sont conservées.",
+    "kind.round.first": "Première manche →",
+    "kind.round.next": "Manche suivante →",
+    "kind.card.choose": "Choisir une carte à modifier",
+    "kind.card.numbered": "carte {number}",
+    "kind.card.different": "Envie d’une autre carte ?",
+    "kind.card.rewrite": "Réécrire la carte",
+    "kind.card.replaced": "Carte remplacée. Tes autres modifications sont conservées.",
+    "error.body": "La demande de jeu est invalide ou trop volumineuse.",
+    "error.settings": "Vérifie le sujet et les réglages du jeu, puis réessaie.",
+    "error.replace": "Choisis une question ou une manche à remplacer.",
+    "error.key": "L’IA a besoin d’une clé API OpenAI sur le serveur. Tu peux quand même jouer un exemple.",
+    "error.busy": "L’IA est occupée ou a atteint sa limite. Réessaie dans un instant.",
+    "error.unavailable": "L’IA est indisponible pour le moment. Réessaie ou joue un exemple.",
+    "error.unfinished": "L’IA n’a pas pu terminer ce jeu. Change de sujet ou réessaie.",
+    "error.variety": "Les cartes manquent encore de variété. Réessaie pour obtenir un mélange plus varié.",
+    "error.card": "Cette carte n’a pas pu être utilisée. Demande-en une autre.",
+    "error.incomplete-item": "L’IA a renvoyé un remplacement incomplet. Réessaie.",
+    "error.incomplete-game": "L’IA a renvoyé un jeu incomplet. Réessaie pour obtenir un nouveau brouillon.",
+    "error.timeout": "L’IA a mis trop de temps à répondre. Réessaie ou joue un exemple.",
+    "error.failed": "La génération par l’IA a échoué. Réessaie ou joue un exemple.",
+    "play.scores": "Scores des équipes",
+    "play.pts": "pts",
+    "play.pointCount": "{points} pts",
+    "play.points": "{points} points",
+    "play.swipe": "Faites défiler pour voir toutes les équipes",
+    "play.progress": "{done} sur {total} jouées",
+    "play.undo": "Annuler le dernier tour",
+    "play.fullscreen": "Plein écran",
+    "play.exitFullscreen": "Quitter le plein écran",
+    "play.fullscreenError": "Utilisez la commande plein écran de votre navigateur pour occuper tout l’écran.",
+    "play.finalScores": "{title} · Scores finaux",
+    "play.wins": "Victoire pour {team} !",
+    "play.tie": "Égalité !",
+    "play.questionOf": "Question {number} sur {total}",
+    "play.connectionQuestion": "Quel est le point commun ?",
+    "play.connection": "Point commun",
+    "play.answer": "Réponse",
+    "play.award": "Attribuer {points} points",
+    "play.noPointsQuestion": "Pas de points pour cette question",
+    "play.noPoints": "Aucun point",
+    "play.backToBoard": "Retour au tableau",
+    "play.reveal": "Révéler la réponse",
+    "play.revealClose": "Révéler et fermer les buzzers",
+    "play.nextClue": "Indice suivant",
+    "play.skip": "Passer",
+    "play.tile": "{category}, {points} points",
+    "play.tilePlayed": "{category}, {points} points, déjà jouée",
+    "play.picksFirst": "{team} choisit en premier",
+    "play.picks": "{team} choisit la prochaine case",
+    "play.tileTaken": "{category}, {points} points, remportée par {team}",
+    "sound.mute": "Couper les sons",
+    "sound.unmute": "Activer les sons",
+    "buzzer.label": "Buzzers des équipes",
+    "buzzer.open": "Les buzzers sont ouverts",
+    "buzzer.openHint": "La première équipe à buzzer répond. Prêtes, les équipes ?",
+    "buzzer.first": "Premier buzz pour {team} !",
+    "buzzer.firstHint": "La parole est à vous. Les autres équipes sont bloquées.",
+    "buzzer.exhausted": "Tout le monde a tenté sa chance.",
+    "buzzer.exhaustedHint": "Révélez la réponse, ou relancez les buzzers pour un nouvel essai.",
+    "buzzer.buzzFor": "Buzzer pour {team}",
+    "buzzer.state.first": "Premier buzz",
+    "buzzer.state.tried": "Déjà tenté",
+    "buzzer.state.locked": "Bloqué",
+    "buzzer.state.ready": "Buzzer",
+    "buzzer.wrong": "Raté · rouvrir les buzzers",
+    "buzzer.wrongPenalty": "Raté · −{points}",
+    "buzzer.reset": "Relancer les buzzers",
+    "buzzer.resetRefund": "Relancer et rendre les points",
+    "buzzer.keys": "Vous partagez un clavier ? Utilisez les touches 1 à {count}.",
+    "bet.name": "Pari caché",
+    "bet.heading": "Vous avez trouvé le pari caché !",
+    "bet.intro": "Seule l’équipe qui a choisi cette case joue. Misez d’abord, puis découvrez la question.",
+    "bet.team": "Quelle équipe l’a choisie ?",
+    "bet.limit": "Misez jusqu’à {points} points.",
+    "bet.amount": "Mise pour {team}",
+    "bet.less": "Miser 100 de moins",
+    "bet.more": "Miser 100 de plus",
+    "bet.allIn": "Tout miser",
+    "bet.lock": "Miser {points}",
+    "bet.locked": "{team} : mise de {points}",
+    "bet.lockedHint": "Pas de buzzers cette fois. Mise gagnée si c’est juste, perdue sinon.",
+    "bet.change": "Changer la mise",
+    "bet.result": "Bonne réponse pour {team} ?",
+    "bet.right": "Juste · +{points}",
+    "bet.wrong": "Raté · −{points}",
+    "final.name": "Finale",
+    "final.context": "Finale · {category}",
+    "final.hint": "Avant la question, chaque équipe note sa mise, sans dépasser son score.",
+    "final.play": "Jouer la finale",
+    "final.playEarly": "Jouer la finale maintenant",
+    "final.secondsLeft": {
+      "one": "Encore {count} seconde",
+      "other": "Encore {count} secondes"
+    },
+    "final.timeUp": "Temps écoulé !",
+    "final.bets": "Qu’a misé chaque équipe, et a-t-elle bien répondu ?",
+    "final.right": "Juste",
+    "final.wrong": "Raté",
+    "final.noBet": "Rien à miser",
+    "final.nothing": "Personne n’a de points à miser : les scores ne bougent pas.",
+    "final.apply": "Voir les scores finaux",
+    "party.setupIntro": "Essaie l’exemple avec ta bande. Choisis le niveau de soif, et passe les cartes que tu veux.",
+    "party.setup": "Configuration des joueurs",
+    "party.previous": "Carte précédente",
+    "party.cardOf": "Carte {number} sur {total}",
+    "party.reads": "{name} lit la carte",
+    "party.vote": "Votez à voix haute, puis touchez le prénom choisi par le groupe.",
+    "party.finish": "Terminer le paquet",
+    "party.next": "Carte suivante →",
+    "party.done": "C’était la dernière carte",
+    "party.played": "{count} cartes jouées.",
+
+    // How much the table drinks, and the twists on the cards
+    "drinks.heading": "On a soif à quel point ?",
+    "drinks.level.dry": "Soirée à sec",
+    "drinks.level.aperitif": "Apéro",
+    "drinks.level.house": "Cuvée maison",
+    "drinks.level.last": "Dernière tournée",
+    "drinks.hint.dry": "Ni gorgées ni twists, juste les cartes.",
+    "drinks.hint.aperitif": "Une gorgée à la fois.",
+    "drinks.hint.house": "Deux gorgées, et un twist un peu plus souvent.",
+    "drinks.hint.last": "Trois gorgées, et une carte peut vider un verre.",
+    "drinks.note": "On boit une gorgée de ce qu’on a dans son verre, et l’eau compte toujours. Chaque carte peut être passée. Réservé aux adultes en âge de boire de l’alcool.",
+    "drinks.change": "Niveau de soif",
+    "drinks.never": { one: "Déjà fait ? Bois {count} gorgée. Si personne ne l’a fait, c’est {reader} qui boit.", other: "Déjà fait ? Bois {count} gorgées. Si personne ne l’a fait, c’est {reader} qui boit." },
+    "drinks.never.dry": "Déjà fait ? Baisse un doigt, et raconte si ça te dit.",
+    "drinks.likely": { one: "{name} boit {count} gorgée, puis raconte l’anecdote.", other: "{name} boit {count} gorgées, puis raconte l’anecdote." },
+    "drinks.likely.dry": "{name} raconte l’anecdote, ou passe.",
+    "drinks.truthDare": { one: "Fais-le et distribue {count} gorgée. Si tu passes, c’est toi qui la bois.", other: "Fais-le et distribue {count} gorgées. Si tu passes, c’est toi qui les bois." },
+    "drinks.truthDare.dry": "Fais-le ou passe. On ne boit pas ce soir.",
+    "drinks.footer": "Toute boisson compte, l’eau aussi. On peut toujours passer.",
+    "drinks.footer.dry": "On ne boit pas ce soir. On peut toujours passer.",
+    "twist.label": "Twist",
+    "twist.cheers.name": "Santé !",
+    "twist.cheers.text": "On lève les verres. Tout le monde boit une gorgée.",
+    "twist.give.name": "Distribution",
+    "twist.give.text": { one: "{reader} offre {count} gorgée à la personne de son choix.", other: "{reader} distribue {count} gorgées, à une personne ou à plusieurs." },
+    "twist.buddy.name": "Partenaire de verre",
+    "twist.buddy.text": "{reader} choisit un partenaire. Pendant les trois prochaines cartes, quand l’un boit, l’autre aussi.",
+    "twist.rule.name": "Règle maison",
+    "twist.rule.text": "{reader} invente une règle pour les trois prochaines cartes. Qui l’enfreint boit une gorgée.",
+    "twist.categories.name": "Catégories",
+    "twist.categories.text": "{reader} annonce une catégorie. Chacun son tour, on cite quelque chose qui en fait partie. Le premier qui sèche boit une gorgée.",
+    "twist.table.name": "Mains à plat",
+    "twist.table.text": "Le dernier à toucher la table boit une gorgée.",
+    "twist.water.name": "Tournée d’eau",
+    "twist.water.text": "Tout le monde boit une bonne gorgée d’eau. Oui, de l’eau.",
+    "twist.finish.name": "Cul sec",
+    "twist.finish.text": "{reader} finit ce qui reste dans son verre, quoi que ce soit. Ou passe.",
+    "rules.inForce": "Toujours en vigueur",
+    "rules.buddy": { one: "{reader} a un partenaire de verre · encore {count} carte", other: "{reader} a un partenaire de verre · encore {count} cartes" },
+    "rules.rule": { one: "Règle maison ({reader}) · encore {count} carte", other: "Règle maison ({reader}) · encore {count} cartes" },
+    "truthDare.truth": "Vérité",
+    "truthDare.dare": "Action",
+    "truthDare.intro.sample": "Essaie une partie toute prête avec ta bande.",
+    "truthDare.intro.custom": "Donne-nous l’ambiance de ta bande et quelques-unes de ses histoires. On se charge de désigner qui commence.",
+    "truthDare.setup": "Réglages d’Action ou vérité",
+    "truthDare.rounds": "Manches",
+    "truthDare.lore": "Blagues et histoires de la bande",
+    "truthDare.lorePlaceholder": "La valise spéciale grignotage d’urgence de notre voyage, ou la chanson qu’on choisit toujours au karaoké.",
+    "truthDare.pickFriend": "Choisir un ami →",
+    "truthDare.rulesHeading": "Un ami par manche",
+    "truthDare.rules": "Faites tourner la roue pour désigner un ami. Tout le monde joue une fois avant qu’un prénom ne revienne. Choisissez ensuite Vérité, Action ou Surprends-moi pour obtenir une carte toute fraîche.",
+    "truthDare.rulesNote": "Tu le fais : tu distribues des gorgées. Tu passes : c’est toi qui les bois. En soirée à sec, on joue juste les cartes.",
+    "truthDare.fallback": "Pour ce tour, voici une carte toute prête.",
+    "truthDare.youAreUp": "{name}, à toi de jouer.",
+    "truthDare.question": "Alors, ce sera quoi ?",
+    "truthDare.choose": "Choisir Action ou Vérité",
+    "truthDare.writing.truth": "On te prépare une vérité…",
+    "truthDare.writing.dare": "On te prépare une action…",
+    "truthDare.rewriting.truth": "On cherche une autre vérité…",
+    "truthDare.rewriting.dare": "On cherche une autre action…",
+    "truthDare.reroll": "Une autre",
+    "truthDare.finish": "Terminer la partie",
+    "truthDare.next": "Tour suivant →",
+    "truthDare.pass": "Passer ce tour",
+    "truthDare.done": "Clap de fin",
+    "truthDare.roundsPlayed": {
+      "one": "{count} manche",
+      "other": "{count} manches"
+    },
+    "wheel.label": "Roue des amis avec {names}",
+    "wheel.spin": "Faire tourner la roue",
+    "wheel.spinShort": "Lancer",
+    "wheel.spinning": "La roue tourne",
+    "wheel.selected": "Ami désigné",
+    "wheel.mute": "Couper le son de la roue",
+    "wheel.unmute": "Activer le son de la roue",
+    "wheel.soundOn": "Son activé",
+    "wheel.soundOff": "Son coupé",
+    "wheel.inDraw": {
+      "one": "{count} ami dans ce tirage",
+      "other": "{count} amis dans ce tirage"
+    },
+    "wheel.context": "La roue décide",
+    "wheel.heading": "À qui le tour ?",
+    "wheel.instruction": "Appuyez sur « Lancer » et laissez le sort choisir.",
+    "wheel.note": "Tout le monde joue une fois avant qu’un prénom ne revienne.",
+    "wheel.status": "Ça tourne… sur qui ça va tomber ?"
+  },
+  "samples": {
+    "board": {
+      "title": "Soirée ciné",
+      "categories": [
+        {
+          "name": "À l’écran",
+          "items": [
+            {
+              "question": "Quels personnages jaunes ont Gru pour patron ?",
+              "answer": "Les Minions"
+            },
+            {
+              "question": "Dans quel film un garçon prénommé Kevin défend-il sa maison contre deux cambrioleurs ?",
+              "answer": "Maman, j’ai raté l’avion !"
+            },
+            {
+              "question": "Quel film de 1975 a dégoûté toute une génération de la baignade, alors que son requin mécanique tombait sans cesse en panne ?",
+              "answer": "Les Dents de la mer"
+            },
+            {
+              "question": "Quel film de 1995, premier long métrage entièrement réalisé en images de synthèse, a pour héros un cow-boy et un ranger de l’espace ?",
+              "answer": "Toy Story"
+            },
+            {
+              "question": "Quel réalisateur, père du Voyage de Chihiro et de Mon voisin Totoro, a annoncé plusieurs fois sa retraite sans jamais s’y tenir ?",
+              "answer": "Hayao Miyazaki"
+            }
+          ]
+        },
+        {
+          "name": "Pause grignotage",
+          "items": [
+            {
+              "question": "Quel en-cas obtient-on en chauffant des grains de maïs séchés jusqu’à ce qu’ils éclatent ?",
+              "answer": "Le pop-corn"
+            },
+            {
+              "question": "Quel fruit vert est l’ingrédient principal du guacamole ?",
+              "answer": "L’avocat"
+            },
+            {
+              "question": "Quelle spécialité salée, cuite au four, est souvent façonnée en nœud et parsemée de gros sel ?",
+              "answer": "Le bretzel"
+            },
+            {
+              "question": "Quelles chips empilables sont vendues en tube depuis les années 1960, pour arriver entières ?",
+              "answer": "Les Pringles"
+            },
+            {
+              "question": "Les nachos ont été servis pour la première fois dans les années 1940 à Piedras Negras, au Mexique. À qui doivent-ils leur nom ?",
+              "answer": "À leur inventeur, Ignacio « Nacho » Anaya"
+            }
+          ]
+        },
+        {
+          "name": "Musique, maestro !",
+          "items": [
+            {
+              "question": "Quel groupe traverse un passage piéton, à la queue leu leu, sur la pochette d’Abbey Road ?",
+              "answer": "Les Beatles"
+            },
+            {
+              "question": "Quelle chanteuse a intitulé ses albums 19, 21, 25 et 30, d’après l’âge qu’elle avait en les écrivant ?",
+              "answer": "Adele"
+            },
+            {
+              "question": "À quel compositeur doit-on la musique de Star Wars, d’E.T. et de Jurassic Park ?",
+              "answer": "John Williams"
+            },
+            {
+              "question": "Quel mot italien demande aux musiciens de jouer de plus en plus fort, et se dit aussi de tout ce qui monte en puissance ?",
+              "answer": "Crescendo"
+            },
+            {
+              "question": "Quel compositeur a signé la musique du Roi lion, d’Inception et d’Interstellar ?",
+              "answer": "Hans Zimmer"
+            }
+          ]
+        },
+        {
+          "name": "Joker",
+          "items": [
+            {
+              "question": "Quel animal porte des rayures noires et blanches aussi uniques qu’une empreinte digitale ?",
+              "answer": "Le zèbre"
+            },
+            {
+              "question": "Quelle planète abrite une tempête plus grande que la Terre, la Grande Tache rouge ?",
+              "answer": "Jupiter"
+            },
+            {
+              "question": "Quel animal marin possède trois cœurs et huit bras ?",
+              "answer": "La pieuvre (ou le poulpe)"
+            },
+            {
+              "question": "Quel pays couvre le plus de fuseaux horaires au monde, douze en tout, grâce à ses territoires d’outre-mer ?",
+              "answer": "La France"
+            },
+            {
+              "question": "Quelle planète tourne couchée sur le côté, avec un axe incliné d’environ 98 degrés ?",
+              "answer": "Uranus"
+            }
+          ]
+        },
+        {
+          "name": "Héros et méchants",
+          "items": [
+            {
+              "question": "Quel jeune sorcier porte une cicatrice en forme d’éclair sur le front ?",
+              "answer": "Harry Potter"
+            },
+            {
+              "question": "Sous le masque de quel super-héros se cache Peter Parker ?",
+              "answer": "Spider-Man"
+            },
+            {
+              "question": "Quel méchant lance à Luke Skywalker : « Je suis ton père » ?",
+              "answer": "Dark Vador"
+            },
+            {
+              "question": "Quel archéologue aventurier a une peur bleue des serpents ?",
+              "answer": "Indiana Jones"
+            },
+            {
+              "question": "Comment s’appelle l’ordinateur qui se retourne contre son équipage dans 2001, l’Odyssée de l’espace ?",
+              "answer": "HAL 9000 (CARL 500 en version française)"
+            }
+          ]
+        }
+      ],
+      "final": {
+        "category": "Box-office",
+        "question": "Quel film de 1997 a remporté 11 Oscars et a été le premier à dépasser le milliard de dollars de recettes dans le monde ?",
+        "answer": "Titanic"
+      }
+    },
+    "quiz": {
+      "title": "Un peu de tout",
+      "items": [
+        {
+          "question": "Quel pays a donné au monde à la fois le sauna et les Moumines ?",
+          "options": [
+            "Suède",
+            "Finlande",
+            "Norvège",
+            "Estonie"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Quel animal dort en tenant la patte de son voisin pour ne pas partir à la dérive ?",
+          "options": [
+            "Phoque",
+            "Castor",
+            "Loutre de mer",
+            "Manchot"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Quel tableau, volé au Louvre en 1911, y est revenu deux ans plus tard plus célèbre que jamais ?",
+          "options": [
+            "La Nuit étoilée",
+            "La Jeune Fille à la perle",
+            "La Ronde de nuit",
+            "La Joconde"
+          ],
+          "correct": 3
+        },
+        {
+          "question": "Quelle est la langue maternelle la plus parlée au monde ?",
+          "options": [
+            "Chinois mandarin",
+            "Anglais",
+            "Espagnol",
+            "Hindi"
+          ],
+          "correct": 0
+        },
+        {
+          "question": "Quel jeu de société descend du Landlord’s Game, breveté en 1904 pour montrer comment les propriétaires s’enrichissent sur le dos des locataires ?",
+          "options": [
+            "Risk",
+            "Monopoly",
+            "Cluedo",
+            "Destins"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Quel organe peut retrouver sa taille d’origine même après qu’on en a retiré plus de la moitié ?",
+          "options": [
+            "Cœur",
+            "Rein",
+            "Foie",
+            "Poumon"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Quelle ville a été la capitale du Japon pendant plus de mille ans, avant Tokyo ?",
+          "options": [
+            "Osaka",
+            "Nara",
+            "Nagasaki",
+            "Kyoto"
+          ],
+          "correct": 3
+        },
+        {
+          "question": "De quel sport vient le « coup du chapeau », ou hat-trick ?",
+          "options": [
+            "Football",
+            "Cricket",
+            "Hockey sur glace",
+            "Rugby"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Quelle planète met plus de temps à tourner une fois sur elle-même qu’à faire le tour du Soleil ?",
+          "options": [
+            "Vénus",
+            "Mercure",
+            "Mars",
+            "Jupiter"
+          ],
+          "correct": 0
+        },
+        {
+          "question": "Dans quel pays la pizza hawaïenne, avec son jambon et son ananas, a-t-elle été inventée en 1962 ?",
+          "options": [
+            "États-Unis",
+            "Italie",
+            "Canada",
+            "Australie"
+          ],
+          "correct": 2
+        }
+      ]
+    },
+    "connection": {
+      "title": "Quel est le lien ?",
+      "items": [
+        {
+          "clues": [
+            "Part",
+            "Four à bois",
+            "Mozzarella"
+          ],
+          "answer": "La pizza"
+        },
+        {
+          "clues": [
+            "Soie",
+            "Cire",
+            "Miel"
+          ],
+          "answer": "Fabriqués par des insectes"
+        },
+        {
+          "clues": [
+            "Canari",
+            "Banane",
+            "Leader du Tour de France"
+          ],
+          "answer": "Le jaune"
+        },
+        {
+          "clues": [
+            "Crosse",
+            "Patinoire",
+            "Palet"
+          ],
+          "answer": "Le hockey sur glace"
+        },
+        {
+          "clues": [
+            "Angola",
+            "Brésil",
+            "Portugal"
+          ],
+          "answer": "Des pays où l’on parle portugais"
+        },
+        {
+          "clues": [
+            "Cheddar",
+            "Marathon",
+            "Champagne"
+          ],
+          "answer": "Ils doivent leur nom à un lieu"
+        },
+        {
+          "clues": [
+            "Podium",
+            "Flamme",
+            "Cinq anneaux"
+          ],
+          "answer": "Les Jeux olympiques"
+        },
+        {
+          "clues": [
+            "Mélèze",
+            "Cèdre",
+            "Pin"
+          ],
+          "answer": "Des conifères"
+        }
+      ]
+    },
+    "likely": {
+      "title": "Syndrome du personnage principal",
+      "items": [
+        {
+          "prompt": "sympathiser avec tous les invités d’un mariage sans connaître les mariés"
+        },
+        {
+          "prompt": "transformer un passage au supermarché en quête annexe de trois heures"
+        },
+        {
+          "prompt": "emporter sept tenues pour une seule nuit loin de chez soi"
+        },
+        {
+          "prompt": "envoyer un vocal si long qu’il lui faudrait des chapitres"
+        },
+        {
+          "prompt": "dire « juste un verre » et faire la fermeture"
+        },
+        {
+          "prompt": "répondre à un message trois jours après, comme si de rien n’était"
+        },
+        {
+          "prompt": "ouvrir une conversation de groupe rien que pour choisir le nom de la conversation de groupe"
+        },
+        {
+          "prompt": "improviser un discours de mariage que personne n’a demandé"
+        },
+        {
+          "prompt": "réserver un vol à 2 h du matin et ne s’en souvenir qu’au petit-déj"
+        },
+        {
+          "prompt": "craquer pour le barman ou la barmaid avant même la première tournée"
+        },
+        {
+          "prompt": "rentrer de soirée avec toute la vie d’un inconnu et la recette de sa mère"
+        },
+        {
+          "prompt": "entraîner tout un bar karaoké à chanter en chœur, et faux"
+        }
+      ]
+    },
+    "never": {
+      "title": "Petits aveux",
+      "items": [
+        {
+          "prompt": "passé plus de temps à choisir un film qu’à en regarder un"
+        },
+        {
+          "prompt": "répété une dispute sous la douche, et gagné haut la main"
+        },
+        {
+          "prompt": "annulé une soirée et ressenti un pur bonheur"
+        },
+        {
+          "prompt": "ri à une blague sans la comprendre, en priant pour qu’on ne me demande rien"
+        },
+        {
+          "prompt": "fait semblant de recevoir un appel pour fuir une conversation"
+        },
+        {
+          "prompt": "liké par erreur une très vieille photo en stalkant quelqu’un"
+        },
+        {
+          "prompt": "enfilé ma plus belle tenue pour une soirée qui a fini en jogging devant un repas livré"
+        },
+        {
+          "prompt": "raconté toute ma vie à un chauffeur de taxi"
+        },
+        {
+          "prompt": "prétendu rentrer « tôt » avant de me faire griller ailleurs une heure plus tard"
+        },
+        {
+          "prompt": "écourté un rencard en inventant une urgence"
+        },
+        {
+          "prompt": "découvert au réveil une commande de bouffe dont je n’ai aucun souvenir"
+        },
+        {
+          "prompt": "embrassé quelqu’un et oublié son prénom avant le petit-déj"
+        }
+      ]
+    }
+  },
+  "library": {
+    "topics": [
+      "Les objets du quotidien et leurs origines surprenantes",
+      "Un tour du monde sans quitter le canapé",
+      "Les animaux aux talents insoupçonnés",
+      "Gastronomie, voyages et pop culture",
+      "Jouets cultes et jeux de cour de récré",
+      "Grandes vacances et road trips",
+      "Espace, sciences et inventions",
+      "Les films d’animation et leurs personnages",
+      "Grandes premières et records en tout genre",
+      "Ces choses plus anciennes qu’on ne le croit",
+      "La science en cuisine et l’origine des aliments",
+      "La musique au fil des décennies",
+      "Drapeaux, capitales et frontières",
+      "Sports, jeux et leurs règles insolites",
+      "Mythes, légendes et folklore",
+      "Le corps humain et son fonctionnement"
+    ],
+    "partyTopics": [
+      "Les quêtes annexes des soirées à la maison",
+      "Galères de vacances et road trips",
+      "Grosses soirées et lendemains difficiles",
+      "Obsessions culinaires et plans de fin de soirée",
+      "Les légendes de la conversation de groupe",
+      "Rencards ratés et premières rencontres gênantes",
+      "Voyages catastrophe et heureux hasards",
+      "Plaisirs coupables et mauvaises habitudes inoffensives",
+      "Premiers jobs, chefs pénibles et pots de départ",
+      "Karaoké, danse et talents discutables",
+      "Manies de smartphone et heures perdues sur Internet",
+      "Chaos en coloc et ratés en cuisine"
+    ],
+    "categories": [
+      {
+        "name": "Tour du monde",
+        "items": [
+          {
+            "question": "Quel pays a la forme d’une botte qui tape dans un ballon ?",
+            "answer": "L’Italie"
+          },
+          {
+            "question": "Au large de la côte nord-est de quel pays s’étend le plus grand récif corallien du monde ?",
+            "answer": "L’Australie"
+          },
+          {
+            "question": "Quel fleuve traverse Vienne, Budapest et Belgrade avant de se jeter dans la mer Noire ?",
+            "answer": "Le Danube"
+          },
+          {
+            "question": "Quelle ville des Andes péruviennes était la capitale de l’Empire inca ?",
+            "answer": "Cuzco"
+          },
+          {
+            "question": "Quel pays possède le plus long littoral du monde, avec plus de 200 000 kilomètres de côtes ?",
+            "answer": "Le Canada"
+          }
+        ]
+      },
+      {
+        "name": "Règne animal",
+        "items": [
+          {
+            "question": "Comment appelle-t-on une jeune grenouille avant qu’elle ait des pattes ?",
+            "answer": "Un têtard"
+          },
+          {
+            "question": "Quel oiseau incapable de voler pond le plus gros œuf de tous les oiseaux actuels ?",
+            "answer": "L’autruche"
+          },
+          {
+            "question": "Quels sont les seuls mammifères qui savent vraiment voler ?",
+            "answer": "Les chauves-souris"
+          },
+          {
+            "question": "Quelle salamandre du Mexique garde ses branchies plumeuses à l’âge adulte et peut faire repousser une patte perdue ?",
+            "answer": "L’axolotl"
+          },
+          {
+            "question": "Quel marsupial a des empreintes digitales si semblables aux nôtres qu’on peut les confondre ?",
+            "answer": "Le koala"
+          }
+        ]
+      },
+      {
+        "name": "La ludothèque",
+        "items": [
+          {
+            "question": "Quel jeu se termine quand un joueur met le roi adverse « mat » ?",
+            "answer": "Les échecs"
+          },
+          {
+            "question": "Sur un dé classique, quelle somme donnent toujours deux faces opposées ?",
+            "answer": "Sept"
+          },
+          {
+            "question": "Quel sport se joue avec un volant à la place d’une balle ?",
+            "answer": "Le badminton"
+          },
+          {
+            "question": "Au bowling, comment appelle-t-on trois strikes d’affilée ?",
+            "answer": "Un turkey (le mot anglais pour « dinde »)"
+          },
+          {
+            "question": "Quel jeu de tour en bois tire son nom du mot swahili qui veut dire « construire » ?",
+            "answer": "Le Jenga"
+          }
+        ]
+      },
+      {
+        "name": "Espace et sciences",
+        "items": [
+          {
+            "question": "Quelle force nous maintient les pieds sur terre ?",
+            "answer": "La gravité"
+          },
+          {
+            "question": "Quel gaz représente environ 78 % de l’air que nous respirons ? Indice : ce n’est pas l’oxygène.",
+            "answer": "L’azote"
+          },
+          {
+            "question": "Quel métal, liquide à température ambiante, servait autrefois dans les thermomètres ?",
+            "answer": "Le mercure"
+          },
+          {
+            "question": "Quelle planète est si légère pour sa taille qu’elle flotterait sur l’eau, si l’on trouvait une baignoire assez grande ?",
+            "answer": "Saturne"
+          },
+          {
+            "question": "Comment s’appelle la limite autour d’un trou noir au-delà de laquelle plus rien ne peut s’échapper ?",
+            "answer": "L’horizon des événements"
+          }
+        ]
+      }
+    ],
+    "finals": [
+      {
+        "category": "Sur la carte",
+        "question": "Quel pays compte le plus d’îles au monde, avec plus de 260 000 au total ?",
+        "answer": "La Suède"
+      },
+      {
+        "category": "Le coffre à jouets",
+        "question": "Quel jouet doit son nom à deux mots danois qui veulent dire « joue bien » ?",
+        "answer": "Lego"
+      },
+      {
+        "category": "Le corps humain",
+        "question": "Quel organe consomme environ un cinquième de l’énergie du corps, alors qu’il ne représente qu’environ 2 % de son poids ?",
+        "answer": "Le cerveau"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Quelle forme ont les alvéoles d’une ruche ?",
+        "options": [
+          "Hexagone",
+          "Carré",
+          "Cercle",
+          "Triangle"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Quel alcool sert de base à la margarita classique ?",
+        "options": [
+          "Tequila",
+          "Gin",
+          "Vodka",
+          "Rhum blanc"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Où les ours polaires et les manchots se croisent-ils dans la nature ?",
+        "options": [
+          "Nulle part : il n’y a pas de manchots en Arctique",
+          "Au Groenland",
+          "Dans le nord du Canada",
+          "Au Svalbard"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Quelle capitale européenne est bâtie sur quatorze îles ?",
+        "options": [
+          "Stockholm",
+          "Copenhague",
+          "Amsterdam",
+          "Helsinki"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Quel animal construit des barrages si grands que le plus vaste se voit depuis l’espace ?",
+        "options": [
+          "Castor",
+          "Loutre",
+          "Blaireau",
+          "Rat musqué"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Sur un bateau, de quel côté est bâbord quand on regarde vers la proue ?",
+        "options": [
+          "À gauche",
+          "À droite",
+          "À l’avant",
+          "À l’arrière"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Qu’est-ce que les Aztèques utilisaient comme monnaie ?",
+        "options": [
+          "Des fèves de cacao",
+          "Des grains de café",
+          "Des gousses de vanille",
+          "Des haricots noirs"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Quel légume était surtout violet ou jaune avant que des maraîchers néerlandais ne popularisent sa version orange ?",
+        "options": [
+          "Carotte",
+          "Citrouille",
+          "Patate douce",
+          "Poivron"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Combien obtient-on en additionnant tous les numéros d’une roulette de casino ?",
+        "options": [
+          "666",
+          "365",
+          "500",
+          "777"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "De quel instrument joue-t-on sans le toucher, en approchant les mains de deux antennes ?",
+        "options": [
+          "Thérémine",
+          "Harmonica de verre",
+          "Accordéon",
+          "Kazoo"
+        ],
+        "correct": 0
+      }
+    ],
+    "connections": [
+      {
+        "clues": [
+          "Talon",
+          "Lacets",
+          "Semelle"
+        ],
+        "answer": "Les chaussures"
+      },
+      {
+        "clues": [
+          "Mêlée",
+          "Essai",
+          "Ballon ovale"
+        ],
+        "answer": "Le rugby"
+      },
+      {
+        "clues": [
+          "Couper",
+          "Battre",
+          "Distribuer"
+        ],
+        "answer": "Les cartes à jouer"
+      },
+      {
+        "clues": [
+          "Rigole",
+          "Piste",
+          "Quilles"
+        ],
+        "answer": "Le bowling"
+      },
+      {
+        "clues": [
+          "Pignons de pin",
+          "Parmesan",
+          "Basilic"
+        ],
+        "answer": "Le pesto"
+      },
+      {
+        "clues": [
+          "Mentonnière",
+          "Paganini",
+          "Stradivarius"
+        ],
+        "answer": "Le violon"
+      },
+      {
+        "clues": [
+          "Coucou",
+          "Cadran",
+          "Aiguilles"
+        ],
+        "answer": "Une horloge"
+      },
+      {
+        "clues": [
+          "Papyrus",
+          "Pharaons",
+          "Pyramides"
+        ],
+        "answer": "L’Égypte ancienne"
+      }
+    ],
+    "party": {
+      "likely": [
+        "préparer un tableur pour une simple commande de pizzas",
+        "convoquer une réunion au sommet pour choisir une chanson de karaoké",
+        "se retrouver à faire la circulation dans une soirée qui n’est même pas la sienne",
+        "organiser l’after avant même que la soirée ait commencé",
+        "faire durer cinq heures un « petit café vite fait »",
+        "appeler le videur, le DJ et le patron du kebab par leur prénom",
+        "s’endormir à l’apéro et rater toute la soirée",
+        "aller à un premier rencard et en revenir avec un business plan"
+      ],
+      "never": [
+        "annoncé que je partais pour finalement rester une heure de plus",
+        "suivi le mauvais groupe pendant une visite guidée",
+        "débarqué en déguisement à une soirée qui n’était pas costumée",
+        "refilé un cadeau à la personne qui me l’avait offert",
+        "cliqué sur « Répondre à tous » pour un mail destiné à une seule personne",
+        "prévenu le boulot que j’étais « malade » un lendemain de soirée",
+        "piqué du nez dans le dernier train et rouvert les yeux au terminus",
+        "matché avec une connaissance sur une appli de rencontre, et paniqué"
+      ]
+    },
+    "titles": {
+      "likely": "Le verdict de la bande",
+      "never": "C’est vraiment arrivé",
+      "board": "Catégories en pagaille",
+      "quiz": "Quiz surprise",
+      "connection": "Mélange mystère"
+    }
+  },
+  "truthDare": {
+    "truth": [
+      "Quelle est la dernière chose que tu as fait semblant d’aimer par politesse ?",
+      "Quel mensonge sors-tu le plus souvent pour esquiver une soirée ?",
+      "Quel est le truc le plus gamin que tu fais encore quand personne ne te regarde ?",
+      "Qui, ici, a des goûts musicaux à bannir de l’enceinte, et quelles sont tes preuves ?",
+      "Quel est le pire cadeau devant lequel tu as dû simuler la joie ?",
+      "Quelle célébrité a été ton tout premier crush, et est-ce que tu assumes encore ?",
+      "Quelle est ton excuse fétiche quand tu es en retard, et quelqu’un y a-t-il déjà cru ?",
+      "Quelle est la chose la plus drôle que tu aies faite en essayant d’avoir l’air cool ?",
+      "Quel compliment reçu il y a des années te trotte encore dans la tête ?",
+      "À qui, ici, ne confierais-tu surtout pas ton téléphone déverrouillé, et pourquoi ?",
+      "Quelle est la plus grosse bêtise qui t’ait valu des ennuis à l’école ?",
+      "Quel achat fait après minuit as-tu dû justifier à l’arrivée du colis ?",
+      "Quand as-tu prétendu être sous l’eau pour la dernière fois, et que faisais-tu en vrai ?",
+      "Dans quel métier serais-tu une catastrophe, et en combien de temps te ferais-tu virer ?",
+      "Qui, ici, donne les meilleurs conseils, et qui donne les plus divertissants ?",
+      "Quelle raison ridicule a déjà suffi pour que quelqu’un cesse de te plaire ?",
+      "Quel a été ton pire rencard, en trois phrases ?",
+      "Quel message as-tu écrit puis effacé, et heureusement jamais envoyé ?",
+      "Qu’as-tu fait en soirée dont tu n’as entendu parler que le lendemain ?",
+      "Laquelle de tes opinions te ferait éjecter de la bande si tu la défendais pour de bon ?",
+      "Qu’est-ce que tout le monde ici a l’air d’adorer et qu’en secret tu ne supportes pas ?",
+      "Qui, ici, tiendrait le plus longtemps sur une île déserte, et qui craquerait en premier ?",
+      "Quelle est ta recherche Internet la plus gênante du mois, parmi celles que tu oses dire tout haut ?",
+      "Si la bande décernait des trophées, lequel gagnerais-tu, et lequel mériterais-tu vraiment ?"
+    ],
+    "dare": [
+      "Vends à toute la table l’objet le plus proche de toi, comme s’il valait une fortune.",
+      "Annonce ton petit-déjeuner de ce matin avec la voix d’une bande-annonce de film.",
+      "Trouve un surnom à chaque personne autour de la table, du tac au tac.",
+      "Décris pendant vingt secondes ce que fait la personne en face de toi, façon documentaire animalier.",
+      "Montre comment tu danses quand ta chanson préférée passe, sans quitter ta chaise.",
+      "Regarde la personne à ta droite dans les yeux pendant quinze secondes, sans rire.",
+      "Présente le bulletin météo de cette table pour demain matin.",
+      "Commande une pizza imaginaire comme un tragédien de la Comédie-Française.",
+      "Raconte ta matinée comme un conte de fées, en commençant par « Il était une fois ».",
+      "Mime un film jusqu’à ce que quelqu’un trouve le titre.",
+      "Ne parle plus que par questions jusqu’à ton prochain tour.",
+      "Fais un compliment à chaque personne autour de la table, en dix mots maximum.",
+      "Improvise trente secondes de discours de témoin pour la personne à ta gauche.",
+      "Entre dans la pièce comme tu entres en boîte, mais au ralenti.",
+      "Imite quelqu’un de la table jusqu’à ce qu’on devine qui c’est.",
+      "Transforme cette soirée en émission de téléréalité : annonce le concept et le rôle de chacun.",
+      "Excuse-toi comme un politicien, c’est-à-dire sans vraiment t’excuser, pour ta dernière bêtise.",
+      "Laisse la table choisir une chanson, puis déclame son refrain comme un poème tragique.",
+      "Commente le prochain tour de jeu comme une finale de Coupe du monde.",
+      "Échange ta place avec quelqu’un et joue son rôle jusqu’à ton prochain tour.",
+      "Invente l’hymne de la bande et chante son premier vers.",
+      "Fige-toi comme une statue : la table a dix secondes pour te faire rire.",
+      "Porte un toast à la personne qui te connaît depuis le plus longtemps ici, anecdote vraie à l’appui.",
+      "Jusqu’à ton prochain tour, ne réponds plus qu’au nouveau prénom que la table te choisit."
+    ]
+  }
+};

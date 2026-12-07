@@ -1,0 +1,1203 @@
+export default {
+  "ui": {
+    "meta.title": "One More — Wählt euer Spiel für heute Abend",
+    "header.home": "Startseite von One More",
+    "header.tagline": "Gute Leute, gute Spiele",
+    "header.categories": "Spielkategorien",
+    "header.trivia": "Quizspiele",
+    "header.party": "Partyspiele",
+    "header.resume": "Weiterspielen",
+    "header.results": "Ergebnisse",
+    "header.reduceMotion": "Bewegung reduzieren",
+    "header.reducedMotionOn": "Bewegung ist reduziert",
+    "header.language": "Sprache",
+    "common.back": "← Zurück",
+    "common.allGames": "← Alle Spiele",
+    "common.players": "Spieler",
+    "stepper.less": "Eins weniger",
+    "stepper.more": "Eins mehr",
+    "common.playerCount": "{count} Spieler",
+    "common.optional": "Optional",
+    "common.vibe": "Stimmung",
+    "common.surprise": "Überrasch mich",
+    "common.playSample": "Beispiel spielen",
+    "common.playAgain": "Noch mal spielen",
+    "common.pickAnother": "Anderes Spiel wählen",
+    "common.whoIsPlaying": "Wer spielt mit?",
+    "common.rules": "Spielregeln",
+    "common.roundOf": "Runde {number} von {total}",
+    "common.labelled": "{label}: {value}",
+    "journey.label": "Schritte zum Spiel",
+    "journey.make": "Spiel gestalten",
+    "journey.teams": "Teams bilden",
+    "journey.play": "Losspielen",
+    "vibe.easy": "Entspannt",
+    "vibe.mixed": "Verspielt",
+    "vibe.hard": "Chaotisch",
+    "difficulty.easy": "Leicht",
+    "difficulty.mixed": "Mittel",
+    "difficulty.hard": "Schwer",
+    "difficulty.hint.easy": "Familientauglich: Fragen, die fast alle beantworten können.",
+    "difficulty.hint.mixed": "Kneipenquiz-Niveau: fair für gemischte Runden.",
+    "difficulty.hint.hard": "Für Profis: Hier kommt ihr ins Grübeln.",
+    "format.truth-dare.name": "Wahrheit oder Pflicht",
+    "format.truth-dare.tagline": "Ein Name. Zwei Möglichkeiten.",
+    "format.board.name": "Jeopardy",
+    "format.board.tagline": "Kategorie wählen. Punkte holen.",
+    "format.board.rules": "Wählt Kategorie und Punktwert. Tippt auf den Buzzer eures Teams oder drückt die passende Zifferntaste. Das schnellste Team antwortet; nach einer falschen Antwort sind die Buzzer für die anderen wieder frei. Deckt die Antwort auf und vergebt die Punkte.",
+    "format.board.rulesExtra": "Irgendwo versteckt sich das Risikofeld. Zum Schluss setzt jedes Team in der Finalrunde auf eine letzte Frage.",
+    "format.quiz.name": "Blitzquiz",
+    "format.quiz.tagline": "Kurz, knackig, knifflig.",
+    "format.quiz.rules": "Lest die Frage und die vier Antwortmöglichkeiten vor. Für die richtige Antwort gibt es 100 Punkte.",
+    "format.connection.name": "Verbindung gesucht",
+    "format.connection.tagline": "Drei Hinweise. Eine Antwort.",
+    "format.connection.rules": "Nach jedem Hinweis dürfen die Teams raten. Jeder weitere Hinweis kostet 100 Punkte.",
+    "format.likely.name": "Wer würde am ehesten?",
+    "format.likely.tagline": "Die Mehrheit entscheidet.",
+    "format.likely.rules": "Stimmt bei jeder Karte zwischen den zwei Namen ab. Wer gewählt wird, erzählt die Geschichte dazu – und trinkt, wenn die Runde trinkt. Passen geht bei jeder Karte.",
+    "format.never.name": "Ich habe noch nie",
+    "format.never.tagline": "Da steckt eine Geschichte drin.",
+    "format.never.rules": "Lest die Karten reihum vor. Wer es schon gemacht hat, trinkt – oder nimmt an einem trockenen Abend einen Finger runter. Hat es niemand gemacht, trinkt, wer vorgelesen hat. Die Geschichte dazu erzählt ihr, wenn ihr mögt.",
+    "home.hero.line1": "Bleibt noch",
+    "home.hero.line2": "eine Runde.",
+    "home.hero.intro": "Sucht ein Spiel aus. Tragt eure Leute ein. Macht es zu eurem.",
+    "home.hero.photo": "Freunde teilen an einem Tisch bei Kerzenlicht blaue Spielkarten aus",
+    "home.hero.caption": "Für eure Gruppe gemacht, von der ersten Runde an.",
+    "home.gallery": "Spiel auswählen",
+    "home.heading.all": "Was spielen wir?",
+    "home.heading.party": "Ein bisschen Partylaune.",
+    "home.heading.trivia": "Ein Duell unter Freunden.",
+    "home.showAll": "Alle Spiele",
+    "home.make": "Selbst gestalten",
+    "home.makeGame": "Eigenes Spiel gestalten: {game}",
+    "home.sample": "Beispiel testen",
+    "home.sampleGame": "Beispiel testen: {game}",
+    "replace.label": "Laufendes Spiel ersetzen",
+    "replace.question": "Euer laufendes Spiel ersetzen?",
+    "replace.start": "Neues Spiel starten",
+    "replace.keep": "Laufendes Spiel behalten",
+    "setup.heading": "Teams bilden",
+    "setup.intro": "Wählt, wie viele mitspielen, und gebt euren Teams Namen.",
+    "setup.form": "Teams festlegen",
+    "setup.summary": "{players} Spieler in {teams} Teams",
+    "setup.teamNames": "Teamnamen",
+    "setup.addTeam": "+ Neues Team",
+    "setup.team": "Team {number}",
+    "setup.teamSize": {
+      "one": "{count} Spieler",
+      "other": "{count} Spieler"
+    },
+    "setup.remove": "Entfernen",
+    "setup.removeTeam": "Team {number} entfernen",
+    "setup.distinct": "Jedes Team braucht einen eigenen Namen.",
+    "setup.penalty": "Falsche Antworten kosten Punkte",
+    "setup.penaltyHint": "Wer buzzert und falschliegt, verliert den Punktwert der Frage.",
+    "setup.start": "Spiel starten",
+    "setup.editSample": "Beispiel bearbeiten",
+    "roster.label": "Eure Namen",
+    "roster.placeholder": "Lena, Jonas, Elif",
+    "roster.help": "Trennt die Namen mit Kommas oder Zeilenumbrüchen. Die Liste bleibt auf diesem Gerät.",
+    "roster.player": "Spieler {number}",
+    "roster.error.few": "Gebt mindestens zwei Namen ein oder lasst die Liste leer.",
+    "roster.error.many": "Höchstens 24 Namen.",
+    "roster.error.long": "Jeder Name darf höchstens 24 Zeichen lang sein.",
+    "roster.error.duplicate": "Alle brauchen einen eigenen Namen oder Spitznamen.",
+    "editor.intro.party": "Tragt eure Namen ein, wählt die Stimmung und erstellt ein Kartenset für eure Runde.",
+    "editor.intro.trivia": "Macht eure Runde zum Thema. Schaut die Fragen durch, bevor ihr spielt.",
+    "editor.details": "Spieldetails",
+    "editor.legend.party": "Macht es zu eurem Spiel",
+    "editor.legend.trivia": "Worum geht’s?",
+    "editor.theme": "Motto",
+    "editor.themePlaceholder": "Roadtrip-Pannen oder unsere WG-Zeit",
+    "editor.defaultTheme": "Spieleabend mit Freunden",
+    "editor.topic": "Thema",
+    "editor.topicPlaceholder": "90er-Filme, unser letzter Urlaub oder ein bisschen von beidem",
+    "editor.topics": "Themen",
+    "editor.topicCount": "{count} von {max}",
+    "editor.topicsHint": "Wählt bis zu fünf. Die fünf Kategorien werden darauf verteilt.",
+    "editor.topicOwn": "Eigenes Thema",
+    "editor.topicOwnPlaceholder": "Oder ein eigenes, etwa unser letzter Urlaub",
+    "editor.topicAdd": "Hinzufügen",
+    "editor.topicRemove": "{topic} entfernen",
+    "editor.difficulty": "Schwierigkeit",
+    "editor.notes": "Fakten oder Insider",
+    "editor.notesPlaceholder.party": "Wir packen immer viel zu viele Snacks ein.",
+    "editor.notesPlaceholder.trivia": "Jonas hat in Lissabon fünf Desserts bestellt.",
+    "editor.creating": "Spiel wird erstellt…",
+    "editor.newDraft": "Neuen Entwurf erstellen",
+    "editor.createDeck": "Karten erstellen",
+    "editor.createGame": "Spiel erstellen",
+    "editor.picking": "Spiel wird ausgewählt…",
+    "editor.replaceQuestion": "Euren aktuellen Entwurf ersetzen?",
+    "editor.replaceDraft": "Entwurf ersetzen",
+    "editor.keepDraft": "Entwurf behalten",
+    "editor.fromSample": "Mit einem Beispiel starten",
+    "editor.draft": "Spielentwurf",
+    "editor.reviewDeck": "Prüft eure Karten",
+    "editor.reviewGame": "Prüft euer Spiel",
+    "editor.preview": "Spielvorschau",
+    "editor.playDeck": "Losspielen →",
+    "editor.toTeams": "Teams bilden →",
+    "editor.summary.board": "5 Kategorien · 25 Fragen · eine Finalrunde",
+    "editor.summary.quiz": "10 Fragen · je 4 Antworten",
+    "editor.summary.connection": "8 Runden · je 3 Hinweise",
+    "editor.summary.party": "{count} Karten · Egal, was ihr trinkt",
+    "editor.previewNote": "Hier erscheint euer Entwurf. Ihr könnt jede Frage und jede Antwort bearbeiten, bevor ihr spielt.",
+    "editor.writingGame": "Euer Spiel wird geschrieben…",
+    "editor.writingBoard": "25 Fragen und eine Finalrunde entstehen…",
+    "editor.writingItem": "Ersatz wird geschrieben…",
+    "editor.title": "Spieltitel",
+    "editor.category": "Kategorie {number}",
+    "editor.categoryName": "Name der Kategorie",
+    "editor.finalCategory": "Kategorie der Finalrunde",
+    "editor.tile": "{category}, {points} Punkte",
+    "editor.cardPrompt": "Kartentext",
+    "editor.clue": "Hinweis {number}",
+    "editor.connection": "Verbindung",
+    "editor.question": "Frage",
+    "editor.answer": "Antwort",
+    "editor.choice": "Antwort {letter}",
+    "editor.correct": "Richtige Antwort",
+    "editor.instructionPlaceholder": "Schwerer oder mal ein anderer Ansatz",
+    "editor.rewriting": "Wird neu geschrieben…",
+    "editor.notReady.party": "Gebt einen Titel ein und achtet darauf, dass jede Karte einen anderen Text hat.",
+    "editor.notReady.trivia": "Füllt alle Felder aus und verwendet unterschiedliche Kategorienamen, Hinweise und Antwortmöglichkeiten.",
+    "editor.notice.ready": "Euer Entwurf ist fertig. Schaut mal rein.",
+    "editor.notice.shuffled": "Ein frisch gemischtes Kartenset wartet auf euch.",
+    "editor.notice.library": "Ein Spiel mit gemischter Schwierigkeit aus unserer Fragensammlung steht bereit.",
+    "editor.notice.sample": "Beispiel geladen. Ändert, was ihr mögt.",
+    "editor.error.card": "Diese Karte hat nicht gepasst. Fordert einfach eine andere an.",
+    "editor.error.item": "Der neue Eintrag war unvollständig. Versucht es noch mal.",
+    "editor.error.draft": "Der Entwurf war unvollständig. Versucht es noch mal.",
+    "editor.error.offline": "Gerade lassen sich keine Spiele erstellen. Versucht es noch mal oder startet mit einem Beispiel.",
+    "editor.facts.checking": "Fakten werden geprüft…",
+    "editor.facts.skip": "Prüfung überspringen",
+    "editor.facts.checked": "Fakten geprüft.",
+    "editor.facts.clean": "Es gab nichts zu korrigieren.",
+    "editor.facts.fixed": { one: "{count} Korrektur, mit grünem Punkt markiert.", other: "{count} Korrekturen, mit grünem Punkt markiert." },
+    "editor.facts.doubts": { one: "{count} Stelle verdient einen zweiten Blick, gelb markiert.", other: "{count} Stellen verdienen einen zweiten Blick, gelb markiert." },
+    "editor.facts.partial": "Ein Teil des Spiels konnte nicht geprüft werden.",
+    "editor.facts.failed": "Die Fakten konnten diesmal nicht geprüft werden. Schaut vor dem Spielen kurz über die Antworten.",
+    "editor.facts.corrected": "Vom Faktencheck korrigiert",
+    "editor.facts.unsure": "Einen zweiten Blick wert",
+    "editor.facts.restore": "Original wiederherstellen",
+    "topic.history": "Geschichte",
+    "topic.science": "Wissenschaft",
+    "topic.pop-culture": "Popkultur",
+    "topic.geography": "Geografie",
+    "topic.sports": "Sport",
+    "topic.movies": "Filme & Serien",
+    "topic.music": "Musik",
+    "topic.literature": "Bücher",
+    "topic.technology": "Technik",
+    "topic.food": "Essen & Trinken",
+    "kind.question.choose": "Frage zum Bearbeiten auswählen",
+    "kind.question.numbered": "Frage {number}",
+    "kind.question.different": "Lieber eine andere Frage?",
+    "kind.question.rewrite": "Frage neu schreiben",
+    "kind.question.replaced": "Frage ersetzt. Eure anderen Änderungen sind gespeichert.",
+    "kind.question.first": "Erste Frage →",
+    "kind.question.next": "Nächste Frage →",
+    "kind.round.choose": "Runde zum Bearbeiten auswählen",
+    "kind.round.numbered": "Runde {number}",
+    "kind.round.different": "Lieber eine andere Runde?",
+    "kind.round.rewrite": "Runde neu schreiben",
+    "kind.round.replaced": "Runde ersetzt. Eure anderen Änderungen sind gespeichert.",
+    "kind.round.first": "Erste Runde →",
+    "kind.round.next": "Nächste Runde →",
+    "kind.card.choose": "Karte zum Bearbeiten auswählen",
+    "kind.card.numbered": "Karte {number}",
+    "kind.card.different": "Lieber eine andere Karte?",
+    "kind.card.rewrite": "Karte neu schreiben",
+    "kind.card.replaced": "Karte ersetzt. Eure anderen Änderungen sind gespeichert.",
+    "error.body": "Die Anfrage ist ungültig oder zu groß.",
+    "error.settings": "Prüft Thema und Spieleinstellungen und versucht es dann noch mal.",
+    "error.replace": "Wählt eine Frage oder Runde zum Ersetzen aus.",
+    "error.key": "Die KI braucht einen OpenAI-API-Schlüssel auf dem Server. Ein Beispiel könnt ihr trotzdem spielen.",
+    "error.busy": "Die KI ist gerade ausgelastet oder am Limit. Versucht es gleich noch mal.",
+    "error.unavailable": "Die KI ist gerade nicht erreichbar. Versucht es noch mal oder spielt ein Beispiel.",
+    "error.unfinished": "Die KI konnte dieses Spiel nicht fertigstellen. Probiert ein anderes Thema oder versucht es noch mal.",
+    "error.variety": "Den Karten fehlt noch Abwechslung. Versucht es noch mal, dann wird die Mischung bunter.",
+    "error.card": "Diese Karte hat nicht gepasst. Fordert einfach eine andere an.",
+    "error.incomplete-item": "Die KI hat einen unvollständigen Ersatz geliefert. Versucht es noch mal.",
+    "error.incomplete-game": "Die KI hat ein unvollständiges Spiel geliefert. Versucht es noch mal, dann gibt es einen frischen Entwurf.",
+    "error.timeout": "Die KI hat zu lange gebraucht. Versucht es noch mal oder spielt ein Beispiel.",
+    "error.failed": "Die KI konnte nichts erstellen. Versucht es noch mal oder spielt ein Beispiel.",
+    "play.scores": "Punktestand der Teams",
+    "play.pts": "Pkt.",
+    "play.pointCount": "{points} Pkt.",
+    "play.points": "{points} Punkte",
+    "play.swipe": "Wischen, um alle Teams zu sehen",
+    "play.progress": "{done} von {total} gespielt",
+    "play.undo": "Rückgängig",
+    "play.fullscreen": "Vollbild",
+    "play.exitFullscreen": "Vollbild beenden",
+    "play.fullscreenError": "Nutzt die Vollbildfunktion eures Browsers, um den ganzen Bildschirm zu füllen.",
+    "play.finalScores": "{title} · Endstand",
+    "play.wins": "{team} gewinnt!",
+    "play.tie": "Unentschieden!",
+    "play.questionOf": "Frage {number} von {total}",
+    "play.connectionQuestion": "Was ist die Verbindung?",
+    "play.connection": "Verbindung",
+    "play.answer": "Antwort",
+    "play.award": "{points} Punkte vergeben",
+    "play.noPointsQuestion": "Keine Punkte für diese Frage",
+    "play.noPoints": "Keine Punkte",
+    "play.backToBoard": "Zurück zum Spielfeld",
+    "play.reveal": "Antwort aufdecken",
+    "play.revealClose": "Aufdecken & Buzzer sperren",
+    "play.nextClue": "Nächster Hinweis",
+    "play.skip": "Überspringen",
+    "play.tile": "{category}, {points} Punkte",
+    "play.tilePlayed": "{category}, {points} Punkte, gespielt",
+    "play.picksFirst": "{team} wählt zuerst",
+    "play.picks": "{team} wählt das nächste Feld",
+    "play.tileTaken": "{category}, {points} Punkte, geholt von {team}",
+    "sound.mute": "Töne ausschalten",
+    "sound.unmute": "Töne einschalten",
+    "buzzer.label": "Team-Buzzer",
+    "buzzer.open": "Die Buzzer sind frei",
+    "buzzer.openHint": "Wer zuerst buzzert, darf antworten. Teams, seid ihr bereit?",
+    "buzzer.first": "{team} war zuerst am Buzzer!",
+    "buzzer.firstHint": "Ihr seid dran. Alle anderen sind gesperrt.",
+    "buzzer.exhausted": "Alle waren einmal dran.",
+    "buzzer.exhaustedHint": "Deckt die Antwort auf oder setzt die Buzzer zurück.",
+    "buzzer.buzzFor": "Für {team} buzzern",
+    "buzzer.state.first": "Zuerst gedrückt",
+    "buzzer.state.tried": "Schon versucht",
+    "buzzer.state.locked": "Gesperrt",
+    "buzzer.state.ready": "Buzzern",
+    "buzzer.wrong": "Falsch · Buzzer freigeben",
+    "buzzer.wrongPenalty": "Falsch · −{points}",
+    "buzzer.reset": "Buzzer zurücksetzen",
+    "buzzer.resetRefund": "Zurücksetzen & Punkte erstatten",
+    "buzzer.keys": "Ihr teilt euch eine Tastatur? Nutzt die Tasten 1–{count}.",
+    "bet.name": "Risikofeld",
+    "bet.heading": "Ihr habt das Risikofeld gefunden!",
+    "bet.intro": "Hier spielt nur, wer das Feld gewählt hat. Erst setzen, dann kommt die Frage.",
+    "bet.team": "Welches Team hat gewählt?",
+    "bet.limit": "Setzt bis zu {points} Punkte.",
+    "bet.amount": "Einsatz von {team}",
+    "bet.less": "100 weniger setzen",
+    "bet.more": "100 mehr setzen",
+    "bet.allIn": "All-in",
+    "bet.lock": "{points} setzen",
+    "bet.locked": "{team} setzt {points}",
+    "bet.lockedHint": "Diesmal ohne Buzzer. Richtig bringt den Einsatz, falsch kostet ihn.",
+    "bet.change": "Einsatz ändern",
+    "bet.result": "Lag {team} richtig?",
+    "bet.right": "Richtig · +{points}",
+    "bet.wrong": "Falsch · −{points}",
+    "final.name": "Finalrunde",
+    "final.context": "Finalrunde · {category}",
+    "final.hint": "Vor der Frage notiert jedes Team seinen Einsatz – höchstens die eigenen Punkte.",
+    "final.play": "Finalrunde spielen",
+    "final.playEarly": "Jetzt zur Finalrunde",
+    "final.secondsLeft": {
+      "one": "Noch {count} Sekunde",
+      "other": "Noch {count} Sekunden"
+    },
+    "final.timeUp": "Die Zeit ist um!",
+    "final.bets": "Wer hat wie viel gesetzt – und lag richtig?",
+    "final.right": "Richtig",
+    "final.wrong": "Falsch",
+    "final.noBet": "Nichts zu setzen",
+    "final.nothing": "Kein Team kann etwas setzen – der Punktestand bleibt.",
+    "final.apply": "Endstand anzeigen",
+    "party.setupIntro": "Probiert das Beispiel mit eurer Runde aus. Stellt ein, wie durstig die Runde ist – Passen geht bei jeder Karte.",
+    "party.setup": "Spieler festlegen",
+    "party.previous": "Vorherige Karte",
+    "party.cardOf": "Karte {number} von {total}",
+    "party.reads": "{name} liest vor",
+    "party.vote": "Stimmt laut ab und tippt dann auf eure Wahl.",
+    "party.finish": "Spiel beenden",
+    "party.next": "Nächste Karte →",
+    "party.done": "Das waren alle Karten",
+    "party.played": "{count} Karten gespielt.",
+
+    // How much the table drinks, and the twists on the cards
+    "drinks.heading": "Wie durstig ist die Runde?",
+    "drinks.level.dry": "Trockener Abend",
+    "drinks.level.aperitif": "Aperitif",
+    "drinks.level.house": "Gut eingeschenkt",
+    "drinks.level.last": "Letzte Runde",
+    "drinks.hint.dry": "Keine Schlucke, keine Twists – nur die Karten.",
+    "drinks.hint.aperitif": "Immer nur ein Schluck.",
+    "drinks.hint.house": "Zwei Schlucke und etwas öfter ein Twist.",
+    "drinks.hint.last": "Drei Schlucke, und eine Karte darf ein Glas leeren.",
+    "drinks.note": "Getrunken wird, was im Glas ist – Wasser zählt immer. Passen geht bei jeder Karte. Für Erwachsene, die Alkohol trinken dürfen.",
+    "drinks.change": "Trinkstufe",
+    "drinks.never": { one: "Schon gemacht? Nimm {count} Schluck. Hat es niemand gemacht, trinkt {reader}.", other: "Schon gemacht? Nimm {count} Schlucke. Hat es niemand gemacht, trinkt {reader}." },
+    "drinks.never.dry": "Schon gemacht? Finger runter – und erzähl gern die Geschichte dazu.",
+    "drinks.likely": { one: "{name} nimmt {count} Schluck und erzählt dann die Geschichte dazu.", other: "{name} nimmt {count} Schlucke und erzählt dann die Geschichte dazu." },
+    "drinks.likely.dry": "{name} erzählt die Geschichte dazu – oder passt.",
+    "drinks.truthDare": { one: "Mach es und verteile {count} Schluck. Wer passt, trinkt ihn selbst.", other: "Mach es und verteile {count} Schlucke. Wer passt, trinkt sie selbst." },
+    "drinks.truthDare.dry": "Mach es oder passe. Heute wird nicht getrunken.",
+    "drinks.footer": "Jedes Getränk zählt, auch Wasser. Passen geht immer.",
+    "drinks.footer.dry": "Heute wird nicht getrunken. Passen geht immer.",
+    "twist.label": "Twist",
+    "twist.cheers.name": "Prost!",
+    "twist.cheers.text": "Gläser hoch. Alle nehmen einen Schluck.",
+    "twist.give.name": "Verteilen",
+    "twist.give.text": { one: "{reader} vergibt {count} Schluck an jemanden am Tisch.", other: "{reader} verteilt {count} Schlucke – an eine Person oder mehrere." },
+    "twist.buddy.name": "Trinkpartner",
+    "twist.buddy.text": "{reader} wählt einen Trinkpartner. Bei den nächsten drei Karten gilt: Trinkt einer von euch, trinkt der andere mit.",
+    "twist.rule.name": "Hausregel",
+    "twist.rule.text": "{reader} denkt sich eine Regel für die nächsten drei Karten aus. Wer sie bricht, nimmt einen Schluck.",
+    "twist.categories.name": "Kategorien",
+    "twist.categories.text": "{reader} nennt eine Kategorie. Reihum nennt jeder etwas, das dazugehört. Wem zuerst nichts mehr einfällt, der nimmt einen Schluck.",
+    "twist.table.name": "Hände runter",
+    "twist.table.text": "Wer zuletzt den Tisch berührt, nimmt einen Schluck.",
+    "twist.water.name": "Wasserrunde",
+    "twist.water.text": "Alle nehmen einen großen Schluck Wasser. Ja, Wasser.",
+    "twist.finish.name": "Auf ex",
+    "twist.finish.text": "{reader} trinkt aus, was noch im Glas ist – egal, was. Oder passt.",
+    "rules.inForce": "Gilt noch",
+    "rules.buddy": { one: "Trinkpartner von {reader} · noch {count} Karte", other: "Trinkpartner von {reader} · noch {count} Karten" },
+    "rules.rule": { one: "Hausregel von {reader} · noch {count} Karte", other: "Hausregel von {reader} · noch {count} Karten" },
+    "truthDare.truth": "Wahrheit",
+    "truthDare.dare": "Pflicht",
+    "truthDare.intro.sample": "Probiert mit eurer Runde eine fertige Partie aus.",
+    "truthDare.intro.custom": "Verratet uns, wie eure Runde tickt, und ein paar Insider dazu. Wir losen aus, wer anfängt.",
+    "truthDare.setup": "Wahrheit oder Pflicht einrichten",
+    "truthDare.rounds": "Runden",
+    "truthDare.lore": "Insider oder Gruppengeschichten",
+    "truthDare.lorePlaceholder": "Der Notfall-Snackkoffer von unserer Reise oder der Karaoke-Song, den wir immer nehmen.",
+    "truthDare.pickFriend": "Namen auslosen →",
+    "truthDare.rulesHeading": "Ein Name pro Runde",
+    "truthDare.rules": "Dreht das Rad und lost aus, wer dran ist. Alle kommen einmal dran, bevor sich Namen wiederholen. Dann wählt ihr Wahrheit, Pflicht oder „Überrasch mich“ für eine frische Aufgabe.",
+    "truthDare.rulesNote": "Wer es macht, verteilt Schlucke. Wer passt, trinkt sie selbst. An einem trockenen Abend zählen nur die Karten.",
+    "truthDare.fallback": "Diesmal kommt die Aufgabe aus unserem Vorrat.",
+    "truthDare.youAreUp": "{name}, du bist dran.",
+    "truthDare.question": "Was darf’s sein?",
+    "truthDare.choose": "Wahrheit oder Pflicht wählen",
+    "truthDare.writing.truth": "Wir denken uns eine Wahrheitsfrage aus…",
+    "truthDare.writing.dare": "Wir denken uns eine Pflichtaufgabe aus…",
+    "truthDare.rewriting.truth": "Wir suchen eine andere Wahrheitsfrage…",
+    "truthDare.rewriting.dare": "Wir suchen eine andere Pflichtaufgabe…",
+    "truthDare.reroll": "Neu würfeln",
+    "truthDare.finish": "Spiel beenden",
+    "truthDare.next": "Nächste Runde →",
+    "truthDare.pass": "Passen",
+    "truthDare.done": "Das war’s",
+    "truthDare.roundsPlayed": {
+      "one": "{count} Runde",
+      "other": "{count} Runden"
+    },
+    "wheel.label": "Glücksrad mit {names}",
+    "wheel.spin": "Rad drehen",
+    "wheel.spinShort": "Los!",
+    "wheel.spinning": "Das Rad dreht sich",
+    "wheel.selected": "Name ausgelost",
+    "wheel.mute": "Ton des Rads ausschalten",
+    "wheel.unmute": "Ton des Rads einschalten",
+    "wheel.soundOn": "Ton an",
+    "wheel.soundOff": "Ton aus",
+    "wheel.inDraw": {
+      "one": "{count} Name im Lostopf",
+      "other": "{count} Namen im Lostopf"
+    },
+    "wheel.context": "Das Rad entscheidet",
+    "wheel.heading": "Wer ist jetzt dran?",
+    "wheel.instruction": "Tippt auf „Los!“ und lasst das Schicksal entscheiden.",
+    "wheel.note": "Alle kommen einmal dran, bevor sich Namen wiederholen.",
+    "wheel.status": "Das Rad dreht sich… wen trifft es?"
+  },
+  "samples": {
+    "board": {
+      "title": "Filmabend",
+      "categories": [
+        {
+          "name": "Auf der Leinwand",
+          "items": [
+            {
+              "question": "Welche gelben Figuren nennen Gru ihren Boss?",
+              "answer": "Die Minions"
+            },
+            {
+              "question": "In welchem Weihnachtsklassiker legt ein Achtjähriger zwei Einbrecher mit selbst gebauten Fallen rein?",
+              "answer": "Kevin – Allein zu Haus"
+            },
+            {
+              "question": "Welcher Film von 1975 hat einer ganzen Generation das Baden im Meer vermiest, obwohl sein mechanisches Monster beim Dreh ständig kaputtging?",
+              "answer": "Der weiße Hai"
+            },
+            {
+              "question": "In welchem Film von 1995, dem ersten komplett computeranimierten Kinofilm, spielen ein Cowboy und ein Space Ranger die Hauptrollen?",
+              "answer": "Toy Story"
+            },
+            {
+              "question": "Welcher Regisseur von „Chihiros Reise ins Zauberland“ und „Mein Nachbar Totoro“ hat schon mehrmals seinen Ruhestand angekündigt und dann doch weitergemacht?",
+              "answer": "Hayao Miyazaki"
+            }
+          ]
+        },
+        {
+          "name": "Snack­pause",
+          "items": [
+            {
+              "question": "Welcher Snack entsteht, wenn man getrocknete Maiskörner erhitzt, bis sie aufplatzen?",
+              "answer": "Popcorn"
+            },
+            {
+              "question": "Welche grüne Frucht ist die Hauptzutat von Guacamole?",
+              "answer": "Die Avocado"
+            },
+            {
+              "question": "Welches Gebäck wird zu einem Knoten geschlungen, in Lauge getaucht und mit grobem Salz bestreut?",
+              "answer": "Die Brezel"
+            },
+            {
+              "question": "Welche Stapelchips stecken seit den 1960ern in einer Röhre, damit sie heil ankommen?",
+              "answer": "Pringles"
+            },
+            {
+              "question": "Nachos wurden in den 1940ern zum ersten Mal in der mexikanischen Stadt Piedras Negras serviert. Nach wem sind sie benannt?",
+              "answer": "Nach ihrem Erfinder Ignacio „Nacho“ Anaya"
+            }
+          ]
+        },
+        {
+          "name": "Klang & Musik",
+          "items": [
+            {
+              "question": "Welche Band läuft auf dem Cover von „Abbey Road“ zu viert über einen Zebrastreifen?",
+              "answer": "The Beatles"
+            },
+            {
+              "question": "Welche Sängerin hat ihre Alben „19“, „21“, „25“ und „30“ nach ihrem jeweiligen Alter benannt?",
+              "answer": "Adele"
+            },
+            {
+              "question": "Welcher Komponist steckt hinter der Musik von „Star Wars“, „E.T.“ und „Jurassic Park“?",
+              "answer": "John Williams"
+            },
+            {
+              "question": "Welches italienische Wort bedeutet in der Musik „allmählich lauter werden“ und passt auch sonst, wenn sich etwas zum Höhepunkt steigert?",
+              "answer": "Crescendo"
+            },
+            {
+              "question": "Welcher Komponist schrieb die Filmmusik zu „Der König der Löwen“, „Inception“ und „Interstellar“?",
+              "answer": "Hans Zimmer"
+            }
+          ]
+        },
+        {
+          "name": "Bunt gemischt",
+          "items": [
+            {
+              "question": "Welches Tier trägt schwarz-weiße Streifen, die so einzigartig sind wie ein Fingerabdruck?",
+              "answer": "Das Zebra"
+            },
+            {
+              "question": "Auf welchem Planeten tobt der Große Rote Fleck, ein Sturm, der größer ist als die Erde?",
+              "answer": "Jupiter"
+            },
+            {
+              "question": "Welches Meerestier hat drei Herzen und acht Arme?",
+              "answer": "Der Oktopus (Krake)"
+            },
+            {
+              "question": "Welches Land liegt dank seiner Überseegebiete in mehr Zeitzonen als jedes andere, nämlich in zwölf?",
+              "answer": "Frankreich"
+            },
+            {
+              "question": "Welcher Planet dreht sich auf der Seite liegend, mit einer um etwa 98 Grad geneigten Achse?",
+              "answer": "Uranus"
+            }
+          ]
+        },
+        {
+          "name": "Helden & Schurken",
+          "items": [
+            {
+              "question": "Welcher junge Zauberer trägt eine blitzförmige Narbe auf der Stirn?",
+              "answer": "Harry Potter"
+            },
+            {
+              "question": "Welcher Superheld heißt mit bürgerlichem Namen Peter Parker?",
+              "answer": "Spider-Man"
+            },
+            {
+              "question": "Welcher Bösewicht sagt zu Luke Skywalker: „Ich bin dein Vater“?",
+              "answer": "Darth Vader"
+            },
+            {
+              "question": "Welcher abenteuerlustige Archäologe hat ausgerechnet vor Schlangen Angst?",
+              "answer": "Indiana Jones"
+            },
+            {
+              "question": "Wie heißt der Bordcomputer, der sich in „2001: Odyssee im Weltraum“ gegen seine Crew wendet?",
+              "answer": "HAL 9000"
+            }
+          ]
+        }
+      ],
+      "final": {
+        "category": "Kassen­schlager",
+        "question": "Welcher Film von 1997 gewann elf Oscars und spielte als erster mehr als eine Milliarde Dollar ein?",
+        "answer": "Titanic"
+      }
+    },
+    "quiz": {
+      "title": "Von allem ein bisschen",
+      "items": [
+        {
+          "question": "Welchem Land verdankt die Welt sowohl die Sauna als auch die Mumins?",
+          "options": [
+            "Schweden",
+            "Finnland",
+            "Norwegen",
+            "Estland"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Welches Tier hält beim Schlafen Händchen, um nicht von den anderen wegzutreiben?",
+          "options": [
+            "Robbe",
+            "Biber",
+            "Seeotter",
+            "Pinguin"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Welches Gemälde wurde 1911 aus dem Louvre gestohlen und kehrte zwei Jahre später berühmter denn je zurück?",
+          "options": [
+            "Die Sternennacht",
+            "Das Mädchen mit dem Perlenohrring",
+            "Die Nachtwache",
+            "Mona Lisa"
+          ],
+          "correct": 3
+        },
+        {
+          "question": "Welche Sprache hat weltweit die meisten Muttersprachler?",
+          "options": [
+            "Mandarin-Chinesisch",
+            "Englisch",
+            "Spanisch",
+            "Hindi"
+          ],
+          "correct": 0
+        },
+        {
+          "question": "Welches Brettspiel geht auf „The Landlord’s Game“ zurück, ein 1904 patentiertes Spiel, das zeigen sollte, wie Vermieter auf Kosten ihrer Mieter reich werden?",
+          "options": [
+            "Risiko",
+            "Monopoly",
+            "Cluedo",
+            "Spiel des Lebens"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Welches Organ wächst wieder zur vollen Größe heran, selbst wenn mehr als die Hälfte davon entfernt wurde?",
+          "options": [
+            "Herz",
+            "Niere",
+            "Leber",
+            "Lunge"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Welche Stadt war mehr als tausend Jahre lang Japans Hauptstadt, bevor Tokio übernahm?",
+          "options": [
+            "Osaka",
+            "Nara",
+            "Nagasaki",
+            "Kyoto"
+          ],
+          "correct": 3
+        },
+        {
+          "question": "Welcher Sportart verdanken wir den Begriff „Hattrick“?",
+          "options": [
+            "Fußball",
+            "Cricket",
+            "Eishockey",
+            "Rugby"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Welcher Planet braucht für eine Drehung um die eigene Achse länger als für einen Umlauf um die Sonne?",
+          "options": [
+            "Venus",
+            "Merkur",
+            "Mars",
+            "Jupiter"
+          ],
+          "correct": 0
+        },
+        {
+          "question": "In welchem Land wurde 1962 die Pizza Hawaii mit Schinken und Ananas erfunden?",
+          "options": [
+            "USA",
+            "Italien",
+            "Kanada",
+            "Australien"
+          ],
+          "correct": 2
+        }
+      ]
+    },
+    "connection": {
+      "title": "Was haben sie gemeinsam?",
+      "items": [
+        {
+          "clues": [
+            "Rand",
+            "Belag",
+            "Margherita"
+          ],
+          "answer": "Pizza"
+        },
+        {
+          "clues": [
+            "Seide",
+            "Wachs",
+            "Honig"
+          ],
+          "answer": "Von Insekten hergestellt"
+        },
+        {
+          "clues": [
+            "Kanarienvogel",
+            "Quietscheente",
+            "Banane"
+          ],
+          "answer": "Meistens gelb"
+        },
+        {
+          "clues": [
+            "Bande",
+            "Schläger",
+            "Puck"
+          ],
+          "answer": "Eishockey"
+        },
+        {
+          "clues": [
+            "Angola",
+            "Brasilien",
+            "Portugal"
+          ],
+          "answer": "Portugiesischsprachige Länder"
+        },
+        {
+          "clues": [
+            "Cheddar",
+            "Marathon",
+            "Champagner"
+          ],
+          "answer": "Nach Orten benannt"
+        },
+        {
+          "clues": [
+            "Siegertreppchen",
+            "Fackel",
+            "Fünf Ringe"
+          ],
+          "answer": "Die Olympischen Spiele"
+        },
+        {
+          "clues": [
+            "Lärche",
+            "Zeder",
+            "Kiefer"
+          ],
+          "answer": "Nadelbäume"
+        }
+      ]
+    },
+    "likely": {
+      "title": "Ganz großes Kino",
+      "items": [
+        {
+          "prompt": "mit einer kompletten Hochzeitsgesellschaft Freundschaft schließen, ohne das Brautpaar zu kennen"
+        },
+        {
+          "prompt": "aus einem Einkauf im Supermarkt eine dreistündige Nebenquest machen"
+        },
+        {
+          "prompt": "für eine einzige Übernachtung sieben Outfits einpacken"
+        },
+        {
+          "prompt": "eine Sprachnachricht in Podcast-Länge schicken"
+        },
+        {
+          "prompt": "„nur auf ein Getränk“ mitkommen und am Ende das Licht ausmachen"
+        },
+        {
+          "prompt": "drei Tage später auf eine Nachricht antworten, als wäre nichts gewesen"
+        },
+        {
+          "prompt": "einen Gruppenchat gründen, nur um zu klären, wie der Gruppenchat heißen soll"
+        },
+        {
+          "prompt": "auf einer Hochzeit ungefragt eine Rede halten"
+        },
+        {
+          "prompt": "nachts um zwei einen Flug buchen und sich erst beim Frühstück daran erinnern"
+        },
+        {
+          "prompt": "sein Herz ans Barpersonal verlieren, bevor die erste Runde da ist"
+        },
+        {
+          "prompt": "vom Feiern mit der Lebensgeschichte eines Wildfremden und dem Rezept seiner Mama heimkommen"
+        },
+        {
+          "prompt": "eine ganze Karaokebar zum schiefen Mitsingen bringen"
+        }
+      ]
+    },
+    "never": {
+      "title": "Kleine Geständnisse",
+      "items": [
+        {
+          "prompt": "mit der Filmauswahl mehr Zeit verbracht als mit dem Film selbst"
+        },
+        {
+          "prompt": "unter der Dusche einen Streit geprobt und gewonnen"
+        },
+        {
+          "prompt": "eine Verabredung abgesagt und mich einfach nur gefreut"
+        },
+        {
+          "prompt": "über einen Witz gelacht, ohne ihn zu kapieren, und gehofft, dass keiner nachfragt"
+        },
+        {
+          "prompt": "einen Anruf vorgetäuscht, um einem Gespräch zu entkommen"
+        },
+        {
+          "prompt": "beim Stalken aus Versehen ein uraltes Foto gelikt"
+        },
+        {
+          "prompt": "mein bestes Outfit für einen Abend angezogen, der dann in Jogginghose mit Lieferessen endete"
+        },
+        {
+          "prompt": "im Taxi meine ganze Lebensgeschichte erzählt"
+        },
+        {
+          "prompt": "einen „frühen“ Abgang gemacht und mich eine Stunde später woanders erwischen lassen"
+        },
+        {
+          "prompt": "ein Date mit einem erfundenen Notfall beendet"
+        },
+        {
+          "prompt": "morgens eine Essensbestellung entdeckt, an die ich mich nicht erinnern konnte"
+        },
+        {
+          "prompt": "jemanden geküsst und den Namen bis zum Frühstück vergessen"
+        }
+      ]
+    }
+  },
+  "library": {
+    "topics": [
+      "Alltagsdinge mit überraschender Vorgeschichte",
+      "Eine virtuelle Weltreise",
+      "Tiere mit erstaunlichen Talenten",
+      "Essen, Reisen und Popkultur",
+      "Kultspielzeug und Pausenhofspiele",
+      "Sommerferien und Roadtrips",
+      "Weltall, Wissenschaft und Erfindungen",
+      "Animationsfilme und ihre Figuren",
+      "Pioniertaten und Weltrekorde",
+      "Dinge, die älter sind, als ihr denkt",
+      "Küchenchemie und woher unser Essen kommt",
+      "Musik quer durch die Jahrzehnte",
+      "Flaggen, Hauptstädte und Grenzen",
+      "Sport, Spiele und ihre kuriosen Regeln",
+      "Mythen, Sagen und Märchen",
+      "Der menschliche Körper und wie er funktioniert"
+    ],
+    "partyTopics": [
+      "Nebenquests auf der WG-Party",
+      "Urlaubspannen und Roadtrips",
+      "Partynächte und der Morgen danach",
+      "Essens-Ticks und nächtliche Pläne",
+      "Legenden aus dem Gruppenchat",
+      "Datingpannen und peinliche erste Begegnungen",
+      "Reisechaos und glückliche Zufälle",
+      "Guilty Pleasures und harmlose Macken",
+      "Erste Jobs, schlechte Chefs und Firmenfeiern",
+      "Karaoke, Tanzen und fragwürdige Talente",
+      "Handygewohnheiten und Versacken im Internet",
+      "WG-Chaos und Küchenpannen"
+    ],
+    "categories": [
+      {
+        "name": "Einmal um die Welt",
+        "items": [
+          {
+            "question": "Welches Land hat die Form eines Stiefels, der einen Ball kickt?",
+            "answer": "Italien"
+          },
+          {
+            "question": "Vor der Nordostküste welches Landes liegt das größte Korallenriff der Welt?",
+            "answer": "Australien"
+          },
+          {
+            "question": "Welcher Fluss fließt auf dem Weg ins Schwarze Meer durch Wien, Budapest und Belgrad?",
+            "answer": "Die Donau"
+          },
+          {
+            "question": "Welche Stadt in den peruanischen Anden war die Hauptstadt des Inkareichs?",
+            "answer": "Cusco"
+          },
+          {
+            "question": "Welches Land hat mit über 200.000 Kilometern die längste Küste der Welt?",
+            "answer": "Kanada"
+          }
+        ]
+      },
+      {
+        "name": "Im Reich der Tiere",
+        "items": [
+          {
+            "question": "Wie heißt ein junger Frosch, bevor ihm Beine wachsen?",
+            "answer": "Kaulquappe"
+          },
+          {
+            "question": "Welcher flugunfähige Vogel legt das größte Ei aller heute lebenden Vögel?",
+            "answer": "Der Strauß"
+          },
+          {
+            "question": "Welche Säugetiere können als einzige wirklich fliegen?",
+            "answer": "Fledermäuse (und Flughunde)"
+          },
+          {
+            "question": "Welcher Salamander aus Mexiko behält seine fedrigen Kiemen ein Leben lang und kann ein verlorenes Bein nachwachsen lassen?",
+            "answer": "Der Axolotl"
+          },
+          {
+            "question": "Welches Beuteltier hat Fingerabdrücke, die denen von Menschen zum Verwechseln ähnlich sind?",
+            "answer": "Der Koala"
+          }
+        ]
+      },
+      {
+        "name": "Aus dem Spiele­regal",
+        "items": [
+          {
+            "question": "Welches Spiel ist vorbei, sobald jemand „Matt!“ sagt?",
+            "answer": "Schach"
+          },
+          {
+            "question": "Welche Summe ergeben zwei gegenüberliegende Seiten eines Würfels immer?",
+            "answer": "Sieben"
+          },
+          {
+            "question": "Unter welchem Namen ist Federball eine olympische Sportart?",
+            "answer": "Badminton"
+          },
+          {
+            "question": "Wie nennt man beim Bowling drei Strikes hintereinander?",
+            "answer": "Turkey"
+          },
+          {
+            "question": "Welches Turmbauspiel ist nach dem Swahili-Wort für „bauen“ benannt?",
+            "answer": "Jenga"
+          }
+        ]
+      },
+      {
+        "name": "Weltall & Wissen­schaft",
+        "items": [
+          {
+            "question": "Welche Kraft hält uns am Boden?",
+            "answer": "Die Schwerkraft (Gravitation)"
+          },
+          {
+            "question": "Welches Gas macht rund 78 Prozent unserer Atemluft aus? Sauerstoff ist es nicht.",
+            "answer": "Stickstoff"
+          },
+          {
+            "question": "Welches Metall ist bei Zimmertemperatur flüssig und steckte früher in Thermometern?",
+            "answer": "Quecksilber"
+          },
+          {
+            "question": "Welcher Planet ist für seine Größe so leicht, dass er in einer ausreichend großen Badewanne schwimmen würde?",
+            "answer": "Saturn"
+          },
+          {
+            "question": "Wie heißt die Grenze um ein Schwarzes Loch, hinter der nichts mehr entkommen kann?",
+            "answer": "Der Ereignishorizont"
+          }
+        ]
+      }
+    ],
+    "finals": [
+      {
+        "category": "Auf der Karte",
+        "question": "Welches Land hat mit über 260.000 die meisten Inseln der Welt?",
+        "answer": "Schweden"
+      },
+      {
+        "category": "Aus der Spielzeug­kiste",
+        "question": "Welches Spielzeug hat seinen Namen von den dänischen Wörtern für „spiel gut“?",
+        "answer": "Lego"
+      },
+      {
+        "category": "Unser Körper",
+        "question": "Welches Organ verbraucht rund ein Fünftel der Energie des Körpers, obwohl es nur etwa zwei Prozent seines Gewichts ausmacht?",
+        "answer": "Das Gehirn"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Welche Form haben die Zellen einer Bienenwabe?",
+        "options": [
+          "Sechsecke",
+          "Quadrate",
+          "Kreise",
+          "Dreiecke"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Welche Spirituose ist die Basis einer klassischen Margarita?",
+        "options": [
+          "Tequila",
+          "Gin",
+          "Wodka",
+          "Weißer Rum"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Wo begegnen sich Eisbären und Pinguine in freier Wildbahn?",
+        "options": [
+          "Nirgends: In der Arktis gibt es keine Pinguine",
+          "Auf Grönland",
+          "In Nordkanada",
+          "Auf Spitzbergen"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Welche europäische Hauptstadt ist auf vierzehn Inseln gebaut?",
+        "options": [
+          "Stockholm",
+          "Kopenhagen",
+          "Amsterdam",
+          "Helsinki"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Welches Tier baut Dämme, von denen der größte sogar aus dem All zu sehen ist?",
+        "options": [
+          "Biber",
+          "Otter",
+          "Dachs",
+          "Bisamratte"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Welche Seite eines Schiffs ist Backbord, wenn man zum Bug schaut?",
+        "options": [
+          "Die linke",
+          "Die rechte",
+          "Die vordere",
+          "Die hintere"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Welche Bohnen dienten den Azteken als Geld?",
+        "options": [
+          "Kakaobohnen",
+          "Kaffeebohnen",
+          "Tonkabohnen",
+          "Schwarze Bohnen"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Welches Gemüse war meist lila oder gelb, bis niederländische Züchter die orange Sorte beliebt machten?",
+        "options": [
+          "Karotte",
+          "Kürbis",
+          "Süßkartoffel",
+          "Paprika"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Welche Summe ergeben alle Zahlen im Roulettekessel?",
+        "options": [
+          "666",
+          "365",
+          "500",
+          "777"
+        ],
+        "correct": 0
+      },
+      {
+        "question": "Welches Instrument spielt man, ohne es zu berühren, indem man die Hände vor zwei Antennen bewegt?",
+        "options": [
+          "Theremin",
+          "Glasharmonika",
+          "Akkordeon",
+          "Kazoo"
+        ],
+        "correct": 0
+      }
+    ],
+    "connections": [
+      {
+        "clues": [
+          "Absatz",
+          "Sohle",
+          "Schnürsenkel"
+        ],
+        "answer": "Schuhe"
+      },
+      {
+        "clues": [
+          "Handschuh",
+          "Schlagmann",
+          "Homerun"
+        ],
+        "answer": "Baseball"
+      },
+      {
+        "clues": [
+          "Abheben",
+          "Mischen",
+          "Austeilen"
+        ],
+        "answer": "Spielkarten"
+      },
+      {
+        "clues": [
+          "Leihschuhe",
+          "Rinne",
+          "Pins"
+        ],
+        "answer": "Bowling"
+      },
+      {
+        "clues": [
+          "Pinienkerne",
+          "Parmesan",
+          "Basilikum"
+        ],
+        "answer": "Pesto"
+      },
+      {
+        "clues": [
+          "Kinnhalter",
+          "Paganini",
+          "Stradivari"
+        ],
+        "answer": "Geige"
+      },
+      {
+        "clues": [
+          "Pendel",
+          "Zifferblatt",
+          "Zeiger"
+        ],
+        "answer": "Eine Uhr"
+      },
+      {
+        "clues": [
+          "Papyrus",
+          "Pharaonen",
+          "Pyramiden"
+        ],
+        "answer": "Das alte Ägypten"
+      }
+    ],
+    "party": {
+      "likely": [
+        "fürs Pizzabestellen erst mal eine Tabelle anlegen",
+        "die Wahl des Karaoke-Songs in eine Ausschusssitzung verwandeln",
+        "auf einer fremden Party plötzlich die Gäste herumdirigieren",
+        "die Afterparty planen, bevor die Party überhaupt angefangen hat",
+        "bei einem „schnellen Kaffee“ fünf Stunden hängen bleiben",
+        "Türsteher, DJ und Dönermann beim Vornamen kennen",
+        "beim Vorglühen einschlafen und die Party verpassen",
+        "vom ersten Date mit einem Businessplan zurückkommen"
+      ],
+      "never": [
+        "meinen Abschied angekündigt und danach noch eine Stunde weitergequatscht",
+        "aus Versehen die Stadtführung einer fremden Gruppe mitgemacht",
+        "auf einer Party ein Kostüm getragen, obwohl es gar keine Mottoparty war",
+        "jemandem sein eigenes Geschenk zurückgeschenkt",
+        "bei einer Mail für nur eine Person auf „Allen antworten“ geklickt",
+        "nach einer durchfeierten Nacht blaugemacht",
+        "in der letzten Bahn meine Haltestelle verschlafen und es erst an der Endstation gemerkt",
+        "auf einer Dating-App jemanden gematcht, den ich kenne, und Panik geschoben"
+      ]
+    },
+    "titles": {
+      "likely": "Die Runde entscheidet",
+      "never": "Ist wirklich passiert",
+      "board": "Kategorien-Roulette",
+      "quiz": "Quiz ins Blaue",
+      "connection": "Rätselmix"
+    }
+  },
+  "truthDare": {
+    "truth": [
+      "Was hast du zuletzt nur aus Höflichkeit toll gefunden?",
+      "Mit welcher Notlüge drückst du dich am häufigsten vor Verabredungen?",
+      "Was ist das Kindischste, was du immer noch machst, wenn keiner hinschaut?",
+      "Wessen Musikgeschmack gehört hier von der Box verbannt, und welche Beweise hast du?",
+      "Was war das schlimmste Geschenk, über das du dich „riesig gefreut“ hast?",
+      "Wer war dein erster Promi-Schwarm, und kannst du heute noch dazu stehen?",
+      "Was ist deine Standardausrede fürs Zuspätkommen, und hat sie dir jemals jemand geglaubt?",
+      "Was ist das Lustigste, was dir passiert ist, als du cool wirken wolltest?",
+      "An welches Kompliment von vor Jahren denkst du heute noch?",
+      "Wem am Tisch würdest du dein entsperrtes Handy am wenigsten anvertrauen, und warum?",
+      "Wofür hast du in der Schule den größten Ärger bekommen?",
+      "Was hast du nach Mitternacht bestellt, was du bei der Lieferung erst mal erklären musstest?",
+      "Wann hast du zuletzt so getan, als wärst du beschäftigt, und was hast du wirklich gemacht?",
+      "In welchem Job wärst du die größte Katastrophe, und wie schnell würdest du rausfliegen?",
+      "Wer in dieser Runde gibt die besten Ratschläge, und wer die unterhaltsamsten?",
+      "Was war der lächerlichste Grund, aus dem jemand bei dir unten durch war?",
+      "Wie lief dein schlimmstes Date, in drei Sätzen?",
+      "Welche Nachricht hast du getippt, gelöscht und zum Glück nie abgeschickt?",
+      "Was hast du beim Feiern angestellt, wovon du erst am nächsten Tag erfahren hast?",
+      "Für welche deiner Meinungen würdest du aus dieser Runde fliegen, wenn du sie ernsthaft verteidigen würdest?",
+      "Was lieben hier anscheinend alle, was du insgeheim nicht ausstehen kannst?",
+      "Wer aus dieser Runde würde auf einer einsamen Insel am längsten durchhalten, und wer wäre zuerst raus?",
+      "Was ist das Peinlichste, was du diesen Monat gegoogelt hast und hier laut sagen würdest?",
+      "Wenn diese Runde Preise verleihen würde: Welchen würdest du bekommen, und welchen hättest du verdient?"
+    ],
+    "dare": [
+      "Verkauf der Runde den nächstbesten Gegenstand, als wäre er ein Vermögen wert.",
+      "Verkünde mit Kinotrailer-Stimme, was du heute gefrühstückt hast.",
+      "Verpass allen am Tisch spontan einen Spitznamen.",
+      "Kommentiere zwanzig Sekunden lang wie in einer Tierdoku, was die Person dir gegenüber gerade macht.",
+      "Zeig im Sitzen, wie du tanzt, wenn dein Lieblingssong läuft.",
+      "Schau der Person rechts von dir fünfzehn Sekunden in die Augen, ohne zu lachen.",
+      "Gib als Wetterbericht durch, wie sich diese Runde morgen früh fühlen wird.",
+      "Bestell eine erfundene Pizza wie in einem Shakespeare-Drama.",
+      "Erzähl deinen Morgen als Märchen und fang mit „Es war einmal“ an.",
+      "Spiel pantomimisch einen Film vor, bis ihn jemand errät.",
+      "Sprich nur noch in Fragen, bis du wieder dran bist.",
+      "Mach allen am Tisch ein Kompliment, jeweils in höchstens zehn Wörtern.",
+      "Halte dreißig Sekunden lang eine Trauzeugenrede auf die Person links von dir.",
+      "Komm noch mal zur Tür rein, so wie du einen Club betrittst – in Zeitlupe.",
+      "Mach jemanden aus dieser Runde nach, bis die anderen erraten, wen.",
+      "Stell uns den heutigen Abend als Realityshow vor, mit einer Rolle für alle am Tisch.",
+      "Entschuldige dich für deinen letzten Fehler wie in der Politik: ohne dich zu entschuldigen.",
+      "Die Runde wählt einen Song, und du trägst den Refrain als dramatisches Gedicht vor.",
+      "Kommentiere die nächste Runde wie ein Pokalfinale.",
+      "Tausch mit jemandem den Platz und benimm dich wie diese Person, bis du wieder dran bist.",
+      "Denk dir eine Hymne für diese Runde aus und sing die erste Zeile.",
+      "Erstarre zur Statue: Die Runde hat zehn Sekunden, um dich zum Lachen zu bringen.",
+      "Bring einen Toast auf die Person aus, die dich hier am längsten kennt – mit einer wahren Geschichte darin.",
+      "Bis du wieder dran bist, hörst du nur auf einen neuen Namen, den die Runde aussucht."
+    ]
+  }
+};

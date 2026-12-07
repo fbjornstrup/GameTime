@@ -1,20 +1,22 @@
-import { Cards, Check, CircleNotch, Play, UsersThree } from "@phosphor-icons/react";
+import { Bird, Butterfly, Cards, Cat, Check, CircleNotch, Dog, Fish, Play, Rabbit, UsersThree } from "@phosphor-icons/react";
+import { useLanguage } from "./Language.jsx";
 
 export function GameJourney({ page, party }) {
+  const { t } = useLanguage();
   const steps = [
-    { label: "Make it yours", icon: Cards },
-    ...(!party ? [{ label: "Set up teams", icon: UsersThree }] : []),
-    { label: "Play together", icon: Play },
+    { id: "make", icon: Cards },
+    ...(!party ? [{ id: "teams", icon: UsersThree }] : []),
+    { id: "play", icon: Play },
   ];
   const active = page === "play" ? steps.length - 1 : page === "setup" && !party ? 1 : 0;
 
   return (
-    <ol className="game-journey" aria-label="Game steps">
-      {steps.map(({ label, icon: Icon }, index) => (
-        <li key={label} aria-current={index === active ? "step" : undefined}
+    <ol className="game-journey" aria-label={t("journey.label")}>
+      {steps.map(({ id, icon: Icon }, index) => (
+        <li key={id} aria-current={index === active ? "step" : undefined}
           className={index < active ? "step-complete" : undefined}>
           {index < active ? <Check size={18} aria-hidden="true" /> : <Icon size={18} aria-hidden="true" />}
-          <span>{label}</span>
+          <span>{t(`journey.${id}`)}</span>
         </li>
       ))}
     </ol>
@@ -35,4 +37,44 @@ export function LoadingState({ children }) {
     <CircleNotch size={25} className="loading-icon" aria-hidden="true" />
     <span>{children}</span>
   </p>;
+}
+
+// Paper falling over the results: a short burst, never looping. Each piece has its own fixed path.
+const confetti = Array.from({ length: 34 }, (_, index) => ({
+  x: (index * 31 + 5) % 100,
+  fall: 240 + (index * 53) % 260,
+  drift: ((index * 47) % 140) - 70,
+  spin: (index % 2 ? -1 : 1) * (300 + (index * 71) % 500),
+  time: 1500 + (index * 97) % 1300,
+  wait: (index * 61) % 520,
+  shape: index % 3,
+  color: index % 6,
+}));
+
+export function Celebration() {
+  return (
+    <div className="celebration" aria-hidden="true">
+      {confetti.map(({ x, fall, drift, spin, time, wait, shape, color }, index) => (
+        <i key={index} data-shape={shape} data-color={color} style={{ left: `${x}%`, "--fall": `${fall}px`, "--drift": `${drift}px`,
+          "--spin": `${spin}deg`, animationDuration: `${time}ms`, animationDelay: `${wait}ms` }} />
+      ))}
+    </div>
+  );
+}
+
+// Every team has an animal: on its score, its buzzer and the tiles it takes.
+export const mascots = [Cat, Bird, Fish, Rabbit, Butterfly, Dog];
+
+export function Mascot({ team, size = 22 }) {
+  const Animal = mascots[team % mascots.length];
+  return <span className={`mascot team-color-${team}`} aria-hidden="true"><Animal size={size} weight="fill" /></span>;
+}
+
+// A handful of paper bits thrown from a score that has just gone up.
+export function ScoreBurst() {
+  return (
+    <span className="score-burst" aria-hidden="true">
+      {Array.from({ length: 10 }, (_, index) => <i key={index} style={{ "--turn": `${index * 36 + 12}deg`, "--reach": `${34 + (index * 17) % 22}px` }} data-color={index % 3} />)}
+    </span>
+  );
 }

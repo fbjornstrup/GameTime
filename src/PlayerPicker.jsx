@@ -1,12 +1,8 @@
+import { Stepper } from "./Controls.jsx";
+import { useLanguage } from "./Language.jsx";
 import { playerCounts } from "./game.mjs";
 
 export function PlayerPicker({ value, onChange }) {
-  return (
-    <label>
-      <span>Players</span>
-      <select value={value} onChange={(event) => onChange(Number(event.target.value))}>
-        {playerCounts.map((count) => <option key={count} value={count}>{count}</option>)}
-      </select>
-    </label>
-  );
+  const { t } = useLanguage();
+  return <Stepper label={t("common.players")} value={value} min={playerCounts[0]} max={playerCounts.at(-1)} onChange={onChange} />;
 }
