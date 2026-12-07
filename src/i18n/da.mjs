@@ -450,7 +450,7 @@ export default {
     "dragon.mood.furious": "Lige ved at bide",
     "dragon.hint": "Tryk på en tand. Stille og roligt.",
     "dragon.regrown": "Tænderne er vokset ud igen. Ny mund, nye odds.",
-    "dragon.safe": "Pyha. {name}s tand var sikker.",
+    "dragon.safe": "Pyha. {name} trak en sikker tand.",
     "dragon.whoNext": "Hvem trækker nu?",
     "dragon.gold.text": { one: "{name} deler {count} slurk ud og vælger, hvem der trækker nu.", other: "{name} deler {count} slurke ud og vælger, hvem der trækker nu." },
     "dragon.gold.text.dry": "{name} vælger, hvem der trækker nu.",

@@ -450,7 +450,7 @@ export default {
     "dragon.mood.furious": "Prêt à mordre",
     "dragon.hint": "Touche une dent. Tout doux.",
     "dragon.regrown": "Les dents ont repoussé. Nouvelle gueule, nouvelles chances.",
-    "dragon.safe": "Ouf. La dent de {name} était sûre.",
+    "dragon.safe": "Ouf. Dent sûre pour {name}.",
     "dragon.whoNext": "Qui arrache ensuite ?",
     "dragon.gold.text": { one: "{name} distribue {count} gorgée, puis choisit qui arrache ensuite.", other: "{name} distribue {count} gorgées, puis choisit qui arrache ensuite." },
     "dragon.gold.text.dry": "{name} choisit qui arrache ensuite.",

@@ -1,6 +1,7 @@
 import {
   dragonFormat, dragonRounds, dragonState, dragonTeeth, dragonTempers, dragonTricks, maxForfeitLength, maxForfeits,
 } from "./dragon.mjs";
+import { isLanguage } from "./i18n/languages.mjs";
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
@@ -116,7 +117,7 @@ function dragonSession(value) {
     Array.isArray(pulls) && pulls.every((pull) => Boolean(pull) && typeof pull === "object" &&
       wholeNumber(pull.tooth, 0, teeth - 1) && typeof pull.player === "string" &&
       (pull.next === undefined || typeof pull.next === "string")) &&
-    wholeNumber(started, 1, rounds + 1);
+    wholeNumber(started, 1, rounds + 1) && (value.language === undefined || isLanguage(value.language));
   // The pulls are played through once more: a pull out of turn or after the last bite is refused there.
   return usable && dragonState(value) !== null;
 }

@@ -53,7 +53,8 @@ function Tooth({ tooth, pulled, biter, interactive, label, onPull, onLook }) {
     onKeyDown: (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
-      onPull(tooth.index, true);
+      // A held key repeats: it pulls one tooth, not one for every friend in turn.
+      if (!event.repeat) onPull(tooth.index, true);
     },
     onPointerEnter: () => onLook(tooth),
     onFocus: () => onLook(tooth),
@@ -65,10 +66,11 @@ function Tooth({ tooth, pulled, biter, interactive, label, onPull, onLook }) {
       <rect className="tooth-reach" x={-tooth.reach / 2 + 1} width={tooth.reach - 2}
         y={way > 0 ? -10 : -length - 16} height={length + 26} rx="12" />
       <rect className="tooth-focus" x={-17} width={34} y={way > 0 ? -8 : -length - 8} height={length + 16} rx="12" />
-      <g className="tooth-body">
+      {/* The body grows in; the inner group wiggles under the mouse, so neither movement restarts the other. */}
+      <g className="tooth-body"><g className="tooth-wiggle">
         <path className="tooth-shape" d={toothPath(tooth)} />
         <path className="tooth-shine" d={`M${-6} ${way * 4} C${-7} ${way * length * 0.4} ${-4} ${way * length * 0.62} ${-1} ${way * length * 0.74}`} />
-      </g>
+      </g></g>
     </g>
   );
 }
@@ -110,7 +112,7 @@ export function DragonArt({
   return (
     <svg className="dragon-art" viewBox="0 0 400 440" role="group" aria-label={label}
       data-mood={mood} data-phase={phase} data-fresh={fresh?.cue} data-beat={fresh?.beat}
-      style={{ "--look-x": lookX, "--look-y": lookY }}>
+      style={{ "--look-x": lookX, "--look-y": lookY }} onPointerLeave={interactive ? () => onLook(null) : undefined}>
       <defs>
         <linearGradient id={`horn-${id}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fffbf2" /><stop offset="1" stopColor="#e6cf9c" />

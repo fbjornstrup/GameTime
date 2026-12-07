@@ -1,3 +1,4 @@
+import { defaultLanguage, isLanguage } from "./i18n/languages.mjs";
 import { defaultDrinkLevel, isDrinkLevel, shuffle } from "./party.mjs";
 
 // Dragon's Teeth: a dragon lies with its mouth open and the friends take turns pulling its teeth.
@@ -48,7 +49,7 @@ function planForfeits(list, rounds, random) {
 
 export function createDragonSession(players, {
   teeth = dragonTeeth.start, rounds = dragonRounds.start, temper = "sleepy", tricks = dragonTricks,
-  forfeit = false, ownForfeits = [], drinks = defaultDrinkLevel,
+  forfeit = false, ownForfeits = [], drinks = defaultDrinkLevel, language = defaultLanguage,
 } = {}, ready = [], random = Math.random) {
   if (players.length < 2 || players.length > maxDragonPlayers) throw new RangeError("Dragon's Teeth needs 2 to 24 players.");
   if (!Number.isInteger(teeth) || teeth < dragonTeeth.min || teeth > dragonTeeth.max) throw new RangeError("The dragon has 6 to 12 teeth.");
@@ -65,6 +66,8 @@ export function createDragonSession(players, {
     forfeit: Boolean(forfeit),
     ownForfeits: own,
     drinks: isDrinkLevel(drinks) ? drinks : defaultDrinkLevel,
+    // The language the ready-made forfeits were planned in, so they keep it after a switch.
+    language: isLanguage(language) ? language : defaultLanguage,
     plan: Array.from({ length: rounds }, () => planRound(teeth, temper, chosenTricks, random)),
     forfeits: forfeit ? planForfeits(own.length ? own : ready, rounds, random) : null,
     pulls: [],

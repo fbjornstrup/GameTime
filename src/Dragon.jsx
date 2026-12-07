@@ -9,12 +9,14 @@ import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { withName } from "./TruthDare.jsx";
 import { SoundToggle, useShuffleSounds } from "./TurnShuffle.jsx";
+import { toothLayout } from "./dragon-art.mjs";
 import { createDragonSounds } from "./dragon-sounds.mjs";
 import { motionOff } from "./motion.mjs";
 import {
   canUndo, dragonFormat, dragonMood, dragonRounds, dragonSoundFor, dragonState, dragonSummary, dragonTeeth,
   dragonTempers, dragonTricks, readForfeits, roundPulls,
 } from "./dragon.mjs";
+import { gameLanguage } from "./i18n/languages.mjs";
 import { drinkLevel, readRoster, sips } from "./party.mjs";
 
 const trickIcons = { gold: Coin, fire: Fire, swish: Wind };
@@ -187,9 +189,14 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
     const lost = !active || active === document.body ||
       (table.current.contains(active) && !active.matches("button, [role='button'][tabindex]"));
     const names = table.current.querySelector(".next-pick-names");
+    // The nearest tooth in the drawing, not in number: after the last upper tooth comes its neighbour.
+    const layout = toothLayout(session.teeth);
+    const away = (element) => {
+      const tooth = layout[element.dataset.index];
+      return Math.hypot(tooth.x - layout[fresh.tooth].x, tooth.y - layout[fresh.tooth].y);
+    };
     const teeth = [...table.current.querySelectorAll(".dragon-tooth[role='button']")];
-    const nearest = fresh.tooth == null ? null
-      : teeth.sort((a, b) => Math.abs(a.dataset.index - fresh.tooth) - Math.abs(b.dataset.index - fresh.tooth))[0];
+    const nearest = fresh.tooth == null ? null : teeth.sort((a, b) => away(a) - away(b))[0];
     const target = fresh.cue === "bite" || fresh.cue === "regrow" ? heading.current
       : !byKeyboard.current ? null : names?.querySelector("button") ?? nearest;
     if (lost) target?.focus({ preventScroll: true });
@@ -201,6 +208,19 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
       ?.scrollIntoView({ block: "nearest", behavior: motionOff() ? "auto" : "smooth" }), 1100);
     return () => clearTimeout(timer);
   }, [fresh]);
+
+  // A pick or an undo takes away the button that was pressed; the keyboard's place goes to the heading.
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body) heading.current?.focus({ preventScroll: true });
+  }, [session]);
+  const act = (action) => {
+    refocus.current = true;
+    onAction(action);
+  };
 
   if (!state) return null;
   if (state.phase === "over") {
@@ -230,7 +250,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
       <div className="play-toolbar">
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
         <div>
-          {canUndo(session, state) && <button className="text-button" onClick={() => onAction({ type: "undo" })}>{t("dragon.undo")}</button>}
+          {canUndo(session, state) && <button className="text-button" onClick={() => act({ type: "undo" })}>{t("dragon.undo")}</button>}
           <SoundToggle muted={muted} onToggle={toggle} />
           <DrinkLevelMenu value={level} onChange={onDrinksChange} />
         </div>
@@ -276,7 +296,8 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
         <div className="dragon-events">
           {bitten ? <div className="dragon-bite">
             <DrinkLine sips={count}>{t(count ? "dragon.bite.text" : "dragon.bite.text.dry", { name: victim, count })}</DrinkLine>
-            {forfeit && <p className="dragon-forfeit"><small>{t("dragon.forfeitLabel")}</small><span>{forfeit}</span></p>}
+            {forfeit && <p className="dragon-forfeit"><small>{t("dragon.forfeitLabel")}</small>
+              <span lang={gameLanguage(session)}>{forfeit}</span></p>}
             <button className="button" onClick={() => onAction({ type: "next" })}>
               {t(finalRound ? "dragon.results" : "dragon.nextRound")}
             </button>
@@ -286,7 +307,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
               <p className="field-label">{t("dragon.whoNext")}</p>
               <div className="next-pick-names">
                 {session.players.filter((name) => name !== last.player).map((name) => (
-                  <button key={name} className="button button-outline" onClick={() => onAction({ type: "pick", name })}>{name}</button>
+                  <button key={name} className="button button-outline" onClick={() => act({ type: "pick", name })}>{name}</button>
                 ))}
               </div>
             </div>}

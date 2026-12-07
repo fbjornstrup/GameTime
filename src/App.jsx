@@ -233,7 +233,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
 }
 
 export function App() {
-  const { t, content } = useLanguage();
+  const { language, t, content } = useLanguage();
   const [catalogGroup, setCatalogGroup] = useState("all");
   const [screen, setPage] = useState({ page: "home" });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
@@ -421,7 +421,7 @@ export function App() {
           onStart={(names, settings) => start(createTruthDareSession(names, { ...settings, drinks }))} />}
         {page === "edit" && dragon && <DragonSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
-          onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks }, content.dragon))} />}
+          onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks, language }, content.dragon))} />}
         {page === "edit" && !ownScreens && <Editor key={format} format={format} draft={drafts[format]} onUpdate={updateDraft}
           {...rosterProps} onBack={home}
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
@@ -444,7 +444,7 @@ export function App() {
         {page === "play" && session && dragon && <DragonGame session={session}
           onAction={(action) => updateSession((previous) => dragonAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(dragonAction)}
-          onReplay={() => replay((previous) => createDragonSession(previous.players, previous, content.dragon))}
+          onReplay={() => replay((previous) => createDragonSession(previous.players, { ...previous, language }, content.dragon))}
           onExit={home} />}
         {page === "play" && session && !party && !ownScreens && <HostGame session={session}
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}

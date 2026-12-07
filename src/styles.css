@@ -1516,7 +1516,10 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .dragon-tooth:focus-visible .tooth-focus { opacity: 1; }
 .dragon-tooth.is-biter .tooth-shape { fill: #ffe3a3; stroke: #a4680b; }
 .tooth-body { transform-box: fill-box; transform-origin: 50% 0; transition: transform 120ms; }
-.dragon-tooth[data-jaw="lower"] .tooth-body { transform-origin: 50% 100%; }
+.tooth-wiggle { transform-box: fill-box; transform-origin: 50% 0; }
+.dragon-tooth[data-jaw="lower"] :is(.tooth-body, .tooth-wiggle) { transform-origin: 50% 100%; }
+/* Friends tap one after another: no double-tap zoom on a tooth. */
+.dragon-tooth[role="button"] { touch-action: manipulation; }
 .dragon-tooth[role="button"]:active .tooth-body { transform: scale(.92); }
 @media (hover: hover) {
   .dragon-tooth[role="button"]:hover .tooth-shape { fill: #fff; }
@@ -1587,7 +1590,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .dragon-teeth .tooth-body { animation: tooth-grow .5s var(--ease-bounce) backwards; animation-delay: calc(var(--order) * 45ms + 200ms); }
 @keyframes tooth-grow { from { transform: scale(0); } }
 @media (hover: hover) {
-  .dragon-tooth[role="button"]:hover .tooth-body { animation: tooth-wiggle .5s ease-in-out infinite; }
+  .dragon-tooth[role="button"]:hover .tooth-wiggle { animation: tooth-wiggle .5s ease-in-out infinite; }
 }
 
 /* A tooth that comes out pops up and falls away; the golden one throws sparks; the dragon's breath bursts out. */
@@ -1631,6 +1634,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   radial-gradient(90% 70% at 50% 38%, #f4f7fb, transparent 72%),
   linear-gradient(180deg, #e3ebf5, #cddbee); box-shadow: inset 0 0 0 1px rgb(36 78 135 / .12); }
 .dragon-stage .dragon-art { max-width: 520px; margin: 0 auto; padding: 18px 12px 14px; }
+/* Twelve teeth need a drawing at least 350 px wide for a 44 px tap each. A narrower den keeps that width
+   and crops the frills at its sides instead. */
+.dragon-table > .dragon-stage > .dragon-art { min-width: 372px; position: relative; left: 50%; translate: -50% 0; }
 .dragon-preview .dragon-stage { border-radius: 0; }
 .dragon-preview .dragon-stage .dragon-art { max-width: 380px; padding-top: 22px; }
 .dragon-table { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 480px); grid-template-rows: auto 1fr auto; grid-template-areas: "head stage" "events stage" "footer footer"; align-items: start; gap: 0 clamp(22px, 3.4vw, 48px); padding: clamp(19px, 3.4vw, 42px); }
@@ -1747,6 +1753,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .dragon-table { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr auto; grid-template-areas: "head stage" "events stage" "footer footer"; }
   .dragon-turn-tag { display: none; }
   .dragon-table > .dragon-stage { margin: 0; border-radius: 22px; }
+  /* Low screens: the horn tips and paws are cropped, so the whole mouth fits in one view. */
+  .dragon-table > .dragon-stage > .dragon-art { margin-block: -84px -26px; }
   .dragon-heading { font-size: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {

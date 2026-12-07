@@ -249,7 +249,12 @@ test("a dragon game reloads mid-round, after a bite and at the end, and damaged 
     { ...fresh, pulls: "none" },
     { ...fresh, started: 3 },
     { ...fresh, forfeits: [7] },
+    { ...fresh, language: "klingon" },
   ]) assert.equal(savedSession(broken), null);
+  // A game saved before it remembered its language still plays.
+  const { language, ...unmarked } = fresh;
+  assert.equal(language, "en");
+  assert.deepEqual(savedSession(unmarked), unmarked);
 });
 
 test("a dragon game's settings are kept as a draft when they are usable", () => {
