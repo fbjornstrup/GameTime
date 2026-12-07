@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowCircleRight, ArrowRight } from "@phosphor-icons/react";
+import { ArrowCircleRight, ArrowRight, Champagne } from "@phosphor-icons/react";
 import { Editor } from "./Editor.jsx";
 import { GameJourney } from "./GameFeedback.jsx";
 import { HostGame } from "./HostGame.jsx";
@@ -62,13 +62,17 @@ function Heading({ children, ...props }) {
   return <h1 tabIndex={-1} data-page-heading {...props}>{children}</h1>;
 }
 
-const catalogOrder = [truthDareFormat, "board", "quiz", "likely", "never", "connection"];
+// The library lists the trivia games first and the drinking games after them, each under its own label.
+const catalogGroups = [
+  { id: "trivia", formats: ["board", "quiz", "connection"] },
+  { id: "party", formats: [truthDareFormat, "likely", "never"] },
+];
 
 function Catalog({ onCreate, onSample, group, onGroupChange }) {
   const { t } = useLanguage();
-  const [expanded, setExpanded] = useState(truthDareFormat);
-  const visible = catalogOrder.filter((format) => group === "all" ||
-    (isPartyFormat(format) || format === truthDareFormat) === (group === "party"));
+  const [expanded, setExpanded] = useState("board");
+  const groups = catalogGroups.filter(({ id }) => group === "all" || id === group);
+  const visible = groups.flatMap(({ formats }) => formats);
   const selected = visible.includes(expanded) ? expanded : visible[0];
   const heading = useRef(null);
   return (
@@ -79,7 +83,7 @@ function Catalog({ onCreate, onSample, group, onGroupChange }) {
         <img className="club-hero" src="/art/club-hero.jpg" alt={t("home.hero.photo")} fetchPriority="high" />
         <p className="hero-caption">{t("home.hero.caption")}</p>
       </section>
-      <section className="game-gallery" key={group} aria-label={t("home.gallery")} id="drinking-games">
+      <section className="game-gallery" key={group} aria-label={t("home.gallery")}>
         <div className="catalog-heading">
           <h2>{t(`home.heading.${group}`)}</h2>
           {group !== "all" && <button className="text-button" onClick={() => {
@@ -88,30 +92,39 @@ function Catalog({ onCreate, onSample, group, onGroupChange }) {
             heading.current?.focus({ preventScroll: true });
           }}>{t("home.showAll")}</button>}
         </div>
-        {visible.map((format, index) => {
-          const name = t(`format.${format}.name`);
-          const open = selected === format;
-          return <article className={`game-card${open ? " is-selected" : ""}`} key={format}
-            style={{ "--item-order": index }} aria-label={name}>
-            <img className="cover" src={`/art/club-${format}.jpg`} alt="" />
-            <div className="game-card-body">
-              <button className="game-row-trigger" aria-expanded={open} aria-controls={`actions-${format}`}
-                onClick={() => setExpanded(format)}>
-                <h3>{name}</h3>
-                <span>{t(`format.${format}.tagline`)}</span>
-                <ArrowCircleRight size={42} weight="thin" aria-hidden="true" />
-              </button>
-              <div className="game-card-actions" id={`actions-${format}`} inert={!open} aria-hidden={!open}>
-                <div className="game-actions-inner">
-                <button className="button card-cta" onClick={() => onCreate(format)}
-                  aria-label={t("home.makeGame", { game: name })}>{t("home.make")} <ArrowRight size={19} aria-hidden="true" /></button>
-                <button className="text-button card-sample" onClick={() => onSample(format)}
-                  aria-label={t("home.sampleGame", { game: name })}>{t("home.sample")}</button>
-                </div>
-              </div>
+        {groups.map(({ id, formats }) => (
+          <section className={`game-group game-group--${id}`} key={id} aria-labelledby={`group-${id}`}
+            id={id === "party" ? "drinking-games" : "trivia-games"}>
+            <div className="game-group-label">
+              <h3 id={`group-${id}`}>{id === "party" && <Champagne size={17} weight="fill" aria-hidden="true" />}{t(`header.${id}`)}</h3>
+              <p>{t(`home.group.${id}`)}</p>
             </div>
-          </article>;
-        })}
+            {formats.map((format) => {
+              const name = t(`format.${format}.name`);
+              const open = selected === format;
+              return <article className={`game-card${open ? " is-selected" : ""}`} key={format}
+                style={{ "--item-order": visible.indexOf(format) }} aria-label={name}>
+                <img className="cover" src={`/art/club-${format}.jpg`} alt="" />
+                <div className="game-card-body">
+                  <button className="game-row-trigger" aria-expanded={open} aria-controls={`actions-${format}`}
+                    onClick={() => setExpanded(format)}>
+                    <h4>{name}</h4>
+                    <span>{t(`format.${format}.tagline`)}</span>
+                    <ArrowCircleRight size={42} weight="thin" aria-hidden="true" />
+                  </button>
+                  <div className="game-card-actions" id={`actions-${format}`} inert={!open} aria-hidden={!open}>
+                    <div className="game-actions-inner">
+                    <button className="button card-cta" onClick={() => onCreate(format)}
+                      aria-label={t("home.makeGame", { game: name })}>{t("home.make")} <ArrowRight size={19} aria-hidden="true" /></button>
+                    <button className="text-button card-sample" onClick={() => onSample(format)}
+                      aria-label={t("home.sampleGame", { game: name })}>{t("home.sample")}</button>
+                    </div>
+                  </div>
+                </div>
+              </article>;
+            })}
+          </section>
+        ))}
       </section>
     </div>
   );

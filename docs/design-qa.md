@@ -293,3 +293,15 @@ Checks. The unit tests (119) and the build pass. A real browser looked at the he
 Earlier entries that mention the switch in the header describe the build they were written for.
 
 Evidence: `qa/header-no-motion-switch-1440.jpg` and `qa/header-no-motion-switch-390.jpg`.
+
+## Trivia and drinking games apart
+
+final result: passed
+
+The host wanted the drinking games set apart from the others. The library list is now in two groups: the trivia games first (Jeopardy, Quickfire Quiz, Guess the Connection), then the drinking games (Truth or Dare, Most Likely To, Never Have I Ever). Each group has a small label with a one-line note: "Teams, points, no drinks needed" and, beside a gold glass, "Sips only · or play it dry · 18+" (20 in Japan). The header button that said "Party games" now says "Drinking games", "Druklege" in Danish, and both header buttons still show one group at a time. Jeopardy is open when the page loads, where Truth or Dare used to be.
+
+The two labels made the list taller than the photo column, so on a wide screen the photo now grows with the list and the line under its caption meets the line under the last game. When only one group is shown the list is shorter, and the photo keeps its usual shape.
+
+Checks. The unit tests (119), the build and the build tests pass. A real browser looked at the library in English at 1440, 1024 and 390 pixels, in Danish at 1440, in Japanese at 390, in German at 320, and with each header button: the order and the open game were as above, the bottom lines met at 1440 and 1024, nothing scrolled sideways, and the console showed no errors.
+
+Evidence: `qa/library-groups-en-1440.jpg`, `qa/library-groups-en-390.jpg`, `qa/library-groups-ja-390.jpg` and `qa/library-groups-fr-1440-filtered.jpg`. These replace `qa/catalog.jpg` and `qa/blue-library.jpg` as the reference for the library.
