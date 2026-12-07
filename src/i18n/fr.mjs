@@ -123,6 +123,7 @@ export default {
     "editor.notes": "Anecdotes ou blagues entre nous",
     "editor.notesPlaceholder.party": "Dans notre bande, on emporte toujours beaucoup trop de choses à grignoter.",
     "editor.notesPlaceholder.trivia": "Thomas a commandé cinq desserts pendant notre voyage à Lisbonne.",
+    "editor.notesHint": "Une par ligne, c’est l’idéal. Chacune sert une fois au plus, pour que le jeu reste varié.",
     "editor.creating": "Création de ton jeu…",
     "editor.newDraft": "Créer un nouveau brouillon",
     "editor.createDeck": "Créer les cartes",
@@ -333,6 +334,11 @@ export default {
     "drinks.likely.dry": "{name} raconte l’anecdote, ou passe.",
     "drinks.truthDare": { one: "Fais-le et distribue {count} gorgée. Si tu passes, c’est toi qui la bois.", other: "Fais-le et distribue {count} gorgées. Si tu passes, c’est toi qui les bois." },
     "drinks.truthDare.dry": "Fais-le ou passe. On ne boit pas ce soir.",
+    "drinks.hotSeat": {
+      "one": "Réponds à tout et distribue {count} gorgée. Si tu en sautes une, c’est toi qui la bois.",
+      "other": "Réponds à tout et distribue {count} gorgées. Si tu en sautes une, c’est toi qui les bois."
+    },
+    "drinks.hotSeat.dry": "Réponds à ce que tu veux, et saute le reste.",
     "drinks.footer": "Toute boisson compte, l’eau aussi. On peut toujours passer.",
     "drinks.footer.dry": "On ne boit pas ce soir. On peut toujours passer.",
     "twist.label": "Twist",
@@ -363,13 +369,12 @@ export default {
     "truthDare.rounds": "Manches",
     "truthDare.lore": "Blagues et histoires de la bande",
     "truthDare.lorePlaceholder": "La valise spéciale grignotage d’urgence de notre voyage, ou la chanson qu’on choisit toujours au karaoké.",
+    "truthDare.loreHint": "Une par ligne, c’est l’idéal. On en glisse une de temps en temps, jamais à chaque tour.",
     "truthDare.pickFriend": "Choisir un ami →",
     "truthDare.rulesHeading": "Un ami par manche",
-    "truthDare.rules": "Faites tourner la roue pour désigner un ami. Tout le monde joue une fois avant qu’un prénom ne revienne. Choisissez ensuite Vérité, Action ou Surprends-moi pour obtenir une carte toute fraîche.",
+    "truthDare.rules": "Le jeu tire un ami au hasard à chaque manche, et tout le monde passe une fois avant que quelqu’un repasse. L’ami d’avant pose la question. Deux vérités de suite, et la suivante sera une action. Gare aux twists : En duo, Sur la sellette, La table décide et À toi de choisir.",
     "truthDare.rulesNote": "Tu le fais : tu distribues des gorgées. Tu passes : c’est toi qui les bois. En soirée à sec, on joue juste les cartes.",
     "truthDare.fallback": "Pour ce tour, voici une carte toute prête.",
-    "truthDare.youAreUp": "{name}, à toi de jouer.",
-    "truthDare.question": "Alors, ce sera quoi ?",
     "truthDare.choose": "Choisir Action ou Vérité",
     "truthDare.writing.truth": "On te prépare une vérité…",
     "truthDare.writing.dare": "On te prépare une action…",
@@ -384,24 +389,33 @@ export default {
       "one": "{count} manche",
       "other": "{count} manches"
     },
-    "wheel.label": "Roue des amis avec {names}",
-    "wheel.spin": "Faire tourner la roue",
-    "wheel.spinShort": "Lancer",
-    "wheel.spinning": "La roue tourne",
-    "wheel.selected": "Ami désigné",
-    "wheel.mute": "Couper le son de la roue",
-    "wheel.unmute": "Activer le son de la roue",
-    "wheel.soundOn": "Son activé",
-    "wheel.soundOff": "Son coupé",
-    "wheel.inDraw": {
-      "one": "{count} ami dans ce tirage",
-      "other": "{count} amis dans ce tirage"
+    "truthDare.asks": "{name} demande",
+    "truthDare.yourTurn": "{name}, action ou vérité ?",
+    "truthDare.hotSeat": "{name}, tu es sur la sellette.",
+    "truthDare.shuffling": "À qui le tour…",
+    "truthDare.truthLocked": "Deux vérités de suite. Cette fois, c’est une action.",
+    "truthDare.whoNext": "À toi de choisir : qui joue ensuite ?",
+    "truthDare.tally.truth": {
+      "one": "vérité",
+      "other": "vérités"
     },
-    "wheel.context": "La roue décide",
-    "wheel.heading": "À qui le tour ?",
-    "wheel.instruction": "Appuyez sur « Lancer » et laissez le sort choisir.",
-    "wheel.note": "Tout le monde joue une fois avant qu’un prénom ne revienne.",
-    "wheel.status": "Ça tourne… sur qui ça va tomber ?"
+    "truthDare.tally.dare": {
+      "one": "action",
+      "other": "actions"
+    },
+    "truthDare.tally.pass": {
+      "one": "passe",
+      "other": "passes"
+    },
+    "truthDare.bravest": "Le plus d’audace ce soir : {name}",
+    "truthDare.twist.double.name": "En duo",
+    "truthDare.twist.double.text": "Quoi qu’il arrive, {asker} le fait aussi.",
+    "truthDare.twist.table.name": "La table décide",
+    "truthDare.twist.table.text": "Cette fois, {name} ne choisit pas. Les autres décident : action ou vérité.",
+    "truthDare.twist.hotseat.name": "Sur la sellette",
+    "truthDare.twist.hotseat.text": "Pas de carte cette fois. À tour de rôle, chacun pose une question à {name}.",
+    "truthDare.twist.pick.name": "À toi de choisir",
+    "truthDare.twist.pick.text": "Quand tu as fini, c’est toi qui choisis qui joue ensuite.",
   },
   "samples": {
     "board": {

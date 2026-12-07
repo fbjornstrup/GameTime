@@ -123,6 +123,7 @@ export default {
     "editor.notes": "入れたい情報や内輪ネタ",
     "editor.notesPlaceholder.party": "うちのグループは、いつもおやつを持ってきすぎる。",
     "editor.notesPlaceholder.trivia": "はるとは沖縄旅行でデザートを5つも頼んだ。",
+    "editor.notesHint": "1行に1つがおすすめ。それぞれ多くても1回だけ使うので、ゲームが単調になりません。",
     "editor.creating": "ゲームを作っています…",
     "editor.newDraft": "新しい下書きを作る",
     "editor.createDeck": "デッキを作る",
@@ -333,6 +334,11 @@ export default {
     "drinks.likely.dry": "{name}がエピソードを話す。パスもOK。",
     "drinks.truthDare": { one: "やったら、誰かに{count}口飲ませる。パスしたら自分で飲む。", other: "やったら、誰かに{count}口飲ませる。パスしたら自分で飲む。" },
     "drinks.truthDare.dry": "やるか、パスするか。今夜は飲まない。",
+    "drinks.hotSeat": {
+      "one": "全部答えたら、誰かに{count}口飲ませる。1つでもパスしたら自分で飲む。",
+      "other": "全部答えたら、誰かに{count}口飲ませる。1つでもパスしたら自分で飲む。"
+    },
+    "drinks.hotSeat.dry": "答えたい質問に答えて、あとはパスでOK。",
     "drinks.footer": "飲みものは何でもOK、お水でもOK。パスもいつでもどうぞ。",
     "drinks.footer.dry": "今夜は飲まない。パスもいつでもどうぞ。",
     "twist.label": "イベント",
@@ -363,13 +369,12 @@ export default {
     "truthDare.rounds": "ラウンド数",
     "truthDare.lore": "内輪ネタやグループの伝説",
     "truthDare.lorePlaceholder": "旅行に持っていった非常用おやつのスーツケースとか、カラオケで必ず入れるあの曲とか。",
+    "truthDare.loreHint": "1行に1つがおすすめ。毎回ではなく、ときどき使います。",
     "truthDare.pickFriend": "友だちを選ぶ →",
     "truthDare.rulesHeading": "1ラウンドにつき1人",
-    "truthDare.rules": "ルーレットを回して友だちを1人選ぼう。全員に順番が回るまで、同じ人は当たりません。当たった人は「真実」「挑戦」「おまかせ」のどれかを選んで、新しいお題を引きます。",
+    "truthDare.rules": "毎ラウンド、ゲームがランダムに1人を選びます。全員に1回ずつ回るまで、同じ人は当たりません。質問するのは前の番の人。真実が2回続いたら、次は必ず挑戦。ときどきツイストも：二人で、質問攻め、みんなが決める、次はあなたが指名。",
     "truthDare.rulesNote": "やったら、誰かに飲ませる。パスしたら、自分で飲む。飲まない夜はカードだけで遊ぼう。",
     "truthDare.fallback": "今回は用意済みのお題を使っています。",
-    "truthDare.youAreUp": "{name}の番！",
-    "truthDare.question": "さあ、どれにする？",
     "truthDare.choose": "真実か挑戦かを選ぶ",
     "truthDare.writing.truth": "真実のお題を考えています…",
     "truthDare.writing.dare": "挑戦のお題を考えています…",
@@ -384,24 +389,33 @@ export default {
       "one": "{count}ラウンド",
       "other": "{count}ラウンド"
     },
-    "wheel.label": "{names}が入ったルーレット",
-    "wheel.spin": "ルーレットを回す",
-    "wheel.spinShort": "回す",
-    "wheel.spinning": "ルーレットが回っています",
-    "wheel.selected": "友だちが決まりました",
-    "wheel.mute": "ルーレットの音を消す",
-    "wheel.unmute": "ルーレットの音を出す",
-    "wheel.soundOn": "サウンドオン",
-    "wheel.soundOff": "サウンドオフ",
-    "wheel.inDraw": {
-      "one": "今回の候補は{count}人",
-      "other": "今回の候補は{count}人"
+    "truthDare.asks": "{name}からの質問",
+    "truthDare.yourTurn": "{name}、真実か挑戦か？",
+    "truthDare.hotSeat": "{name}、質問攻めの時間です。",
+    "truthDare.shuffling": "次は誰かな…",
+    "truthDare.truthLocked": "真実が2回続いたので、今回は挑戦です。",
+    "truthDare.whoNext": "次は誰にする？",
+    "truthDare.tally.truth": {
+      "one": "真実",
+      "other": "真実"
     },
-    "wheel.context": "ルーレットにおまかせ",
-    "wheel.heading": "次は誰の番？",
-    "wheel.instruction": "「回す」をタップして、あとは運命におまかせ。",
-    "wheel.note": "全員に順番が回るまで、同じ人は当たりません。",
-    "wheel.status": "ぐるぐる…誰になるかな？"
+    "truthDare.tally.dare": {
+      "one": "挑戦",
+      "other": "挑戦"
+    },
+    "truthDare.tally.pass": {
+      "one": "パス",
+      "other": "パス"
+    },
+    "truthDare.bravest": "今夜いちばん勇敢だった人：{name}",
+    "truthDare.twist.double.name": "二人で",
+    "truthDare.twist.double.text": "何が出ても、{asker}も一緒にやります。",
+    "truthDare.twist.table.name": "みんなが決める",
+    "truthDare.twist.table.text": "今回は{name}は選べません。真実か挑戦かは、ほかのみんなが決めます。",
+    "truthDare.twist.hotseat.name": "質問攻め",
+    "truthDare.twist.hotseat.text": "今回はカードなし。順番に、全員が{name}に1つずつ質問します。",
+    "truthDare.twist.pick.name": "次はあなたが指名",
+    "truthDare.twist.pick.text": "終わったら、次の人をあなたが指名します。",
   },
   "samples": {
     "board": {

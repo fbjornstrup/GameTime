@@ -42,6 +42,12 @@ test("games in progress survive a reload in every format", () => {
   truthDare = truthDareAction(truthDare, { type: "next", index: 0 });
   truthDare = truthDareAction(truthDare, { type: "next", index: 1 });
   assert.deepEqual(savedSession(stored(truthDare)).completed.map(Boolean), [true, false]);
+  // A hot seat turn is kept without a card, and the planned twists and facts are kept as they were.
+  const hotSeat = { ...stored(createTruthDareSession(["Alex", "Sam", "Priya"], { notes: "Alex is scared of pigeons.", rounds: 8 })) };
+  hotSeat.twists = hotSeat.turnOrder.map((_, index) => index === 2 ? "hotseat" : null);
+  hotSeat.completed = [null, { choice: "truth", prompt: "Who here sings in the shower?" }, { choice: "hotseat" }];
+  assert.deepEqual(savedSession(hotSeat), hotSeat);
+  assert.equal(savedSession(hotSeat).lore.filter(Boolean).length, 1);
 });
 
 test("saves from older builds keep working", () => {
@@ -51,7 +57,7 @@ test("saves from older builds keep working", () => {
   const { id, playerCount, ...withoutNewerFields } = stored(createSession("quiz", samples.quiz, ["A", "B"]));
   assert.ok(savedSession(withoutNewerFields));
 
-  const { rounds, recentPrompts, pickedTurn, drinks, ...earlyTruthDare } = stored(createTruthDareSession(["Alex", "Sam"]));
+  const { rounds, recentPrompts, pickedTurn, drinks, twists, lore, ...earlyTruthDare } = stored(createTruthDareSession(["Alex", "Sam"]));
   assert.ok(savedSession(earlyTruthDare));
 
   // Card games saved before the drinking levels have neither a level nor twists.
@@ -98,6 +104,10 @@ test("saved games the screens cannot draw are ignored", () => {
     { ...truthDare, turnOrder: ["Someone else"] },
     { ...truthDare, card: { choice: "truth", prompt: { text: "?" } } },
     { ...truthDare, rounds: "many" },
+    { ...truthDare, twists: ["double"] },
+    { ...truthDare, twists: truthDare.turnOrder.map(() => "dance-off") },
+    { ...truthDare, lore: truthDare.turnOrder.map(() => 3) },
+    { ...truthDare, completed: [{ choice: "hotseat-ish" }] },
   ];
   for (const value of unusable) assert.equal(savedSession(value), null, JSON.stringify(value).slice(0, 80));
   assert.equal(savedSession(null), null);

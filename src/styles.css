@@ -504,7 +504,6 @@ textarea { resize: vertical; }
 [data-party="likely"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
 [data-party="never"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
 [data-party="truth-dare"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
-.truth-dare-question { margin-bottom: 14px; color: var(--muted); font-size: clamp(17px, 2vw, 23px); }
 .truth-dare-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 485px; }
 .truth-dare-choices .button:not(.button-outline) {
   min-height: clamp(59px, 8vw, 93px);
@@ -696,7 +695,7 @@ input, select, textarea { border-radius: 3px; }
 .play-page > .round-progress span { flex: none; }
 .play-page > .round-progress progress { max-width: 280px; }
 .turn-enter { animation: card-arrive 380ms var(--ease-settle); transform-origin: 50% 20%; }
-.prompt-reveal, .friend-reveal { animation: prompt-arrive 430ms var(--ease-settle); transform-origin: left center; }
+.prompt-reveal { animation: prompt-arrive 430ms var(--ease-settle); transform-origin: left center; }
 .score-change { display: inline-block; animation: score-land 450ms var(--ease-settle); }
 .revealed-answer, .correct-choice, .party-pick { animation: prompt-arrive 350ms var(--ease-settle); }
 .clue-list li { animation: scene-arrive 300ms var(--ease-settle); }
@@ -739,51 +738,77 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 
 .page-scene:has(.party-play, .setup-page) > .game-journey { max-width: 1160px; }
 
-/* The wheel is a live canvas chart of the friends eligible this round. */
-.friend-wheel-stage { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 4vw, 58px); padding: 8px 0; }
-.wheel-column { min-width: 0; }
-.wheel-frame { position: relative; width: min(100%, 390px); aspect-ratio: 1; margin: 10px auto 0; border-radius: 50%; border: 1px solid #b1c3d9; padding: 7px; background: #e6edf7; box-shadow: 0 7px 0 #d9e3ef, 0 18px 34px #152f5810; transition: box-shadow 250ms; }
-.wheel-disc { width: 100%; height: 100%; transition: transform var(--wheel-duration) cubic-bezier(.12, .72, .12, 1); }
-.wheel-disc canvas { display: block; width: 100%; height: 100%; }
-.wheel-pointer { position: absolute; z-index: 2; top: -16px; left: 50%; transform: translateX(-50%); color: var(--ink); filter: drop-shadow(0 2px 0 #fffefa); }
-.wheel-hub { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 86px; aspect-ratio: 1; transform: translate(-50%, -50%); padding: 0; border: 5px solid #e6edf7; border-radius: 50%; background: var(--field); color: var(--accent); box-shadow: 0 3px 12px #152f5826; font-size: 19px; font-weight: 750; transition: background-color 180ms, box-shadow 180ms; }
-@media (hover: hover) { .wheel-hub:hover:not(:disabled) { background: #e6edf7; box-shadow: 0 3px 18px #152f583a; } }
-.wheel-hub:active:not(:disabled) { background: #cfdef0; }
-.wheel-hub:disabled { cursor: default; }
-.wheel-spinning .wheel-frame { box-shadow: 0 7px 0 #c6d6ea, 0 18px 42px #315f9c26; }
-.wheel-picked .wheel-frame { box-shadow: 0 7px 0 #c6d6ea, 0 0 0 4px #e6edf7; }
-.wheel-picked .wheel-hub svg { animation: result-arrive 550ms var(--ease-settle); }
-.wheel-roster { margin: 24px auto 0; max-width: 390px; color: var(--muted); font-size: 13px; }
-.wheel-controls { display: flex; justify-content: center; margin-top: 20px; }
-.wheel-sound-toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 6px 13px; border: 1px solid var(--line); border-radius: 24px; background: transparent; color: var(--accent); font-size: 13px; font-weight: 650; }
-.wheel-sound-toggle[aria-pressed="true"] { background: #e6edf7; border-color: var(--accent); }
-@media (hover: hover) { .wheel-sound-toggle:hover { background: #e6edf7; border-color: var(--accent); } }
-.wheel-roster summary { cursor: pointer; width: fit-content; margin: auto; padding: 8px; text-underline-offset: 3px; }
-.wheel-roster summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.wheel-roster ul { display: flex; flex-wrap: wrap; justify-content: center; list-style: none; padding: 0; margin: 10px 0 0; gap: 7px; }
-.wheel-roster li { padding: 4px 10px; background: #e6edf7; border-radius: 20px; overflow-wrap: anywhere; max-width: 100%; }
-.wheel-content { min-width: 0; }
-.wheel-content .page-context { font-size: 13px; letter-spacing: .07em; text-transform: uppercase; }
-.wheel-content > h1 { margin-top: 16px; }
-.wheel-content .wheel-instruction { margin: 16px 0 10px; color: var(--muted); font-size: 19px; max-width: 29ch; }
-.wheel-content .field-note { font-size: 14px; }
-.wheel-status { min-height: 24px; margin-top: 16px; font-size: 14px; color: var(--accent); }
-.wheel-content .friend-reveal { font-size: clamp(35px, 4.2vw, 60px); animation: result-arrive 550ms var(--ease-settle); }
-.wheel-content .truth-dare-choices { margin-top: 22px; }
-.wheel-content .truth-dare-choices .button:not(.button-outline) { min-height: 128px; font-size: clamp(29px, 3.2vw, 44px); }
-@media (max-width: 850px) {
-  .friend-wheel-stage { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .wheel-frame { width: min(100%, 310px); }
-  .wheel-content { max-width: 600px; width: 100%; margin: auto; }
-  .wheel-roster { margin-top: 16px; }
-  .wheel-content .wheel-instruction { max-width: none; }
+/* Truth or Dare: the names shuffle and land on a friend, who is asked by the friend before. */
+.turn-intro { position: relative; }
+.turn-order { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 clamp(20px, 3vw, 30px); padding: 0; list-style: none; }
+.turn-order li { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 34px; padding: 4px 14px; border: 1px solid #c3d2e5; border-radius: 20px; background: var(--field); color: var(--ink); font-size: 14px; font-weight: 650; overflow-wrap: anywhere; transition: background-color 90ms, color 90ms, border-color 90ms, transform 140ms var(--ease-settle), box-shadow 140ms; }
+.turn-order li[data-state="done"] { border-style: dashed; background: transparent; color: #7d8ea4; }
+.turn-order li[data-state="done"] svg { flex: none; color: var(--accent); }
+.turn-order li[data-state="lit"] { border-color: var(--accent); background: var(--accent); color: #fffefa; transform: translateY(-2px) scale(1.06); box-shadow: 0 6px 14px rgb(36 78 135 / .25); }
+.turn-order[data-landed] li[data-state="lit"] { border-color: var(--ink); background: var(--ink); box-shadow: 0 0 0 3px var(--gold), 0 8px 18px rgb(21 47 88 / .22); animation: chip-land 520ms var(--ease-bounce); }
+@keyframes chip-land { 0% { transform: scale(.9); } 60% { transform: translateY(-3px) scale(1.12); } 100% { transform: translateY(-2px) scale(1.06); } }
+.turn-asker { min-height: 22px; margin: 0 0 6px; color: var(--muted); font: 650 14px/1.5 "DM Sans Variable", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.turn-asker strong { color: var(--accent); }
+.is-shuffling .turn-asker { color: var(--accent); }
+.party-card.question-panel .turn-intro h1 { max-width: 18ch; margin: 0; font-size: clamp(40px, 5.4vw, 74px); line-height: 1.02; }
+.turn-name { position: relative; display: inline-block; color: var(--accent); }
+.is-shuffling .turn-name { animation: name-flick 120ms ease-out; }
+.is-landed .turn-name { animation: name-land 640ms var(--ease-bounce); }
+.is-landed .turn-name::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: .02em; height: .09em; border-radius: 4px; background: var(--gold); transform-origin: left center; animation: name-underline 520ms var(--ease-settle) 120ms backwards; }
+.turn-name .score-burst { top: 45%; right: 50%; --team-color: var(--accent); }
+@keyframes name-flick { from { opacity: .3; transform: translateY(.22em); } }
+@keyframes name-land { 0% { transform: scale(.92); } 55% { transform: scale(1.08) rotate(-1.5deg); } 100% { transform: none; } }
+@keyframes name-underline { from { transform: scaleX(0); } }
+.turn-body { margin-top: clamp(18px, 2.6vw, 28px); }
+.turn-body > * { animation: scene-arrive 420ms var(--ease-settle) backwards; }
+.turn-body > .truth-dare-choices { margin-top: 0; animation-delay: 110ms; }
+.turn-body > .twist + .truth-dare-choices { margin-top: 4px; }
+.turn-body > .truth-lock { animation-delay: 200ms; }
+.turn-twist { max-width: 600px; }
+.twist-compact { max-width: 520px; margin: 18px 0 0; padding: 10px 16px 11px 10px; rotate: -.4deg; }
+.twist-compact .twist-icon { width: 38px; height: 38px; }
+.twist-compact .twist-name { font-size: 20px; }
+.twist-compact .twist-text { margin-top: 1px; font-size: 15px; }
+.truth-lock { display: flex; align-items: center; gap: 8px; max-width: 600px; margin: 14px 0 0; color: #7a4d0b; font-size: 15px; font-weight: 600; }
+.truth-lock svg { flex: none; }
+.truth-dare-choices .button:disabled:not(.button-outline) { opacity: .5; box-shadow: none; background: repeating-linear-gradient(-45deg, #e6edf5 0 8px, #edf2f8 8px 16px); }
+.party-prefix:is(.truth-dare-truth, .truth-dare-dare) { display: inline-flex; align-items: center; gap: 8px; padding: 4px 13px 4px 10px; border-radius: 20px; background: #e6edf7; }
+.party-prefix.truth-dare-dare { background: var(--accent); color: #fffefa; }
+.party-card-meta .asker-name { color: var(--ink); font-weight: 600; }
+/* A played card carries a large, faint mark of its kind in the corner. */
+.truth-dare-card[data-choice] { position: relative; overflow: clip; }
+.card-watermark { position: absolute; z-index: 0; top: clamp(96px, 11vw, 130px); right: clamp(-46px, -3vw, -20px); width: clamp(150px, 22vw, 280px); height: auto; color: var(--accent); opacity: .06; pointer-events: none; animation: watermark-in 700ms var(--ease-settle) 150ms backwards; }
+.truth-dare-card[data-choice] > :not(.card-watermark) { position: relative; z-index: 1; }
+@keyframes watermark-in { from { opacity: 0; transform: rotate(-14deg) scale(.86); } }
+.next-pick { display: grid; justify-items: end; gap: 8px; margin-left: auto; }
+.next-pick .field-label { margin: 0; color: var(--ink); font-weight: 650; }
+.next-pick-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 4px 18px; }
+.next-pick-names { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.next-pick-names .button { min-width: 88px; overflow-wrap: anywhere; animation: scene-arrive 380ms var(--ease-settle) backwards; }
+/* The end of the game: what the night came to, and the bravest friend. */
+.truth-dare-tally { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 18px; padding: 0; list-style: none; }
+.truth-dare-tally li { display: grid; justify-items: start; min-width: 104px; padding: 10px 18px 12px; border: 1px solid #c3d2e5; border-radius: 16px; background: #e6edf7; color: var(--muted); font-size: 14px; font-weight: 650; animation: result-arrive 520ms var(--ease-settle) backwards; }
+.truth-dare-tally li strong { color: var(--ink); font: 400 clamp(34px, 4vw, 46px)/1.05 var(--display); }
+.truth-dare-tally li[data-kind="dare"] { border-color: var(--accent); background: var(--accent); color: #dce8f6; animation-delay: 90ms; }
+.truth-dare-tally li[data-kind="dare"] strong { color: #fffefa; }
+.truth-dare-tally li[data-kind="pass"] { border-style: dashed; background: transparent; animation-delay: 180ms; }
+.results p.truth-dare-bravest { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 8px 18px 8px 13px; border: 1px solid #e7cf9c; border-radius: 30px; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; font-size: clamp(16px, 1.8vw, 20px); animation: result-arrive 620ms var(--ease-bounce) 260ms backwards; }
+.truth-dare-bravest svg { flex: none; color: var(--gold); filter: drop-shadow(0 1px 0 var(--gold-deep)); }
+.truth-dare-bravest strong { color: var(--ink); }
+@media (max-width: 740px) {
+  .turn-order { gap: 6px; }
+  .turn-order li { min-height: 30px; padding: 3px 11px; font-size: 13px; }
+  .party-card.question-panel .turn-intro h1 { font-size: clamp(34px, 9.4vw, 48px); }
+  .turn-asker { font-size: 12px; }
+  .twist-compact { margin-top: 14px; }
+  .next-pick { justify-items: stretch; width: 100%; }
+  .next-pick-names { justify-content: stretch; }
+  .next-pick-top { justify-content: space-between; }
+  .next-pick-names .button { flex: 1 1 calc(50% - 4px); }
+  .truth-dare-tally li { min-width: 0; flex: 1 1 0; padding: 8px 12px 10px; }
 }
 @media (max-width: 460px) {
-  .wheel-frame { width: min(100%, 260px); }
-  .wheel-hub { width: 72px; border-width: 4px; font-size: 16px; }
-  .friend-wheel-stage { gap: 22px; }
-  .wheel-content .friend-reveal { font-size: 36px; }
-  .wheel-content .truth-dare-choices .button:not(.button-outline) { min-height: 110px; }
+  .turn-body .truth-dare-choices .button:not(.button-outline) { min-height: 108px; }
 }
 
 /* Language menu: a globe button at the end of the header that opens the list of languages. */
@@ -821,7 +846,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* Beside a longer heading, the heading wraps and the button keeps its arrow on one line. */
 :root:not(:lang(en)) .section-top > .button { flex-shrink: 0; white-space: nowrap; }
 /* "Konsekvens" is twice as long as "Dare". */
-:lang(da) .wheel-content .truth-dare-choices .button:not(.button-outline) { font-size: clamp(26px, 2.7vw, 37px); }
+:lang(da) .truth-dare-choices .button:not(.button-outline) { font-size: clamp(26px, 2.7vw, 37px); }
 
 /* Jeopardy: the five-by-five board, topics, the hidden bet and the final round.
    A board saved by an earlier build has four columns and rows and keeps the sizes above. */
@@ -1396,7 +1421,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .stepper, .segmented { min-height: 52px; }
   .stepper button { height: 50px; }
   .card-cta, .game-actions-inner .card-cta { min-height: 44px; }
-  .wheel-roster summary { padding: 12px; }
   .drink-toggle { min-width: 44px; min-height: 44px; justify-content: center; }
   .sound-toggle { width: 44px; height: 44px; }
 }
@@ -1433,15 +1457,12 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .buzzer-copy { flex-basis: auto; }
   .party-card-meta { margin-bottom: 14px; }
   .party-card-footer { margin-top: 16px; padding-top: 12px; }
-  .friend-wheel-stage { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 24px; padding: 0; }
-  .wheel-frame { width: min(100%, 220px); margin-top: 14px; }
-  .wheel-hub { width: 64px; border-width: 4px; font-size: 15px; }
-  .wheel-controls, .wheel-roster { margin-top: 10px; }
-  .wheel-content > h1 { margin-top: 4px; }
-  .wheel-content .friend-reveal { font-size: 32px; }
-  .wheel-content .truth-dare-choices { margin-top: 12px; }
-  .truth-dare-choices .button:not(.button-outline),
-  .wheel-content .truth-dare-choices .button:not(.button-outline) { min-height: 78px; font-size: 27px; gap: 6px; }
+  .turn-order { margin: -4px 0 10px; }
+  .turn-order li { min-height: 28px; }
+  .party-card.question-panel .turn-intro h1 { font-size: 34px; }
+  .turn-body { margin-top: 12px; }
+  .turn-body .twist { margin-bottom: 10px; padding-block: 8px; }
+  .truth-dare-choices .button:not(.button-outline) { min-height: 78px; font-size: 27px; gap: 6px; }
   .setup-game img { height: 140px; }
   @supports (grid-template-rows: subgrid) {
     .play-board { grid-template-rows: minmax(38px, auto) repeat(var(--board-size, 4), 1fr); }

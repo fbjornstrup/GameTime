@@ -305,3 +305,33 @@ The two labels made the list taller than the photo column, so on a wide screen t
 Checks. The unit tests (119), the build and the build tests pass. A real browser looked at the library in English at 1440, 1024 and 390 pixels, in Danish at 1440, in Japanese at 390, in German at 320, and with each header button: the order and the open game were as above, the bottom lines met at 1440 and 1024, nothing scrolled sideways, and the console showed no errors.
 
 Evidence: `qa/library-groups-en-1440.jpg`, `qa/library-groups-en-390.jpg`, `qa/library-groups-ja-390.jpg` and `qa/library-groups-fr-1440-filtered.jpg`. These replace `qa/catalog.jpg` and `qa/blue-library.jpg` as the reference for the library.
+
+## Truth or Dare without the wheel, and notes that stay in the background
+
+final result: passed
+
+The host typed two facts about the group into a Truth or Dare game, and the next turns were all about them. The old build sent every note with every turn and asked for one to be woven in. Played live in Danish, the first five turns were all about getting lost in IKEA or a pigeon, and so was the eighth. The notes are now split into separate facts (a line each, or a sentence each in one paragraph) and handed out sparingly by `src/lore.mjs`. A Truth or Dare game plans at the start which turns get a fact: about one turn in four, never the first, never two in a row, each fact once. Only that turn's fact is sent. Every other turn is written without the notes, and the AI is told not to carry on the subjects of earlier prompts.
+
+The other games had the same problem in a milder form, and are fixed the same way. In a Danish quiz, 4 of 10 questions used the notes, one of them opening "Who from the notes…". A Jeopardy board used 4 of 26 clues on two facts and repeated one of them. A board now deals each fact to a single category, and a quiz or a connection game deals them to one of its two halves. A question built on a fact asks about the group itself and never mentions the notes. A card deck uses each fact once, on at most a quarter of its cards. Under the setup's notes field a short hint now says the notes are a surprise now and then, not the theme.
+
+The wheel is gone. The host found spinning it every turn slow. Instead the game picks the next friend by itself: the names flick past for about 1.3 seconds, fast at first and then slower, lighting up a row of name chips, and land on the friend with a gold underline and a chime. The heading reads "{name}, truth or dare?" and above it the friend before them asks. Everyone has one turn per cycle, nobody goes twice in a row, and a refresh keeps the friend already shown. With reduced motion the friend is simply there. The ticks and chime are behind the speaker button in the toolbar, which shares the trivia games' setting.
+
+The house rules follow how people say they play. After two truths in a row a friend's next turn is a dare: the Truth button is striped and locked, and a line says why. Passing is always allowed. About one turn in four has a gold twist card, never in the first two turns or two turns in a row:
+- Double dare: the friend who asks does it too.
+- The table decides: the others choose, and Surprise me is hidden.
+- Hot seat: there is no card, and everyone asks one question.
+- Your pick: after the card, the player taps who goes next among the friends still waiting. With only one friend left it becomes a double dare.
+
+The card shows its kind as a pill with a faint icon behind the text, and "Anna asks · Mads" above it. The end of the game counts truths, dares and passes, and crowns the friend with the most dares.
+
+Live checks, 12 turns each: 2 of 12 turns were given a fact in Danish, English and German, each fact once, and in two more runs in Danish and English. The prompts are shorter: one question or task, without a second task for the room tacked on. A Danish and an English quiz used the notes on 2 and 1 of 10 questions. A Danish and an English board used them on 1 of 26. Never Have I Ever and Most Likely To decks used both facts once each, 2 of 12 cards, in English and Danish. An earlier wording let a Most Likely To deck skip them altogether, so the deck is now asked to build one card on each.
+
+Checks. The unit tests (131), the build and the build tests (5) pass. A real browser played the sample game and saved games for every twist, the locked truth and the results, at 1440 and 390 pixels, in English, Danish and Japanese. Nothing scrolled sideways and the console showed no errors. Sampled 40 times during a shuffle, the lit chip and the name in the heading always matched.
+
+Earlier entries that mention the friend wheel describe the build they were written for.
+
+Evidence:
+- The shuffle: `qa/truth-dare-shuffle-en-1440-01-shuffling.jpg`, `-02-landed.jpg` and `-03-card.jpg`, and the same three in Danish at 390 (`qa/truth-dare-shuffle-da-390-…`).
+- The house rules and the end: `qa/truth-dare-table-en-1440.jpg`, `qa/truth-dare-locked-en-1440.jpg`, `qa/truth-dare-hotseat-en-390.jpg`, `qa/truth-dare-pick-en-390.jpg`, `qa/truth-dare-results-en-1440.jpg` and `qa/truth-dare-results-ja-390.jpg`.
+
+These replace the `qa/wheel-*.jpg` pictures as the reference for Truth or Dare.

@@ -123,6 +123,7 @@ export default {
     "editor.notes": "Fakten oder Insider",
     "editor.notesPlaceholder.party": "Wir packen immer viel zu viele Snacks ein.",
     "editor.notesPlaceholder.trivia": "Jonas hat in Lissabon fünf Desserts bestellt.",
+    "editor.notesHint": "Am besten eins pro Zeile. Jedes kommt höchstens einmal vor, damit das Spiel abwechslungsreich bleibt.",
     "editor.creating": "Spiel wird erstellt…",
     "editor.newDraft": "Neuen Entwurf erstellen",
     "editor.createDeck": "Karten erstellen",
@@ -333,6 +334,11 @@ export default {
     "drinks.likely.dry": "{name} erzählt die Geschichte dazu – oder passt.",
     "drinks.truthDare": { one: "Mach es und verteile {count} Schluck. Wer passt, trinkt ihn selbst.", other: "Mach es und verteile {count} Schlucke. Wer passt, trinkt sie selbst." },
     "drinks.truthDare.dry": "Mach es oder passe. Heute wird nicht getrunken.",
+    "drinks.hotSeat": {
+      "one": "Beantworte alles und verteile {count} Schluck. Lässt du eine aus, trinkst du ihn selbst.",
+      "other": "Beantworte alles und verteile {count} Schlucke. Lässt du eine aus, trinkst du sie selbst."
+    },
+    "drinks.hotSeat.dry": "Beantworte, was du magst, und lass den Rest aus.",
     "drinks.footer": "Jedes Getränk zählt, auch Wasser. Passen geht immer.",
     "drinks.footer.dry": "Heute wird nicht getrunken. Passen geht immer.",
     "twist.label": "Twist",
@@ -363,13 +369,12 @@ export default {
     "truthDare.rounds": "Runden",
     "truthDare.lore": "Insider oder Gruppengeschichten",
     "truthDare.lorePlaceholder": "Der Notfall-Snackkoffer von unserer Reise oder der Karaoke-Song, den wir immer nehmen.",
+    "truthDare.loreHint": "Am besten eins pro Zeile. Wir bauen ab und zu eins ein, nie in jede Runde.",
     "truthDare.pickFriend": "Namen auslosen →",
     "truthDare.rulesHeading": "Ein Name pro Runde",
-    "truthDare.rules": "Dreht das Rad und lost aus, wer dran ist. Alle kommen einmal dran, bevor sich Namen wiederholen. Dann wählt ihr Wahrheit, Pflicht oder „Überrasch mich“ für eine frische Aufgabe.",
+    "truthDare.rules": "Das Spiel lost jede Runde einen Namen aus, und alle sind einmal dran, bevor jemand zweimal dran ist. Wer vor dir dran war, fragt. Zweimal hintereinander Wahrheit, dann ist die nächste eine Pflicht. Achtung, Twists: Doppelpack, Heißer Stuhl, Der Tisch entscheidet und Du wählst.",
     "truthDare.rulesNote": "Wer es macht, verteilt Schlucke. Wer passt, trinkt sie selbst. An einem trockenen Abend zählen nur die Karten.",
     "truthDare.fallback": "Diesmal kommt die Aufgabe aus unserem Vorrat.",
-    "truthDare.youAreUp": "{name}, du bist dran.",
-    "truthDare.question": "Was darf’s sein?",
     "truthDare.choose": "Wahrheit oder Pflicht wählen",
     "truthDare.writing.truth": "Wir denken uns eine Wahrheitsfrage aus…",
     "truthDare.writing.dare": "Wir denken uns eine Pflichtaufgabe aus…",
@@ -384,24 +389,33 @@ export default {
       "one": "{count} Runde",
       "other": "{count} Runden"
     },
-    "wheel.label": "Glücksrad mit {names}",
-    "wheel.spin": "Rad drehen",
-    "wheel.spinShort": "Los!",
-    "wheel.spinning": "Das Rad dreht sich",
-    "wheel.selected": "Name ausgelost",
-    "wheel.mute": "Ton des Rads ausschalten",
-    "wheel.unmute": "Ton des Rads einschalten",
-    "wheel.soundOn": "Ton an",
-    "wheel.soundOff": "Ton aus",
-    "wheel.inDraw": {
-      "one": "{count} Name im Lostopf",
-      "other": "{count} Namen im Lostopf"
+    "truthDare.asks": "{name} fragt",
+    "truthDare.yourTurn": "{name}, Wahrheit oder Pflicht?",
+    "truthDare.hotSeat": "{name}, du sitzt auf dem heißen Stuhl.",
+    "truthDare.shuffling": "Wen trifft es wohl…",
+    "truthDare.truthLocked": "Zweimal Wahrheit hintereinander. Diesmal ist es Pflicht.",
+    "truthDare.whoNext": "Du wählst: Wer ist als Nächstes dran?",
+    "truthDare.tally.truth": {
+      "one": "Wahrheit",
+      "other": "Wahrheiten"
     },
-    "wheel.context": "Das Rad entscheidet",
-    "wheel.heading": "Wer ist jetzt dran?",
-    "wheel.instruction": "Tippt auf „Los!“ und lasst das Schicksal entscheiden.",
-    "wheel.note": "Alle kommen einmal dran, bevor sich Namen wiederholen.",
-    "wheel.status": "Das Rad dreht sich… wen trifft es?"
+    "truthDare.tally.dare": {
+      "one": "Pflicht",
+      "other": "Pflichten"
+    },
+    "truthDare.tally.pass": {
+      "one": "Mal gepasst",
+      "other": "Mal gepasst"
+    },
+    "truthDare.bravest": "Am mutigsten heute: {name}",
+    "truthDare.twist.double.name": "Doppelpack",
+    "truthDare.twist.double.text": "Egal was kommt: {asker} macht mit.",
+    "truthDare.twist.table.name": "Der Tisch entscheidet",
+    "truthDare.twist.table.text": "{name} wählt diesmal nicht selbst. Die anderen entscheiden: Wahrheit oder Pflicht.",
+    "truthDare.twist.hotseat.name": "Heißer Stuhl",
+    "truthDare.twist.hotseat.text": "Diesmal keine Karte. Reihum stellt jede und jeder {name} eine Frage.",
+    "truthDare.twist.pick.name": "Du wählst",
+    "truthDare.twist.pick.text": "Wenn du fertig bist, bestimmst du, wer als Nächstes dran ist.",
   },
   "samples": {
     "board": {

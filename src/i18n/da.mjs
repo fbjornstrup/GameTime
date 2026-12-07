@@ -123,6 +123,7 @@ export default {
     "editor.notes": "Fakta eller interne jokes",
     "editor.notesPlaceholder.party": "Vi tager altid alt for mange snacks med.",
     "editor.notesPlaceholder.trivia": "Jonas bestilte fem desserter på vores tur til Lissabon.",
+    "editor.notesHint": "Én pr. linje virker bedst. Hver bruges højst én gang, så spillet forbliver varieret.",
     "editor.creating": "Laver jeres spil…",
     "editor.newDraft": "Lav et nyt udkast",
     "editor.createDeck": "Lav kortene",
@@ -333,6 +334,11 @@ export default {
     "drinks.likely.dry": "{name} fortæller historien eller melder pas.",
     "drinks.truthDare": { one: "Gør det, og del {count} slurk ud. Melder du pas, drikker du den selv.", other: "Gør det, og del {count} slurke ud. Melder du pas, drikker du dem selv." },
     "drinks.truthDare.dry": "Gør det, eller meld pas. Ingen drikker i aften.",
+    "drinks.hotSeat": {
+      "one": "Svar på alt, og del {count} slurk ud. Springer du et over, drikker du den selv.",
+      "other": "Svar på alt, og del {count} slurke ud. Springer du et over, drikker du dem selv."
+    },
+    "drinks.hotSeat.dry": "Svar på det, du har lyst til, og spring resten over.",
     "drinks.footer": "Alt i glasset tæller, også vand. Du må altid melde pas.",
     "drinks.footer.dry": "Ingen drikker i aften. Du må altid melde pas.",
     "twist.label": "Twist",
@@ -363,13 +369,12 @@ export default {
     "truthDare.rounds": "Runder",
     "truthDare.lore": "Interne jokes eller fælles historier",
     "truthDare.lorePlaceholder": "Nødkufferten med snacks fra vores tur eller den karaokesang, vi altid vælger.",
+    "truthDare.loreHint": "Én pr. linje virker bedst. Vi bruger én en gang imellem, aldrig hver tur.",
     "truthDare.pickFriend": "Vælg en ven →",
     "truthDare.rulesHeading": "Én ven pr. runde",
-    "truthDare.rules": "Drej hjulet, og lad det vælge en ven. Alle får en tur, før nogen bliver trukket igen. Vælg så Sandhed, Konsekvens eller Overrask mig, og få et nyt kort.",
+    "truthDare.rules": "Spillet vælger en tilfældig ven hver runde, og alle er på én gang, før nogen er på igen. Vennen før dig spørger. To sandheder i træk, så bliver den næste en konsekvens. Hold øje med twists: Dobbelt op, Den varme stol, Bordet bestemmer og Du vælger.",
     "truthDare.rulesNote": "Gør du det, deler du slurke ud. Melder du pas, drikker du dem selv. På en tør aften er det bare kortene.",
     "truthDare.fallback": "Denne gang bruger vi et af de færdige kort.",
-    "truthDare.youAreUp": "{name}, det er din tur.",
-    "truthDare.question": "Hvad skal det være?",
     "truthDare.choose": "Vælg Sandhed eller Konsekvens",
     "truthDare.writing.truth": "Finder på en sandhed…",
     "truthDare.writing.dare": "Finder på en konsekvens…",
@@ -384,24 +389,33 @@ export default {
       "one": "{count} runde",
       "other": "{count} runder"
     },
-    "wheel.label": "Vennehjul med {names}",
-    "wheel.spin": "Drej hjulet",
-    "wheel.spinShort": "Drej",
-    "wheel.spinning": "Hjulet drejer",
-    "wheel.selected": "En ven er valgt",
-    "wheel.mute": "Slå hjulets lyde fra",
-    "wheel.unmute": "Slå hjulets lyde til",
-    "wheel.soundOn": "Lyd til",
-    "wheel.soundOff": "Lyd fra",
-    "wheel.inDraw": {
-      "one": "{count} ven i lodtrækningen",
-      "other": "{count} venner i lodtrækningen"
+    "truthDare.asks": "{name} spørger",
+    "truthDare.yourTurn": "{name}, sandhed eller konsekvens?",
+    "truthDare.hotSeat": "{name}, du sidder i den varme stol.",
+    "truthDare.shuffling": "Hvem bliver det mon…",
+    "truthDare.truthLocked": "To sandheder i træk. Denne gang bliver det en konsekvens.",
+    "truthDare.whoNext": "Du vælger: Hvem er den næste?",
+    "truthDare.tally.truth": {
+      "one": "sandhed",
+      "other": "sandheder"
     },
-    "wheel.context": "Lad hjulet bestemme",
-    "wheel.heading": "Hvem står for tur?",
-    "wheel.instruction": "Tryk på Drej, og lad skæbnen vælge en ven.",
-    "wheel.note": "Alle får en tur, før nogen bliver trukket igen.",
-    "wheel.status": "Hjulet drejer… hvem bliver det?"
+    "truthDare.tally.dare": {
+      "one": "konsekvens",
+      "other": "konsekvenser"
+    },
+    "truthDare.tally.pass": {
+      "one": "pas",
+      "other": "pas"
+    },
+    "truthDare.bravest": "Aftenens modigste: {name}",
+    "truthDare.twist.double.name": "Dobbelt op",
+    "truthDare.twist.double.text": "Uanset hvad det bliver, skal {asker} også.",
+    "truthDare.twist.table.name": "Bordet bestemmer",
+    "truthDare.twist.table.text": "{name} vælger ikke selv denne gang. De andre vælger sandhed eller konsekvens.",
+    "truthDare.twist.hotseat.name": "Den varme stol",
+    "truthDare.twist.hotseat.text": "Intet kort denne gang. Hele vejen rundt om bordet stiller alle {name} ét spørgsmål.",
+    "truthDare.twist.pick.name": "Du vælger",
+    "truthDare.twist.pick.text": "Når du er færdig, vælger du, hvem der er den næste.",
   },
   "samples": {
     "board": {

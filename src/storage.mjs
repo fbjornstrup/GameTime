@@ -1,6 +1,6 @@
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists } from "./party.mjs";
-import { maxTruthDareTurns, truthDareChoices, truthDareFormat } from "./truth-dare.mjs";
+import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
 
 export function readSaved(key, fallback) {
   try {
@@ -43,9 +43,17 @@ function drinksChoice(value) {
   return value === undefined || isDrinkLevel(value);
 }
 
-function truthDareSession({ players, turnOrder, completed, card, rounds, recentPrompts, drinks }) {
+// One entry per turn. A game saved before the twists and the planned facts has neither.
+function perTurn(value, turnOrder, entry) {
+  return value === undefined || (Array.isArray(value) && value.length === turnOrder.length && value.every((step) => step == null || entry(step)));
+}
+
+function truthDareSession({ players, turnOrder, completed, card, rounds, recentPrompts, drinks, twists, lore }) {
   return names(players, 2) && names(turnOrder, 1) && turnOrder.every((name) => players.includes(name)) && drinksChoice(drinks) &&
-    completed.every((entry) => entry == null || truthDareCard(entry)) &&
+    // A hot seat turn is played without a card.
+    completed.every((entry) => entry == null || truthDareCard(entry) || entry?.choice === "hotseat") &&
+    perTurn(twists, turnOrder, (twist) => truthDareTwists.includes(twist)) &&
+    perTurn(lore, turnOrder, (fact) => typeof fact === "string") &&
     (card == null || truthDareCard(card)) &&
     (rounds === undefined || wholeNumber(rounds, 1, maxTruthDareTurns)) &&
     (recentPrompts === undefined || (Array.isArray(recentPrompts) && recentPrompts.every((prompt) => typeof prompt === "string")));

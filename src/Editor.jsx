@@ -419,6 +419,7 @@ export function Editor({
                 <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}
                   placeholder={t(party ? "editor.notesPlaceholder.party" : "editor.notesPlaceholder.trivia")}
                   onChange={(event) => update({ notes: event.target.value })} />
+                <small>{t("editor.notesHint")}</small>
               </label>
               <div className="game-create-actions">
                 <button type="submit" className="button" disabled={needsTopic}>
