@@ -2259,3 +2259,36 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 780px) {
   .play-page > .scoreboard:has(> li:nth-child(5)), .play-page[data-format="board"] > .scoreboard:has(> li:nth-child(5)) { grid-area: 2 / 1 / auto / -1; margin-top: 2px; }
 }
+
+/* A quiz or connection question is answered by every team at once, so the host ticks each team that got it.
+   A tick is a card in the team's colour: empty ring while waiting, filled with a check once picked. */
+.right-teams > legend { margin-bottom: 4px; }
+.right-teams > .field-note { margin: 0 0 13px; }
+.right-teams > .action-row { gap: 10px; }
+.team-tick { position: relative; display: inline-flex; align-items: center; gap: 8px; flex: 1 1 180px; min-width: 0; min-height: 52px; padding: 8px 42px 8px 10px; border: 2px solid color-mix(in srgb, var(--team-color) 34%, var(--field)); border-radius: 16px; background: var(--field); color: var(--ink); font-weight: 750; line-height: 1.2; text-align: left; transition: background-color 160ms, border-color 160ms, color 160ms, box-shadow 180ms, transform 180ms var(--ease-settle); }
+.team-tick > span:not(.mascot) { min-width: 0; overflow-wrap: anywhere; }
+.team-tick::after { content: ""; position: absolute; top: 50%; right: 12px; width: 24px; height: 24px; margin-top: -12px; border: 2px solid color-mix(in srgb, var(--team-color) 46%, var(--field)); border-radius: 50%; box-sizing: border-box; }
+.team-tick .tick-mark { position: absolute; top: 50%; right: 11px; margin-top: -13px; color: var(--field); scale: 0; }
+.team-tick:not(:disabled):active { transform: translateY(1px) scale(.98); }
+.team-tick[aria-pressed="true"] { border-color: var(--team-color); background: var(--team-color); color: var(--field); box-shadow: 0 7px 16px color-mix(in srgb, var(--team-color) 30%, transparent); }
+.team-tick[aria-pressed="true"]::after { opacity: 0; }
+.team-tick[aria-pressed="true"] .tick-mark { scale: 1; animation: tick-land 360ms var(--ease-bounce); }
+.team-tick[aria-pressed="true"] .mascot { background: var(--field); color: var(--team-color); box-shadow: none; animation: mascot-hop 620ms var(--ease-bounce); }
+.team-tick .mascot { padding: 5px; }
+@keyframes tick-land { from { scale: .2; rotate: -40deg; } }
+@media (hover: hover) {
+  .team-tick:hover:not([aria-pressed="true"]) { border-color: var(--team-color); background: color-mix(in srgb, var(--team-color) 9%, var(--field)); }
+}
+.right-teams-go { margin-top: 16px; min-width: min(100%, 260px); }
+/* The narrowest phones have no room for the animal beside a name, so there the colour and the name stand for the team. */
+@media (max-width: 350px) {
+  .team-tick { padding-left: 14px; font-size: 15px; }
+  .team-tick .mascot { display: none; }
+}
+/* On a wide screen the ticks are cards of one size in a row, not bars as wide as the page. */
+@media (min-width: 901px) { .team-tick { flex: 0 1 230px; } }
+@media (max-width: 600px) {
+  .right-teams > .field-note { font-size: 15px; }
+  .right-teams > .action-row > .team-tick { flex: 1 1 40%; }
+  .right-teams-go { width: 100%; min-height: 52px; }
+}

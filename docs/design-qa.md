@@ -495,7 +495,23 @@ Checks. The unit tests (152), the build and the build tests (5) pass, with new t
 Evidence:
 - The top: `qa/header-switch-en-1440.jpg`, `qa/header-switch-drinking-en-1440.jpg`, `qa/header-switch-da-390.jpg`, the steps and the docked buttons in `qa/header-steps-en-1440.jpg`, and the resume card in `qa/header-resume-en-1440x800.jpg` and `qa/header-resume-en-390.jpg`.
 - A laptop: `qa/laptop-board-en-1440x800.jpg` and `qa/laptop-clue-en-1440x800.jpg`.
-- A phone upright: `qa/phone-language-menu-da-390.jpg`, `qa/phone-dock-setup-en-390.jpg`, `qa/phone-dock-draft-en-390.jpg`, `qa/phone-quiz-next-en-390.jpg` and `qa/phone-quiz-answer-en-390.jpg`.
+- A phone upright: `qa/phone-language-menu-da-390.jpg`, `qa/phone-dock-setup-en-390.jpg`, `qa/phone-dock-draft-en-390.jpg`, `qa/phone-quiz-next-en-390.jpg` and `qa/phone-quiz-answer-en-390.jpg` (retaken with the ticks described below).
 - A phone sideways: `qa/phone-sideways-board-en-844.jpg`, `qa/phone-sideways-clue-en-844.jpg`, `qa/phone-sideways-answer-en-844.jpg` and, with six teams on a small phone, `qa/phone-sideways-six-teams-en-667.jpg`.
 
 Earlier pictures that show the two header links, the "Resume game" pill or the steps under the header describe the build they were taken for.
+
+## Every team that got it right
+
+final result: passed
+
+A friend of the host's tried Quickfire Quiz on a phone and wrote back: surely every team answers at the same time, and then both can be right, but only one could be given the points, because tapping Team 1 scored Team 1 and went straight on to the next question. The friend was right, and the same held for Guess the Connection, where every team guesses after a clue.
+
+Now the answer is followed by "Who got it right?" and a card for every team, in the team's colour with its animal and an empty ring. A tap fills the ring with a check and turns the card to the team's colour; a second tap takes it back. Under the cards one button gives every ticked team the points and brings the next question. With no team ticked it reads "No points · Next question →", so going on without points is something the host can see before tapping; on the last question it reads "See results →". The points land on every ticked team's score card at once, each with its "+100". Undo brings the question back with its answer and its ticks, and a reload keeps the ticks, because they are saved with the game. The rules on the game's first screen now say how it is played: every team picks a letter and all say theirs together.
+
+Jeopardy keeps its one winner, the first buzzer. Its scoring buttons are as they were.
+
+On a phone the cards are two across and never smaller than 52 px; six teams make three rows and the button is still on screen with the answer. On the narrowest phones (320 px) the animal is left out so a name is not broken in the middle of a word. On a wide screen the cards keep one size in a row instead of stretching across the page, and a phone held sideways has three across.
+
+Checks. The unit tests (155), the build and the build tests (5) pass, with new tests for ticking and unticking, several teams scoring at once, nobody scoring, Undo, a tie at the end, the connection game's points, Jeopardy refusing a tick, the sounds, and a save with ticks surviving a reload while ticks that are not teams are refused. A real browser (Chromium) played a quiz on a phone: both teams right, a reload, Undo, one team right, nobody right, and on to the results. It then measured the answer and the button at 320 × 640, 390 × 844, 768 × 1024, 844 × 390, 667 × 375, 1280 × 720 and 1440 × 900 with two to six teams, in the quiz and the connection game and in all five languages: the answer and the button were on screen together every time, no card was under 44 px or cut off, the hint took one line, and nothing scrolled sideways. Not checked: Safari, Firefox and a real phone.
+
+Evidence: `qa/phone-quiz-answer-en-390.jpg` (nobody ticked yet), `qa/quiz-ticks-en-390.jpg`, `qa/quiz-ticks-six-teams-en-390.jpg`, `qa/quiz-ticks-sideways-en-844.jpg`, `qa/quiz-ticks-en-1440.jpg` and, in Danish, `qa/connection-ticks-da-390.jpg`.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canUndo, createSession, hostAction } from "../src/game.mjs";
+import { canUndo, createSession, hostAction, rightTeams } from "../src/game.mjs";
 import { gameLanguage } from "../src/i18n/languages.mjs";
 import { createPartySession, drinkLevels, partyAction } from "../src/party.mjs";
 import { samples } from "../src/samples.mjs";
@@ -65,6 +65,26 @@ test("a quiz reloads on the question that followed a score, and the score can st
     assert.equal(undone.current.index, 0);
     assert.equal(undone.current.revealed, true);
     assert.equal(undone.teams[1].score, 0);
+  }
+});
+
+test("the teams ticked as right on a quiz question survive a reload, and ticks that are not teams are refused", () => {
+  for (const format of ["quiz", "connection"]) {
+    let session = createSession(format, samples[format], ["Reds", "Blues", "Greens"]);
+    session = hostAction(session, { type: "open", index: 0 });
+    session = hostAction(session, { type: "reveal" });
+    session = hostAction(session, { type: "mark", index: 0, team: 2 });
+    session = hostAction(session, { type: "mark", index: 0, team: 0 });
+    const reloaded = savedSession(stored(session));
+    assert.deepEqual(rightTeams(reloaded), [0, 2]);
+    // Scored, the ticks are kept with the round, so taking the score back shows them again after a reload.
+    const scored = savedSession(stored(hostAction(reloaded, { type: "tally", next: true })));
+    assert.deepEqual(scored.teams.map(({ score }) => score), format === "quiz" ? [100, 0, 100] : [300, 0, 300]);
+    assert.deepEqual(rightTeams(hostAction(scored, { type: "undo" })), [0, 2]);
+
+    for (const right of [[3], [-1], [0, 0], ["0"], [0.5], "0", { 0: true }, null]) {
+      assert.equal(savedSession({ ...stored(session), current: { ...session.current, right } }), null, JSON.stringify(right));
+    }
   }
 });
 
