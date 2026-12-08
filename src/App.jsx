@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Editor } from "./Editor.jsx";
 import { GameArt } from "./GameArt.jsx";
+import { SiteHeader } from "./Header.jsx";
 import { Catalog } from "./Home.jsx";
-import { GameJourney } from "./GameFeedback.jsx";
 import { HostGame } from "./HostGame.jsx";
-import { LanguageMenu, useLanguage } from "./Language.jsx";
+import { useLanguage } from "./Language.jsx";
 import { PartyGame } from "./PartyGame.jsx";
 import { Backdrop } from "./Backdrop.jsx";
 import { DragonGame, DragonSetup } from "./Dragon.jsx";
@@ -26,6 +26,19 @@ const draftKey = (format) => `roundcraft.draft.1.${format}`;
 
 function readSession(fallback) {
   return savedSession(readSaved(sessionKey, fallback));
+}
+
+// The tab remembers which game was on the table, so a reload comes back to the game and not to the library. A
+// phone reloads a page by itself when another app has had the memory, which is how a table lost its place.
+const playingKey = "roundcraft.playing.1";
+function wasPlaying(id) {
+  try { return sessionStorage.getItem(playingKey) === id; } catch { return false; }
+}
+function rememberPlaying(id) {
+  try {
+    if (id) sessionStorage.setItem(playingKey, id);
+    else sessionStorage.removeItem(playingKey);
+  } catch { /* Without it a reload opens the library, where the game waits to be resumed. */ }
 }
 
 // crypto.randomUUID is missing when the host opens the game over plain HTTP on a local network.
@@ -154,7 +167,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
             <span>{t("setup.penalty")}<small>{t("setup.penaltyHint")}</small></span>
           </label>}
           {!ready && <p className="field-note">{t("setup.distinct")}</p>}
-          <button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button>
+          <div className="go-dock"><button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button></div>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
           <GameArt format={format} size={86} />
@@ -174,7 +187,10 @@ export function App() {
   const [catalogGroup, setCatalogGroup] = useState("all");
   // The game whose picture a change of page carries across: the one picked in the library, or the one come back from.
   const [morph, setMorph] = useState(null);
-  const [screen, setPage] = useState({ page: "home" });
+  const [screen, setPage] = useState(() => {
+    const saved = readSession(null);
+    return saved && wasPlaying(saved.id) ? { page: "play", format: saved.format } : { page: "home" };
+  });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
     [...Object.keys(formats), dragonFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
   ));
@@ -209,6 +225,7 @@ export function App() {
     main.current?.querySelector("[data-page-heading]")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [page, format, round, finished]);
+  useEffect(() => { rememberPlaying(page === "play" ? session?.id : null); }, [page, session?.id]);
   useEffect(() => { save(playerKey, playerCount); }, [playerCount]);
   useEffect(() => { save(rosterKey, roster); }, [roster]);
   useEffect(() => { save(drinksKey, drinks); }, [drinks]);
@@ -226,7 +243,12 @@ export function App() {
       if (group) setCatalogGroup(group);
     };
     if ((next.page === page && next.format === format) || !document.startViewTransition || motionOff()) {
-      if (group && group !== catalogGroup) setMorph(null);
+      // A row marked for a page change is let go when the library shows another list, so every row arrives
+      // alike, and the new list is read from its top: on a wide window the header stays while the list scrolls.
+      if (group && group !== catalogGroup) {
+        setMorph(null);
+        window.scrollTo(0, 0);
+      }
       change();
       return;
     }
@@ -252,12 +274,6 @@ export function App() {
     } catch {
       once();
     }
-  }
-
-  // A row marked for a page change is let go when the library shows another list, so every row arrives alike.
-  function showGroup(group) {
-    if (group !== catalogGroup) setMorph(null);
-    setCatalogGroup(group);
   }
 
   function showLibrary(group) {
@@ -341,46 +357,11 @@ export function App() {
 
   return (
     <div className="app-shell" data-page={page}>
-      <header className="site-header">
-        <div className="brand-lockup">
-          <button className="wordmark" onClick={home} aria-label={t("header.home")}>
-            <svg className="brand-symbol" viewBox="0 0 64 68" fill="none" aria-hidden="true">
-              <defs>
-                <mask id="brand-again" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="68">
-                  <path fill="white" d="M0 0h64v68H0z" />
-                  <g className="brand-arrow">
-                    <path d="M47 36a13 13 0 1 1-7-10" stroke="black" strokeWidth="5" strokeLinecap="round" />
-                    <path d="m40 19 7 9-11 3" fill="black" stroke="black" strokeWidth="2" strokeLinejoin="round" />
-                  </g>
-                </mask>
-              </defs>
-              <g className="brand-card-back">
-                <rect x="6" y="5" width="41" height="53" rx="8" transform="rotate(-15 26.5 31.5)" fill="#315f9c" />
-              </g>
-              <g className="brand-card-front">
-                <rect x="16" y="13" width="43" height="52" rx="8" transform="rotate(10 37.5 39)" fill="#f7f5ef" stroke="#f7f5ef" strokeWidth="4" />
-                <rect x="16" y="13" width="43" height="52" rx="8" transform="rotate(10 37.5 39)" fill="#152f58" mask="url(#brand-again)" />
-              </g>
-            </svg>
-            <span className="brand-name" aria-hidden="true">one more</span>
-          </button>
-        </div>
-        <nav className="header-nav" aria-label={t("header.categories")}>
-          <button aria-pressed={page === "home" && catalogGroup === "trivia"}
-            onClick={() => showLibrary("trivia")}>{t("header.trivia")}</button>
-          <button aria-pressed={page === "home" && catalogGroup === "party"}
-            onClick={() => showLibrary("party")}>{t("header.party")}</button>
-        {page === "home" && session &&
-          <button className="button button-outline resume" data-live={sessionIsFinished ? undefined : ""} onClick={() => setScreen({
-            page: "play", format: session.format,
-          })}>{sessionIsFinished ? t("header.results") : t("header.resume")}</button>}
-        </nav>
-        <LanguageMenu />
-      </header>
+      <SiteHeader group={catalogGroup} onHome={home} onGroup={showLibrary}
+        journey={page === "home" ? null : { page, party: party || ownScreens }} />
       {page !== "home" && <Backdrop kind={page !== "play" || !session ? "quiet" : dragon ? "embers"
         : party || ownScreens ? "party" : "trivia"} />}
       <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene">
-        {page !== "home" && <GameJourney page={page} party={party || ownScreens} />}
         {nextSession && <div className="standard-page pending-session">
           <section className="panel" aria-label={t("replace.label")}>
             <p ref={startConfirmation} tabIndex={-1}>{t("replace.question")}</p>
@@ -390,7 +371,9 @@ export function App() {
             </div>
           </section>
         </div>}
-        {page === "home" && <Catalog group={catalogGroup} onGroupChange={showGroup} morph={morph}
+        {page === "home" && <Catalog group={catalogGroup} morph={morph}
+          resume={session && { format: session.format, game: session.game, finished: sessionIsFinished }}
+          onResume={() => setScreen({ page: "play", format: session.format })}
           onCreate={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
         {page === "edit" && truthDare && <TruthDareSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}

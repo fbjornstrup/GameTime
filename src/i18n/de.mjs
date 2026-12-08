@@ -62,6 +62,8 @@ export default {
     "home.heading.party": "Ein bisschen Partylaune.",
     "home.heading.trivia": "Ein Duell unter Freunden.",
     "home.showAll": "Alle Spiele",
+    "home.resume.live": "Laufendes Spiel",
+    "home.resume.done": "Beendetes Spiel",
     "home.group.party": "Auch ohne Alkohol · ab 18",
     "home.make": "Spiel erstellen",
     "home.makeGame": "Spiel erstellen: {game}",

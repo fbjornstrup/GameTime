@@ -62,6 +62,8 @@ export default {
     "home.heading.party": "Un petit air de fête.",
     "home.heading.trivia": "Un duel de neurones bon enfant.",
     "home.showAll": "Tous les jeux",
+    "home.resume.live": "Partie en cours",
+    "home.resume.done": "Partie terminée",
     "home.group.party": "Sans alcool aussi · 18+",
     "home.make": "Créer un jeu",
     "home.makeGame": "Créer un jeu : {game}",

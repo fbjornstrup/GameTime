@@ -99,6 +99,15 @@ test("a quiz and a connection game sound too", () => {
   assert.equal(cue, "reveal");
   [cue, quiz] = step(quiz, { type: "award", team: 0 });
   assert.equal(cue, "right");
+  // The next question arrives at once: the sound is the score's, and taking it back is silent.
+  [cue, quiz] = step(quiz, { type: "open", index: 1 });
+  [cue, quiz] = step(quiz, { type: "reveal" });
+  let scored;
+  [cue, scored] = step(quiz, { type: "award", team: 1, next: true });
+  assert.equal(cue, "right");
+  assert.equal(scored.current.index, 2);
+  assert.equal(soundFor(scored, hostAction(scored, { type: "undo" })), null);
+  assert.equal(step(quiz, { type: "skip", next: true })[0], "pass");
   let connection = { ...createSession("connection", samples.connection, ["A", "B"]), id: "connection" };
   [cue, connection] = step(connection, { type: "open", index: 0 });
   [cue, connection] = step(connection, { type: "clue" });

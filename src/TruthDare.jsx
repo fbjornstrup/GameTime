@@ -61,7 +61,7 @@ export function TruthDareSetup({
               onChange={(event) => update({ notes: event.target.value })} />
             <small>{t("truthDare.loreHint")}</small>
           </label>
-          <button type="submit" className="button" disabled={Boolean(error)}>{t("truthDare.pickFriend")}</button>
+          <div className="go-dock"><button type="submit" className="button" disabled={Boolean(error)}>{t("truthDare.pickFriend")}</button></div>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
           <GameArt format={truthDareFormat} size={86} />

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  CheckCircle, Club, Coins, Crown, Diamond, Heart, Lightning, Spade, SpeakerHigh, SpeakerSlash, Star, Trophy,
+  ArrowCounterClockwise, CheckCircle, Club, Coins, CornersIn, CornersOut, Crown, Diamond, Heart, Lightning, Spade, SpeakerHigh,
+  SpeakerSlash, Star, Trophy,
 } from "@phosphor-icons/react";
 import { Celebration, Mascot, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
-import { betLimit, boardPoints, boardSize, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount, pickingTeam,
+import { betLimit, boardPoints, boardSize, canUndo, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount, pickingTeam,
   roundItem, roundPoints, tileClaim, winners } from "./game.mjs";
 import { createGameSounds, soundFor, soundMuteKey } from "./game-sounds.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
@@ -277,6 +278,20 @@ function FinalScoring({ session, onAction }) {
   );
 }
 
+const haptics = { buzz: 30, wrong: [30, 60, 30], right: 18, win: [40, 60, 40, 60, 140] };
+
+// Moves the page just far enough to show everything from `first` to `last`: down to bring the end on screen, but
+// never so far that the start leaves it, and up when the start is above the screen. A phone needs this; a wide
+// screen that shows it all already stays where it is.
+function showTogether(first, last, margin = 12) {
+  const scores = document.querySelector(".scoreboard");
+  const covered = scores && getComputedStyle(scores).position === "sticky" ? scores.offsetHeight : 0;
+  const above = first.getBoundingClientRect().top - covered - margin;
+  const below = last.getBoundingClientRect().bottom + 16 - window.innerHeight;
+  const by = below > 0 ? Math.min(below, above) : Math.min(above, 0);
+  if (by) window.scrollBy({ top: by, behavior: motionOff() ? "auto" : "smooth" });
+}
+
 export function HostGame({ session, onAction, onRematch, onExit }) {
   const { language, t } = useLanguage();
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
@@ -304,6 +319,8 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   const onBet = Boolean(current) && format === "board" && current.index === session.betTile;
   const bettor = onBet && current.bet ? teams[current.bet.team] : null;
   const buzzers = format === "board" && !onBet && !onFinal;
+  // A quiz and a connection game are played in order, so scoring one question brings the next at once.
+  const inOrder = format !== "board";
   const points = !current ? 0 : onBet ? current.bet?.amount ?? 0 : roundPoints(format, current, game);
   const boardPlayed = completed.filter((index) => index < tiles).length === tiles;
   const picker = format === "board" && !boardPlayed ? pickingTeam(session) : null;
@@ -316,9 +333,18 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
     return () => document.removeEventListener("fullscreenchange", update);
   }, []);
 
+  // The answer brings the buttons that score it on screen with it, so a phone needs no scroll between the two.
   useEffect(() => {
-    if (current?.revealed) answer.current?.focus();
+    const shown = answer.current;
+    if (!current?.revealed || !shown) return;
+    shown.focus({ preventScroll: true });
+    showTogether(shown, shown.nextElementSibling ?? shown);
   }, [current?.revealed]);
+  // A clue opens with its buzzers and the host's buttons on screen as well, where the screen has room for them.
+  useEffect(() => {
+    const panel = document.querySelector(".play-page > .question-panel");
+    if (current && panel) showTogether(panel, panel, 8);
+  }, [current?.index]);
 
   // Every step of the game has a short sound. The first tap or key press lets the browser play them.
   useEffect(() => { sounds.setMuted(muted); }, [muted, sounds]);
@@ -335,7 +361,12 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   useEffect(() => {
     const cue = soundFor(heard.current, session);
     heard.current = session;
-    if (cue) sounds.play(cue);
+    if (!cue) return;
+    sounds.play(cue);
+    // A phone that can buzz lets the table feel a buzz, a miss and the win. The speaker button silences that too.
+    if (!muted && haptics[cue]) {
+      try { navigator.vibrate?.(haptics[cue]); } catch { /* Not every device can buzz. */ }
+    }
   }, [session, sounds]);
   const [tick] = useState(() => (left) => sounds.play(left === 0 ? "timeUp" : left <= 10 ? "tick" : ""));
 
@@ -361,13 +392,18 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
       <div className="play-toolbar">
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
         <div>
-          {!current && last && <button className="text-button" onClick={() => onAction({ type: "undo" })}>{t("play.undo")}</button>}
+          {/* On a phone the toolbar is a row of round buttons, so one that comes and goes never moves the question. */}
+          {canUndo(session) && <button className="text-button toolbar-tool" title={t("play.undo")}
+            onClick={() => onAction({ type: "undo" })}>
+            <ArrowCounterClockwise size={20} aria-hidden="true" /><span>{t("play.undo")}</span>
+          </button>}
           <button className="sound-toggle" aria-pressed={muted} aria-label={t("sound.mute")}
             title={t(muted ? "sound.unmute" : "sound.mute")} onClick={toggleSound}>
             {muted ? <SpeakerSlash size={20} aria-hidden="true" /> : <SpeakerHigh size={20} aria-hidden="true" />}
           </button>
-          {canFullscreen && <button className="button button-outline" onClick={() => void toggleFullscreen()}>
-            {t(fullscreen ? "play.exitFullscreen" : "play.fullscreen")}
+          {canFullscreen && <button className="button button-outline toolbar-tool" onClick={() => void toggleFullscreen()}>
+            {fullscreen ? <CornersIn size={20} aria-hidden="true" /> : <CornersOut size={20} aria-hidden="true" />}
+            <span>{t(fullscreen ? "play.exitFullscreen" : "play.fullscreen")}</span>
           </button>}
         </div>
       </div>
@@ -470,8 +506,8 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                       <legend>{scoringTeams.length ? t("play.award", { points }) : t("play.noPointsQuestion")}</legend>
                       <div className="action-row">
                         {scoringTeams.map(({ name, index }) => <button key={name} className="button"
-                          onClick={() => onAction({ type: "award", team: index })}><Mascot team={index} size={18} />{name}</button>)}
-                        <button className={scoringTeams.length ? "text-button" : "button"} onClick={() => onAction({ type: "skip" })}>
+                          onClick={() => onAction({ type: "award", team: index, next: inOrder })}><Mascot team={index} size={18} />{name}</button>)}
+                        <button className={scoringTeams.length ? "text-button" : "button"} onClick={() => onAction({ type: "skip", next: inOrder })}>
                           {t(scoringTeams.length ? "play.noPoints" : "play.backToBoard")}
                         </button>
                       </div>
@@ -487,7 +523,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                     <button className="button button-outline" onClick={() => onAction({ type: "clue" })}>{t("play.nextClue")}</button>}
                   {bettor && <button className="text-button"
                     onClick={() => onAction({ type: "bet", index: current.index, team: null })}>{t("bet.change")}</button>}
-                  <button className="text-button" onClick={() => onAction({ type: "skip" })}>
+                  <button className="text-button" onClick={() => onAction({ type: "skip", next: inOrder })}>
                     {t(onFinal ? "play.backToBoard" : "play.skip")}
                   </button>
                 </div>

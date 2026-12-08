@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createSession, hostAction } from "../src/game.mjs";
+import { canUndo, createSession, hostAction } from "../src/game.mjs";
 import { gameLanguage } from "../src/i18n/languages.mjs";
 import { createPartySession, drinkLevels, partyAction } from "../src/party.mjs";
 import { samples } from "../src/samples.mjs";
@@ -49,6 +49,23 @@ test("games in progress survive a reload in every format", () => {
   hotSeat.completed = [null, { choice: "truth", prompt: "Who here sings in the shower?" }, { choice: "hotseat" }];
   assert.deepEqual(savedSession(hotSeat), hotSeat);
   assert.equal(savedSession(hotSeat).lore.filter(Boolean).length, 1);
+});
+
+test("a quiz reloads on the question that followed a score, and the score can still be taken back", () => {
+  for (const format of ["quiz", "connection"]) {
+    let session = createSession(format, samples[format], ["Reds", "Blues"]);
+    session = hostAction(session, { type: "open", index: 0 });
+    session = hostAction(session, { type: "reveal" });
+    session = hostAction(session, { type: "award", team: 1, next: true });
+    const reloaded = savedSession(stored(session));
+    assert.deepEqual(reloaded.current, { index: 1, revealed: false, clues: 1 });
+    assert.deepEqual(reloaded.completed, [0]);
+    assert.equal(canUndo(reloaded), true);
+    const undone = hostAction(reloaded, { type: "undo" });
+    assert.equal(undone.current.index, 0);
+    assert.equal(undone.current.revealed, true);
+    assert.equal(undone.teams[1].score, 0);
+  }
 });
 
 test("saves from older builds keep working", () => {

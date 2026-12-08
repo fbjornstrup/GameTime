@@ -1,6 +1,7 @@
 import { Bird, Butterfly, Cards, Cat, Check, CircleNotch, Dog, Fish, Play, Rabbit, UsersThree } from "@phosphor-icons/react";
 import { useLanguage } from "./Language.jsx";
 
+// The steps of making a game, shown in the header: each a round mark and its name, joined by a line that fills.
 export function GameJourney({ page, party }) {
   const { t } = useLanguage();
   const steps = [
@@ -11,11 +12,13 @@ export function GameJourney({ page, party }) {
   const active = page === "play" ? steps.length - 1 : page === "setup" && !party ? 1 : 0;
 
   return (
-    <ol className="game-journey" aria-label={t("journey.label")}>
+    <ol className="game-journey" aria-label={t("journey.label")} data-page={page}>
       {steps.map(({ id, icon: Icon }, index) => (
         <li key={id} aria-current={index === active ? "step" : undefined}
           className={index < active ? "step-complete" : undefined}>
-          {index < active ? <Check size={18} aria-hidden="true" /> : <Icon size={18} aria-hidden="true" />}
+          <span className="step-mark" aria-hidden="true">
+            {index < active ? <Check size={14} weight="bold" /> : <Icon size={14} weight={index === active ? "fill" : "regular"} />}
+          </span>
           <span>{t(`journey.${id}`)}</span>
         </li>
       ))}
