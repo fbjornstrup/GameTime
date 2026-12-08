@@ -18,6 +18,8 @@ const cues = {
   right: [C5, E5, G5, C6].map((note, index) => [note, index * 0.08, index === 3 ? 0.5 : 0.24, 0.07, "sine"]),
   // A round closed with no points.
   pass: [[392, 0, 0.18, 0.04, "sine"]],
+  // A team is ticked as right on a quiz question.
+  mark: [[783.99, 0, 0.07, 0.04, "triangle"], [1046.5, 0.05, 0.13, 0.04, "sine"]],
   tick: [[1100, 0, 0.045, 0.04, "triangle"]],
   timeUp: [[440, 0, 0.26, 0.07, "triangle"], [349.23, 0.22, 0.5, 0.07, "triangle"]],
   win: [[C5, 0, 0.16], [C5, 0.16, 0.16], [E5, 0.32, 0.16], [G5, 0.48, 0.28], [E5, 0.76, 0.14], [G5, 0.9, 0.14], [C6, 1.04, 0.9]]
@@ -118,7 +120,9 @@ export function soundFor(before, after) {
   // A round is scored when it leaves the table, or when the next question takes its place at once.
   if (was && (!now || was.index !== now.index)) {
     if (after.completed.length <= before.completed.length) return null;
-    const { team, points } = after.last ?? {};
+    const { team, points, changes } = after.last ?? {};
+    // A quiz question gives its points to every team ticked as right, kept as one change per team.
+    if (changes) return changes.some((change) => change > 0) ? "right" : "pass";
     return points < 0 ? "wrong" : team != null && points > 0 ? "right" : "pass";
   }
   if (!was || !now) return null;
@@ -127,5 +131,6 @@ export function soundFor(before, after) {
   if (Number.isInteger(now.buzzedTeam) && !Number.isInteger(was.buzzedTeam)) return "buzz";
   if (now.bet && !was.bet) return "buzz";
   if (now.clues > was.clues) return "open";
+  if ((now.right?.length ?? 0) > (was.right?.length ?? 0)) return "mark";
   return null;
 }

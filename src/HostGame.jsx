@@ -6,7 +6,7 @@ import {
 import { Celebration, Mascot, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { betLimit, boardPoints, boardSize, canUndo, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount, pickingTeam,
-  roundItem, roundPoints, tileClaim, winners } from "./game.mjs";
+  rightTeams, roundItem, roundPoints, tileClaim, winners } from "./game.mjs";
 import { createGameSounds, soundFor, soundMuteKey } from "./game-sounds.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
@@ -278,7 +278,36 @@ function FinalScoring({ session, onAction }) {
   );
 }
 
-const haptics = { buzz: 30, wrong: [30, 60, 30], right: 18, win: [40, 60, 40, 60, 140] };
+// A quiz and a connection game are answered by every team at once, so more than one can be right. The host ticks
+// each team that got it, and one button gives them all their points and brings the next question.
+function RightTeams({ session, onAction }) {
+  const { language, t } = useLanguage();
+  const { current, format, game, teams } = session;
+  const right = rightTeams(session);
+  const points = roundPoints(format, current, game).toLocaleString(language);
+  const onward = t(current.index + 1 === itemCount(format, game) ? "play.toResults" : `kind.${formats[format].label}.next`);
+  return (
+    <fieldset className="score-actions right-teams">
+      <legend>{t("play.whoRight")}</legend>
+      <p className="field-note">{t("play.tickHint", { points })}</p>
+      <div className="action-row">
+        {teams.map(({ name }, index) => (
+          <button key={name} type="button" className={`team-tick team-color-${index}`} aria-pressed={right.includes(index)}
+            onClick={() => onAction({ type: "mark", index: current.index, team: index })}>
+            <Mascot team={index} size={18} /><span>{name}</span>
+            <CheckCircle size={26} weight="fill" className="tick-mark" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+      {/* With no team ticked the button says what going on means, so points are never left out by mistake. */}
+      <button type="button" className="button right-teams-go" onClick={() => onAction({ type: "tally", next: true })}>
+        {right.length ? onward : t("play.nobody", { next: onward })}
+      </button>
+    </fieldset>
+  );
+}
+
+const haptics = { buzz: 30, mark: 12, wrong: [30, 60, 30], right: 18, win: [40, 60, 40, 60, 140] };
 
 // Moves the page just far enough to show everything from `first` to `last`: down to bring the end on screen, but
 // never so far that the start leaves it, and up when the start is above the screen. A phone needs this; a wide
@@ -501,13 +530,13 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                         </button>
                       </div>
                     </fieldset>
-                  ) : (
+                  ) : inOrder ? <RightTeams session={session} onAction={onAction} /> : (
                     <fieldset className="score-actions">
                       <legend>{scoringTeams.length ? t("play.award", { points }) : t("play.noPointsQuestion")}</legend>
                       <div className="action-row">
                         {scoringTeams.map(({ name, index }) => <button key={name} className="button"
-                          onClick={() => onAction({ type: "award", team: index, next: inOrder })}><Mascot team={index} size={18} />{name}</button>)}
-                        <button className={scoringTeams.length ? "text-button" : "button"} onClick={() => onAction({ type: "skip", next: inOrder })}>
+                          onClick={() => onAction({ type: "award", team: index })}><Mascot team={index} size={18} />{name}</button>)}
+                        <button className={scoringTeams.length ? "text-button" : "button"} onClick={() => onAction({ type: "skip" })}>
                           {t(scoringTeams.length ? "play.noPoints" : "play.backToBoard")}
                         </button>
                       </div>

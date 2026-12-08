@@ -77,9 +77,12 @@ function hostSession({ format, game, teams, completed, current, last, penalty, b
   const lastIndex = finalIndex(format, game) ?? tiles - 1;
   const bet = (value) => value == null || (typeof value === "object" &&
     wholeNumber(value.team, 0, teams.length - 1) && wholeNumber(value.amount, 0, Number.MAX_SAFE_INTEGER));
+  // The teams ticked as right on a quiz question are kept from this build on; an earlier save has none.
+  const ticks = (value) => value === undefined || (Array.isArray(value) && new Set(value).size === value.length &&
+    value.every((entry) => wholeNumber(entry, 0, teams.length - 1)));
   const round = (value) => Boolean(value) && typeof value === "object" && wholeNumber(value.index, 0, lastIndex) &&
     (value.missedTeams === undefined || Array.isArray(value.missedTeams)) && bet(value.bet) &&
-    (value.startedAt == null || Number.isFinite(value.startedAt));
+    (value.startedAt == null || Number.isFinite(value.startedAt)) && ticks(value.right);
   const changes = (value) => value === undefined ||
     (Array.isArray(value) && value.length === teams.length && value.every(Number.isFinite));
   // Who took each tile and who picks next are kept from this build on; an earlier save has neither.

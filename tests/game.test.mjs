@@ -13,6 +13,7 @@ import {
   pickBetTile,
   pickingTeam,
   replaceItem,
+  rightTeams,
   roundPoints,
   splitPlayers,
   suggestedTeams,
@@ -119,6 +120,73 @@ test("a connection round with a second clue showing keeps the score before it, a
   board = hostAction(board, { type: "award", team: 0, next: true });
   assert.equal(board.current, null);
   assert.equal(canUndo(board), true);
+});
+
+test("every team that got a quiz question right is given its points", () => {
+  let session = createSession("quiz", samples.quiz, ["Team A", "Team B", "Team C"]);
+  session = hostAction(session, { type: "open", index: 0 });
+  // Nobody can be ticked before the answer is shown, and nothing is scored then either.
+  assert.equal(hostAction(session, { type: "mark", index: 0, team: 0 }), session);
+  assert.equal(hostAction(session, { type: "tally", next: true }), session);
+  session = hostAction(session, { type: "reveal" });
+  assert.deepEqual(rightTeams(session), []);
+  session = hostAction(session, { type: "mark", index: 0, team: 2 });
+  session = hostAction(session, { type: "mark", index: 0, team: 0 });
+  assert.deepEqual(rightTeams(session), [0, 2]);
+  // A second tick takes the first one back; a team that does not exist or another question's tick is ignored.
+  assert.deepEqual(rightTeams(hostAction(session, { type: "mark", index: 0, team: 2 })), [0]);
+  for (const action of [{ index: 0, team: 3 }, { index: 0, team: "1" }, { index: 0, team: -1 }, { index: 1, team: 1 }, { index: 0 }]) {
+    assert.equal(hostAction(session, { type: "mark", ...action }), session);
+  }
+  assert.deepEqual(session.teams.map(({ score }) => score), [0, 0, 0], "a tick alone gives no points");
+
+  session = hostAction(session, { type: "tally", next: true });
+  assert.deepEqual(session.teams.map(({ score }) => score), [100, 0, 100]);
+  assert.deepEqual(session.completed, [0]);
+  assert.deepEqual(session.current, { index: 1, revealed: false, clues: 1 }, "the next question starts without ticks");
+  assert.equal(canUndo(session), true);
+  // Undo puts the question back with its answer and its ticks, and takes the points off every team.
+  const undone = hostAction(session, { type: "undo" });
+  assert.deepEqual(undone.teams.map(({ score }) => score), [0, 0, 0]);
+  assert.deepEqual(undone.current, { index: 0, revealed: true, clues: 1, right: [0, 2] });
+  assert.deepEqual(undone.completed, []);
+
+  // With no team ticked the question closes without points.
+  session = hostAction(session, { type: "reveal" });
+  session = hostAction(session, { type: "tally", next: true });
+  assert.deepEqual(session.teams.map(({ score }) => score), [100, 0, 100]);
+  assert.equal(session.current.index, 2);
+  // Every team can be right at once, and the last question ends the game: here in a tie.
+  for (let index = 2; index < 10; index++) {
+    session = hostAction(session, { type: "reveal" });
+    if (index === 2) session = hostAction(session, { type: "mark", index, team: 1 });
+    session = hostAction(session, { type: "tally", next: true });
+  }
+  assert.equal(session.current, null);
+  assert.equal(isOver(session), true);
+  assert.deepEqual(session.teams.map(({ score }) => score), [100, 100, 100]);
+  assert.equal(winners(session).length, 3);
+  assert.equal(hostAction(session, { type: "undo" }).current.index, 9);
+});
+
+test("a connection round gives every team that had it the points of the clues shown, and a board keeps its one winner", () => {
+  let session = createSession("connection", samples.connection, ["Team A", "Team B"]);
+  session = hostAction(session, { type: "open", index: 0 });
+  session = hostAction(session, { type: "clue" });
+  session = hostAction(session, { type: "reveal" });
+  session = hostAction(session, { type: "mark", index: 0, team: 0 });
+  session = hostAction(session, { type: "mark", index: 0, team: 1 });
+  session = hostAction(session, { type: "tally", next: true });
+  assert.deepEqual(session.teams.map(({ score }) => score), [200, 200]);
+  assert.equal(session.current.index, 1);
+
+  // Jeopardy is won by the first buzzer, so it has no ticks.
+  let board = createSession("board", samples.board, ["Team A", "Team B"]);
+  board = hostAction(board, { type: "open", index: 0 });
+  board = hostAction(board, { type: "buzz", index: 0, team: 0 });
+  board = hostAction(board, { type: "reveal" });
+  assert.equal(hostAction(board, { type: "mark", index: 0, team: 1 }), board);
+  assert.equal(hostAction(board, { type: "tally", next: true }), board);
 });
 
 test("a used board tile stays closed and opening a fresh tile clears the undo option", () => {

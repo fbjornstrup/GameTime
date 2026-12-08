@@ -108,6 +108,18 @@ test("a quiz and a connection game sound too", () => {
   assert.equal(scored.current.index, 2);
   assert.equal(soundFor(scored, hostAction(scored, { type: "undo" })), null);
   assert.equal(step(quiz, { type: "skip", next: true })[0], "pass");
+  // A tick has a small sound of its own and taking it back has none; the points of the ticked teams sound
+  // like a right answer, and a question closed with no tick like a pass.
+  let ticked;
+  [cue, ticked] = step(quiz, { type: "mark", index: 1, team: 0 });
+  assert.equal(cue, "mark");
+  [cue, ticked] = step(ticked, { type: "mark", index: 1, team: 1 });
+  assert.equal(cue, "mark");
+  assert.equal(step(ticked, { type: "mark", index: 1, team: 1 })[0], null);
+  [cue, scored] = step(ticked, { type: "tally", next: true });
+  assert.equal(cue, "right");
+  assert.equal(soundFor(scored, hostAction(scored, { type: "undo" })), null);
+  assert.equal(step(quiz, { type: "tally", next: true })[0], "pass");
   let connection = { ...createSession("connection", samples.connection, ["A", "B"]), id: "connection" };
   [cue, connection] = step(connection, { type: "open", index: 0 });
   [cue, connection] = step(connection, { type: "clue" });

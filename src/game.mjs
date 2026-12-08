@@ -251,6 +251,20 @@ export function canUndo(session) {
   return Boolean(session.last) && (!session.current || freshFollowUp(session));
 }
 
+// The teams ticked as right on the question in play. Only a quiz and a connection game keep ticks, and a
+// question saved before they existed has none.
+export function rightTeams({ current, teams }) {
+  return Array.isArray(current?.right)
+    ? current.right.filter((team) => Number.isInteger(team) && team >= 0 && team < teams.length) : [];
+}
+
+// `next` on a scoring action asks for the following question at once, where the questions come in order.
+function openFollowing(scored, index) {
+  const { format, game } = scored;
+  return format !== "board" && index + 1 < itemCount(format, game)
+    ? { ...scored, current: { index: index + 1, revealed: false, clues: 1 } } : scored;
+}
+
 export function hostAction(session, action) {
   const { current, format, game, completed, teams, last } = session;
   const final = finalIndex(format, game);
@@ -342,10 +356,30 @@ export function hostAction(session, action) {
       if (action.type === "award" && format === "board" &&
           Object.hasOwn(current, "buzzedTeam") && team !== current.buzzedTeam) return session;
       const scored = finish(team, onBet ? current.bet?.amount ?? 0 : roundPoints(format, current, game));
-      // `next` asks for the following question at once, where the questions come in order.
-      const following = current.index + 1;
-      return action.next === true && format !== "board" && following < itemCount(format, game)
-        ? { ...scored, current: { index: following, revealed: false, clues: 1 } } : scored;
+      return action.next === true ? openFollowing(scored, current.index) : scored;
+    }
+    case "mark": {
+      // A quiz and a connection game are answered by every team at once, so several can be right: once the answer
+      // is shown the host ticks each team that got it. A second tick takes the first one back.
+      if (format === "board" || !current?.revealed || action.index !== current.index || !isTeam(action.team)) return session;
+      const right = rightTeams(session);
+      return { ...session, current: { ...current, right: right.includes(action.team)
+        ? right.filter((team) => team !== action.team) : [...right, action.team].sort((a, b) => a - b) } };
+    }
+    case "tally": {
+      // Closes such a question: every ticked team gets its points, and nobody does when no team is ticked.
+      if (format === "board" || !current?.revealed) return session;
+      const points = roundPoints(format, current, game);
+      const right = rightTeams(session);
+      const changes = teams.map((_, index) => right.includes(index) ? points : 0);
+      const scored = {
+        ...session,
+        teams: teams.map((entry, index) => ({ ...entry, score: entry.score + changes[index] })),
+        completed: [...completed, current.index],
+        current: null,
+        last: { round: current, team: null, points: 0, changes },
+      };
+      return action.next === true ? openFollowing(scored, current.index) : scored;
     }
     case "settle": {
       // The final clue: every team's bet is added or taken away at once, which ends the game.
