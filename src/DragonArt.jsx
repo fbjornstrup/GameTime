@@ -78,28 +78,34 @@ function Tooth({ tooth, pulled, biter, tugging, interactive, label, onPull, onLo
 }
 
 // A tooth pulled this round, lying on its side on the hoard. The one that has just come out (`landing`)
-// flies there from its place in the mouth, turning over once; the golden tooth throws sparks and stays gold.
+// flies there from where the tug left it in the mouth, turning over once; the golden tooth throws sparks
+// and stays gold. The flight turns about the resting place itself, so nothing else may sit in its group.
 function RestingTooth({ tooth, order, gold, landing }) {
   const spot = restSpot(order);
   const length = toothLength(tooth);
   const way = tooth.jaw === "upper" ? 1 : -1;
-  // The middle of the tooth as it stood in the mouth, measured from where it comes to rest.
+  // The middle of the tooth at the end of its tug (10 units out of the gum, stretched by 8%), measured
+  // from where it comes to rest.
   const turn = tooth.angle * Math.PI / 180;
+  const reach = way * (10 + length * 1.08 / 2);
   const from = {
-    "--from-x": `${tooth.x - Math.sin(turn) * way * length / 2 - spot.x}px`,
-    "--from-y": `${tooth.y + Math.cos(turn) * way * length / 2 - spot.y}px`,
+    "--from-x": `${tooth.x - Math.sin(turn) * reach - spot.x}px`,
+    "--from-y": `${tooth.y + Math.cos(turn) * reach - spot.y}px`,
     "--from-turn": `${tooth.angle + (way < 0 ? 180 : 0) - spot.angle}deg`,
     "--spin": `${tooth.x < 200 ? 360 : -360}deg`,
+    transformOrigin: `${spot.x}px ${spot.y}px`,
   };
   return (
-    <g className={`tooth-rest${landing ? " is-landing" : ""}`} data-kind={gold ? "gold" : undefined} style={landing ? from : undefined}>
-      <g transform={`translate(${spot.x} ${spot.y}) rotate(${spot.angle}) scale(.7) translate(0 ${-length / 2})`}>
-        <path className="tooth-shape" d={toothPath(tooth, 1)} />
+    <>
+      <g className={`tooth-rest${landing ? " is-landing" : ""}`} data-kind={gold ? "gold" : undefined} style={landing ? from : undefined}>
+        <g transform={`translate(${spot.x} ${spot.y}) rotate(${spot.angle}) scale(.7) translate(0 ${-length / 2})`}>
+          <path className="tooth-shape" d={toothPath(tooth, 1)} />
+        </g>
       </g>
       {landing && gold && [0, 1, 2, 3, 4].map((index) => (
         <circle key={index} className="gold-spark" cx={tooth.x} cy={tooth.y} r="3" style={{ "--turn": `${index * 72}deg` }} />
       ))}
-    </g>
+    </>
   );
 }
 

@@ -354,3 +354,22 @@ Evidence:
 - The library and the setup: `qa/dragon-catalog-en-1440.jpg` and `qa/dragon-setup-en-1440.jpg`.
 - A game on a desktop: `qa/dragon-fire-en-1440.jpg`, `qa/dragon-furious-en-1440.jpg`, `qa/dragon-bite-en-1440.jpg` and `qa/dragon-results-en-1440.jpg`.
 - A game on a phone: `qa/dragon-play-da-390.jpg`, `qa/dragon-gold-da-390.jpg`, `qa/dragon-bite-da-390.jpg` and `qa/dragon-results-ja-390.jpg`.
+
+## The dragon's den, second pass
+
+final result: passed
+
+A second look at Dragon's Teeth for the moment that matters, the pull. A tap used to give the answer at once, so nobody held their breath. Now a tapped tooth is tugged first: it strains and wiggles in its socket while the dragon stops breathing, opens its eyes wide with slit pupils and stares at it, and the den leans in and warms. A heartbeat and a creak play, and a phone gives a double tick. The tug lasts about half a second while plenty of safe teeth are left and grows to a second at the end (`tugLength` in `src/dragon.mjs`). Other taps and Undo wait for it. With reduced motion the tooth comes out at once.
+
+A pulled tooth no longer falls off the screen. It turns over in the air and lands on the dragon's gold, where it lies for the rest of the round (`restSpot` in `src/dragon-art.mjs`), so the pile shows how far the round has come. The golden tooth stays gold in the pile. When the teeth grow back the pile is gone.
+
+The den is now drawn as one (`DenScenery` in `src/DragonArt.jsx`): an overhang with stalactites, rock at the walls, a ledge with stones and embers drifting up, faint enough that the dragon stays the picture. A bite shakes a little dust from the ceiling. The scenery is drawn square and cropped, so the rock stays in view in a phone's tall den and in the wider dens of the setup and results.
+
+On a phone the breath and the tail swish now scroll on to the card that says who drinks, once the den has shown them, as the bite already did. The results put the sleeping dragon in its den beside the standings on a wide screen, and above them on a phone, instead of a small drawing in the corner.
+
+Checks. The unit tests (143), the build and the build tests (5) pass, including new tests for the tug's length and the resting places. A real browser played the game at 1440, 390 and 320 pixels and in landscape at 844 and 667. A second tap during a tug was ignored, a held Enter still pulled one tooth, and the keyboard's focus still moved to the nearest tooth after a pull and to the heading after an undo or a pick. With reduced motion there was no tug and the tooth lay on the pile at once. The smallest tooth was 50.5 px wide in portrait, 48.2 px in landscape and 63.2 px on a desktop. Nothing scrolled sideways and the console showed no errors. The heartbeat and the double tick were not tried on a real phone.
+
+Evidence:
+- The tug and the pile: `qa/dragon-tug-en-1440.jpg` and `qa/dragon-pile-da-390.jpg`.
+- The game, retaken with the den: `qa/dragon-fire-en-1440.jpg`, `qa/dragon-furious-en-1440.jpg`, `qa/dragon-bite-en-1440.jpg`, `qa/dragon-play-da-390.jpg`, `qa/dragon-gold-da-390.jpg` and `qa/dragon-bite-da-390.jpg`.
+- The setup and the results: `qa/dragon-setup-en-1440.jpg`, `qa/dragon-results-en-1440.jpg` and `qa/dragon-results-ja-390.jpg`.

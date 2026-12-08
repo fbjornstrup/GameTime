@@ -168,6 +168,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
   // The tooth being tugged, before anyone learns what it does: { tooth, length }.
   const [tug, setTug] = useState(null);
   const tugTimer = useRef(0);
+  const scrollTimer = useRef(0);
   useEffect(() => () => clearTimeout(tugTimer.current), []);
   const heading = useRef(null);
   const table = useRef(null);
@@ -213,9 +214,10 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
     // After the chomp, the breath or the tail, a phone scrolls on to who drinks, once the den has shown it.
     const below = { bite: ".dragon-bite", fire: ".dragon-trick", swish: ".dragon-trick" }[fresh.cue];
     if (!below) return undefined;
-    const timer = setTimeout(() => table.current?.querySelector(below)
+    // A friend who taps the next tooth first keeps the den where it is.
+    scrollTimer.current = setTimeout(() => table.current?.querySelector(below)
       ?.scrollIntoView({ block: "nearest", behavior: motionOff() ? "auto" : "smooth" }), fresh.cue === "bite" ? 1100 : 900);
-    return () => clearTimeout(timer);
+    return () => clearTimeout(scrollTimer.current);
   }, [fresh]);
 
   // A pick or an undo takes away the button that was pressed; the keyboard's place goes to the heading.
@@ -234,6 +236,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
   // other tooth waits meanwhile. With less motion it comes out at once.
   const pull = (tooth, viaKeyboard) => {
     if (tug) return;
+    clearTimeout(scrollTimer.current);
     byKeyboard.current = viaKeyboard;
     const length = motionOff() ? 0 : tugLength(state);
     if (!length) {
