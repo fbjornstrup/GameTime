@@ -79,9 +79,11 @@ export function PartyGame({ session, onAction, onDrinksChange, onReplay, onExit 
           </div>}
           <div className="party-card-footer">
             <p>{t(dry ? "drinks.footer.dry" : "drinks.footer")}</p>
-            <button className="button" onClick={() => onAction({ type: "next", index: turn.index })}>
-              {t(turn.index + 1 === game.items.length ? "party.finish" : "party.next")}
-            </button>
+            <div className="card-go">
+              <button className="button" onClick={() => onAction({ type: "next", index: turn.index })}>
+                {t(turn.index + 1 === game.items.length ? "party.finish" : "party.next")}
+              </button>
+            </div>
           </div>
         </section>
         </div>

@@ -71,6 +71,7 @@ export default {
     "replace.question": "Vil I erstatte det spil, I er i gang med?",
     "replace.start": "Start nyt spil",
     "replace.keep": "Behold nuværende spil",
+    "replace.current": "I gang: {game}",
     "setup.heading": "Lav hold",
     "setup.intro": "Vælg, hvor mange I er, og giv holdene navne.",
     "setup.form": "Holdopsætning",
@@ -85,6 +86,8 @@ export default {
     "setup.remove": "Fjern",
     "setup.removeTeam": "Fjern hold {number}",
     "setup.distinct": "Giv hvert hold sit eget navn.",
+    "setup.named": "Giv alle hold et navn.",
+    "setup.addTeamHint": "Hvert hold skal have en spiller. Tilføj spillere for at få flere hold.",
     "setup.penalty": "Forkerte svar koster point",
     "setup.penaltyHint": "Et hold, der trykker og svarer forkert, mister spørgsmålets point.",
     "setup.start": "Start spillet",
@@ -109,6 +112,9 @@ export default {
     "editor.topics": "Emner",
     "editor.topicCount": "{count} af {max}",
     "editor.topicsHint": "Vælg op til fem. De fem kategorier fordeles mellem dem.",
+    "editor.needsTopic.board": "Vælg mindst ét emne, eller lad Overrask mig vælge.",
+    "editor.needsTopic.text": "Skriv et emne først, eller lad Overrask mig vælge.",
+    "editor.topicsFull": "Fem valgt, pladen er fuld. Tryk på et for at bytte det ud.",
     "editor.topicOwn": "Jeres eget emne",
     "editor.topicOwnPlaceholder": "Fx vores seneste tur",
     "editor.topicAdd": "Tilføj",
@@ -156,6 +162,11 @@ export default {
     "editor.rewriting": "Skriver om…",
     "editor.notReady.party": "Tilføj en titel, og sørg for, at alle kort har hver sin tekst.",
     "editor.notReady.trivia": "Udfyld alle felter, og brug forskellige kategorinavne, ledetråde og svarmuligheder.",
+    "editor.unfinished": {
+      "one": "{count} er ikke færdig endnu, markeret med rødt.",
+      "other": "{count} er ikke færdige endnu, markeret med rødt."
+    },
+    "editor.unfinished.show": "Vis mig",
     "editor.notice.ready": "Jeres udkast er klar til gennemsyn.",
     "editor.notice.shuffled": "En blandet bunke festkort er klar til gennemsyn.",
     "editor.notice.library": "Et spil med blandet sværhedsgrad fra vores spørgsmålsbank er klar.",
@@ -395,6 +406,10 @@ export default {
     "truthDare.tally.dare": {
       "one": "konsekvens",
       "other": "konsekvenser"
+    },
+    "truthDare.tally.hotseat": {
+      "one": "varm stol",
+      "other": "varme stole"
     },
     "truthDare.tally.pass": {
       "one": "pas",

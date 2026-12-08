@@ -71,6 +71,7 @@ export default {
     "replace.question": "Euer laufendes Spiel ersetzen?",
     "replace.start": "Neues Spiel starten",
     "replace.keep": "Laufendes Spiel behalten",
+    "replace.current": "Läuft gerade: {game}",
     "setup.heading": "Teams bilden",
     "setup.intro": "Wählt, wie viele mitspielen, und gebt euren Teams Namen.",
     "setup.form": "Teams festlegen",
@@ -85,6 +86,8 @@ export default {
     "setup.remove": "Entfernen",
     "setup.removeTeam": "Team {number} entfernen",
     "setup.distinct": "Jedes Team braucht einen eigenen Namen.",
+    "setup.named": "Jedes Team braucht einen Namen.",
+    "setup.addTeamHint": "Jedes Team braucht eine Person. Mehr Leute, mehr Teams.",
     "setup.penalty": "Falsche Antworten kosten Punkte",
     "setup.penaltyHint": "Wer buzzert und falschliegt, verliert den Punktwert der Frage.",
     "setup.start": "Spiel starten",
@@ -109,6 +112,9 @@ export default {
     "editor.topics": "Themen",
     "editor.topicCount": "{count} von {max}",
     "editor.topicsHint": "Wählt bis zu fünf. Die fünf Kategorien werden darauf verteilt.",
+    "editor.needsTopic.board": "Wählt mindestens ein Thema oder lasst „Überrasch mich“ wählen.",
+    "editor.needsTopic.text": "Gebt zuerst ein Thema ein oder lasst „Überrasch mich“ wählen.",
+    "editor.topicsFull": "Fünf gewählt, das Brett ist voll. Tippt eines an, um es zu tauschen.",
     "editor.topicOwn": "Eigenes Thema",
     "editor.topicOwnPlaceholder": "Z. B. unser letzter Urlaub",
     "editor.topicAdd": "Hinzufügen",
@@ -156,6 +162,11 @@ export default {
     "editor.rewriting": "Wird neu geschrieben…",
     "editor.notReady.party": "Gebt einen Titel ein und achtet darauf, dass jede Karte einen anderen Text hat.",
     "editor.notReady.trivia": "Füllt alle Felder aus und verwendet unterschiedliche Kategorienamen, Hinweise und Antwortmöglichkeiten.",
+    "editor.unfinished": {
+      "one": "{count} ist noch nicht fertig, rot markiert.",
+      "other": "{count} sind noch nicht fertig, rot markiert."
+    },
+    "editor.unfinished.show": "Zeigen",
     "editor.notice.ready": "Euer Entwurf ist fertig. Schaut mal rein.",
     "editor.notice.shuffled": "Ein frisch gemischtes Kartenset wartet auf euch.",
     "editor.notice.library": "Ein Spiel mit gemischter Schwierigkeit aus unserer Fragensammlung steht bereit.",
@@ -395,6 +406,10 @@ export default {
     "truthDare.tally.dare": {
       "one": "Pflicht",
       "other": "Pflichten"
+    },
+    "truthDare.tally.hotseat": {
+      "one": "heißer Stuhl",
+      "other": "heiße Stühle"
     },
     "truthDare.tally.pass": {
       "one": "Mal gepasst",

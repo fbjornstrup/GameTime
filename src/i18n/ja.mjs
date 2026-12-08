@@ -71,6 +71,7 @@ export default {
     "replace.question": "進行中のゲームをやめて、新しく始めますか？",
     "replace.start": "新しいゲームを始める",
     "replace.keep": "今のゲームを続ける",
+    "replace.current": "進行中：{game}",
     "setup.heading": "チーム分け",
     "setup.intro": "遊ぶ人数を選んで、チームに名前をつけよう。",
     "setup.form": "チームの設定",
@@ -85,6 +86,8 @@ export default {
     "setup.remove": "削除",
     "setup.removeTeam": "チーム{number}を削除",
     "setup.distinct": "チームごとにちがう名前をつけてね。",
+    "setup.named": "すべてのチームに名前をつけてね。",
+    "setup.addTeamHint": "チームには1人以上必要です。人数を増やすとチームを増やせます。",
     "setup.penalty": "不正解は減点",
     "setup.penaltyHint": "早押しして間違えたチームは、その問題のポイントを失います。",
     "setup.start": "ゲームを始める",
@@ -109,6 +112,9 @@ export default {
     "editor.topics": "テーマ",
     "editor.topicCount": "{count}／{max}",
     "editor.topicsHint": "5つまで選べます。5つのカテゴリーを、選んだテーマに振り分けます。",
+    "editor.needsTopic.board": "テーマを1つ以上選ぶか、「おまかせ」に任せてね。",
+    "editor.needsTopic.text": "まずテーマを書くか、「おまかせ」に任せてね。",
+    "editor.topicsFull": "5つ選びました。入れ替えるには、選んだテーマをタップして外してね。",
     "editor.topicOwn": "オリジナルのテーマ",
     "editor.topicOwnPlaceholder": "例：みんなで行った旅行",
     "editor.topicAdd": "追加",
@@ -156,6 +162,11 @@ export default {
     "editor.rewriting": "書き直しています…",
     "editor.notReady.party": "タイトルを入れて、カードのお題が重ならないようにしてね。",
     "editor.notReady.trivia": "すべての欄を埋めて、カテゴリー名・ヒント・選択肢が重ならないようにしてね。",
+    "editor.unfinished": {
+      "one": "未完成が{count}件あります（赤い印）。",
+      "other": "未完成が{count}件あります（赤い印）。"
+    },
+    "editor.unfinished.show": "見る",
     "editor.notice.ready": "下書きができました。内容を確認してね。",
     "editor.notice.shuffled": "シャッフルしたデッキができました。内容を確認してね。",
     "editor.notice.library": "問題ライブラリから、難易度ミックスのゲームを用意しました。",
@@ -395,6 +406,10 @@ export default {
     "truthDare.tally.dare": {
       "one": "挑戦",
       "other": "挑戦"
+    },
+    "truthDare.tally.hotseat": {
+      "one": "質問攻め",
+      "other": "質問攻め"
     },
     "truthDare.tally.pass": {
       "one": "パス",

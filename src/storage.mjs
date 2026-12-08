@@ -75,18 +75,23 @@ function hostSession({ format, game, teams, completed, current, last, penalty, b
   // A Jeopardy board saved by an earlier build is smaller and has no final clue, bet tile or penalty rule.
   const tiles = itemCount(format, game);
   const lastIndex = finalIndex(format, game) ?? tiles - 1;
+  const team = (value) => wholeNumber(value, 0, teams.length - 1);
   const bet = (value) => value == null || (typeof value === "object" &&
     wholeNumber(value.team, 0, teams.length - 1) && wholeNumber(value.amount, 0, Number.MAX_SAFE_INTEGER));
   // The teams ticked as right on a quiz question are kept from this build on; an earlier save has none.
   const ticks = (value) => value === undefined || (Array.isArray(value) && new Set(value).size === value.length &&
     value.every((entry) => wholeNumber(entry, 0, teams.length - 1)));
+  // How many clues are showing and whether the answer is: a save that has them wrong would show a question
+  // worth "NaN" points, so it is not opened.
   const round = (value) => Boolean(value) && typeof value === "object" && wholeNumber(value.index, 0, lastIndex) &&
-    (value.missedTeams === undefined || Array.isArray(value.missedTeams)) && bet(value.bet) &&
+    (value.missedTeams === undefined || (Array.isArray(value.missedTeams) && value.missedTeams.every(team))) &&
+    (value.buzzedTeam == null || team(value.buzzedTeam)) && bet(value.bet) &&
+    (value.clues === undefined || wholeNumber(value.clues, 1, 3)) &&
+    (value.revealed === undefined || typeof value.revealed === "boolean") &&
     (value.startedAt == null || Number.isFinite(value.startedAt)) && ticks(value.right);
   const changes = (value) => value === undefined ||
     (Array.isArray(value) && value.length === teams.length && value.every(Number.isFinite));
   // Who took each tile and who picks next are kept from this build on; an earlier save has neither.
-  const team = (value) => wholeNumber(value, 0, teams.length - 1);
   const taken = claims === undefined || (Boolean(claims) && typeof claims === "object" && !Array.isArray(claims) &&
     Object.entries(claims).every(([index, owner]) => wholeNumber(Number(index), 0, tiles - 1) && (owner === null || team(owner))));
   return (penalty === undefined || typeof penalty === "boolean") && taken && (picker === undefined || team(picker)) &&

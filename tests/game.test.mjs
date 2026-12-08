@@ -18,6 +18,7 @@ import {
   splitPlayers,
   suggestedTeams,
   tileClaim,
+  unfinishedItems,
   winners,
 } from "../src/game.mjs";
 import { samples } from "../src/samples.mjs";
@@ -332,6 +333,7 @@ test("a surprise does not suggest the same topic as the current draft", () => {
 test("the roster trims names, rejects duplicates, and supports anonymous players", () => {
   assert.deepEqual(readRoster(" Sam, Ana\nJo ", 4).names, ["Sam", "Ana", "Jo"]);
   assert.deepEqual(readRoster("ゆい、はると，さくら", 4).names, ["ゆい", "はると", "さくら"]);
+  assert.deepEqual(readRoster("Ann; Bob；Cy", 4).names, ["Ann", "Bob", "Cy"]);
   assert.equal(readRoster("Sam, sam", 4).error, "duplicate");
   assert.equal(readRoster("Sam", 4).error, "few");
   assert.deepEqual(readRoster("", 2, (number) => `Spiller ${number}`).names, ["Spiller 1", "Spiller 2"]);
@@ -356,6 +358,9 @@ test("named face-offs rotate, reject an invalid pick, and clear the vote on the 
   assert.equal(partyAction(session, { type: "pick", index: 0, name: "Sam" }), session);
   session = partyAction(session, { type: "pick", index: 0, name: "Ana" });
   assert.equal(session.pick, "Ana");
+  // A second tap on the same friend takes the pick back, and another friend replaces it.
+  assert.equal(partyAction(session, { type: "pick", index: 0, name: "Ana" }).pick, null);
+  assert.equal(partyAction(session, { type: "pick", index: 0, name: "Jo" }).pick, "Jo");
   session = partyAction(session, { type: "next", index: 0 });
   assert.equal(session.pick, null);
   assert.deepEqual(partyTurn(session), { index: 1, reader: "Ana", nominees: ["Jo", "Sam"] });
@@ -670,7 +675,14 @@ test("the end of a game counts the truths, dares and passes, and crowns the brav
   let session = { ...createTruthDareSession(["Alex", "Sam"], { rounds: 6 }, () => 0), twists: Array(6).fill(null) };
   const first = session.turnOrder[0];
   for (const choice of ["dare", "truth", "dare", null, "dare", "dare"]) session = playTurn(session, choice);
-  assert.deepEqual(truthDareSummary(session), { truth: 1, dare: 4, pass: 1, bravest: first });
+  assert.deepEqual(truthDareSummary(session), { truth: 1, dare: 4, hotseat: 0, pass: 1, bravest: first });
+  // A hot seat is a turn of its own kind, so the counts add up to the turns played.
+  let seated = { ...createTruthDareSession(["Alex", "Sam", "Priya"], { rounds: 3 }, () => 0), twists: [null, null, "hotseat"] };
+  seated = playTurn(playTurn(seated, "truth"), "dare");
+  seated = truthDareAction(seated, { type: "next", index: 2 });
+  const { bravest, ...counts } = truthDareSummary(seated);
+  assert.deepEqual(counts, { truth: 1, dare: 1, hotseat: 1, pass: 0 });
+  assert.equal(Object.values(counts).reduce((sum, count) => sum + count, 0), seated.completed.length);
   let even = { ...createTruthDareSession(["Alex", "Sam"], { rounds: 4 }, () => 0), twists: Array(4).fill(null) };
   for (const choice of ["dare", "dare", "dare", "dare"]) even = playTurn(even, choice);
   assert.equal(truthDareSummary(even).bravest, null);
@@ -964,4 +976,43 @@ test("a board saved before tiles were claimed still plays, and starts keeping th
   assert.equal(tileClaim(session, 0), undefined);
   assert.equal(pickingTeam(session), 1);
   assert.equal(pickingTeam({ ...session, picker: 9 }), 0);
+});
+
+test("a draft's unfinished items are named by their place, so the builder can mark them", () => {
+  const quiz = surpriseGame("quiz", () => 0.2);
+  assert.deepEqual(unfinishedItems("quiz", quiz), []);
+  const holes = { ...quiz, items: quiz.items.map((item, index) => index === 2 ? { ...item, question: " " }
+    : index === 5 ? { ...item, options: item.options.map(() => "Same") } : item) };
+  assert.deepEqual(unfinishedItems("quiz", holes), [2, 5]);
+  assert.equal(canPlay("quiz", holes), false);
+
+  const board = surpriseGame("board", () => 0.2);
+  assert.deepEqual(unfinishedItems("board", board), []);
+  const size = board.categories.length;
+  const gaps = { ...board, final: { ...board.final, answer: "" }, categories: board.categories.map((category, column) => column !== 1 ? category
+    : { ...category, items: category.items.map((item, row) => row === 3 ? { ...item, answer: "" } : item) }) };
+  assert.deepEqual(unfinishedItems("board", gaps), [size + 3, finalIndex("board", gaps)]);
+
+  // Of two cards with the same prompt, the second is the one to change.
+  const deck = surpriseGame("never", () => 0.2);
+  const twice = { ...deck, items: deck.items.map((item, index) => index === 4 ? deck.items[1] : item) };
+  assert.deepEqual(unfinishedItems("never", twice), [4]);
+  assert.deepEqual(unfinishedItems("quiz", null), []);
+  assert.deepEqual(unfinishedItems("nothing", quiz), []);
+});
+
+test("a request gives up when its time runs out, or when it is called off", async () => {
+  const { ranOut, within } = await import("../src/request.mjs");
+  const late = within(20);
+  // Node does not wait for a signal's own timer, so a timer of ours keeps the test alive meanwhile.
+  const waiting = setTimeout(() => {}, 5000);
+  await new Promise((resolve) => late.addEventListener("abort", resolve));
+  clearTimeout(waiting);
+  assert.equal(ranOut(late.reason), true);
+  const controller = new AbortController();
+  const called = within(60_000, controller.signal);
+  controller.abort();
+  assert.equal(called.aborted, true);
+  assert.equal(ranOut(called.reason), false);
+  assert.equal(ranOut(new TypeError("Failed to fetch")), false);
 });

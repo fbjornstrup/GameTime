@@ -315,3 +315,22 @@ test("a dragon game's settings are kept as a draft when they are usable", () => 
     { rounds: 4, temper: "grumpy", tricks: ["gold"], forfeit: true, forfeitText: "Roar" }, "the dragon's teeth are no longer a setting");
   assert.deepEqual(savedDraft("dragon", { teeth: 40, rounds: 20, temper: "?", tricks: ["laser"], forfeit: "yes", forfeitText: 3 }), {});
 });
+
+test("a round in play with a broken clue count, answer flag or buzzer is not opened", () => {
+  let session = createSession("connection", samples.connection, ["Reds", "Blues"]);
+  session = hostAction(session, { type: "open", index: 0 });
+  assert.ok(savedSession(stored(session)));
+  for (const patch of [{ clues: "two" }, { clues: 0 }, { clues: 4 }, { clues: 1.5 }, { clues: null }, { revealed: "yes" }, { revealed: 1 }]) {
+    assert.equal(savedSession({ ...stored(session), current: { ...session.current, ...patch } }), null, JSON.stringify(patch));
+  }
+  // A round saved without either field, as an earlier build might have, still opens.
+  assert.ok(savedSession({ ...stored(session), current: { index: 0 } }));
+
+  let board = createSession("board", samples.board, ["Reds", "Blues"]);
+  board = hostAction(board, { type: "open", index: board.betTile === 0 ? 1 : 0 });
+  board = hostAction(board, { type: "buzz", index: board.current.index, team: 1 });
+  assert.equal(savedSession(stored(board)).current.buzzedTeam, 1);
+  for (const patch of [{ buzzedTeam: 2 }, { buzzedTeam: "1" }, { missedTeams: [5] }, { missedTeams: ["0"] }]) {
+    assert.equal(savedSession({ ...stored(board), current: { ...board.current, ...patch } }), null, JSON.stringify(patch));
+  }
+});

@@ -41,6 +41,21 @@ function rememberPlaying(id) {
   } catch { /* Without it a reload opens the library, where the game waits to be resumed. */ }
 }
 
+// The browser's Back button belongs to the game too: a phone's back gesture must not drop the table out of the
+// site. Every page but the library sits on one history entry of its own, marked with the page it shows, so Back
+// arrives on the entry under it and is answered like the page's own way back; a reload or Forward finds the page
+// in the entry again.
+const historyMark = "oneMore";
+function historyPage() {
+  try {
+    const state = window.history.state;
+    return state?.[historyMark] === true ? state : null;
+  } catch { return null; }
+}
+function markHistory(method, page, format) {
+  try { window.history[method]({ [historyMark]: true, page, format }, ""); } catch { /* Back then leaves the site, as before. */ }
+}
+
 // crypto.randomUUID is missing when the host opens the game over plain HTTP on a local network.
 function newSessionId() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
@@ -95,8 +110,8 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
   const activeNames = names.slice(0, teamCount);
   const teamSizes = splitPlayers(playerCount, teamCount);
   const cleanNames = activeNames.map((name) => name.trim());
-  const ready = cleanNames.every(Boolean) &&
-    new Set(cleanNames.map((name) => name.toLowerCase())).size === cleanNames.length;
+  const named = cleanNames.every(Boolean);
+  const ready = named && new Set(cleanNames.map((name) => name.toLowerCase())).size === cleanNames.length;
 
   useEffect(() => {
     if (!focusAddTeam.current) return;
@@ -146,6 +161,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
               {t("setup.addTeam")}
             </button>
           </div>
+          {teamCount === playerCount && playerCount < maxTeams && <p className="field-note">{t("setup.addTeamHint")}</p>}
           {activeNames.map((name, index) => (
             <div className={`team-row team-color-${index}`} key={index}>
               <label>
@@ -166,8 +182,11 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
             }} />
             <span>{t("setup.penalty")}<small>{t("setup.penaltyHint")}</small></span>
           </label>}
-          {!ready && <p className="field-note">{t("setup.distinct")}</p>}
-          <div className="go-dock"><button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button></div>
+          <div className="go-dock">
+            {/* What is missing is said beside the button it holds back. */}
+            {!ready && <p className="dock-note" role="status">{t(named ? "setup.distinct" : "setup.named")}</p>}
+            <button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button>
+          </div>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
           <GameArt format={format} size={86} />
@@ -189,7 +208,12 @@ export function App() {
   const [morph, setMorph] = useState(null);
   const [screen, setPage] = useState(() => {
     const saved = readSession(null);
-    return saved && wasPlaying(saved.id) ? { page: "play", format: saved.format } : { page: "home" };
+    if (saved && wasPlaying(saved.id)) return { page: "play", format: saved.format };
+    // A reload while a game was being made comes back to its builder, where the draft is waiting.
+    const marked = historyPage();
+    const making = marked && ["edit", "setup"].includes(marked.page) &&
+      (Object.hasOwn(formats, marked.format) || marked.format === dragonFormat);
+    return making ? { page: "edit", format: marked.format } : { page: "home" };
   });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
     [...Object.keys(formats), dragonFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
@@ -226,6 +250,42 @@ export function App() {
     window.scrollTo(0, 0);
   }, [page, format, round, finished]);
   useEffect(() => { rememberPlaying(page === "play" ? session?.id : null); }, [page, session?.id]);
+
+  // What the Back button answers to: the page on screen, read when the button is pressed.
+  const shown = useRef(null);
+  shown.current = { page, format, session, setScreen };
+  // Set while the site itself steps back off its own history entry, so that step is not read as the Back button.
+  const steppingBack = useRef(false);
+  useEffect(() => {
+    if (page !== "home") markHistory(historyPage() ? "replaceState" : "pushState", page, format);
+    else if (historyPage() && !steppingBack.current) {
+      // The library was reached by a link on the page: its entry is the one underneath.
+      steppingBack.current = true;
+      window.history.back();
+    }
+    document.title = page === "home" ? t("meta.title") : `${t(`format.${format}.name`)} · One More`;
+  }, [page, format, language]);
+  useEffect(() => {
+    function onPop() {
+      if (steppingBack.current) { steppingBack.current = false; return; }
+      const now = shown.current;
+      const marked = historyPage();
+      if (!marked) {
+        // Back: one step up, the way the page's own link goes. A game is left for the library, where it waits.
+        if (now.page === "setup") now.setScreen({ page: "edit", format: now.format });
+        else if (now.page !== "home") now.setScreen({ page: "home" });
+        return;
+      }
+      // Forward on to a page that was left: the game if it is still there, or the builder with its draft.
+      const known = Object.hasOwn(formats, marked.format) || marked.format === dragonFormat;
+      const active = readSession(now.session);
+      if (marked.page === "play" && active) now.setScreen({ page: "play", format: active.format });
+      else if (marked.page !== "play" && known) now.setScreen({ page: "edit", format: marked.format });
+      else { steppingBack.current = true; window.history.back(); }
+    }
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   useEffect(() => { save(playerKey, playerCount); }, [playerCount]);
   useEffect(() => { save(rosterKey, roster); }, [roster]);
   useEffect(() => { save(drinksKey, drinks); }, [drinks]);
@@ -365,6 +425,8 @@ export function App() {
         {nextSession && <div className="standard-page pending-session">
           <section className="panel" aria-label={t("replace.label")}>
             <p ref={startConfirmation} tabIndex={-1}>{t("replace.question")}</p>
+            {session && <p className="field-note">{t("replace.current", { game: [t(`format.${session.format}.name`),
+              session.game?.title].filter(Boolean).join(" · ") })}</p>}
             <div className="action-row">
               <button className="button" onClick={() => launch(nextSession)}>{t("replace.start")}</button>
               <button className="text-button" onClick={keepCurrentGame}>{t("replace.keep")}</button>

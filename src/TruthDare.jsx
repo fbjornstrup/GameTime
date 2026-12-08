@@ -7,6 +7,7 @@ import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
+import { within } from "./request.mjs";
 import { SoundToggle, TurnOrder, TurnTwist, useNameShuffle, useShuffleSounds } from "./TurnShuffle.jsx";
 import { difficulties } from "./game.mjs";
 import { drinkLevel, readRoster, sips } from "./party.mjs";
@@ -61,7 +62,10 @@ export function TruthDareSetup({
               onChange={(event) => update({ notes: event.target.value })} />
             <small>{t("truthDare.loreHint")}</small>
           </label>
-          <div className="go-dock"><button type="submit" className="button" disabled={Boolean(error)}>{t("truthDare.pickFriend")}</button></div>
+          <div className="go-dock">
+            {error && <p className="dock-note" role="status">{t(`roster.error.${error}`)}</p>}
+            <button type="submit" className="button" disabled={Boolean(error)}>{t("truthDare.pickFriend")}</button>
+          </div>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
           <GameArt format={truthDareFormat} size={86} />
@@ -175,7 +179,8 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        signal: controller.signal,
+        // A turn that is not written in half a minute is played from the ready-made prompts.
+        signal: within(30_000, controller.signal),
         // Only this turn's fact about the group travels with it, and most turns have none.
         body: JSON.stringify({
           format: truthDareFormat, language, choice, difficulty: session.difficulty, notes: truthDareLore(session), used,
@@ -221,13 +226,17 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
           <div className="party-card-meta">
             <RoundProgress value={turn.index + 1} total={session.turnOrder.length}
               label={t("common.roundOf", { number: turn.index + 1, total: session.turnOrder.length })} />
-            {card && <span>{withName(t("truthDare.asks"), asker, (name) => <span className="asker-name">{name}</span>)} · <strong>{turn.player}</strong></span>}
+            {card && <span>{withName(t("truthDare.asks"), asker, (name) => <span className="asker-name">{name}</span>)}</span>}
           </div>
           {card ? <>
             <ChoiceIcon className="card-watermark" weight="thin" aria-hidden="true" />
-            <p className={`party-prefix truth-dare-${card.choice}`}>
-              <ChoiceIcon size={18} weight="bold" aria-hidden="true" />{t(`truthDare.${card.choice}`)}
-            </p>
+            {/* The friend whose card it is leads the card, in letters the table can read. */}
+            <div className="card-for">
+              <p className={`party-prefix truth-dare-${card.choice}`}>
+                <ChoiceIcon size={18} weight="bold" aria-hidden="true" />{t(`truthDare.${card.choice}`)}
+              </p>
+              <strong className="card-for-name">{turn.player}</strong>
+            </div>
             <h1 key={card.prompt} className="prompt-reveal" ref={promptHeading} tabIndex={-1} data-page-heading>{card.prompt}</h1>
             {twist === "double" && <TurnTwist twist={twist} player={turn.player} asker={asker} compact />}
             {card.source === "fallback" && <p className="field-note">{t("truthDare.fallback")}</p>}
@@ -254,14 +263,14 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
                 {choosers.map((name) => <button key={name} className="button button-outline" disabled={Boolean(pending)}
                   onClick={() => next(name)}>{name}</button>)}
               </div>
-            </div> : <div className="action-row">
+            </div> : <div className="action-row card-go">
               <button className="button button-outline" disabled={Boolean(pending)}
                 onClick={() => void choose(card.choice)}>{t("truthDare.reroll")}</button>
               <button className="button" onClick={() => next()}>
                 {t(last ? "truthDare.finish" : "truthDare.next")}
               </button>
             </div> : landed && (hotSeat
-              ? <button className="button" onClick={() => next()}>{t(last ? "truthDare.finish" : "truthDare.next")}</button>
+              ? <div className="card-go"><button className="button" onClick={() => next()}>{t(last ? "truthDare.finish" : "truthDare.next")}</button></div>
               : <button className="text-button" onClick={() => next()}>{t("truthDare.pass")}</button>)}
           </div>
         </section>
@@ -273,7 +282,7 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
           <p className="page-context">{t("format.truth-dare.name")}</p>
           <h1 tabIndex={-1} data-page-heading>{t("truthDare.done")}</h1>
           <ul className="truth-dare-tally">
-            {["truth", "dare", "pass"].map((kind) => (summary[kind] > 0 || kind !== "pass") &&
+            {["truth", "dare", "hotseat", "pass"].map((kind) => (summary[kind] > 0 || kind === "truth" || kind === "dare") &&
               <li key={kind} data-kind={kind}><strong>{summary[kind]}</strong>{t(`truthDare.tally.${kind}`, { count: summary[kind] })}</li>)}
           </ul>
           {summary.bravest && <p className="truth-dare-bravest"><Crown size={22} weight="fill" aria-hidden="true" />

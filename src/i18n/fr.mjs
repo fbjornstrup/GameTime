@@ -71,6 +71,7 @@ export default {
     "replace.question": "Remplacer ta partie en cours ?",
     "replace.start": "Nouvelle partie",
     "replace.keep": "Garder ma partie",
+    "replace.current": "En cours : {game}",
     "setup.heading": "On fait les équipes",
     "setup.intro": "Indiquez combien vous êtes, puis donnez un nom à vos équipes.",
     "setup.form": "Composition des équipes",
@@ -85,6 +86,8 @@ export default {
     "setup.remove": "Retirer",
     "setup.removeTeam": "Retirer l’équipe {number}",
     "setup.distinct": "Donnez un nom différent à chaque équipe.",
+    "setup.named": "Donnez un nom à chaque équipe.",
+    "setup.addTeamHint": "Il faut un joueur par équipe. Ajoutez des joueurs pour ajouter une équipe.",
     "setup.penalty": "Les erreurs coûtent des points",
     "setup.penaltyHint": "Une équipe qui buzze et se trompe perd la valeur de la question.",
     "setup.start": "Lancer la partie",
@@ -109,6 +112,9 @@ export default {
     "editor.topics": "Sujets",
     "editor.topicCount": "{count} sur {max}",
     "editor.topicsHint": "Choisis-en jusqu’à cinq. Les cinq catégories se répartissent entre eux.",
+    "editor.needsTopic.board": "Choisis au moins un thème, ou laisse « Surprends-moi » choisir.",
+    "editor.needsTopic.text": "Écris d’abord un thème, ou laisse « Surprends-moi » choisir.",
+    "editor.topicsFull": "Cinq choisis, le plateau est complet. Touche-en un pour le remplacer.",
     "editor.topicOwn": "Ton propre sujet",
     "editor.topicOwnPlaceholder": "Ex. notre dernier voyage",
     "editor.topicAdd": "Ajouter",
@@ -156,6 +162,11 @@ export default {
     "editor.rewriting": "Réécriture…",
     "editor.notReady.party": "Ajoute un titre et vérifie que chaque carte a un texte différent.",
     "editor.notReady.trivia": "Remplis tous les champs et veille à ce que les noms de catégories, les indices et les propositions soient tous différents.",
+    "editor.unfinished": {
+      "one": "{count} n’est pas encore terminé, marqué en rouge.",
+      "other": "{count} ne sont pas encore terminés, marqués en rouge."
+    },
+    "editor.unfinished.show": "Voir",
     "editor.notice.ready": "Ton brouillon est prêt à être relu.",
     "editor.notice.shuffled": "Un paquet de cartes bien mélangé est prêt à être relu.",
     "editor.notice.library": "Un jeu de difficulté variée, tiré de notre réserve de questions, est prêt.",
@@ -395,6 +406,10 @@ export default {
     "truthDare.tally.dare": {
       "one": "action",
       "other": "actions"
+    },
+    "truthDare.tally.hotseat": {
+      "one": "sellette",
+      "other": "sellettes"
     },
     "truthDare.tally.pass": {
       "one": "passe",

@@ -14,7 +14,7 @@ import { createDragonSounds } from "./dragon-sounds.mjs";
 import { motionOff } from "./motion.mjs";
 import {
   besideFriend, biteSting, canUndo, dragonFormat, dragonMood, dragonRounds, dragonSoundFor, dragonState, dragonSummary,
-  dragonTempers, dragonTricks, lowerTeeth, readForfeits, tugLength,
+  dragonTempers, dragonTricks, lowerTeeth, playableTricks, readForfeits, tugLength,
 } from "./dragon.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { drinkLevel, readRoster, sips } from "./party.mjs";
@@ -52,6 +52,8 @@ export function DragonSetup({
   const { rounds = dragonRounds.start, temper = "sleepy", tricks = dragonTricks, forfeit = false, forfeitText = "" } = draft ?? {};
   const { names, error } = readRoster(roster, playerCount, (number) => t("roster.player", { number }));
   const forfeitHelp = useId();
+  // Between two friends a tail swish has nowhere to send the turn, so it is not offered.
+  const offered = playableTricks(names.length);
   const update = (patch) => onUpdate((previous) => ({ ...previous, ...patch }));
   const toggleTrick = (trick) => update({
     tricks: dragonTricks.filter((entry) => entry === trick ? !tricks.includes(trick) : tricks.includes(entry)),
@@ -79,7 +81,7 @@ export function DragonSetup({
           <fieldset className="dragon-tricks">
             <legend className="field-label">{t("dragon.tricks")}</legend>
             <div className="dragon-trick-grid">
-              {dragonTricks.map((trick) => {
+              {offered.map((trick) => {
                 const on = tricks.includes(trick);
                 const Icon = trickIcons[trick];
                 return <button type="button" key={trick} aria-pressed={on} data-trick={trick} onClick={() => toggleTrick(trick)}>
@@ -89,7 +91,7 @@ export function DragonSetup({
                 </button>;
               })}
             </div>
-            <p className="field-note">{t(tricks.length ? "dragon.tricks.hint" : "dragon.tricks.none")}</p>
+            <p className="field-note">{t(offered.some((trick) => tricks.includes(trick)) ? "dragon.tricks.hint" : "dragon.tricks.none")}</p>
           </fieldset>
           <label className="check-row">
             <input type="checkbox" role="switch" checked={forfeit} onChange={(event) => update({ forfeit: event.target.checked })} />
@@ -101,7 +103,10 @@ export function DragonSetup({
               aria-describedby={forfeitHelp} onChange={(event) => update({ forfeitText: event.target.value })} />
             <small id={forfeitHelp}>{t("dragon.forfeits.hint")}</small>
           </label>}
-          <div className="go-dock"><button type="submit" className="button" disabled={Boolean(error)}>{t("dragon.start")}</button></div>
+          <div className="go-dock">
+            {error && <p className="dock-note" role="status">{t(`roster.error.${error}`)}</p>}
+            <button type="submit" className="button" disabled={Boolean(error)}>{t("dragon.start")}</button>
+          </div>
         </form>
         <aside className="panel setup-game dragon-preview" aria-label={t("common.rules")}>
           <DragonTable mood={temper === "grumpy" ? "restless" : "calm"} label={t("dragon.preview")} />
@@ -249,6 +254,13 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
     refocus.current = true;
     onAction(action);
   };
+  // A double tap on "Pass this turn" passes one friend, not two.
+  const passedAt = useRef(0);
+  const pass = () => {
+    if (performance.now() - passedAt.current < 500) return;
+    passedAt.current = performance.now();
+    act({ type: "pass" });
+  };
   // A tapped tooth is tugged for a moment before it comes out, longer as the odds of a bite grow. Every
   // other tooth waits meanwhile. With less motion it comes out at once.
   const pull = (tooth, viaKeyboard) => {
@@ -377,7 +389,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
       <p className="chomp-footer">
         <span>{t(count ? "drinks.footer" : "drinks.footer.dry")}</span>
         {!bitten && <button className="text-button" disabled={state.pick || Boolean(tug)} onKeyDown={once}
-          onClick={() => act({ type: "pass" })}>{t("dragon.pass")}</button>}
+          onClick={pass}>{t("dragon.pass")}</button>}
       </p>
     </div>
   );
