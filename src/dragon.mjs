@@ -7,8 +7,13 @@ import { defaultDrinkLevel, isDrinkLevel, shuffle } from "./party.mjs";
 // it, so a reload or an undo never changes which tooth bites.
 
 export const dragonFormat = "dragon";
-// The dragon's picture has six sockets, so every round has six teeth.
-export const dragonTeeth = 6;
+// Six teeth stand in the picture's sockets and five hang from the upper lip. A game saved before the upper
+// jaw has the six lower ones only (`lowerTeeth`) and keeps them.
+export const dragonTeeth = 11;
+export const lowerTeeth = 6;
+// What a bite may bring on top: twice the sips, sips for the friends on either side, or for a friend the
+// bitten one picks.
+export const dragonStings = ["double", "splash", "share"];
 export const dragonRounds = { min: 1, max: 12, start: 5 };
 export const dragonTempers = ["sleepy", "grumpy"];
 export const dragonTricks = ["gold", "fire", "swish"];
@@ -27,12 +32,26 @@ export function readForfeits(text) {
     .filter((line) => /\p{L}/u.test(line)).map((line) => line.slice(0, maxForfeitLength)))].slice(0, maxForfeits);
 }
 
-// One round: which teeth bite, and which one hides a trick, chosen from the tricks the host switched on.
-function planRound(temper, tricks, random) {
-  const order = shuffle(Array.from({ length: dragonTeeth }, (_, index) => index), random);
+// One round: which teeth bite, and which hide a trick, chosen from the tricks the host switched on: two
+// of them in a full mouth, one among six teeth.
+function planRound(teeth, temper, tricks, random) {
+  const order = shuffle(Array.from({ length: teeth }, (_, index) => index), random);
   const bites = order.slice(0, bitingTeeth(temper)).sort((a, b) => a - b);
-  const hidden = shuffle(tricks, random).slice(0, 1);
+  const hidden = shuffle(tricks, random).slice(0, Math.min(tricks.length, teeth > lowerTeeth ? 2 : 1));
   return { bites, tricks: Object.fromEntries(hidden.map((trick, index) => [trick, order[bites.length + index]])) };
+}
+
+// Which rounds' bites come with a sting: never the first, never two rounds running, about one bite in
+// three, and at least one in a game of three rounds or more. Each kind comes round before any repeats.
+function planStings(rounds, random) {
+  const kinds = shuffle(dragonStings, random);
+  const stings = Array.from({ length: rounds }, () => null);
+  let used = 0;
+  for (let round = 1; round < rounds; round++) {
+    if (!stings[round - 1] && random() < 0.4) stings[round] = kinds[used++ % kinds.length];
+  }
+  if (rounds >= 3 && !used) stings[1 + Math.floor(random() * (rounds - 1))] = kinds[0];
+  return stings;
 }
 
 // A forfeit for each round's bite, without repeats until the list runs out.
@@ -62,11 +81,25 @@ export function createDragonSession(players, {
     drinks: isDrinkLevel(drinks) ? drinks : defaultDrinkLevel,
     // The language the ready-made forfeits were planned in, so they keep it after a switch.
     language: isLanguage(language) ? language : defaultLanguage,
-    plan: Array.from({ length: rounds }, () => planRound(temper, chosenTricks, random)),
+    plan: Array.from({ length: rounds }, () => planRound(dragonTeeth, temper, chosenTricks, random)),
+    stings: planStings(rounds, random),
     forfeits: forfeit ? planForfeits(own.length ? own : ready, rounds, random) : null,
     pulls: [],
     started: 1,
   };
+}
+
+// The sting in a round's bite, or none: on a dry night, and in a game saved before there were stings.
+export function biteSting(session, round, dry = false) {
+  const sting = dry ? null : session.stings?.[round];
+  return dragonStings.includes(sting) ? sting : null;
+}
+
+// The friends on either side of a friend at the table: one name when only two play.
+export function besideFriend(players, name) {
+  const seat = players.indexOf(name);
+  if (seat < 0 || players.length < 2) return [];
+  return [...new Set([players[(seat + players.length - 1) % players.length], players[(seat + 1) % players.length]])];
 }
 
 // What a tooth is in a round: "bite", a trick, or "safe".
@@ -87,6 +120,8 @@ export function dragonState(session) {
   let seat = 0;
   let direction = 1;
   let pick = false;
+  // The teeth already out when the dragon last bit, so the rest can be seen flying.
+  let gone = [];
   const bitten = [];
   const tally = Object.fromEntries(players.map((name) => [name, { pulled: 0, bitten: 0, tricks: 0, passed: 0 }]));
   let last = null;
@@ -108,6 +143,7 @@ export function dragonState(session) {
       bitten.push(pull.player);
       tally[pull.player].bitten += 1;
       round += 1;
+      gone = pulled;
       pulled = [];
       seat = step(seat, direction);
       continue;
@@ -140,7 +176,8 @@ export function dragonState(session) {
     round: phase === "pull" ? round : Math.min(started - 1, plan.length - 1),
     started,
     pulled: phase === "pull" ? pulled : [],
-    left: open ? dragonTeeth - pulled.length : 0,
+    gone: phase === "bitten" ? gone : [],
+    left: open ? session.teeth - pulled.length : 0,
     biting: open ? open.bites.length : 0,
     puller: phase === "pull" ? players[seat] : null,
     direction,
@@ -151,11 +188,12 @@ export function dragonState(session) {
   };
 }
 
-// How the dragon feels: calm with plenty of safe teeth, restless, then furious near the end.
+// How the dragon feels: calm with plenty of safe teeth, restless once a pull in six would bite, then
+// furious near the end.
 export function dragonMood(state) {
   if (!state || state.phase !== "pull") return "calm";
   const odds = state.biting / state.left;
-  return odds > 0.34 ? "furious" : odds > 0.2 ? "restless" : "calm";
+  return odds > 0.34 ? "furious" : odds > 0.17 ? "restless" : "calm";
 }
 
 // How long a tapped tooth is tugged before it comes out, in milliseconds: the table holds its breath
@@ -175,7 +213,7 @@ export function dragonAction(session, action) {
   if (action.type === "drinks") return isDrinkLevel(action.level) ? { ...session, drinks: action.level } : session;
   if (action.type === "pull") {
     if (state.phase !== "pull" || state.pick || !Number.isInteger(action.tooth) || action.tooth < 0 ||
-        action.tooth >= dragonTeeth || state.pulled.includes(action.tooth)) return session;
+        action.tooth >= session.teeth || state.pulled.includes(action.tooth)) return session;
     return { ...session, pulls: [...session.pulls, { tooth: action.tooth, player: state.puller }] };
   }
   // Passing is always fine: the turn simply moves on.

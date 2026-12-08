@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Coin, Crown, Fire, HandGrabbing, Tooth, Wind } from "@phosphor-icons/react";
 import { Segmented, Stepper } from "./Controls.jsx";
-import { DragonTable } from "./DragonArt.jsx";
+import { DragonTable, letterWidth } from "./DragonArt.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Celebration } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
@@ -9,27 +9,36 @@ import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { withName } from "./TruthDare.jsx";
 import { SoundToggle, useShuffleSounds } from "./TurnShuffle.jsx";
-import { mostCorners, seatSpots } from "./dragon-art.mjs";
+import { mostCorners, nearestTooth, seatSpots, toothSpots } from "./dragon-art.mjs";
 import { createDragonSounds } from "./dragon-sounds.mjs";
 import { motionOff } from "./motion.mjs";
 import {
-  canUndo, dragonFormat, dragonMood, dragonRounds, dragonSoundFor, dragonState, dragonSummary,
-  dragonTempers, dragonTricks, readForfeits, tugLength,
+  besideFriend, biteSting, canUndo, dragonFormat, dragonMood, dragonRounds, dragonSoundFor, dragonState, dragonSummary,
+  dragonTempers, dragonTricks, lowerTeeth, readForfeits, tugLength,
 } from "./dragon.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { drinkLevel, readRoster, sips } from "./party.mjs";
 
 const trickIcons = { gold: Coin, fire: Fire, swish: Wind };
-const haptics = { tug: [10, 110, 10], pull: 8, gold: [12, 40, 12], fire: 60, swish: 20, bite: [40, 50, 140] };
+const haptics = {
+  tug: [10, 110, 10], pull: 8, pass: 6, gold: [12, 40, 12], fire: 60, swish: 20, bite: [40, 50, 140], sting: [40, 50, 140, 70, 60],
+};
 // A party too large for name cards is shown as a row of names, while that still fits on a phone.
 const mostNamesShown = 10;
 
+// A key held down presses a button once, not once for every friend in turn.
+const once = (event) => {
+  if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+};
+
 // The name cards on the table, with every friend's bites. When the friends do not all fit (on a phone
-// more than four, anywhere more than eight), one card stands for whoever's turn it is.
-function tableSeats(players, current, bites) {
+// more than four, anywhere more than eight), one card stands for whoever's turn it is. `splashed` are the
+// friends a bite's splash reached.
+function tableSeats(players, current, bites, splashed = []) {
   const spots = seatSpots(players.length);
   const fit = !spots ? "none" : players.length > mostCorners ? "wide" : "all";
-  const seats = spots ? players.map((name, index) => ({ name, spot: spots[index], active: name === current, bites: bites[name] })) : [];
+  const seats = spots ? players.map((name, index) => (
+    { name, spot: spots[index], active: name === current, bites: bites[name], splashed: splashed.includes(name) })) : [];
   if (fit !== "all" && current) {
     seats.push({ name: current, spot: seatSpots(mostCorners)[0], active: true, bites: bites[current], lone: true });
   }
@@ -95,7 +104,7 @@ export function DragonSetup({
           <button type="submit" className="button" disabled={Boolean(error)}>{t("dragon.start")}</button>
         </form>
         <aside className="panel setup-game dragon-preview" aria-label={t("common.rules")}>
-          <DragonTable size="preview" mood={temper === "grumpy" ? "restless" : "calm"} label={t("dragon.preview")} />
+          <DragonTable mood={temper === "grumpy" ? "restless" : "calm"} label={t("dragon.preview")} />
           <div className="setup-game-copy">
             <h2>{t("dragon.rulesHeading")}</h2>
             <p>{t("dragon.rules")}</p>
@@ -126,20 +135,20 @@ function DragonSeats({ players, current, direction, bites, fit }) {
   );
 }
 
-// How much room a text takes, in letters: a kana or kanji character is as wide as two and a bit. The style
-// sheet writes a long heading smaller by it, so the heading stays on one line and the table keeps its place.
-function letterWidth(text) {
-  return Math.round([...text].reduce((sum, letter) => sum + (letter.codePointAt(0) > 0x2e7f ? 2.2 : 1), 0));
+// A few names as one phrase in the screen's language: "Mads and Sofie".
+function listed(names, language) {
+  try {
+    return new Intl.ListFormat(language, { style: "long", type: "conjunction" }).format(names);
+  } catch {
+    return names.join(", ");
+  }
 }
 
 // What a trick tooth did, in the warm colours of the other games' twists, on one line so the table
 // below stays where it is.
-function TrickCard({ kind, name, count }) {
+function TrickCard({ kind, text, count }) {
   const { t } = useLanguage();
   const Icon = trickIcons[kind];
-  const dry = count === 0;
-  const text = kind === "swish" ? t("dragon.swish.text")
-    : t(`dragon.${kind}.text${dry ? ".dry" : ""}`, { name, count });
   return (
     <aside className="twist dragon-trick" data-trick={kind} aria-label={t("dragon.trickTooth")}>
       <span className="twist-icon"><Icon size={20} weight="light" aria-hidden="true" /></span>
@@ -169,11 +178,13 @@ function useFresh(session) {
 }
 
 export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { sounds, muted, toggle } = useShuffleSounds(createDragonSounds);
   const fresh = useFresh(session);
   // The tooth being tugged, before anyone learns what it does: { tooth, length }.
   const [tug, setTug] = useState(null);
+  // Set from the first tap until the pull has landed, so a second tap in the same moment is not a second pull.
+  const busy = useRef(false);
   const tugTimer = useRef(0);
   const scrollTimer = useRef(0);
   useEffect(() => () => clearTimeout(tugTimer.current), []);
@@ -183,6 +194,9 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
   const state = dragonState(session);
   const level = drinkLevel(session);
   const count = sips(level);
+  const bitten = state?.phase === "bitten";
+  // What this bite brings on top, if anything. A dry night has only the bite.
+  const sting = bitten ? biteSting(session, state.round, !count) : null;
 
   // A phone that can buzz feels the bite, a heartbeat on the tug and a tick for every tooth. The speaker
   // button silences both sound and buzz.
@@ -193,7 +207,11 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
     }
   };
   useEffect(() => {
-    if (fresh) feel(fresh.cue);
+    if (!fresh) return;
+    if (fresh.cue === "bite" && sting) {
+      sounds.play("bite");
+      feel("sting");
+    } else feel(fresh.cue);
   }, [fresh, sounds]);
 
   // A pulled tooth or a pressed button leaves the page, and with it the keyboard's place: hand it to the
@@ -204,18 +222,18 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
     const active = document.activeElement;
     const lost = !active || active === document.body || active.disabled;
     const names = stage.current.querySelector(".next-pick-names");
-    const teeth = [...stage.current.querySelectorAll(".chomp-tooth:not(:disabled)")];
-    const away = (element) => Math.abs(element.dataset.index - fresh.tooth);
-    const nearest = fresh.tooth == null ? null : teeth.sort((a, b) => away(a) - away(b))[0];
+    const open = [...stage.current.querySelectorAll(".chomp-tooth:not(:disabled)")].map((element) => Number(element.dataset.index));
+    const nearest = fresh.tooth == null ? null : nearestTooth(toothSpots(session.teeth), fresh.tooth, open);
     const target = fresh.cue === "bite" || fresh.cue === "regrow" ? heading.current
-      : !byKeyboard.current ? null : names?.querySelector("button") ?? nearest;
+      : !byKeyboard.current ? null
+        : names?.querySelector("button") ?? stage.current.querySelector(`.chomp-tooth[data-index="${nearest}"]`);
     if (lost) target?.focus({ preventScroll: true });
     // Who drinks and what a trick tooth did stand above the table. On a phone that may have scrolled
     // away, so the page moves back to it once the table has shown what happened. A friend who taps the
     // next tooth first keeps the page where it is.
     if (!["bite", "gold", "fire", "swish"].includes(fresh.cue)) return undefined;
     scrollTimer.current = setTimeout(() => stage.current?.querySelector(".chomp-turn")
-      ?.scrollIntoView({ block: "nearest", behavior: motionOff() ? "auto" : "smooth" }), fresh.cue === "bite" ? 900 : 600);
+      ?.scrollIntoView({ block: "nearest", behavior: motionOff() ? "auto" : "smooth" }), fresh.cue === "bite" ? 1100 : 600);
     return () => clearTimeout(scrollTimer.current);
   }, [fresh]);
 
@@ -234,20 +252,24 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
   // A tapped tooth is tugged for a moment before it comes out, longer as the odds of a bite grow. Every
   // other tooth waits meanwhile. With less motion it comes out at once.
   const pull = (tooth, viaKeyboard) => {
-    if (tug) return;
+    if (busy.current) return;
+    busy.current = true;
     clearTimeout(scrollTimer.current);
     byKeyboard.current = viaKeyboard;
     const length = motionOff() ? 0 : tugLength(state);
+    const land = () => {
+      busy.current = false;
+      setTug(null);
+      onAction({ type: "pull", tooth });
+    };
     if (!length) {
       onAction({ type: "pull", tooth });
+      setTimeout(() => { busy.current = false; });
       return;
     }
     setTug({ tooth, length });
     feel("tug");
-    tugTimer.current = setTimeout(() => {
-      setTug(null);
-      onAction({ type: "pull", tooth });
-    }, length);
+    tugTimer.current = setTimeout(land, length);
   };
 
   if (!state) return null;
@@ -255,7 +277,6 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
     return <DragonResults session={session} state={state} onReplay={onReplay} onExit={onExit} />;
   }
 
-  const bitten = state.phase === "bitten";
   const mood = bitten ? "calm" : dragonMood(state);
   const last = state.last && state.last.round === state.round && !bitten ? state.last : null;
   const trick = last && dragonTricks.includes(last.kind) ? last : null;
@@ -263,25 +284,43 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
   const forfeit = bitten ? session.forfeits?.[state.round] : null;
   const finalRound = state.round + 1 === session.rounds;
   const victim = bitten ? state.last.player : null;
+  const crowd = session.players.length;
 
   const headingName = bitten ? victim : state.pick ? last.player : state.puller;
   const headingKey = bitten ? "dragon.bittenName" : state.pick ? "dragon.pickHeading" : "dragon.yourTurn";
   const headingText = `${bitten ? `${t("dragon.chomp")} ` : ""}${t(headingKey, { name: headingName })}`;
   // The line under the heading: what the last tooth did and the odds now, or how the round opens.
-  const odds = bitten ? "" : t("dragon.odds", { count: state.biting, left: state.left });
+  const odds = bitten ? "" : state.left <= state.biting ? t("dragon.odds.all")
+    : t("dragon.odds", { count: state.biting, left: state.left });
   const happened = last?.kind === "safe" ? t("dragon.safe", { name: last.player })
     : last?.kind === "pass" ? t("dragon.passed", { name: last.player }) : "";
   const note = happened ? `${happened} ${odds}` : state.round ? t("dragon.regrown") : t(state.biting > 1 ? "dragon.hint.grumpy" : "dragon.hint");
-  // Read out after a change on this screen: what the tooth did, then whose turn it is.
-  const eventText = !fresh || bitten ? "" : trick ? t(`dragon.trick.${trick.kind}`) : happened;
-  const { seats, fit } = tableSeats(session.players, headingName, bites);
+  // Who drinks after a bite. A sting doubles the sips, splashes the friends on either side, or lets the
+  // bitten friend pick one to drink along.
+  const splashed = sting === "splash" ? besideFriend(session.players, victim) : [];
+  const biteSips = sting === "double" ? count * 2 : count;
+  const biteText = !bitten ? "" : !count ? t("dragon.bite.text.dry", { name: victim })
+    : sting === "splash" ? t("dragon.sting.splash.text", { name: victim, count, others: listed(splashed, language) })
+      : sting === "share" ? t("dragon.sting.share.text", { name: victim, count })
+        : t("dragon.bite.text", { name: victim, count: biteSips });
+  const trickCount = trick?.kind === "swish" ? 0 : count;
+  const trickText = !trick ? "" : trick.kind === "swish" ? t("dragon.swish.text")
+    : t(`dragon.${trick.kind}.text${trickCount ? "" : ".dry"}`, { name: trick.player, count: trickCount });
+  // Read out after every change on this screen: what happened and who drinks, then whose turn it is.
+  const spoken = (bitten ? [headingText, sting && `${t(`dragon.sting.${sting}`)}:`, biteText, forfeit]
+    : trick ? [t(`dragon.trick.${trick.kind}`), trickText, headingText]
+      : [note, headingText]).filter(Boolean).join(" ");
+  const { seats, fit } = tableSeats(session.players, headingName, bites, splashed);
+  // With more friends than names on screen, say who is up after this one.
+  const upNext = crowd > mostNamesShown && state.phase === "pull" && !state.pick
+    ? session.players[(session.players.indexOf(state.puller) + state.direction + crowd) % crowd] : null;
 
   return (
     <div className="standard-page party-play dragon-play" data-party={dragonFormat}>
       <div className="play-toolbar">
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
         <div>
-          {canUndo(session, state) && <button className="text-button" disabled={Boolean(tug)}
+          {canUndo(session, state) && <button className="text-button" disabled={Boolean(tug)} onKeyDown={once}
             onClick={() => act({ type: "undo" })}>{t("dragon.undo")}</button>}
           <SoundToggle muted={muted} onToggle={toggle} />
           <DrinkLevelMenu value={level} onChange={onDrinksChange} />
@@ -289,7 +328,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
       </div>
       <div className="chomp-stage" ref={stage} data-phase={state.phase}>
         <div className="chomp-turn">
-          {fit !== "all" && session.players.length <= mostNamesShown && <DragonSeats players={session.players}
+          {fit !== "all" && crowd <= mostNamesShown && <DragonSeats players={session.players}
             current={headingName} direction={state.direction} bites={bites} fit={fit} />}
           <h1 ref={heading} tabIndex={-1} data-page-heading className="chomp-heading" key={headingText}
             style={{ "--letters": letterWidth(headingText) }}>
@@ -298,36 +337,45 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
           </h1>
           <div className="chomp-events">
             {bitten ? <>
-              <DrinkLine sips={count}>
-                {t(count ? "dragon.bite.text" : "dragon.bite.text.dry", { name: victim, count })}
-                {forfeit && <> <span className="dragon-forfeit" lang={gameLanguage(session)}>{forfeit}</span></>}
-              </DrinkLine>
+              {/* A long line is written smaller, so who drinks stays on one line and the table keeps its place. */}
+              <div className="chomp-bite-row" style={{ "--letters": letterWidth(`${biteText} ${forfeit ?? ""}`) + 2 * biteSips }}>
+                <DrinkLine sips={biteSips}>
+                  {biteText}
+                  {forfeit && <> <span className="dragon-forfeit" lang={gameLanguage(session)}>{forfeit}</span></>}
+                </DrinkLine>
+              </div>
               <div className="chomp-actions">
-                <button className="button" onClick={() => onAction({ type: "next" })}>
+                <button className="button" onKeyDown={once} onClick={() => onAction({ type: "next" })}>
                   {t(finalRound ? "dragon.results" : "dragon.nextRound")}
                 </button>
               </div>
             </> : trick ? <div className="chomp-trick-row">
-              <TrickCard key={trick.index} kind={trick.kind} name={trick.player} count={trick.kind === "swish" ? 0 : count} />
+              <TrickCard key={trick.index} kind={trick.kind} text={trickText} count={trickCount} />
               {/* The heading asks who pulls next; these are the answers. */}
-              {state.pick && <div className="next-pick-names" role="group" aria-label={t("dragon.whoNext")}>
+              {state.pick && <div className="next-pick-names" role="group" aria-label={t("dragon.whoNext")}
+                data-crowd={crowd > 5 ? "" : undefined}>
                 {session.players.filter((name) => name !== trick.player).map((name) => (
-                  <button key={name} className="button button-outline" onClick={() => act({ type: "pick", name })}>{name}</button>
+                  <button key={name} className="button button-outline" onKeyDown={once}
+                    onClick={() => act({ type: "pick", name })}>{name}</button>
                 ))}
               </div>}
             </div> : <p className="chomp-note" key={`${state.round}-${last?.index ?? "open"}`}>{note}</p>}
-            <p className="visually-hidden" aria-live="polite">{fresh ? `${eventText} ${headingText}`.trim() : ""}</p>
+            {upNext && <p className="chomp-next">{t("dragon.nextUp", { name: upNext })}</p>}
+            <p className="visually-hidden" aria-live="polite">{spoken}</p>
           </div>
         </div>
-        <DragonTable phase={bitten ? "bitten" : "pull"} pulled={state.pulled} golden={session.plan[state.round]?.tricks.gold ?? null}
-          mood={mood} fresh={fresh} tugging={tug?.tooth ?? null} tug={tug?.length ?? 0} interactive={!bitten && !state.pick}
-          onPull={pull} toothLabel={(index) => t("dragon.tooth", { number: index + 1 })}
+        <DragonTable phase={bitten ? "bitten" : "pull"} teeth={session.teeth} pulled={state.pulled} gone={state.gone}
+          golden={session.plan[state.round]?.tricks.gold ?? null} mood={mood} fresh={fresh} tugging={tug?.tooth ?? null}
+          tug={tug?.length ?? 0} interactive={!bitten && !state.pick} onPull={pull}
+          toothLabel={(spot) => t(`dragon.tooth.${spot.jaw}`, { number: spot.jaw === "upper" ? spot.index - lowerTeeth + 1 : spot.index + 1 })}
           label={t(bitten ? "dragon.shut" : "dragon.label")} roundKey={state.round}
-          round={t("common.roundOf", { number: state.round + 1, total: session.rounds })} seats={seats} fit={fit} />
+          round={t("common.roundOf", { number: state.round + 1, total: session.rounds })} seats={seats} fit={fit}
+          turn={crowd > 2 ? state.direction : null} slam={t("dragon.chomp")}
+          sting={sting ? { kind: sting, name: t(`dragon.sting.${sting}`) } : null} />
       </div>
       <p className="chomp-footer">
         <span>{t(count ? "drinks.footer" : "drinks.footer.dry")}</span>
-        {!bitten && <button className="text-button" disabled={state.pick || Boolean(tug)}
+        {!bitten && <button className="text-button" disabled={state.pick || Boolean(tug)} onKeyDown={once}
           onClick={() => act({ type: "pass" })}>{t("dragon.pass")}</button>}
       </p>
     </div>
@@ -336,6 +384,9 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
 
 function DragonResults({ session, state, onReplay, onExit }) {
   const { t } = useLanguage();
+  // "See results" and "Play again" stand on the same spot, so a double click on the first must not reach
+  // the second: the button waits a moment before it listens.
+  const [shown] = useState(() => Date.now());
   const summary = dragonSummary(session, state);
   const most = Math.max(1, ...summary.rows.map(({ bitten }) => bitten));
   const ranked = [...summary.rows].sort((a, b) => b.bitten - a.bitten || b.pulled - a.pulled);
@@ -358,7 +409,8 @@ function DragonResults({ session, state, onReplay, onExit }) {
                 <span>{withName(t("dragon.steadiest"), summary.steadiest, (name) => <strong>{name}</strong>)}</span></p>}
             </div>}
             <div className="chomp-actions">
-              <button className="button" onClick={onReplay}>{t("common.playAgain")}</button>
+              <button className="button" onKeyDown={once}
+                onClick={() => { if (Date.now() - shown > 600) onReplay(); }}>{t("common.playAgain")}</button>
             </div>
           </div>
         </div>

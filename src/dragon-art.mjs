@@ -1,29 +1,129 @@
 // Where things sit on the dragon's picture and round the table. The picture (public/art/dragon) has six
-// sockets along the lower jaw; a tooth stands in each, numbered from left to right.
+// sockets along the lower jaw; a tooth stands in each, numbered from left to right. Five more teeth hang
+// from the upper lip, one over every gap between two lower teeth, so the jaws mesh like a zip.
+// Everything here is in percent of the picture: across its width and down its height.
 
-// The picture's shape, width over height, and the narrowest it may be drawn on a touch screen: six teeth
-// then leave every finger 44 px.
+// The picture's shape, width over height, and the narrowest it may be drawn on a touch screen: every tooth
+// then leaves a finger 44 px both ways.
 export const dragonShape = 943 / 1150;
 export const narrowestDragon = 372;
+export const lowerJaw = 6;
 
-// Each socket: across and down the picture in percent, and the angle its tooth leans at.
+// Each socket: across, down, and the angle its tooth leans at.
 const sockets = [[19.3, 59.4, -12], [30.5, 63, -7], [43, 64.7, -2], [57, 64.7, 2], [69.5, 63, 7], [80.8, 59.4, 12]];
+// Each upper tooth: across, where the lip ends above it, and its lean.
+const fangs = [[24.9, 37.6, 9], [36.75, 42.2, 4], [50, 43.5, 0], [63.25, 42.2, -4], [75.15, 37.7, -9]];
+// A tooth's drawing: its width and its height. It turns about a point nine tenths of the way down, which
+// stands on the socket, and its tip is a little inside the drawing's top.
+const lowerArt = { wide: 12.3, tall: 13.4 };
+const upperArt = { wide: 10.2, tall: 10.5 };
+const rooted = 0.9;
+const tipFrom = (art) => art.tall * (rooted - 3 / 80);
+// A finger's ground starts a little beyond a tooth's tip, ends this far under a socket, and reaches up
+// over the snout to just under the eyes.
+const beyond = 1.3;
+// An upper tooth is rooted this far behind the lip's edge.
+const tucked = 0.4;
+const under = 5;
+const snout = 31;
+const edges = [10.9, 12, 88, 89.2];
 
-// One entry per tooth: where it stands, and the strip of the picture a finger may press for it (`from` to
-// `to` across, `top` down and `tall` high, all in percent). The strips meet halfway between neighbours and
-// the outer two reach out over the lip, so the six of them share the whole jaw.
-export function toothSpots() {
-  return sockets.map(([x, y, angle], index) => {
-    const before = sockets[index - 1]?.[0];
-    const after = sockets[index + 1]?.[0];
+// The edge of the upper lip, traced on the picture from one corner of the mouth to the other. A strip of
+// the picture above it is drawn again over the upper teeth, so they come out from behind the lip.
+const lip = [[18, 33.7], [20, 33.2], [22, 35.3], [24.9, 37.6], [27, 38.8], [30, 40.2], [33, 41.2], [36.75, 42.2],
+  [40, 42.8], [43, 43.1], [46, 43.4], [50, 43.5], [54, 43.4], [57, 43.1], [60, 42.8], [63.25, 42.2], [67, 41.3],
+  [70, 40.2], [73, 38.9], [75.15, 37.7], [78, 35.5], [80, 33.2], [82, 33.7]];
+export const lipCover = [
+  ...lip,
+  ...lip.slice(1, -1).reverse().map(([x, y]) => [x, y - 6]),
+];
+
+// The dragon's nostrils and eyes, for steam and a glare.
+export const nostrils = [[45.5, 38.6], [54.8, 38.7]];
+export const eyes = [[35.6, 28.8], [66.5, 28.6]];
+
+// The line between the two jaws' ground: it runs over the tip of every lower tooth and under the tip of
+// every upper one, so a finger on a tooth always gets that tooth.
+function border() {
+  const points = [];
+  sockets.forEach(([x, y], index) => {
+    points.push([x, y - tipFrom(lowerArt) - beyond]);
+    if (fangs[index]) points.push([fangs[index][0], fangs[index][1] - tucked + tipFrom(upperArt) + beyond]);
+  });
+  return points;
+}
+
+const round = (value) => Math.round(value * 100) / 100;
+
+// One entry per tooth, the six lower ones first: where it stands (`x`, `y`, `angle`, its `jaw`), its
+// drawing (`art`: `top`, `wide`, `tall`), its `tip`, the middle of its body (`body`), the ground a finger may
+// press for it (`area`, a polygon) with the box round that (`box`) and the largest upright rectangle in it
+// (`core`). The teeth share the whole mouth between them and no two areas overlap. A game saved before the
+// upper jaw has `count` six.
+export function toothSpots(count = lowerJaw + fangs.length) {
+  const line = border();
+  const [lowerLeft, upperLeft, upperRight, lowerRight] = edges;
+  const spots = sockets.map(([x, y, angle], index) => {
+    const from = index ? fangs[index - 1][0] : lowerLeft;
+    const to = fangs[index]?.[0] ?? lowerRight;
+    const top = [index ? line[index * 2 - 1] : [from, line[0][1]], line[index * 2],
+      fangs[index] ? line[index * 2 + 1] : [to, line[index * 2][1]]];
+    const bottom = y + under;
     return {
-      index, x, y, angle,
-      from: before === undefined ? x - (after - x) * 0.75 : (before + x) / 2,
-      to: after === undefined ? x + (x - before) * 0.75 : (x + after) / 2,
-      top: y - 16,
-      tall: 21,
+      index, jaw: "lower", x, y, angle,
+      art: { top: y - lowerArt.tall * rooted, ...lowerArt },
+      tip: [x, y - tipFrom(lowerArt)], body: [x, y - tipFrom(lowerArt) / 2],
+      area: [...top, [to, bottom], [from, bottom]],
+      core: { left: from, right: to, top: Math.max(...top.map((point) => point[1])), bottom },
     };
   });
+  fangs.forEach(([x, edge, angle], index) => {
+    const y = edge - tucked;
+    const from = index ? sockets[index][0] : upperLeft;
+    const to = index < fangs.length - 1 ? sockets[index + 1][0] : upperRight;
+    const low = [line[index * 2 + 2], line[index * 2 + 1], line[index * 2]];
+    if (index === fangs.length - 1) low.unshift([to, low[0][1]]);
+    if (!index) low.push([from, low.at(-1)[1]]);
+    spots.push({
+      index: lowerJaw + index, jaw: "upper", x, y, angle,
+      // Drawn like a lower tooth standing on the lip; the style sheet turns it over about its root.
+      art: { top: y - upperArt.tall * rooted, ...upperArt },
+      tip: [x, y + tipFrom(upperArt)], body: [x, y + tipFrom(upperArt) / 2],
+      area: [[from, snout], [to, snout], ...low],
+      core: { left: from, right: to, top: snout, bottom: Math.min(...low.map((point) => point[1])) },
+    });
+  });
+  return spots.slice(0, count).map((spot) => {
+    const across = spot.area.map((point) => point[0]);
+    const down = spot.area.map((point) => point[1]);
+    const left = Math.min(...across);
+    const top = Math.min(...down);
+    return { ...spot, area: spot.area.map(([x, y]) => [round(x), round(y)]),
+      box: { left, top, width: Math.max(...across) - left, height: Math.max(...down) - top } };
+  });
+}
+
+// The tooth an arrow key moves to from tooth `from`, among the teeth still in (`open`): along the jaw
+// for left and right, to the other jaw for up and down. Null when there is none that way.
+export function stepTooth(spots, from, key, open) {
+  const here = spots.find((spot) => spot.index === from);
+  const there = spots.filter((spot) => spot.index !== from && open.includes(spot.index));
+  if (!here) return null;
+  const nearest = (list) => list.sort((a, b) => Math.abs(a.x - here.x) - Math.abs(b.x - here.x))[0]?.index ?? null;
+  if (key === "ArrowLeft") return nearest(there.filter((spot) => spot.jaw === here.jaw && spot.x < here.x));
+  if (key === "ArrowRight") return nearest(there.filter((spot) => spot.jaw === here.jaw && spot.x > here.x));
+  if (key === "ArrowUp") return here.jaw === "lower" ? nearest(there.filter((spot) => spot.jaw === "upper")) : null;
+  if (key === "ArrowDown") return here.jaw === "upper" ? nearest(there.filter((spot) => spot.jaw === "lower")) : null;
+  return null;
+}
+
+// The tooth still in that stands nearest to tooth `from`, for the keyboard's place after a pull.
+export function nearestTooth(spots, from, open) {
+  const here = spots.find((spot) => spot.index === from);
+  if (!here) return null;
+  const away = (spot) => Math.hypot((spot.body[0] - here.body[0]) * dragonShape, spot.body[1] - here.body[1]);
+  return spots.filter((spot) => spot.index !== from && open.includes(spot.index))
+    .sort((a, b) => away(a) - away(b))[0]?.index ?? null;
 }
 
 // The friends' name cards on the table, in turn order: down the left side and back up the right, the way

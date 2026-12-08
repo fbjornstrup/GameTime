@@ -247,6 +247,10 @@ test("a dragon game reloads mid-round, after a bite and at the end, and damaged 
     { ...fresh, plan: fresh.plan.slice(1) },
     { ...fresh, plan: fresh.plan.map(() => ({ bites: [99], tricks: {} })) },
     { ...fresh, plan: fresh.plan.map(({ bites }) => ({ bites, tricks: { gold: bites[0] } })) },
+    { ...fresh, plan: fresh.plan.map(({ bites }) => ({ bites, tricks: { gold: (bites[0] + 1) % 11, fire: (bites[0] + 1) % 11 } })) },
+    { ...fresh, stings: fresh.stings.slice(1) },
+    { ...fresh, stings: fresh.stings.map(() => "boom") },
+    { ...fresh, stings: "double" },
     { ...fresh, pulls: [{ tooth: 0, player: "Mads" }] },
     { ...fresh, pulls: "none" },
     { ...fresh, pulls: [{ pass: "yes", player: "Anna" }] },
@@ -255,6 +259,14 @@ test("a dragon game reloads mid-round, after a bite and at the end, and damaged 
     { ...fresh, forfeits: [7] },
     { ...fresh, language: "klingon" },
   ]) assert.equal(savedSession(broken), null);
+  assert.equal(savedSession({ ...fresh, stings: fresh.stings.map(() => "splash") }).stings[0], "splash");
+  // A game saved before the upper jaw has six teeth and no stings, and still plays; its teeth stay six.
+  const { stings, ...early } = fresh;
+  const six = { ...early, teeth: 6, plan: early.plan.map(() => ({ bites: [2], tricks: { gold: 4 } })) };
+  assert.deepEqual(savedSession(six), six);
+  assert.deepEqual(savedSession({ ...six, pulls: [{ tooth: 5, player: "Anna" }] }).pulls, [{ tooth: 5, player: "Anna" }]);
+  assert.equal(savedSession({ ...six, pulls: [{ tooth: 7, player: "Anna" }] }), null, "no upper teeth in an earlier game");
+  assert.equal(savedSession({ ...six, plan: six.plan.map(() => ({ bites: [8], tricks: {} })) }), null);
   // A game saved before it remembered its language still plays.
   const { language, ...unmarked } = fresh;
   assert.equal(language, "en");
