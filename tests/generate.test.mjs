@@ -165,7 +165,7 @@ test("a structurally incomplete AI draft is rejected", async () => {
   assert.equal(typeof (await response.json()).error, "string");
 });
 
-test("a timeout returns a retryable failure and a missing key leaves samples available", async () => {
+test("a timeout returns a retryable failure and a missing key leaves Surprise me available", async () => {
   const fetcher = async () => { throw new DOMException("Timed out", "TimeoutError"); };
   assert.equal((await handleGenerate(request(input), { ...settings, fetcher })).status, 504);
   assert.equal((await handleGenerate(request(input), { apiKey: "" })).status, 503);
@@ -429,18 +429,24 @@ const partsAsked = (bodies, name) => bodies.filter((body) => body.text.format.na
 
 test("a Jeopardy board is written in six parts at once: five categories, and the title with the final clue", async () => {
   const topics = ["History", "Our trip to Lisbon"];
-  const { response, bodies } = await sent({ ...input, format: "board", topic: "", topics, notes: "Jamie ordered five desserts." });
+  const notes = "Jamie ordered five desserts.\nSam cried at Toy Story 3.";
+  const { response, bodies } = await sent({ ...input, format: "board", topic: "", topics, notes });
   assert.deepEqual(await response.json(), { game: samples.board });
   const categories = partsAsked(bodies, "board_category");
   const [frame, ...others] = partsAsked(bodies, "board_frame");
   assert.equal(categories.length, 5);
   assert.equal(others.length, 0);
-  // The topics are dealt out in turn, every category leans a different way, and all parts know the group's notes.
+  // The topics are dealt out in turn, and every category leans a different way. Each fact about the group goes to
+  // one category alone, so no two categories build on the same fact; the final clue is general knowledge.
   assert.deepEqual(categories.map((part) => part.input.topic), ["History", "Our trip to Lisbon", "History", "Our trip to Lisbon", "History"]);
   assert.equal(new Set(categories.map((part) => part.input.side)).size, 5);
   assert.deepEqual(frame.input.topics, topics);
+  assert.deepEqual(categories.flatMap((part) => part.input.notes ? part.input.notes.split("\n") : []).sort(),
+    ["Jamie ordered five desserts.", "Sam cried at Toy Story 3."]);
+  assert.equal(categories.filter((part) => part.input.notes === "").length, 3);
+  assert.equal(frame.input.notes, undefined);
+  assert.match(categories[0].instructions, /handed to this category alone/);
   for (const part of [...categories, frame]) {
-    assert.equal(part.input.notes, "Jamie ordered five desserts.");
     assert.equal(part.input.difficulty, "mixed");
     assert.match(part.instructions, /Today's date is/);
     assert.match(part.instructions, /in a few words and have exactly one correct answer/);
@@ -590,13 +596,13 @@ test("each request is steered towards its own angles, so one topic gives differe
   }
   // Truth or Dare still sends nothing but the turn itself as input.
   const turn = { format: "truth-dare", choice: "truth", difficulty: "easy", notes: "", used: [] };
-  assert.deepEqual(Object.keys((await sent(turn)).input), ["choice", "vibe", "notes", "used"]);
+  assert.deepEqual(Object.keys((await sent(turn)).input), ["choice", "vibe", "used"]);
 });
 
 test("a Truth or Dare turn says how far the game has come, so the prompts can build up", async () => {
   const turn = { format: "truth-dare", choice: "dare", difficulty: "mixed", notes: "", used: [] };
   const stage = async (round, rounds) => (await sent({ ...turn, round, rounds })).input.stage;
-  assert.deepEqual(Object.keys((await sent({ ...turn, round: 1, rounds: 6 })).input), ["choice", "vibe", "notes", "used", "stage"]);
+  assert.deepEqual(Object.keys((await sent({ ...turn, round: 1, rounds: 6 })).input), ["choice", "vibe", "used", "stage"]);
   assert.deepEqual([await stage(1, 6), await stage(2, 6), await stage(3, 6), await stage(4, 6), await stage(5, 6), await stage(6, 6)],
     ["opening", "opening", "middle", "middle", "closing", "closing"]);
   assert.equal(await stage(1, 1), "closing");
@@ -659,8 +665,10 @@ test("a quiz that keeps its right answer in one place has its choices dealt agai
 
 test("a quiz and a connection game are written as two halves at once and put together", async () => {
   for (const [format, size] of [["quiz", 5], ["connection", 4]]) {
-    const { response, bodies } = await sent({ ...input, format, notes: "Jamie ordered five desserts." });
+    const { response, bodies } = await sent({ ...input, format, notes: "Jamie ordered five desserts.\nSam cried at Toy Story 3." });
     assert.deepEqual(await response.json(), { game: samples[format] }, format);
+    // Each half gets one of the two facts, so they never build on the same one.
+    assert.deepEqual(bodies.map((body) => JSON.parse(body.input).notes).sort(), ["Jamie ordered five desserts.", "Sam cried at Toy Story 3."]);
     assert.deepEqual(bodies.map((body) => body.text.format.name), [`${format}_first_half`, `${format}_second_half`]);
     const [first, second] = bodies;
     assert.deepEqual(first.text.format.schema.required, ["title", "items"]);
@@ -670,12 +678,11 @@ test("a quiz and a connection game are written as two halves at once and put tog
       assert.equal(body.text.format.schema.properties.items.minItems, size + 1);
       assert.match(body.instructions, part ? /for the second half of/ : /for the first half of/);
       assert.match(body.instructions, /One of your items is a spare/);
-      assert.match(body.instructions, part ? /second half of the notes/ : /first half of the notes/);
+      assert.match(body.instructions, /handed to this half alone/);
       assert.match(body.instructions, /Today's date is/);
       assert.match(body.instructions, /in a few words and have exactly one correct answer/);
       const asked = JSON.parse(body.input);
       assert.deepEqual(Object.keys(asked), ["topic", "sides", "notes", "difficulty"]);
-      assert.equal(asked.notes, "Jamie ordered five desserts.");
     }
   }
 });
@@ -1009,4 +1016,33 @@ test("a rewritten question is read a second time in the same request, when there
     replace: { game: samples.likely, index: 3, instruction: "" } });
   assert.deepEqual(await deck.response.json(), { item: card });
   assert.equal(deck.bodies.length, 1);
+});
+
+test("a Truth or Dare turn builds on one fact about the group at most, and forgets the facts of earlier turns", async () => {
+  const turn = { format: "truth-dare", choice: "dare", difficulty: "mixed", used: ["Sell the snack bag to the table."] };
+  // The game sends one fact on the turns it planned for one: the turn is built on it, without a random everyday thing.
+  const planned = await sent({ ...turn, notes: "We travel with an emergency snack bag." });
+  assert.equal(planned.input.notes, "We travel with an emergency snack bag.");
+  assert.match(planned.body.instructions, /picked for this turn alone/);
+  assert.doesNotMatch(planned.body.instructions, /If it helps, build the turn around this/);
+  // Every other turn has no fact at all, and the earlier prompts are only there so they are not repeated.
+  const plain = await sent({ ...turn, notes: "" });
+  assert.equal(plain.input.notes, undefined);
+  assert.match(plain.body.instructions, /has no fact about the group/);
+  assert.match(plain.body.instructions, /do not carry on their subjects, jokes or names/);
+  assert.match(plain.body.instructions, /If it helps, build the turn around this/);
+  // Notes with several facts, as an earlier build sent on every turn, give one fact now and then.
+  const notes = "Anna is scared of pigeons.\nMads got lost in IKEA for three hours.";
+  const sometimes = await sent({ ...turn, notes }, { random: () => 0.1 });
+  assert.ok(notes.split("\n").includes(sometimes.input.notes));
+  assert.equal((await sent({ ...turn, notes }, { random: () => 0.9 })).input.notes, undefined);
+});
+
+test("a deck uses the group's facts on a few cards, each fact once", async () => {
+  const two = (await sent({ ...input, format: "never", notes: "Anna is scared of pigeons.\nMads got lost in IKEA." })).body.instructions;
+  assert.match(two, /The notes hold 2 facts or inside jokes about the group. Build one card on each of them, and only one/);
+  assert.match(two, /never the first card and never two such cards in a row/);
+  const many = (await sent({ ...input, format: "likely", notes: "One.\nTwo.\nThree.\nFour.\nFive.\nSix." })).body.instructions;
+  assert.match(many, /The notes hold 6 facts or inside jokes about the group. Pick the 3 that make the best cards/);
+  assert.match((await sent({ ...input, format: "never", notes: "" })).body.instructions, /The notes are empty/);
 });

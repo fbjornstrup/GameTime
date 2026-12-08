@@ -24,7 +24,11 @@ import { surpriseGame, surpriseTopic } from "../src/surprise.mjs";
 import { createPartySession, drinkLevels, lastingTwists, partyAction, partyDrinks, partyTurn, planTwists, readRoster, sips,
   twists } from "../src/party.mjs";
 import { createTruthDareSession, fallbackTruthDarePrompt, randomTruthDareChoice, truthDareAction, truthDareTurn, usedTruthDarePrompts } from "../src/truth-dare.mjs";
-import { friendWheelRotation, truthDareCandidates } from "../src/truth-dare.mjs";
+import {
+  nextCandidates, planTruthDareTwists, truthDareAsker, truthDareCandidates, truthDareLore, truthDareSummary, truthDareTwist,
+  truthDareTwists, truthLocked,
+} from "../src/truth-dare.mjs";
+import { noteFacts, planLore, shareFacts } from "../src/lore.mjs";
 
 test("each built-in sample is complete and has the intended number of rounds", () => {
   for (const [format, count] of [["board", 25], ["quiz", 10], ["connection", 8]]) {
@@ -373,7 +377,7 @@ test("sample rerolls still offer a different prompt after exhausting the origina
   assert.equal(new Set(shown.slice(0, 24)).size, 24);
 });
 
-test("the wheel remembers a picked friend without advancing the round", () => {
+test("a friend picked by the shuffle is remembered without advancing the round", () => {
   const session = createTruthDareSession(["Alex", "Sam", "Priya"], { rounds: 3 });
   const picked = truthDareAction(session, { type: "pick", index: 0 });
   assert.equal(picked.pickedTurn, 0);
@@ -386,7 +390,7 @@ test("the wheel remembers a picked friend without advancing the round", () => {
   assert.equal(truthDareAction(next, { type: "pick", index: 0 }), next);
 });
 
-test("the wheel only shows friends still waiting in the current cycle", () => {
+test("the shuffle only lands on friends still waiting in the current cycle", () => {
   const players = ["Alex", "Sam", "Priya", "Jo"];
   let session = createTruthDareSession(players, { rounds: 12 }, () => 0);
   for (let index = 0; index < 12; index++) {
@@ -398,15 +402,157 @@ test("the wheel only shows friends still waiting in the current cycle", () => {
   }
 });
 
-test("the spinning wheel lands on the chosen segment for every supported group size", () => {
-  for (let count = 1; count <= 24; count++) {
-    for (let winnerIndex = 0; winnerIndex < count; winnerIndex++) {
-      const rotation = friendWheelRotation(count, winnerIndex);
-      assert.ok(rotation >= 4 * 360);
-      const pointerAngle = (360 - rotation % 360) % 360;
-      assert.equal(Math.floor(pointerAngle / (360 / count)), winnerIndex);
+test("the notes are read as separate facts: a line each, or a sentence each in one paragraph", () => {
+  assert.deepEqual(noteFacts("- Anna is scared of pigeons\n- Mads got lost in IKEA\n\n"), ["Anna is scared of pigeons", "Mads got lost in IKEA"]);
+  assert.deepEqual(noteFacts("Anna er bange for duer. Mads farede vild i IKEA i 3 timer!"),
+    ["Anna er bange for duer.", "Mads farede vild i IKEA i 3 timer!"]);
+  assert.deepEqual(noteFacts("Wir waren z.B. in Rom. Dr. Weber kam mit."), ["Wir waren z.B. in Rom.", "Dr. Weber kam mit."]);
+  assert.deepEqual(noteFacts("アンナは鳩が怖い。マッズはイケアで迷子になった。"), ["アンナは鳩が怖い。", "マッズはイケアで迷子になった。"]);
+  assert.deepEqual(noteFacts("  "), []);
+  assert.deepEqual(noteFacts(undefined), []);
+  assert.equal(noteFacts(Array.from({ length: 40 }, (_, index) => `Fact ${index}`).join("\n")).length, 24);
+});
+
+test("every fact goes to one part of a game, so no two parts build on the same fact", () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const shares = shareFacts("One fact\nTwo facts\nThree facts", 5, sequence(seed));
+    assert.equal(shares.length, 5);
+    assert.deepEqual(shares.flatMap((share) => share ? share.split("\n") : []).sort(), ["One fact", "Three facts", "Two facts"]);
+    assert.equal(shares.filter(Boolean).length, 3);
+  }
+  assert.deepEqual(shareFacts("", 2), ["", ""]);
+});
+
+test("Truth or Dare builds about one turn in four on a fact, never two in a row, and each fact once", () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const random = sequence(seed);
+    // The two facts the host gave are used once each, far apart, and never on the first turn.
+    const two = planLore("Anna is scared of pigeons\nMads got lost in IKEA", 12, [], random);
+    const used = two.flatMap((fact, index) => fact ? [index] : []);
+    assert.equal(used.length, 2);
+    assert.ok(two[0] === null && used[1] - used[0] >= 2);
+    assert.deepEqual(two.filter(Boolean).sort(), ["Anna is scared of pigeons", "Mads got lost in IKEA"]);
+    // Many facts are still used on only about a quarter of the turns, and skipped turns get none.
+    const many = planLore(Array.from({ length: 12 }, (_, index) => `Fact ${index}`).join("\n"), 12, [3, 4], random);
+    assert.equal(many.filter(Boolean).length, 3);
+    assert.equal(new Set(many.filter(Boolean)).size, 3);
+    assert.ok(many[3] === null && many[4] === null);
+    assert.ok(many.every((fact, index) => !fact || !many[index + 1]));
+  }
+  assert.deepEqual(planLore("", 12), Array(12).fill(null));
+});
+
+test("Truth or Dare sends a turn's own fact only, and a sample or an earlier save stays sparing", () => {
+  const session = createTruthDareSession(["Alex", "Sam", "Priya"], { notes: "Alex sings in the shower.\nSam hates cilantro." }, sequence(3));
+  const facts = session.turnOrder.map((_, index) => truthDareLore(session, index));
+  assert.equal(facts.filter(Boolean).length, 2);
+  assert.equal(facts[0], "");
+  assert.ok(session.lore.every((fact, index) => !fact || session.twists[index] !== "hotseat"));
+  assert.ok(createTruthDareSession(["Alex", "Sam"], { notes: "Alex sings.", sample: true }).lore.every((fact) => fact === null));
+  // A game saved before the plan existed uses its notes on every fourth turn, a fact at a time.
+  const { lore, ...early } = session;
+  const earlier = early.turnOrder.map((_, index) => truthDareLore(early, index));
+  assert.deepEqual(earlier.flatMap((fact, index) => fact ? [index] : []), [2, 6, 10]);
+  assert.deepEqual(earlier.filter(Boolean), ["Alex sings in the shower.", "Sam hates cilantro.", "Alex sings in the shower."]);
+});
+
+test("Truth or Dare plans its twists: about one turn in four, never early, never in a row, all of them before any repeats", () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const steps = planTruthDareTwists(12, sequence(seed));
+    const places = steps.flatMap((twist, index) => twist ? [index] : []);
+    assert.equal(places.length, 3);
+    assert.ok(places.every((index, order) => index >= 2 && (order === 0 || index - places[order - 1] >= 2)));
+    assert.equal(new Set(steps.filter(Boolean)).size, 3);
+    assert.ok(steps.every((twist) => twist === null || truthDareTwists.includes(twist)));
+    assert.notEqual(steps.at(-1), "pick");
+    const long = planTruthDareTwists(24, sequence(seed)).filter(Boolean);
+    assert.equal(long.length, 6);
+    assert.deepEqual(new Set(long.slice(0, 4)), new Set(truthDareTwists));
+  }
+  assert.deepEqual(planTruthDareTwists(3, () => 0), [null, null, null]);
+  // A game saved before the twists has none.
+  const { twists, ...early } = createTruthDareSession(["Alex", "Sam"]);
+  assert.equal(truthDareTwist(early, 5), null);
+});
+
+test("the friend before you asks, and the first turn is asked by someone else at the table", () => {
+  const session = createTruthDareSession(["Alex", "Sam", "Priya"], { rounds: 6 }, sequence(5));
+  for (let index = 0; index < 6; index++) {
+    const asker = truthDareAsker(session, index);
+    assert.notEqual(asker, session.turnOrder[index]);
+    if (index) assert.equal(asker, session.turnOrder[index - 1]);
+  }
+  const single = createTruthDareSession(["Alex", "Sam"], { rounds: 1 });
+  assert.notEqual(truthDareAsker(single), single.turnOrder[0]);
+});
+
+// Plays the current turn with the given choice, or passes it.
+function playTurn(session, choice) {
+  const { index } = truthDareTurn(session);
+  if (choice) session = truthDareAction(session, { type: "reveal", index, choice, prompt: `${choice} ${index}`, source: "sample" });
+  return truthDareAction(session, { type: "next", index });
+}
+
+test("after two truths in a row a friend's next turn is a dare, and the table cannot choose for them then", () => {
+  let session = { ...createTruthDareSession(["Alex", "Sam"], { rounds: 6 }, () => 0), twists: Array(6).fill(null) };
+  session = playTurn(playTurn(session, "truth"), "dare");
+  session = playTurn(session, "truth");
+  // The fourth turn is the second friend's: a dare and then... a dare is not two truths.
+  assert.equal(truthLocked(session), false);
+  session = playTurn(session, "truth");
+  assert.equal(truthLocked(session), true, "the first friend chose truth twice");
+  const { index } = truthDareTurn(session);
+  assert.equal(truthDareAction(session, { type: "reveal", index, choice: "truth", prompt: "Who here?", source: "sample" }), session);
+  assert.equal(truthDareAction(session, { type: "reveal", index, choice: "dare", prompt: "Sing it.", source: "sample" }).card.choice, "dare");
+  assert.equal(truthDareTwist({ ...session, twists: session.twists.map((_, turn) => turn === index ? "table" : null) }), null);
+  // A pass breaks the run.
+  assert.equal(truthLocked(playTurn(playTurn(session, null), "truth")), false);
+});
+
+test("a hot seat turn has no card, and the next turn follows on", () => {
+  let session = createTruthDareSession(["Alex", "Sam", "Priya"], { rounds: 6 }, () => 0);
+  session = { ...session, twists: session.turnOrder.map((_, index) => index === 2 ? "hotseat" : null) };
+  session = playTurn(playTurn(session, "truth"), "dare");
+  assert.equal(truthDareTwist(session), "hotseat");
+  const { index } = truthDareTurn(session);
+  assert.equal(truthDareAction(session, { type: "reveal", index, choice: "dare", prompt: "Sing it.", source: "sample" }), session);
+  session = truthDareAction(session, { type: "next", index });
+  assert.deepEqual(session.completed[2], { choice: "hotseat" });
+  assert.equal(truthDareTurn(session).index, 3);
+  assert.deepEqual(usedTruthDarePrompts({ ...session, recentPrompts: undefined }), ["truth 0", "dare 1"]);
+});
+
+test("on a pick turn the player chooses who goes next, and everyone still has one turn per cycle", () => {
+  const players = ["Alex", "Sam", "Priya", "Jo", "Kim"];
+  for (let seed = 1; seed <= 20; seed++) {
+    for (const at of [1, 2, 3, 4, 6]) {
+      let session = createTruthDareSession(players, { rounds: 15 }, sequence(seed));
+      session = { ...session, twists: session.turnOrder.map((_, index) => index === at ? "pick" : null) };
+      for (let index = 0; index < at; index++) session = playTurn(session, "dare");
+      const choices = nextCandidates(session);
+      assert.equal(truthDareTwist(session), choices.length >= 2 ? "pick" : "double");
+      assert.ok(!choices.includes(truthDareTurn(session).player));
+      const chosen = choices.at(-1);
+      const revealed = truthDareAction(session, { type: "reveal", index: at, choice: "dare", prompt: "Pick me.", source: "sample" });
+      // Someone who is not waiting cannot be chosen, and without a card there is no choice to make.
+      assert.deepEqual(truthDareAction(revealed, { type: "next", index: at, nextPlayer: truthDareTurn(session).player }).turnOrder, session.turnOrder);
+      assert.deepEqual(truthDareAction(session, { type: "next", index: at, nextPlayer: chosen }).turnOrder, session.turnOrder);
+      const after = truthDareAction(revealed, { type: "next", index: at, nextPlayer: chosen });
+      assert.equal(truthDareTurn(after).player, chosen);
+      for (let start = 0; start < 15; start += 5) assert.deepEqual(new Set(after.turnOrder.slice(start, start + 5)), new Set(players));
+      assert.equal(after.turnOrder.some((name, index) => name === after.turnOrder[index - 1]), false);
     }
   }
+});
+
+test("the end of a game counts the truths, dares and passes, and crowns the bravest", () => {
+  let session = { ...createTruthDareSession(["Alex", "Sam"], { rounds: 6 }, () => 0), twists: Array(6).fill(null) };
+  const first = session.turnOrder[0];
+  for (const choice of ["dare", "truth", "dare", null, "dare", "dare"]) session = playTurn(session, choice);
+  assert.deepEqual(truthDareSummary(session), { truth: 1, dare: 4, pass: 1, bravest: first });
+  let even = { ...createTruthDareSession(["Alex", "Sam"], { rounds: 4 }, () => 0), twists: Array(4).fill(null) };
+  for (const choice of ["dare", "dare", "dare", "dare"]) even = playTurn(even, choice);
+  assert.equal(truthDareSummary(even).bravest, null);
 });
 
 // Plays one ordinary tile: the team buzzes, the answer is shown, and the team scores.

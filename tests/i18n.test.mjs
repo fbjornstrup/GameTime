@@ -7,6 +7,7 @@ import { chooseLanguage, isLanguage, languages } from "../src/i18n/languages.mjs
 import { partyPrefixes } from "../src/party.mjs";
 import { surpriseGame, surpriseTopic } from "../src/surprise.mjs";
 import { fallbackTruthDarePrompt, validTruthDarePrompt } from "../src/truth-dare.mjs";
+import { createDragonSession, dragonRounds, readForfeits } from "../src/dragon.mjs";
 
 const slots = (text) => [...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort();
 const forms = (entry) => typeof entry === "string" ? [entry] : Object.values(entry);
@@ -126,6 +127,13 @@ for (const { code } of languages) {
       for (let turn = 0; turn < 24; turn++) used.push(fallbackTruthDarePrompt(choice, used, () => 0, truthDare));
       assert.equal(new Set(used).size, 24);
     }
+
+    // Dragon's Teeth's ready-made forfeits: the same number in every language, each usable and different,
+    // and a game started with them plans one for every round.
+    assert.equal(content.dragon.length, english.dragon.length, "dragon forfeits");
+    assert.deepEqual(readForfeits(content.dragon.join("\n")), content.dragon, "every forfeit is usable and different");
+    const dragonGame = createDragonSession(["A", "B"], { forfeit: true, rounds: dragonRounds.max }, content.dragon, sequence(3));
+    assert.ok(dragonGame.forfeits.every((line) => content.dragon.includes(line)));
 
     for (let seed = 1; seed <= 25; seed++) {
       for (const format of gameFormats) {

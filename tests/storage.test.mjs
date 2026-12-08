@@ -7,6 +7,7 @@ import { samples } from "../src/samples.mjs";
 import { legacyBoard } from "./legacy.mjs";
 import { savedDraft, savedDrinkLevel, savedRoster, savedSession } from "../src/storage.mjs";
 import { createTruthDareSession, truthDareAction } from "../src/truth-dare.mjs";
+import { createDragonSession, dragonAction, dragonState } from "../src/dragon.mjs";
 
 // What the browser hands back: the session after a trip through JSON.
 const stored = (session) => JSON.parse(JSON.stringify({ ...session, id: "saved-game" }));
@@ -42,6 +43,12 @@ test("games in progress survive a reload in every format", () => {
   truthDare = truthDareAction(truthDare, { type: "next", index: 0 });
   truthDare = truthDareAction(truthDare, { type: "next", index: 1 });
   assert.deepEqual(savedSession(stored(truthDare)).completed.map(Boolean), [true, false]);
+  // A hot seat turn is kept without a card, and the planned twists and facts are kept as they were.
+  const hotSeat = { ...stored(createTruthDareSession(["Alex", "Sam", "Priya"], { notes: "Alex is scared of pigeons.", rounds: 8 })) };
+  hotSeat.twists = hotSeat.turnOrder.map((_, index) => index === 2 ? "hotseat" : null);
+  hotSeat.completed = [null, { choice: "truth", prompt: "Who here sings in the shower?" }, { choice: "hotseat" }];
+  assert.deepEqual(savedSession(hotSeat), hotSeat);
+  assert.equal(savedSession(hotSeat).lore.filter(Boolean).length, 1);
 });
 
 test("saves from older builds keep working", () => {
@@ -51,7 +58,7 @@ test("saves from older builds keep working", () => {
   const { id, playerCount, ...withoutNewerFields } = stored(createSession("quiz", samples.quiz, ["A", "B"]));
   assert.ok(savedSession(withoutNewerFields));
 
-  const { rounds, recentPrompts, pickedTurn, drinks, ...earlyTruthDare } = stored(createTruthDareSession(["Alex", "Sam"]));
+  const { rounds, recentPrompts, pickedTurn, drinks, twists, lore, ...earlyTruthDare } = stored(createTruthDareSession(["Alex", "Sam"]));
   assert.ok(savedSession(earlyTruthDare));
 
   // Card games saved before the drinking levels have neither a level nor twists.
@@ -98,6 +105,10 @@ test("saved games the screens cannot draw are ignored", () => {
     { ...truthDare, turnOrder: ["Someone else"] },
     { ...truthDare, card: { choice: "truth", prompt: { text: "?" } } },
     { ...truthDare, rounds: "many" },
+    { ...truthDare, twists: ["double"] },
+    { ...truthDare, twists: truthDare.turnOrder.map(() => "dance-off") },
+    { ...truthDare, lore: truthDare.turnOrder.map(() => 3) },
+    { ...truthDare, completed: [{ choice: "hotseat-ish" }] },
   ];
   for (const value of unusable) assert.equal(savedSession(value), null, JSON.stringify(value).slice(0, 80));
   assert.equal(savedSession(null), null);
@@ -211,4 +222,59 @@ test("a draft keeps its Jeopardy topics when they are usable", () => {
   for (const broken of [["a", "b", "c", "d", "e", "f"], ["history", 3], [" "], ["x".repeat(61)], "history"]) {
     assert.deepEqual(savedDraft("board", { topics: broken, notes: "kept" }), { notes: "kept" });
   }
+});
+
+test("a dragon game reloads mid-round, after a bite and at the end, and damaged ones are ignored", () => {
+  let game = createDragonSession(["Anna", "Mads", "Sofie"], { rounds: 2, forfeit: true }, ["Roar."]);
+  assert.deepEqual(savedSession(stored(game)), stored(game));
+  const safe = [...Array(game.teeth).keys()].filter((tooth) => !game.plan[0].bites.includes(tooth) && !Object.values(game.plan[0].tricks).includes(tooth));
+  game = dragonAction(game, { type: "pull", tooth: safe[0] });
+  assert.deepEqual(savedSession(stored(game)), stored(game));
+  game = dragonAction(game, { type: "pass" });
+  assert.deepEqual(savedSession(stored(game)), stored(game), "a pass is saved with the pulls");
+  game = dragonAction(game, { type: "pull", tooth: game.plan[0].bites[0] });
+  assert.equal(dragonState(savedSession(stored(game))).phase, "bitten");
+  game = dragonAction(dragonAction(game, { type: "next" }), { type: "pull", tooth: game.plan[1].bites[0] });
+  game = dragonAction(game, { type: "next" });
+  assert.equal(dragonState(savedSession(stored(game))).phase, "over");
+
+  const fresh = stored(createDragonSession(["Anna", "Mads"], {}, []));
+  for (const broken of [
+    { ...fresh, teeth: 10 },
+    { ...fresh, players: ["Anna", "Anna"] },
+    { ...fresh, temper: "volcanic" },
+    { ...fresh, tricks: ["laser"] },
+    { ...fresh, plan: fresh.plan.slice(1) },
+    { ...fresh, plan: fresh.plan.map(() => ({ bites: [99], tricks: {} })) },
+    { ...fresh, plan: fresh.plan.map(({ bites }) => ({ bites, tricks: { gold: bites[0] } })) },
+    { ...fresh, plan: fresh.plan.map(({ bites }) => ({ bites, tricks: { gold: (bites[0] + 1) % 11, fire: (bites[0] + 1) % 11 } })) },
+    { ...fresh, stings: fresh.stings.slice(1) },
+    { ...fresh, stings: fresh.stings.map(() => "boom") },
+    { ...fresh, stings: "double" },
+    { ...fresh, pulls: [{ tooth: 0, player: "Mads" }] },
+    { ...fresh, pulls: "none" },
+    { ...fresh, pulls: [{ pass: "yes", player: "Anna" }] },
+    { ...fresh, pulls: [{ pass: true, tooth: 0, player: "Anna" }] },
+    { ...fresh, started: 3 },
+    { ...fresh, forfeits: [7] },
+    { ...fresh, language: "klingon" },
+  ]) assert.equal(savedSession(broken), null);
+  assert.equal(savedSession({ ...fresh, stings: fresh.stings.map(() => "splash") }).stings[0], "splash");
+  // A game saved before the upper jaw has six teeth and no stings, and still plays; its teeth stay six.
+  const { stings, ...early } = fresh;
+  const six = { ...early, teeth: 6, plan: early.plan.map(() => ({ bites: [2], tricks: { gold: 4 } })) };
+  assert.deepEqual(savedSession(six), six);
+  assert.deepEqual(savedSession({ ...six, pulls: [{ tooth: 5, player: "Anna" }] }).pulls, [{ tooth: 5, player: "Anna" }]);
+  assert.equal(savedSession({ ...six, pulls: [{ tooth: 7, player: "Anna" }] }), null, "no upper teeth in an earlier game");
+  assert.equal(savedSession({ ...six, plan: six.plan.map(() => ({ bites: [8], tricks: {} })) }), null);
+  // A game saved before it remembered its language still plays.
+  const { language, ...unmarked } = fresh;
+  assert.equal(language, "en");
+  assert.deepEqual(savedSession(unmarked), unmarked);
+});
+
+test("a dragon game's settings are kept as a draft when they are usable", () => {
+  assert.deepEqual(savedDraft("dragon", { teeth: 8, rounds: 4, temper: "grumpy", tricks: ["gold"], forfeit: true, forfeitText: "Roar" }),
+    { rounds: 4, temper: "grumpy", tricks: ["gold"], forfeit: true, forfeitText: "Roar" }, "the dragon's teeth are no longer a setting");
+  assert.deepEqual(savedDraft("dragon", { teeth: 40, rounds: 20, temper: "?", tricks: ["laser"], forfeit: "yes", forfeitText: 3 }), {});
 });

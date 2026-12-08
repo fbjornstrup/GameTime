@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowCircleRight, ArrowRight, Champagne } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { Editor } from "./Editor.jsx";
+import { GameArt } from "./GameArt.jsx";
 import { GameJourney } from "./GameFeedback.jsx";
 import { HostGame } from "./HostGame.jsx";
 import { LanguageMenu, useLanguage } from "./Language.jsx";
-import { PartyGame, PartySetup } from "./PartyGame.jsx";
+import { PartyGame } from "./PartyGame.jsx";
 import { Backdrop } from "./Backdrop.jsx";
+import { DragonGame, DragonSetup } from "./Dragon.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
 import { createSession, formats, hostAction, isOver, maxTeams, pickBetTile, playerCounts, splitPlayers, suggestedTeams } from "./game.mjs";
 import { createPartySession, drinkLevel, isPartyFormat, partyAction } from "./party.mjs";
 import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
+import { createDragonSession, dragonAction, dragonFinished, dragonFormat } from "./dragon.mjs";
 
 const sessionKey = "roundcraft.session.1";
 const playerKey = "roundcraft.players.1";
@@ -30,6 +33,7 @@ function newSessionId() {
 
 function finishedSession(session) {
   if (!session) return false;
+  if (session.format === dragonFormat) return dragonFinished(session);
   if (session.turnOrder) return session.completed.length === session.turnOrder.length;
   return isPartyFormat(session.format) ? session.completed.length === formats[session.format].count : isOver(session);
 }
@@ -65,23 +69,21 @@ function Heading({ children, ...props }) {
 // The library lists the trivia games first and the drinking games after them, each under its own label.
 const catalogGroups = [
   { id: "trivia", formats: ["board", "quiz", "connection"] },
-  { id: "party", formats: [truthDareFormat, "likely", "never"] },
+  { id: "party", formats: [truthDareFormat, "likely", "never", dragonFormat] },
 ];
 
-function Catalog({ onCreate, onSample, group, onGroupChange }) {
+function Catalog({ onCreate, group, onGroupChange }) {
   const { t } = useLanguage();
-  const [expanded, setExpanded] = useState("board");
   const groups = catalogGroups.filter(({ id }) => group === "all" || id === group);
-  const visible = groups.flatMap(({ formats }) => formats);
-  const selected = visible.includes(expanded) ? expanded : visible[0];
   const heading = useRef(null);
   return (
     <div className="catalog">
       <section className="hero">
-        <Heading ref={heading}>{t("home.hero.line1")}<br />{t("home.hero.line2")}</Heading>
-        <p>{t("home.hero.intro")}</p>
-        <img className="club-hero" src="/art/club-hero.jpg" alt={t("home.hero.photo")} fetchPriority="high" />
-        <p className="hero-caption">{t("home.hero.caption")}</p>
+        <div className="hero-copy">
+          <Heading ref={heading}>{t("home.hero.line1")}<br />{t("home.hero.line2")}</Heading>
+          <p>{t("home.hero.intro")}</p>
+        </div>
+        <img className="hero-art" src="/art/game-night.webp" width="948" height="1659" alt="" fetchPriority="high" />
       </section>
       <section className="game-gallery" key={group} aria-label={t("home.gallery")}>
         <div className="catalog-heading">
@@ -96,31 +98,21 @@ function Catalog({ onCreate, onSample, group, onGroupChange }) {
           <section className={`game-group game-group--${id}`} key={id} aria-labelledby={`group-${id}`}
             id={id === "party" ? "drinking-games" : "trivia-games"}>
             <div className="game-group-label">
-              <h3 id={`group-${id}`}>{id === "party" && <Champagne size={17} weight="fill" aria-hidden="true" />}{t(`header.${id}`)}</h3>
-              <p>{t(`home.group.${id}`)}</p>
+              <h3 id={`group-${id}`}>{t(`header.${id}`)}</h3>
+              {id === "party" && <p>{t("home.group.party")}</p>}
             </div>
             {formats.map((format) => {
               const name = t(`format.${format}.name`);
-              const open = selected === format;
-              return <article className={`game-card${open ? " is-selected" : ""}`} key={format}
-                style={{ "--item-order": visible.indexOf(format) }} aria-label={name}>
-                <img className="cover" src={`/art/club-${format}.jpg`} alt="" />
+              return <article className="game-card" key={format} aria-label={name}>
+                <GameArt format={format} />
                 <div className="game-card-body">
-                  <button className="game-row-trigger" aria-expanded={open} aria-controls={`actions-${format}`}
-                    onClick={() => setExpanded(format)}>
-                    <h4>{name}</h4>
-                    <span>{t(`format.${format}.tagline`)}</span>
-                    <ArrowCircleRight size={42} weight="thin" aria-hidden="true" />
-                  </button>
-                  <div className="game-card-actions" id={`actions-${format}`} inert={!open} aria-hidden={!open}>
-                    <div className="game-actions-inner">
-                    <button className="button card-cta" onClick={() => onCreate(format)}
-                      aria-label={t("home.makeGame", { game: name })}>{t("home.make")} <ArrowRight size={19} aria-hidden="true" /></button>
-                    <button className="text-button card-sample" onClick={() => onSample(format)}
-                      aria-label={t("home.sampleGame", { game: name })}>{t("home.sample")}</button>
-                    </div>
-                  </div>
+                  <h4>{name}</h4>
+                  <p>{t(`format.${format}.tagline`)}</p>
                 </div>
+                <button className="button card-cta" onClick={() => onCreate(format)}
+                  aria-label={t("home.makeGame", { game: name })}>
+                  {t("home.make")} <ArrowRight size={18} weight="bold" aria-hidden="true" />
+                </button>
               </article>;
             })}
           </section>
@@ -130,7 +122,7 @@ function Catalog({ onCreate, onSample, group, onGroupChange }) {
   );
 }
 
-function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart, onBack, onEditSample }) {
+function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart, onBack }) {
   const { t } = useLanguage();
   const teamName = (number) => t("setup.team", { number });
   const defaultNames = Array.from({ length: maxTeams }, (_, index) => teamName(index + 1));
@@ -219,12 +211,11 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
           <button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
-          <img src={`/art/club-${format}.jpg`} alt="" />
+          <GameArt format={format} size={86} />
           <div className="setup-game-copy">
             <h2>{game.title}</h2>
             <p>{t(`format.${format}.rules`)}</p>
             {game.final && <p>{t("format.board.rulesExtra")}</p>}
-            {onEditSample && <button className="text-button" type="button" onClick={onEditSample}>{t("setup.editSample")}</button>}
           </div>
         </aside>
       </div>
@@ -237,7 +228,7 @@ export function App() {
   const [catalogGroup, setCatalogGroup] = useState("all");
   const [screen, setPage] = useState({ page: "home" });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
-    Object.keys(formats).map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
+    [...Object.keys(formats), dragonFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
   ));
   const [session, setSession] = useState(() => readSession(null));
   const [nextSession, setNextSession] = useState(null);
@@ -254,12 +245,14 @@ export function App() {
   const stored = useRef(true);
   const startConfirmation = useRef(null);
   const confirmationOpener = useRef(null);
-  const { page, format } = screen;
+  const { page, format, game: setupGame } = screen;
   const party = isPartyFormat(format);
   const truthDare = format === truthDareFormat;
-  // A sample follows the language, so it is read when shown instead of being kept with the screen.
-  const setupGame = screen.sample ? { ...content.samples[format], language } : screen.game;
-  const round = page === "play" && session ? (party || truthDare ? session.completed.length : session.current?.index) : null;
+  const dragon = format === dragonFormat;
+  // The drinking games without a deck: each has its own setup and play screens.
+  const ownScreens = truthDare || dragon;
+  // Dragon's Teeth keeps its place between rounds, so a phone stays on the dragon; it moves the focus itself.
+  const round = page === "play" && session && !dragon ? (party || truthDare ? session.completed.length : session.current?.index) : null;
   const sessionIsFinished = finishedSession(session);
   const finished = page === "play" && sessionIsFinished;
 
@@ -292,7 +285,6 @@ export function App() {
     save(key, next);
     setDrafts((existing) => ({ ...existing, [format]: next }));
   };
-  const openSample = (selectedFormat) => setScreen({ page: "setup", format: selectedFormat, sample: true });
 
   function persistSession(next) {
     stored.current = save(sessionKey, next);
@@ -385,7 +377,6 @@ export function App() {
             </svg>
             <span className="brand-name" aria-hidden="true">one more</span>
           </button>
-          <span className="brand-tagline">{t("header.tagline")}</span>
         </div>
         <nav className="header-nav" aria-label={t("header.categories")}>
           <button aria-pressed={page === "home" && catalogGroup === "trivia"}
@@ -399,9 +390,10 @@ export function App() {
         </nav>
         <LanguageMenu />
       </header>
-      {page !== "home" && <Backdrop kind={page !== "play" || !session ? "quiet" : party || truthDare ? "party" : "trivia"} />}
+      {page !== "home" && <Backdrop kind={page !== "play" || !session ? "quiet" : dragon ? "embers"
+        : party || ownScreens ? "party" : "trivia"} />}
       <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene">
-        {page !== "home" && <GameJourney page={page} party={party || truthDare} />}
+        {page !== "home" && <GameJourney page={page} party={party || ownScreens} />}
         {nextSession && <div className="standard-page pending-session">
           <section className="panel" aria-label={t("replace.label")}>
             <p ref={startConfirmation} tabIndex={-1}>{t("replace.question")}</p>
@@ -412,25 +404,21 @@ export function App() {
           </section>
         </div>}
         {page === "home" && <Catalog group={catalogGroup} onGroupChange={setCatalogGroup}
-          onCreate={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })}
-          onSample={openSample} />}
-        {(page === "edit" || page === "setup") && truthDare && <TruthDareSetup draft={drafts[format]}
-          {...rosterProps} sample={Boolean(screen.sample)} onUpdate={updateDraft} onBack={home}
+          onCreate={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
+        {page === "edit" && truthDare && <TruthDareSetup draft={drafts[format]}
+          {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(createTruthDareSession(names, { ...settings, drinks }))} />}
-        {page === "edit" && !truthDare && <Editor key={format} format={format} draft={drafts[format]} onUpdate={updateDraft}
+        {page === "edit" && dragon && <DragonSetup draft={drafts[format]}
+          {...rosterProps} onUpdate={updateDraft} onBack={home}
+          onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks, language }, content.dragon))} />}
+        {page === "edit" && !ownScreens && <Editor key={format} format={format} draft={drafts[format]} onUpdate={updateDraft}
           {...rosterProps} onBack={home}
-          onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game, sample: false })} />}
-        {page === "setup" && party && <PartySetup format={format} game={setupGame}
-          {...rosterProps} onBack={home} onStart={startParty} />}
-        {page === "setup" && !party && !truthDare && <Setup format={format} game={setupGame}
+          onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
+        {page === "setup" && <Setup format={format} game={setupGame}
           onStart={(names, rules) => start(createSession(format, setupGame, names, playerCount,
             { penalty: rules.penalty, betTile: pickBetTile(setupGame) }))}
           playerCount={playerCount} onPlayerCountChange={changePlayerCount} onEdit={withdrawStart}
-          onBack={() => screen.sample ? home() : setScreen({ page: "edit", format })}
-          onEditSample={screen.sample && !drafts[format]?.game ? () => {
-            updateDraft((existing) => ({ ...existing, game: structuredClone(setupGame) }));
-            setScreen({ page: "edit", format });
-          } : null} />}
+          onBack={() => setScreen({ page: "edit", format })} />}
         {page === "play" && session && party && <PartyGame session={session}
           onAction={(action) => updateSession((previous) => partyAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(partyAction)}
@@ -442,7 +430,12 @@ export function App() {
           onDrinksChange={changeDrinksInPlay(truthDareAction)}
           onReplay={() => replay((previous) => createTruthDareSession(previous.players, previous))}
           onExit={home} />}
-        {page === "play" && session && !party && !truthDare && <HostGame session={session}
+        {page === "play" && session && dragon && <DragonGame session={session}
+          onAction={(action) => updateSession((previous) => dragonAction(previous, action))}
+          onDrinksChange={changeDrinksInPlay(dragonAction)}
+          onReplay={() => replay((previous) => createDragonSession(previous.players, { ...previous, language }, content.dragon))}
+          onExit={home} />}
+        {page === "play" && session && !party && !ownScreens && <HostGame session={session}
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}
           onRematch={() => replay((previous) => createSession(previous.format, previous.game,
             previous.teams.map(({ name }) => name), previous.playerCount,

@@ -1,21 +1,33 @@
 import { useEffect, useRef, useState } from "react";
-import { Confetti, Lightning, Question, Shuffle } from "@phosphor-icons/react";
+import { Confetti, Crown, Lightning, LockSimple, Question, Shuffle } from "@phosphor-icons/react";
 import { Segmented, Stepper } from "./Controls.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
-import { Celebration, LoadingState, RoundProgress } from "./GameFeedback.jsx";
-import { FriendWheel } from "./FriendWheel.jsx";
+import { Celebration, LoadingState, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
+import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
+import { SoundToggle, TurnOrder, TurnTwist, useNameShuffle, useShuffleSounds } from "./TurnShuffle.jsx";
 import { difficulties } from "./game.mjs";
 import { drinkLevel, readRoster, sips } from "./party.mjs";
 import {
-  defaultTruthDareRounds, fallbackTruthDarePrompt, maxTruthDareTurns, randomTruthDareChoice,
-  truthDareCandidates, truthDareChoices, truthDareFormat, truthDareTurn, usedTruthDarePrompts, validTruthDarePrompt,
+  defaultTruthDareRounds, fallbackTruthDarePrompt, maxTruthDareTurns, nextCandidates, randomTruthDareChoice,
+  truthDareAsker, truthDareCandidates, truthDareChoices, truthDareFormat, truthDareLore, truthDareSummary, truthDareTurn,
+  truthDareTwist, truthLocked, usedTruthDarePrompts, validTruthDarePrompt,
 } from "./truth-dare.mjs";
 
+// The turn order is shown as a row of names while it still fits on a phone.
+const mostNamesShown = 10;
+const choiceIcons = { truth: Question, dare: Lightning };
+
+// A sentence with a name in it, with the name in its own element: "{name}, truth or dare?"
+export function withName(text, name, render) {
+  const [before, after = ""] = text.split("{name}");
+  return <>{before}{render(name)}{after}</>;
+}
+
 export function TruthDareSetup({
-  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, sample, onUpdate, onStart, onBack,
+  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack,
 }) {
   const { t } = useLanguage();
   const { difficulty = "mixed", notes = "" } = draft ?? {};
@@ -30,30 +42,29 @@ export function TruthDareSetup({
     <div className="standard-page setup-page" data-party={truthDareFormat}>
       <button className="text-button back-link" onClick={onBack}>{t("common.allGames")}</button>
       <h1 tabIndex={-1} data-page-heading>{t("format.truth-dare.name")}</h1>
-      <p className="intro">{t(sample ? "truthDare.intro.sample" : "truthDare.intro.custom")}</p>
+      <p className="intro">{t("truthDare.intro.custom")}</p>
       <div className="setup-grid">
         <form className="panel" aria-label={t("truthDare.setup")} onSubmit={(event) => {
           event.preventDefault();
-          if (!error) onStart(names, { difficulty, notes: sample ? "" : notes, sample, rounds });
+          if (!error) onStart(names, { difficulty, notes, rounds });
         }}>
           <div className="section-top"><h2>{t("common.whoIsPlaying")}</h2></div>
           <PartyRoster value={roster} onChange={onRosterChange} error={error} />
           {!roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
           <Stepper label={t("truthDare.rounds")} value={rounds} min={1} max={maxTruthDareTurns} onChange={(value) => update({ rounds: value })} />
           <DrinkLevel value={drinks} onChange={onDrinksChange} />
-          {!sample && <>
-            <Segmented label={t("common.vibe")} value={difficulty} onChange={(value) => update({ difficulty: value })}
-              options={difficulties.map((value) => ({ value, label: t(`vibe.${value}`) }))} />
-            <label><span>{t("truthDare.lore")} <small>{t("common.optional")}</small></span>
-              <textarea rows={3} maxLength={1500} value={notes}
-                placeholder={t("truthDare.lorePlaceholder")}
-                onChange={(event) => update({ notes: event.target.value })} />
-            </label>
-          </>}
-          <button type="submit" className="button" disabled={Boolean(error)}>{t(sample ? "common.playSample" : "truthDare.pickFriend")}</button>
+          <Segmented label={t("common.vibe")} value={difficulty} onChange={(value) => update({ difficulty: value })}
+            options={difficulties.map((value) => ({ value, label: t(`vibe.${value}`) }))} />
+          <label><span>{t("truthDare.lore")} <small>{t("common.optional")}</small></span>
+            <textarea rows={3} maxLength={1500} value={notes}
+              placeholder={t("truthDare.lorePlaceholder")}
+              onChange={(event) => update({ notes: event.target.value })} />
+            <small>{t("truthDare.loreHint")}</small>
+          </label>
+          <button type="submit" className="button" disabled={Boolean(error)}>{t("truthDare.pickFriend")}</button>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
-          <img src="/art/club-truth-dare.jpg" alt="" />
+          <GameArt format={truthDareFormat} size={86} />
           <div className="setup-game-copy">
             <h2>{t("truthDare.rulesHeading")}</h2>
             <p>{t("truthDare.rules")}</p>
@@ -65,32 +76,93 @@ export function TruthDareSetup({
   );
 }
 
+// The start of a turn: the names shuffle and land on the friend, who is asked "truth or dare?".
+function TurnIntro({ session, turn, twist, pending, sounds, onLand, onChoose, headingRef }) {
+  const { t } = useLanguage();
+  const landed = session.pickedTurn === turn.index;
+  const waiting = truthDareCandidates(session);
+  const pool = waiting.length > 1 ? waiting : session.players;
+  const { shown, step, running } = useNameShuffle({ pool, winner: turn.player, landed, onLand, sounds });
+  const asker = truthDareAsker(session);
+  const locked = truthLocked(session);
+  const hotSeat = twist === "hotseat";
+  const choices = Object.keys(truthDareChoices);
+
+  useEffect(() => {
+    if (!running) headingRef.current?.focus({ preventScroll: true });
+  }, [running]);
+
+  return (
+    <div className={`turn-intro${running ? " is-shuffling" : " is-landed"}`}>
+      {session.players.length <= mostNamesShown && <TurnOrder players={session.players} waiting={waiting}
+        lit={shown} landed={!running} />}
+      <p className="turn-asker" aria-live="polite">
+        {running ? t("truthDare.shuffling") : withName(t("truthDare.asks"), asker, (name) => <strong>{name}</strong>)}
+      </p>
+      <h1 ref={headingRef} tabIndex={-1} data-page-heading aria-busy={running}>
+        {withName(t(hotSeat ? "truthDare.hotSeat" : "truthDare.yourTurn"), shown, (name) => (
+          <span className="turn-name" key={step}>
+            {name}{!running && <ScoreBurst />}
+          </span>
+        ))}
+      </h1>
+      {!running && <div className="turn-body">
+        <TurnTwist twist={twist} player={turn.player} asker={asker} />
+        {!hotSeat && <>
+          <div className="truth-dare-choices" role="group" aria-label={t("truthDare.choose")}>
+            {choices.map((choice) => {
+              const Icon = choiceIcons[choice];
+              const off = choice === "truth" && locked;
+              return (
+                <button key={choice} className={`button truth-dare-${choice}`} disabled={Boolean(pending) || off}
+                  onClick={() => onChoose(choice)}>
+                  {off ? <LockSimple size={30} weight="light" aria-hidden="true" /> : <Icon size={32} weight="light" aria-hidden="true" />}
+                  {t(`truthDare.${choice}`)}
+                </button>
+              );
+            })}
+            {twist !== "table" && <button className="button button-outline truth-dare-surprise" disabled={Boolean(pending)}
+              onClick={() => onChoose(randomTruthDareChoice(Math.random, !locked))}>
+              <Shuffle size={21} aria-hidden="true" />{t("common.surprise")}
+            </button>}
+          </div>
+          {locked && <p className="truth-lock" role="note"><LockSimple size={17} aria-hidden="true" />{t("truthDare.truthLocked")}</p>}
+        </>}
+      </div>}
+    </div>
+  );
+}
+
 export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
   const { language, t, content } = useLanguage();
   const [pending, setPending] = useState(null);
   const request = useRef(null);
   const promptHeading = useRef(null);
-  const friendHeading = useRef(null);
+  const turnHeading = useRef(null);
+  const { sounds, muted, toggle } = useShuffleSounds();
   const { card } = session;
   const turn = truthDareTurn(session);
-  const picked = Boolean(card) || session.pickedTurn === turn?.index;
+  const landed = Boolean(card) || session.pickedTurn === turn?.index;
   const level = drinkLevel(session);
   const dry = level === "dry";
+  const twist = turn ? truthDareTwist(session) : null;
+  const asker = turn ? truthDareAsker(session) : null;
+  const hotSeat = twist === "hotseat";
+  const choosers = twist === "pick" && card ? nextCandidates(session) : [];
+  const last = turn && turn.index + 1 === session.turnOrder.length;
 
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
     if (card) promptHeading.current?.focus();
   }, [card?.prompt]);
-  useEffect(() => {
-    if (picked && !card) friendHeading.current?.focus();
-  }, [picked, turn?.index]);
 
   async function choose(choice) {
-    if (!turn || !picked || request.current) return;
+    if (!turn || !landed || request.current) return;
     const used = usedTruthDarePrompts(session);
     const reveal = (prompt, source) => onAction({
       type: "reveal", index: turn.index, choice, prompt, source, previousPrompt: card?.prompt,
     });
+    // A game started from a sample, before the samples were taken out, keeps playing the ready-made prompts.
     if (session.sample) {
       reveal(fallbackTruthDarePrompt(choice, used, Math.random, content.truthDare), "sample");
       return;
@@ -104,8 +176,9 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
         method: "POST",
         headers: { "content-type": "application/json" },
         signal: controller.signal,
+        // Only this turn's fact about the group travels with it, and most turns have none.
         body: JSON.stringify({
-          format: truthDareFormat, language, choice, difficulty: session.difficulty, notes: session.notes, used,
+          format: truthDareFormat, language, choice, difficulty: session.difficulty, notes: truthDareLore(session), used,
           round: turn.index + 1, rounds: session.turnOrder.length,
         }),
       });
@@ -122,66 +195,74 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
     }
   }
 
-  function next() {
+  function next(nextPlayer) {
     request.current?.abort();
     request.current = null;
     setPending(null);
-    onAction({ type: "next", index: turn.index });
+    onAction({ type: "next", index: turn.index, ...(nextPlayer ? { nextPlayer } : {}) });
   }
+
+  const summary = turn ? null : truthDareSummary(session);
+  const ChoiceIcon = card ? choiceIcons[card.choice] : null;
 
   return (
     <div className="standard-page party-play" data-party={truthDareFormat}>
       <div className="play-toolbar">
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
-        {turn && <DrinkLevelMenu value={level} onChange={onDrinksChange} />}
+        <div>
+          {turn && <SoundToggle muted={muted} onToggle={toggle} />}
+          {turn && <DrinkLevelMenu value={level} onChange={onDrinksChange} />}
+        </div>
       </div>
       {turn ? (
         <div className="card-deck" data-left={Math.min(2, session.turnOrder.length - turn.index - 1)}>
-        <section key={turn.index} className="panel question-panel party-card turn-enter">
+        <section key={turn.index} className="panel question-panel party-card turn-enter truth-dare-card"
+          data-choice={card?.choice}>
           <div className="party-card-meta">
             <RoundProgress value={turn.index + 1} total={session.turnOrder.length}
               label={t("common.roundOf", { number: turn.index + 1, total: session.turnOrder.length })} />
-            {card && <strong>{turn.player}</strong>}
+            {card && <span>{withName(t("truthDare.asks"), asker, (name) => <span className="asker-name">{name}</span>)} · <strong>{turn.player}</strong></span>}
           </div>
           {card ? <>
-            <p className={`party-prefix truth-dare-${card.choice}`}>{t(`truthDare.${card.choice}`)}</p>
+            <ChoiceIcon className="card-watermark" weight="thin" aria-hidden="true" />
+            <p className={`party-prefix truth-dare-${card.choice}`}>
+              <ChoiceIcon size={18} weight="bold" aria-hidden="true" />{t(`truthDare.${card.choice}`)}
+            </p>
             <h1 key={card.prompt} className="prompt-reveal" ref={promptHeading} tabIndex={-1} data-page-heading>{card.prompt}</h1>
+            {twist === "double" && <TurnTwist twist={twist} player={turn.player} asker={asker} compact />}
             {card.source === "fallback" && <p className="field-note">{t("truthDare.fallback")}</p>}
             <div className="party-instruction">
               <DrinkLine sips={sips(level)}>{t(dry ? "drinks.truthDare.dry" : "drinks.truthDare", { count: sips(level) })}</DrinkLine>
             </div>
-          </> : <FriendWheel key={`${session.id}-${turn.index}`} players={truthDareCandidates(session)}
-            winner={turn.player} picked={picked}
-            onPick={() => onAction({ type: "pick", index: turn.index })}>
-            <div>
-              <h1 className="friend-reveal" ref={friendHeading} tabIndex={-1} data-page-heading>{t("truthDare.youAreUp", { name: turn.player })}</h1>
-              <p className="truth-dare-question">{t("truthDare.question")}</p>
-              <div className="truth-dare-choices" role="group" aria-label={t("truthDare.choose")}>
-                {Object.keys(truthDareChoices).map((choice) => (
-                  <button key={choice} className={`button truth-dare-${choice}`} disabled={Boolean(pending)}
-                    onClick={() => void choose(choice)}>
-                    {choice === "truth" ? <Question size={32} weight="light" aria-hidden="true" />
-                      : <Lightning size={32} weight="light" aria-hidden="true" />}
-                    {t(`truthDare.${choice}`)}
-                  </button>
-                ))}
-                <button className="button button-outline truth-dare-surprise" disabled={Boolean(pending)}
-                  onClick={() => void choose(randomTruthDareChoice())}><Shuffle size={21} aria-hidden="true" />{t("common.surprise")}</button>
-              </div>
-            </div>
-          </FriendWheel>}
+          </> : <TurnIntro key={`${session.id}-${turn.index}`} session={session} turn={turn} twist={twist} pending={pending}
+            sounds={sounds} headingRef={turnHeading}
+            onLand={() => onAction({ type: "pick", index: turn.index })} onChoose={(choice) => void choose(choice)} />}
+          {landed && hotSeat && <div className="party-instruction">
+            <DrinkLine sips={sips(level)}>{t(dry ? "drinks.hotSeat.dry" : "drinks.hotSeat", { count: sips(level) })}</DrinkLine>
+          </div>}
           {pending && <LoadingState>
             {t(`truthDare.${card ? "rewriting" : "writing"}.${pending}`)}
           </LoadingState>}
           <div className="party-card-footer">
             <p>{t(dry ? "drinks.footer.dry" : "drinks.footer")}</p>
-            {card ? <div className="action-row">
+            {card ? choosers.length > 0 ? <div className="next-pick">
+              <div className="next-pick-top">
+                <p className="field-label">{t("truthDare.whoNext")}</p>
+                <button className="text-button" disabled={Boolean(pending)} onClick={() => void choose(card.choice)}>{t("truthDare.reroll")}</button>
+              </div>
+              <div className="next-pick-names">
+                {choosers.map((name) => <button key={name} className="button button-outline" disabled={Boolean(pending)}
+                  onClick={() => next(name)}>{name}</button>)}
+              </div>
+            </div> : <div className="action-row">
               <button className="button button-outline" disabled={Boolean(pending)}
                 onClick={() => void choose(card.choice)}>{t("truthDare.reroll")}</button>
-              <button className="button" onClick={next}>
-                {t(turn.index + 1 === session.turnOrder.length ? "truthDare.finish" : "truthDare.next")}
+              <button className="button" onClick={() => next()}>
+                {t(last ? "truthDare.finish" : "truthDare.next")}
               </button>
-            </div> : picked && <button className="text-button" onClick={next}>{t("truthDare.pass")}</button>}
+            </div> : landed && (hotSeat
+              ? <button className="button" onClick={() => next()}>{t(last ? "truthDare.finish" : "truthDare.next")}</button>
+              : <button className="text-button" onClick={() => next()}>{t("truthDare.pass")}</button>)}
           </div>
         </section>
         </div>
@@ -191,6 +272,12 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
           <Confetti size={56} weight="light" className="result-illustration" aria-hidden="true" />
           <p className="page-context">{t("format.truth-dare.name")}</p>
           <h1 tabIndex={-1} data-page-heading>{t("truthDare.done")}</h1>
+          <ul className="truth-dare-tally">
+            {["truth", "dare", "pass"].map((kind) => (summary[kind] > 0 || kind !== "pass") &&
+              <li key={kind} data-kind={kind}><strong>{summary[kind]}</strong>{t(`truthDare.tally.${kind}`, { count: summary[kind] })}</li>)}
+          </ul>
+          {summary.bravest && <p className="truth-dare-bravest"><Crown size={22} weight="fill" aria-hidden="true" />
+            <span>{withName(t("truthDare.bravest"), summary.bravest, (name) => <strong>{name}</strong>)}</span></p>}
           <p>{t("truthDare.roundsPlayed", { count: session.completed.length })} · {t("common.playerCount", { count: session.players.length })}</p>
           <div className="action-row">
             <button className="button" onClick={onReplay}>{t("common.playAgain")}</button>

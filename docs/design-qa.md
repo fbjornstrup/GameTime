@@ -1,3 +1,13 @@
+# Illustrated One More redesign
+
+final result: passed
+
+The revised selected mock was compared against the packaged home page at 1440 × 1024 CSS pixels and 1× density. The full view matched the split layout, group order, bold sans typography, cream and cobalt palette, and full-height illustration. A focused comparison confirmed legible game names, consistent rows, and right-aligned creation actions. The shipped wordmark uses the existing return-arrow mark. The small game icons use the app’s installed icon library on tinted tiles.
+
+The first 390 × 844 check found that the illustration’s natural height pushed the catalog down. The final phone hero uses a 196 px frame with a cropped illustration. The gallery and mobile Jeopardy board fit the viewport without horizontal scrolling. The home page also fit German and Japanese at 320 px and a phone-sized landscape viewport.
+
+Browser verification covered all six creation entry points, custom topic entry, the editable fallback draft, team setup, opening a Jeopardy clue, buzzing and revealing the answer, party deck play, and a named Truth or Dare wheel with dry-night settings. The local environment exercised the existing fallback behavior for AI calls. The automated suite passed 119 tests and five packaged-build checks.
+
 # Roundcraft blue redesign
 
 _Design QA log from the original build, kept as the record of the approved look. Roundcraft was the working name for One More. Image paths are relative to this folder._
@@ -305,3 +315,119 @@ The two labels made the list taller than the photo column, so on a wide screen t
 Checks. The unit tests (119), the build and the build tests pass. A real browser looked at the library in English at 1440, 1024 and 390 pixels, in Danish at 1440, in Japanese at 390, in German at 320, and with each header button: the order and the open game were as above, the bottom lines met at 1440 and 1024, nothing scrolled sideways, and the console showed no errors.
 
 Evidence: `qa/library-groups-en-1440.jpg`, `qa/library-groups-en-390.jpg`, `qa/library-groups-ja-390.jpg` and `qa/library-groups-fr-1440-filtered.jpg`. These replace `qa/catalog.jpg` and `qa/blue-library.jpg` as the reference for the library.
+
+## Truth or Dare without the wheel, and notes that stay in the background
+
+final result: passed
+
+The host typed two facts about the group into a Truth or Dare game, and the next turns were all about them. The old build sent every note with every turn and asked for one to be woven in. Played live in Danish, the first five turns were all about getting lost in IKEA or a pigeon, and so was the eighth. The notes are now split into separate facts (a line each, or a sentence each in one paragraph) and handed out sparingly by `src/lore.mjs`. A Truth or Dare game plans at the start which turns get a fact: about one turn in four, never the first, never two in a row, each fact once. Only that turn's fact is sent. Every other turn is written without the notes, and the AI is told not to carry on the subjects of earlier prompts.
+
+The other games had the same problem in a milder form, and are fixed the same way. In a Danish quiz, 4 of 10 questions used the notes, one of them opening "Who from the notes…". A Jeopardy board used 4 of 26 clues on two facts and repeated one of them. A board now deals each fact to a single category, and a quiz or a connection game deals them to one of its two halves. A question built on a fact asks about the group itself and never mentions the notes. A card deck uses each fact once, on at most a quarter of its cards. Under the setup's notes field a short hint now says the notes are a surprise now and then, not the theme.
+
+The wheel is gone. The host found spinning it every turn slow. Instead the game picks the next friend by itself: the names flick past for about 1.3 seconds, fast at first and then slower, lighting up a row of name chips, and land on the friend with a gold underline and a chime. The heading reads "{name}, truth or dare?" and above it the friend before them asks. Everyone has one turn per cycle, nobody goes twice in a row, and a refresh keeps the friend already shown. With reduced motion the friend is simply there. The ticks and chime are behind the speaker button in the toolbar, which shares the trivia games' setting.
+
+The house rules follow how people say they play. After two truths in a row a friend's next turn is a dare: the Truth button is striped and locked, and a line says why. Passing is always allowed. About one turn in four has a gold twist card, never in the first two turns or two turns in a row:
+- Double dare: the friend who asks does it too.
+- The table decides: the others choose, and Surprise me is hidden.
+- Hot seat: there is no card, and everyone asks one question.
+- Your pick: after the card, the player taps who goes next among the friends still waiting. With only one friend left it becomes a double dare.
+
+The card shows its kind as a pill with a faint icon behind the text, and "Anna asks · Mads" above it. The end of the game counts truths, dares and passes, and crowns the friend with the most dares.
+
+Live checks, 12 turns each: 2 of 12 turns were given a fact in Danish, English and German, each fact once, and in two more runs in Danish and English. The prompts are shorter: one question or task, without a second task for the room tacked on. A Danish and an English quiz used the notes on 2 and 1 of 10 questions. A Danish and an English board used them on 1 of 26. Never Have I Ever and Most Likely To decks used both facts once each, 2 of 12 cards, in English and Danish. An earlier wording let a Most Likely To deck skip them altogether, so the deck is now asked to build one card on each.
+
+Checks. The unit tests (131), the build and the build tests (5) pass. A real browser played the sample game and saved games for every twist, the locked truth and the results, at 1440 and 390 pixels, in English, Danish and Japanese. Nothing scrolled sideways and the console showed no errors. Sampled 40 times during a shuffle, the lit chip and the name in the heading always matched.
+
+Earlier entries that mention the friend wheel describe the build they were written for.
+
+Evidence:
+- The shuffle: `qa/truth-dare-shuffle-en-1440-01-shuffling.jpg`, `-02-landed.jpg` and `-03-card.jpg`, and the same three in Danish at 390 (`qa/truth-dare-shuffle-da-390-…`).
+- The house rules and the end: `qa/truth-dare-table-en-1440.jpg`, `qa/truth-dare-locked-en-1440.jpg`, `qa/truth-dare-hotseat-en-390.jpg`, `qa/truth-dare-pick-en-390.jpg`, `qa/truth-dare-results-en-1440.jpg` and `qa/truth-dare-results-ja-390.jpg`.
+
+These replace the `qa/wheel-*.jpg` pictures as the reference for Truth or Dare.
+
+## Dragon's Teeth
+
+final result: passed
+
+A fourth drinking game, our own take on the pull-a-tooth game. A blue dragon of our own drawing lies with its mouth open on a hoard of gold, and the friends take turns tapping a tooth to pull it. One tooth bites, two when the dragon is grumpy. Trick teeth sit among the safe ones: the Golden tooth (the finder hands out sips and picks who pulls next), Dragon's breath (everyone else drinks, or roars on a dry night) and Tail swish (the turn goes back the other way). A bite ends the round, the friend after the bitten one opens the next, and the teeth grow back. Every round is planned when the game starts and saved with it, and the screen is worked out by replaying the pulls, so a reload or an undo never moves the biting tooth.
+
+The host sets the friends, 6 to 12 teeth, the rounds, the temper, which trick teeth are in, the drink level and, if wanted, a forfeit with every bite, from their own list or a ready-made one in each language. The setup shows the dragon as a preview, and it looks restless when the temper is grumpy.
+
+The dragon is alive but never in the way. It breathes, blinks, smokes and sways its tail, watches the tooth under a finger or the mouse, flinches at every pull, rears up for its breath and snaps shut with a shake and a "Chomp!" stamp naming who it caught. As the safe teeth run out it grows restless and then furious, and the mood meter, the odds line ("1 of 4 teeth bites") and a warming den say so too. At the end it falls asleep on its coins and snores. With reduced motion it simply sits open, or shut after a bite.
+
+On a desktop the heading, the turn order and what just happened sit on the left and the dragon on the right. On a phone the dragon takes the full width, a turn tag inside the den says whose turn it is, the page keeps its place between rounds, and after a bite it scrolls on to who drinks. A tooth's tap area reaches to the next tooth, so even twelve teeth leave every finger at least 48 px. Focus moves on to the next tooth only after a keyboard pull, so no tooth looks picked out after a tap, and a held Enter pulls one tooth. The results show who was bitten most and who had the steadiest hand.
+
+Checks. The unit tests (141), the build and the build tests (5) pass. A real browser played the game at 1440, 390 and 320 pixels and in landscape at 844 and 667, in all five languages. Nothing scrolled sideways and the console showed no errors. The smallest tooth was 50.5 px wide in portrait, 48.3 px in landscape and 63.2 px on a desktop. Reduced motion left the jaw resting shut after a bite. The sounds and the short buzz on a bite were not tried on a real phone.
+
+Evidence:
+- The library and the setup: `qa/dragon-catalog-en-1440.jpg` and `qa/dragon-setup-en-1440.jpg`.
+- A game on a desktop: `qa/dragon-fire-en-1440.jpg`, `qa/dragon-furious-en-1440.jpg`, `qa/dragon-bite-en-1440.jpg` and `qa/dragon-results-en-1440.jpg`.
+- A game on a phone: `qa/dragon-play-da-390.jpg`, `qa/dragon-gold-da-390.jpg`, `qa/dragon-bite-da-390.jpg` and `qa/dragon-results-ja-390.jpg`.
+
+## The dragon's den, second pass
+
+final result: passed
+
+A second look at Dragon's Teeth for the moment that matters, the pull. A tap used to give the answer at once, so nobody held their breath. Now a tapped tooth is tugged first: it strains and wiggles in its socket while the dragon stops breathing, opens its eyes wide with slit pupils and stares at it, and the den leans in and warms. A heartbeat and a creak play, and a phone gives a double tick. The tug lasts about half a second while plenty of safe teeth are left and grows to a second at the end (`tugLength` in `src/dragon.mjs`). Other taps and Undo wait for it. With reduced motion the tooth comes out at once.
+
+A pulled tooth no longer falls off the screen. It turns over in the air and lands on the dragon's gold, where it lies for the rest of the round (`restSpot` in `src/dragon-art.mjs`), so the pile shows how far the round has come. The golden tooth stays gold in the pile. When the teeth grow back the pile is gone.
+
+The den is now drawn as one (`DenScenery` in `src/DragonArt.jsx`): an overhang with stalactites, rock at the walls, a ledge with stones and embers drifting up, faint enough that the dragon stays the picture. A bite shakes a little dust from the ceiling. The scenery is drawn square and cropped, so the rock stays in view in a phone's tall den and in the wider dens of the setup and results.
+
+On a phone the breath and the tail swish now scroll on to the card that says who drinks, once the den has shown them, as the bite already did. The results put the sleeping dragon in its den beside the standings on a wide screen, and above them on a phone, instead of a small drawing in the corner.
+
+Checks. The unit tests (143), the build and the build tests (5) pass, including new tests for the tug's length and the resting places. A real browser played the game at 1440, 390 and 320 pixels and in landscape at 844 and 667. A second tap during a tug was ignored, a held Enter still pulled one tooth, and the keyboard's focus still moved to the nearest tooth after a pull and to the heading after an undo or a pick. With reduced motion there was no tug and the tooth lay on the pile at once. The smallest tooth was 50.5 px wide in portrait, 48.2 px in landscape and 63.2 px on a desktop. Nothing scrolled sideways and the console showed no errors. The heartbeat and the double tick were not tried on a real phone.
+
+Evidence:
+- The tug and the pile: `qa/dragon-tug-en-1440.jpg` and `qa/dragon-pile-da-390.jpg`.
+- The game, retaken with the den: `qa/dragon-fire-en-1440.jpg`, `qa/dragon-furious-en-1440.jpg`, `qa/dragon-bite-en-1440.jpg`, `qa/dragon-play-da-390.jpg`, `qa/dragon-gold-da-390.jpg` and `qa/dragon-bite-da-390.jpg`.
+- The setup and the results: `qa/dragon-setup-en-1440.jpg`, `qa/dragon-results-en-1440.jpg` and `qa/dragon-results-ja-390.jpg`.
+
+## Dragon's Teeth at the table
+
+final result: passed
+
+The host supplied a design for the dragon game ("Dragon Chomp": one page with its own pictures) and asked for the game to be built on it, adapted to our look. The cave, the hoard of gold, the mood chip and the "Chomp!" stamp are gone. The play screen is now the design's: a big heading that says whose turn it is with a hand-drawn gold line under the name, one line under it for what just happened, and a dark green felt table with a stitched edge, the round on a stitched tag at its top, the dragon's picture in the middle and the friends' names on cream tent cards round it, the gold card for whoever's turn it is. After a bite the picture changes to the dragon with its mouth shut and "Next round" is a gold button on the felt. The pictures are the design's own (`public/art/dragon/`); the teeth are ours, drawn over the picture's six sockets so each can be tugged and pulled. The heading is DM Sans in navy and cobalt, the controls are ours, and the name stays Dragon's Teeth.
+
+What the design changed in the rules: there are always six teeth, so the teeth setting is gone and a round hides one trick tooth instead of one or two; and a friend can pass a turn ("Pass this turn" under the table), which is saved with the game and can be undone. A dragon game saved by an earlier build with another number of teeth is not opened. What we kept on top of the design: the temper, the three trick teeth, the drink levels, the forfeits, the tug before a pull lands, Undo, the sounds and the buzz. The dragon breathes, trembles while the felt under it warms as the safe teeth run out, flinches at a pull, breathes a ball of fire, sways, and snaps shut with a shake of the table.
+
+The first look in a browser found six things, all fixed. The trick-tooth card and the forfeit card pushed the table down, so "Next round" fell below a 900 px window: what a trick tooth did is now one line the height of the hint, with the golden tooth's name buttons beside it, and the forfeit follows who drinks in the same line. A long heading wrapped and moved the table (the bite in English and Japanese, the golden tooth's question in German): a long heading is now written smaller instead. The results link "Pick another game" lay in cream over the dragon's feet: it moved under the standings. The dragon's breath looked like a leaf: it is now a ball of fire with three tongues. Long names were cut off on the small cards of a table of eight: a long name is written smaller. On a phone in Japanese the round tag touched the corner card: the tag and the cards are a little smaller there.
+
+Checks. The unit tests (145), the build and the build tests (5) pass, with new tests for passing, the tap strips, the name cards and the saved shapes. A real browser played the game at 1440 × 900, 1920 × 1080, 1280 × 720, 1024 × 768 and 760 × 900 in all five languages: the table sat at the same place in every state (start, safe pull, breath, golden tooth, pick, tail, bite), nothing scrolled sideways and the console showed no errors. With parties of 2, 3, 4, 6, 8 and 10 on phones 390, 360 and 320 px wide, a phone held sideways (844 × 390) and a tablet (820 × 1180), every tooth and every other control was at least 44 px both ways, nothing lay over the middle of a tooth, and no name was cut off. With reduced motion a tooth came out at once, no flame was drawn and nothing was running. A tooth pulled with Enter handed the focus to the next tooth and one pulled with the mouse left none picked out; a pass moved the turn on, Undo took it back, and a reload kept the teeth as they were.
+
+Earlier entries about the dragon's den describe the build they were written for.
+
+Evidence:
+- The library and the setup: `qa/dragon-catalog-en-1440.jpg` and `qa/dragon-setup-en-1440.jpg`.
+- A game on a desktop: `qa/dragon-play-en-1440.jpg`, `qa/dragon-fire-en-1440.jpg`, `qa/dragon-gold-en-1440.jpg`, `qa/dragon-furious-en-1440.jpg`, `qa/dragon-bite-en-1440.jpg`, `qa/dragon-results-en-1440.jpg` and, with eight friends, `qa/dragon-eight-ja-1440.jpg`.
+- A game on a phone: `qa/dragon-play-da-390.jpg`, `qa/dragon-gold-da-390.jpg`, `qa/dragon-bite-da-390.jpg`, `qa/dragon-results-ja-390.jpg` and, with eight friends, `qa/dragon-eight-de-390.jpg`.
+
+These replace the earlier `qa/dragon-*.jpg` pictures as the reference for Dragon's Teeth.
+
+## Dragon's Teeth: two jaws and a bite that matters
+
+final result: passed
+
+The host asked for the game to be cooler, with more happening on screen, for teeth in the upper mouth as well, and for something extra to happen when the dragon bites.
+
+The upper jaw. The dragon now has eleven teeth: the six in the picture's sockets and five hanging from its upper lip, one over every gap, so the jaws close like a zip. An upper tooth is the same drawing turned over about its root, and a strip of the picture's own upper lip is drawn once more over it, so the tooth comes out from under the lip with the lip's shadow on it. Any tooth can bite. A round now hides two trick teeth instead of one, and lasts about six pulls instead of three or four. The dragon turns restless once one pull in six would bite. A game saved before this has six teeth and plays on with the lower jaw alone.
+
+The bite. It used to be a snap and a shake. Now the dragon lunges and slams its mouth shut, the felt flashes, a comic burst opens behind the dragon, "Chomp!" lands across it in gold, the teeth that were still in fly out, and the name cards jump while the bitten friend's shakes. It lasts about a second and a half and holds nothing up. Some bites also sting, which is the extra the host asked for: Double chomp (twice the sips), Splash zone (the friends on either side drink too) and Plus one (the bitten friend picks one to drink along). A sting never comes with the first bite or two rounds running, a game of three rounds or more has at least one, and a dry night has none. Its name stays on a tag over the dragon's head, where the shut mouth leaves room, and a splash puts a drop on the neighbours' cards.
+
+More that moves. While a tooth is tugged the felt darkens round the dragon. A pulled tooth is flung clear in a spin and its socket pops. An impatient dragon blows steam from its nostrils and, once it is furious, its eyes glow. Its breath blows the name cards back, a tail swish sends three gusts across the table and a wave round the cards, and the round tag carries an arrow for the way the turn goes. The gold card of whoever's turn it is glows and bobs, and now and then a glint runs across the teeth. With reduced motion none of this plays: a pulled tooth is gone, a bite is the shut mouth, the heading and the sting's tag.
+
+Fingers and keys. With two jaws a tooth can no longer have a whole strip of the mouth, so each has its own share instead: the two jaws' ground meets along a zigzag that runs over the tips of the lower teeth and under the tips of the upper ones, and a finger on a tooth always gets that tooth. Every share holds a square of 44 px when the picture is at its narrowest (372 px). The keyboard reaches the upper teeth first and then the lower ones, the arrow keys walk along a jaw and across to the other, and the teeth are named "upper tooth 1" to "lower tooth 6".
+
+An independent reading of the build before this one found thirteen things, fixed here. A double click on "See results" started a new game, because "Play again" appears on the same spot: it now waits a moment. On a touch tablet and a phone held sideways "Next round" lay on the felt below the screen: it stands under who drinks there. The setup's dragon was drawn wrong on a touch tablet. After the first pull the dragon no longer breathed faster or held its breath for a tug, because each reaction replaced its breathing: breathing and reactions are now two layers. The shut picture was squeezed into the open one's shape. The setup's teeth were offered to screen readers as unnamed buttons. A held Enter passed for every friend in turn. Screen readers were not told who drinks, and nothing after an Undo. Names of fourteen letters shrank out of sight. A party of more than ten had no way to see who was next: a line under the heading says so. One unused text and some unused styles are gone, and two taps in the same moment can no longer pull two teeth. One thing is accepted rather than fixed: the golden tooth's pick among five or more friends needs a second row of names and moves the table for that one pick.
+
+When only biting teeth are left the line under the heading now says "Every tooth left bites!" instead of "1 of 1 teeth bites".
+
+Checks. The unit tests, the build and the build tests pass, with new tests for the two jaws' ground (finger room, no two teeth sharing a spot, a tooth's own tip and body inside its ground), the arrow keys, the stings, the friends beside a friend, and six-tooth saves. A real browser played whole games at 1440 × 900, 1920 × 1080, 1280 × 720 and 1024 × 768 in all five languages: the table sat at the same place in every state, including both kinds of sting with a forfeit, nothing scrolled sideways and the console showed no errors. With parties of 2, 3, 4, 6, 8, 10 and 12 on phones 390, 360 and 320 px wide, a phone held sideways (844 × 390), a touch tablet (820 × 1180) and two desktop sizes, every tooth had its 44 px, a finger on a tooth's tip, body or the corners of its ground got that tooth, every other control was at least 44 px both ways, no name was cut off, and "Next round" was on the screen after a bite. With reduced motion a tooth came out at once, nothing was running, and a bite showed the shut mouth and the sting's tag. Tab went through the upper teeth and then the lower ones, the arrows walked both jaws, a tooth pulled with Enter handed the focus to the nearest tooth and one pulled with the mouse left none picked out, two quick taps pulled one tooth, and a held Enter passed once. A six-tooth save opened with six teeth and no lip, and played. The dragon breathed faster once it was restless and held its breath during a tug.
+
+Evidence:
+- The library and the setup: `qa/dragon-catalog-en-1440.jpg` and `qa/dragon-setup-en-1440.jpg`.
+- A game on a desktop: `qa/dragon-play-en-1440.jpg`, `qa/dragon-tug-en-1440.jpg`, `qa/dragon-fire-en-1440.jpg`, `qa/dragon-gold-en-1440.jpg`, `qa/dragon-furious-en-1440.jpg`, `qa/dragon-chomp-en-1440.jpg` (the bite as it lands), `qa/dragon-bite-en-1440.jpg` (after it), `qa/dragon-sting-en-1440.jpg`, `qa/dragon-results-en-1440.jpg` and, with eight friends, `qa/dragon-eight-ja-1440.jpg`.
+- A game on a phone: `qa/dragon-play-da-390.jpg`, `qa/dragon-gold-da-390.jpg`, `qa/dragon-chomp-da-390.jpg`, `qa/dragon-bite-da-390.jpg`, `qa/dragon-results-ja-390.jpg` and, with eight friends, `qa/dragon-eight-de-390.jpg`.
+
+These replace the earlier `qa/dragon-*.jpg` pictures as the reference for Dragon's Teeth.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createWheelSounds } from "../src/wheel-sounds.mjs";
+import { createShuffleSounds, shuffleTicks } from "../src/shuffle-sounds.mjs";
 
 function audioDevice() {
   const notes = [];
@@ -23,16 +23,16 @@ function audioDevice() {
   return { AudioContext, notes };
 }
 
-test("muting cancels every scheduled wheel sound and keeps the reveal silent", () => {
+test("muting cancels every scheduled shuffle sound and keeps the reveal silent", () => {
   const device = audioDevice();
-  const sound = createWheelSounds(device.AudioContext);
-  sound.spin(3400);
+  const sound = createShuffleSounds(device.AudioContext);
+  sound.shuffle(shuffleTicks(1300));
   assert.ok(device.notes.length > 10);
   sound.setMuted(true);
   assert.ok(device.notes.every((note) => note.stopTime === undefined));
   const count = device.notes.length;
   sound.reveal();
-  sound.spin(1800);
+  sound.shuffle(shuffleTicks(700));
   assert.equal(device.notes.length, count);
   sound.setMuted(false);
   sound.reveal();
@@ -41,13 +41,22 @@ test("muting cancels every scheduled wheel sound and keeps the reveal silent", (
   assert.ok(device.notes.every((note) => note.stopTime === undefined));
 });
 
-test("landing replaces the spin ticks, and leaving cancels the reveal too", () => {
+test("the names slow down as they land, with one tick per change", () => {
+  const ticks = shuffleTicks(1300);
+  assert.equal(ticks[0], 0);
+  assert.ok(ticks.at(-1) < 1300 && ticks.length >= 8 && ticks.length <= 18);
+  const gaps = ticks.slice(1).map((at, index) => at - ticks[index]);
+  assert.ok(gaps.every((gap, index) => index === 0 || gap >= gaps[index - 1]), "never speeds up");
+  assert.ok(gaps.at(-1) > gaps[0] * 2.5, "slows as it lands");
+});
+
+test("landing replaces the shuffle ticks, and leaving cancels the reveal too", () => {
   const device = audioDevice();
-  const sound = createWheelSounds(device.AudioContext);
-  sound.spin(3400);
+  const sound = createShuffleSounds(device.AudioContext);
+  const changes = shuffleTicks(1300);
+  sound.shuffle(changes);
   const ticks = [...device.notes];
-  const intervals = ticks.slice(1).map((note, index) => note.startTime - ticks[index].startTime);
-  assert.ok(intervals.at(-1) > intervals[0] * 2, "ticks slow as the wheel lands");
+  assert.equal(ticks.length, changes.length);
   sound.reveal();
   assert.ok(ticks.every((note) => note.stopTime === undefined));
   assert.ok(device.notes.length > ticks.length);
@@ -55,12 +64,14 @@ test("landing replaces the spin ticks, and leaving cancels the reveal too", () =
   assert.ok(device.notes.every((note) => note.stopTime === undefined));
 });
 
-test("unsupported or blocked audio never prevents a spin or reveal", () => {
+test("unsupported or blocked audio never prevents a shuffle or reveal", () => {
   for (const AudioContext of [null, class { constructor() { throw new Error("Audio blocked"); } }]) {
-    const sound = createWheelSounds(AudioContext);
+    const sound = createShuffleSounds(AudioContext);
     assert.doesNotThrow(() => {
-      sound.spin(3400);
+      sound.unlock();
+      sound.shuffle(shuffleTicks(1300));
       sound.reveal();
+      sound.stop();
       sound.setMuted(true);
       sound.dispose();
     });

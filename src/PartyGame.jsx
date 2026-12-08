@@ -1,11 +1,10 @@
 import { useId } from "react";
 import { Confetti, CheckCircle } from "@phosphor-icons/react";
-import { DrinkLevel, DrinkLevelMenu, DrinkLine, RulesInForce, Twist } from "./DrinkLevel.jsx";
+import { DrinkLevelMenu, DrinkLine, RulesInForce, Twist } from "./DrinkLevel.jsx";
 import { Celebration, RoundProgress } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { gameLanguage } from "./i18n/languages.mjs";
-import { PlayerPicker } from "./PlayerPicker.jsx";
-import { partyDrinks, partyPrefixes, partyTurn, readRoster } from "./party.mjs";
+import { partyDrinks, partyPrefixes, partyTurn } from "./party.mjs";
 
 // `error` is one of readRoster's error codes, or "" when the list is fine.
 export function PartyRoster({ value, onChange, error }) {
@@ -21,39 +20,6 @@ export function PartyRoster({ value, onChange, error }) {
         {error ? t(`roster.error.${error}`) : t("roster.help")}
       </small>
     </label>
-  );
-}
-
-export function PartySetup({
-  format, game, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onStart, onBack,
-}) {
-  const { t } = useLanguage();
-  const { names, error } = readRoster(roster, playerCount, (number) => t("roster.player", { number }));
-  return (
-    <div className="standard-page setup-page party-surface" data-party={format}>
-      <button className="text-button back-link" onClick={onBack}>{t("common.allGames")}</button>
-      <h1 tabIndex={-1} data-page-heading>{t(`format.${format}.name`)}</h1>
-      <p className="intro">{t("party.setupIntro")}</p>
-      <div className="setup-grid">
-        <form className="panel" aria-label={t("party.setup")} onSubmit={(event) => {
-          event.preventDefault();
-          if (!error) onStart(game, names);
-        }}>
-          <div className="section-top"><h2>{t("common.whoIsPlaying")}</h2></div>
-          <PartyRoster value={roster} onChange={onRosterChange} error={error} />
-          {!roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
-          <DrinkLevel value={drinks} onChange={onDrinksChange} />
-          <button type="submit" className="button" disabled={Boolean(error)}>{t("common.playSample")}</button>
-        </form>
-        <aside className="panel setup-game" aria-label={t("common.rules")}>
-          <img src={`/art/club-${format}.jpg`} alt="" />
-          <div className="setup-game-copy">
-            <h2>{game.title}</h2>
-            <p>{t(`format.${format}.rules`)}</p>
-          </div>
-        </aside>
-      </div>
-    </div>
   );
 }
 

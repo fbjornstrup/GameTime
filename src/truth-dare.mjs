@@ -1,3 +1,4 @@
+import { noteFacts, planLore } from "./lore.mjs";
 import { defaultDrinkLevel, isDrinkLevel, shuffle } from "./party.mjs";
 
 export const truthDareFormat = "truth-dare";
@@ -9,8 +10,34 @@ export const maxTruthDareTurns = 24;
 const promptHistoryLimit = 23;
 export const defaultTruthDareRounds = (playerCount) => Math.max(truthDareInfo.count, playerCount);
 
-export function randomTruthDareChoice(random = Math.random) {
-  return random() < 0.5 ? "truth" : "dare";
+export function randomTruthDareChoice(random = Math.random, truthAllowed = true) {
+  return truthAllowed && random() < 0.5 ? "truth" : "dare";
+}
+
+// Surprises that turn up on a turn now and then, chosen when the game starts and saved with it.
+// double: the friend who asks does it too. table: the others choose truth or dare.
+// hotseat: no card, everyone asks one question. pick: the player chooses who goes next.
+export const truthDareTwists = ["double", "table", "hotseat", "pick"];
+const twistFree = 2;
+
+// One entry per turn: the twist it carries, or null. About one turn in four, never in the first
+// two turns and never two turns in a row; every twist comes up once before any comes up again.
+export function planTruthDareTwists(rounds, random = Math.random) {
+  const steps = Array.from({ length: rounds }, () => null);
+  const wanted = Math.floor(rounds / 4);
+  const places = [];
+  for (const index of shuffle(steps.map((_, index) => index).slice(twistFree), random)) {
+    if (places.length < wanted && !places.some((taken) => Math.abs(taken - index) < 2)) places.push(index);
+  }
+  places.sort((a, b) => a - b);
+  let bag = [];
+  for (const index of places) {
+    if (!bag.length) bag = shuffle(truthDareTwists, random);
+    // Choosing who goes next is no use on the last turn.
+    const pick = bag.findIndex((twist) => twist !== "pick" || index < rounds - 1);
+    if (pick >= 0) steps[index] = bag.splice(pick, 1)[0];
+  }
+  return steps;
 }
 
 export const readyPrompts = {
@@ -106,10 +133,13 @@ export function createTruthDareSession(players, {
     if (cycle[0] === turnOrder.at(-1)) [cycle[0], cycle[1]] = [cycle[1], cycle[0]];
     turnOrder.push(...cycle);
   }
+  const twists = planTruthDareTwists(rounds, random);
+  // A hot seat has no card to build a fact into.
+  const lore = planLore(sample ? "" : notes, rounds, twists.flatMap((twist, index) => twist === "hotseat" ? [index] : []), random);
   return {
     format: truthDareFormat, players: [...players], difficulty, notes, sample, rounds,
     drinks: isDrinkLevel(drinks) ? drinks : defaultDrinkLevel,
-    turnOrder: turnOrder.slice(0, rounds), completed: [], card: null, pickedTurn: null,
+    turnOrder: turnOrder.slice(0, rounds), completed: [], card: null, pickedTurn: null, twists, lore,
   };
 }
 
@@ -118,22 +148,94 @@ export function truthDareTurn(session) {
   return index < session.turnOrder.length ? { index, player: session.turnOrder[index] } : null;
 }
 
-export function truthDareCandidates(session) {
-  const index = session.completed.length;
+// Everyone has one turn in each cycle of the turn order. These are the friends still waiting in the
+// cycle of the given turn, that turn's own player included.
+export function truthDareCandidates(session, index = session.completed.length) {
   const cycleStart = index - index % session.players.length;
   const played = session.turnOrder.slice(cycleStart, index);
   return session.players.filter((name) => !played.includes(name));
 }
 
-export function friendWheelRotation(count, winnerIndex) {
-  return 5 * 360 + 360 - (winnerIndex + 0.5) * 360 / count;
+// The friend who asks "truth or dare?": whoever had the turn before. The first turn is asked by
+// the friend who closes the first cycle, or anyone else when there is no such friend.
+export function truthDareAsker(session, index = session.completed.length) {
+  const player = session.turnOrder[index];
+  const before = index > 0 ? session.turnOrder[index - 1]
+    : session.turnOrder[Math.min(session.players.length, session.turnOrder.length) - 1];
+  return before && before !== player ? before : session.players.find((name) => name !== player);
+}
+
+// The current player's last two turns were both truths: this one is a dare.
+export function truthLocked(session, index = session.completed.length) {
+  const player = session.turnOrder[index];
+  const choices = session.completed.flatMap((card, turn) => session.turnOrder[turn] === player ? [card?.choice ?? null] : []);
+  return choices.length >= 2 && choices.slice(-2).every((choice) => choice === "truth");
+}
+
+// Who may be chosen to go next on a "pick" turn: the friends still waiting in this cycle, or
+// everyone else when this turn closes the cycle.
+export function nextCandidates(session, index = session.completed.length) {
+  if (index + 1 >= session.turnOrder.length) return [];
+  const player = session.turnOrder[index];
+  return truthDareCandidates(session, index + 1).filter((name) => name !== player);
+}
+
+// The twist on the current turn, or null. A game saved before the twists has none. The table cannot choose
+// when only a dare is allowed, so that twist is left out; a pick with only one friend left to pick becomes a double dare.
+export function truthDareTwist(session, index = session.completed.length) {
+  const twist = Array.isArray(session.twists) ? session.twists[index] ?? null : null;
+  if (!truthDareTwists.includes(twist)) return null;
+  if (twist === "table" && truthLocked(session, index)) return null;
+  if (twist === "pick" && nextCandidates(session, index).length < 2) return "double";
+  return twist;
+}
+
+// The fact about the group this turn is built on, or "". A game saved before the plan existed
+// used its notes on every fourth turn, a fact at a time.
+export function truthDareLore(session, index = session.completed.length) {
+  if (session.sample) return "";
+  if (Array.isArray(session.lore)) return typeof session.lore[index] === "string" ? session.lore[index] : "";
+  const facts = noteFacts(session.notes);
+  return facts.length && index % 4 === 2 ? facts[Math.floor(index / 4) % facts.length] : "";
+}
+
+// What the night came to: how many truths, dares and passes, and who took on the most dares.
+export function truthDareSummary(session) {
+  const counts = { truth: 0, dare: 0, pass: 0 };
+  const dares = new Map();
+  session.completed.forEach((card, index) => {
+    if (!card) counts.pass++;
+    else if (Object.hasOwn(truthDareChoices, card.choice)) counts[card.choice]++;
+    if (card?.choice === "dare") dares.set(session.turnOrder[index], (dares.get(session.turnOrder[index]) ?? 0) + 1);
+  });
+  const ranked = [...dares].sort((a, b) => b[1] - a[1]);
+  const bravest = ranked.length && ranked[0][1] >= 2 && ranked[0][1] > (ranked[1]?.[1] ?? 0) ? ranked[0][0] : null;
+  return { ...counts, bravest };
 }
 
 export function usedTruthDarePrompts(session) {
   return session.recentPrompts ?? [
-    ...session.completed.flatMap((card) => card ? [card.prompt] : []),
+    ...session.completed.flatMap((card) => card?.prompt ? [card.prompt] : []),
     ...(session.card ? [session.card.prompt] : []),
   ].slice(-promptHistoryLimit);
+}
+
+// Moves the chosen friend to the next turn, swapping places within the cycle so that everyone still
+// has one turn per cycle. A friend never gets two turns in a row.
+function chooseNext(session, index, name) {
+  const order = [...session.turnOrder];
+  const size = session.players.length;
+  const next = index + 1;
+  const cycleEnd = Math.min(order.length, next - next % size + size);
+  const from = order.indexOf(name, next);
+  if (from >= next && from < cycleEnd) [order[next], order[from]] = [order[from], order[next]];
+  else order[next] = name;
+  for (let turn = next + 1; turn < order.length; turn++) {
+    if (order[turn] !== order[turn - 1]) continue;
+    const swap = order.findIndex((other, at) => at > turn && at - at % size === turn - turn % size && other !== order[turn - 1]);
+    if (swap > 0) [order[turn], order[swap]] = [order[swap], order[turn]];
+  }
+  return order;
 }
 
 export function truthDareAction(session, action) {
@@ -145,11 +247,20 @@ export function truthDareAction(session, action) {
     return session.pickedTurn === turn.index ? session : { ...session, pickedTurn: turn.index };
   }
   if (action.type === "next") {
-    return { ...session, card: null, pickedTurn: null, completed: [...session.completed, session.card] };
+    const twist = truthDareTwist(session);
+    const chosen = twist === "pick" && session.card && nextCandidates(session).includes(action.nextPlayer) ? action.nextPlayer : null;
+    return {
+      ...session, card: null, pickedTurn: null,
+      completed: [...session.completed, twist === "hotseat" ? { choice: "hotseat" } : session.card],
+      ...(chosen ? { turnOrder: chooseNext(session, turn.index, chosen) } : {}),
+    };
   }
   const { card } = session;
   if (action.type !== "reveal" || action.previousPrompt !== card?.prompt ||
       (card && action.choice !== card.choice) || !Object.hasOwn(truthDareChoices, action.choice)) return session;
+  // A hot seat has no card, and after two truths in a row the next turn is a dare.
+  const twist = truthDareTwist(session);
+  if (twist === "hotseat" || (!card && action.choice === "truth" && truthLocked(session))) return session;
 
   const used = usedTruthDarePrompts(session);
   if (!validTruthDarePrompt(action.prompt, used)) return session;

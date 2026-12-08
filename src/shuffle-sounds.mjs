@@ -1,4 +1,16 @@
-export function createWheelSounds(AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
+// When the names change while Truth or Dare picks the next friend, in milliseconds from the start:
+// quick at first, then slower and slower until the last change lands on the friend.
+export function shuffleTicks(duration) {
+  const ticks = [];
+  for (let time = 0; time < duration - 60;) {
+    ticks.push(Math.round(time));
+    time += 55 + 210 * (time / duration) ** 1.6;
+  }
+  return ticks;
+}
+
+// Light ticks while the names shuffle and a short chime when the friend is picked. Muting or leaving stops them all.
+export function createShuffleSounds(AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
   let audio;
   let muted = false;
   const active = new Set();
@@ -50,13 +62,11 @@ export function createWheelSounds(AudioContext = globalThis.AudioContext ?? glob
   }
 
   return {
-    spin(duration) {
+    // One tick for every change of name, from shuffleTicks.
+    shuffle(ticks) {
       play((context) => {
-        const seconds = duration / 1000;
-        for (let time = 0; time < seconds - 0.09;) {
-          tone(context, 1250 - 300 * time / seconds, time, 0.028, 0.045, "triangle");
-          time += 0.045 + 0.25 * (time / seconds) ** 1.5;
-        }
+        const last = Math.max(1, ticks.at(-1) ?? 1);
+        for (const at of ticks) tone(context, 1250 - 300 * at / last, at / 1000, 0.028, 0.045, "triangle");
       });
     },
     reveal() {
@@ -65,6 +75,15 @@ export function createWheelSounds(AudioContext = globalThis.AudioContext ?? glob
           tone(context, frequency, index * 0.085, index === 3 ? 0.55 : 0.3, 0.075);
         });
       });
+    },
+    stop,
+    // Called on the first tap or key press, so the browser lets later sounds through.
+    unlock() {
+      if (muted || !AudioContext) return;
+      try {
+        audio ??= new AudioContext();
+        if (audio.state !== "running") void audio.resume().catch(() => {});
+      } catch { /* Sound is a nicety. */ }
     },
     setMuted(value) {
       muted = value;

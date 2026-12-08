@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Atom, BookOpen, Check, CircleNotch, Cpu, FilmSlate, ForkKnife, GlobeHemisphereWest, Hourglass, MusicNotes, SoccerBall,
   Sparkle, X } from "@phosphor-icons/react";
 import { Segmented } from "./Controls.jsx";
+import { GameArt } from "./GameArt.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { DrinkLevel } from "./DrinkLevel.jsx";
@@ -173,6 +174,16 @@ function TopicPicker({ topics, onChange }) {
           {t("editor.topicCount", { count: topics.length, max: maxTopics })}
         </span>
       </div>
+      <div className="topic-own">
+        <input value={own} maxLength={60} disabled={full} aria-label={t("editor.topicOwn")}
+          placeholder={t("editor.topicOwnPlaceholder")} onChange={(event) => setOwn(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            add();
+          }} />
+        <button type="button" className="button button-outline" disabled={full || !text} onClick={add}>{t("editor.topicAdd")}</button>
+      </div>
       <div className="topic-grid">
         {boardTopics.map((topic) => {
           const picked = topics.includes(topic);
@@ -190,16 +201,6 @@ function TopicPicker({ topics, onChange }) {
           aria-label={t("editor.topicRemove", { topic })}
           onClick={() => onChange(topics.filter((entry) => entry !== topic))}>{topic} <X size={14} weight="bold" aria-hidden="true" /></button>)}
       </div>}
-      <div className="topic-own">
-        <input value={own} maxLength={60} disabled={full} aria-label={t("editor.topicOwn")}
-          placeholder={t("editor.topicOwnPlaceholder")} onChange={(event) => setOwn(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-            event.preventDefault();
-            add();
-          }} />
-        <button type="button" className="button button-outline" disabled={full || !text} onClick={add}>{t("editor.topicAdd")}</button>
-      </div>
       <p className="field-note">{t("editor.topicsHint")}</p>
     </div>
   );
@@ -419,6 +420,7 @@ export function Editor({
                 <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}
                   placeholder={t(party ? "editor.notesPlaceholder.party" : "editor.notesPlaceholder.trivia")}
                   onChange={(event) => update({ notes: event.target.value })} />
+                <small>{t("editor.notesHint")}</small>
               </label>
               <div className="game-create-actions">
                 <button type="submit" className="button" disabled={needsTopic}>
@@ -441,9 +443,6 @@ export function Editor({
                 </div>
               )}
               {error?.target === "game" && <p role="alert" className="error">{errorText}</p>}
-              {!game && <button className="text-button" type="button" onClick={() =>
-                showDraft(structuredClone(content.samples[format]), "editor.notice.sample")
-              }>{t("editor.fromSample")}</button>}
             </fieldset>
           </form>
         </aside>
@@ -456,7 +455,7 @@ export function Editor({
               onClick={() => onPlay(game, partyRoster?.names)}>{t(party ? "editor.playDeck" : "editor.toTeams")}</button>}
           </div>
           {!game && <div className="preview-placeholder" data-busy={pending ? "" : undefined}>
-            <img src={`/art/club-${format}.jpg`} alt="" />
+            <GameArt format={format} size={86} />
             <div>
               <p className="preview-format">
                 {party ? t("editor.summary.party", { count: details.count }) : t(`editor.summary.${format}`)}

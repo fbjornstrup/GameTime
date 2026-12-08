@@ -3,34 +3,37 @@
   color-scheme: only light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  color: #152f58;
-  background: #f7f5ef;
+  color: var(--ink);
+  background: var(--canvas);
   font-synthesis: none;
   line-height: 1.5;
-  --canvas: #f7f5ef;
-  --panel: #fcfbf7;
+  --canvas: #fbf5e9;
+  --panel: #fffaf1;
   --field: #fffefa;
-  --ink: #152f58;
-  --cream: #152f58;
-  --muted: #536780;
-  --line: #b6c1ce;
-  --accent: #244e87;
+  --ink: #111a4e;
+  --cream: var(--ink);
+  --muted: #4c526d;
+  --line: #b8bdd4;
+  --accent: #2039bd;
+  --accent-hover: #172981;
+  --blue-wash: #e8ebfc;
+  --yellow-wash: #ffe8a6;
   --on-accent: #fffefa;
   --pour: #e2a236;
   --pour-light: #f5d48f;
   --pour-deep: #a4680b;
-  --display: "DM Serif Display", Georgia, serif;
+  --display: "DM Sans Variable", sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
-::selection { color: var(--ink); background: var(--accent); }
+::selection { color: var(--on-accent); background: var(--accent); }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 button, summary, select, label, a { touch-action: manipulation; }
 button:disabled { cursor: default; }
 :where(a, button, input, select, textarea):focus-visible {
-  outline: 2px solid #315f9c;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 [data-page-heading]:focus, .revealed-answer:focus { outline: none; }
@@ -106,10 +109,10 @@ img { display: block; max-width: 100%; }
   text-align: center;
   transition: background-color .15s, color .15s;
 }
-@media (hover: hover) { .button:hover:not(:disabled) { background: #173b6d; } }
+@media (hover: hover) { .button:hover:not(:disabled) { background: var(--accent-hover); } }
 .button:disabled { opacity: .46; }
 .button-outline { border-color: var(--line); background: transparent; color: var(--cream); }
-@media (hover: hover) { .button-outline:hover:not(:disabled) { background: #e6edf7; color: var(--cream); } }
+@media (hover: hover) { .button-outline:hover:not(:disabled) { background: var(--blue-wash); color: var(--cream); } }
 .text-button {
   display: inline-block;
   min-height: 38px;
@@ -123,56 +126,100 @@ img { display: block; max-width: 100%; }
 .text-button:disabled { opacity: .46; }
 
 .catalog {
-  max-width: 1540px;
-  margin: 0 auto;
-  padding: 30px clamp(22px, 3.2vw, 52px) 28px;
   display: grid;
-  grid-template-columns: minmax(0, .93fr) minmax(0, 1fr);
-  gap: 30px;
+  grid-template-columns: minmax(0, .38fr) minmax(0, .62fr);
+  min-height: calc(100svh - 69px);
 }
-/* The left column fills the row, so the photo grows and the line under its caption meets the list's last line. */
-.hero { min-width: 0; display: flex; flex-direction: column; }
+.hero { position: relative; isolation: isolate; overflow: hidden; min-width: 0; background: #1828a9; color: #fff5da; }
+.hero-copy { position: relative; z-index: 1; padding: clamp(24px, 3.1vw, 52px); }
 .hero h1 {
-  font: 400 clamp(70px, 6.8vw, 104px)/.98 var(--display);
-  letter-spacing: -.045em;
-  margin: 0 0 24px;
-  overflow-wrap: break-word;
+  font: 950 clamp(54px, 6.9vw, 116px)/.93 var(--display);
+  letter-spacing: -.065em;
+  overflow-wrap: anywhere;
 }
-.hero > p { font-size: clamp(16px, 1.8vw, 26px); line-height: 1.4; letter-spacing: -.035em; }
-.club-hero { width: 100%; aspect-ratio: 1.25; flex: 1 0 auto; object-fit: cover; margin-top: 34px; }
-.hero > .hero-caption {
-  margin-top: 21px;
-  padding-bottom: 17px;
-  border-bottom: 1px solid var(--accent);
-  font-size: clamp(15px, 1.6vw, 23px);
-  font-style: italic;
-  letter-spacing: -.02em;
+.hero p {
+  margin-top: 15px;
+  max-width: 28ch;
+  font-size: clamp(16px, 1.65vw, 25px);
+  font-weight: 750;
+  line-height: 1.25;
+  text-wrap: pretty;
 }
-.catalog-heading { min-height: 90px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.catalog-heading > h2 { font: 400 clamp(39px, 4.15vw, 64px)/1.02 var(--display); letter-spacing: -.03em; padding-bottom: 23px; }
-.catalog-heading .text-button { flex-shrink: 0; font-size: 13px; }
-.game-group-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 30px 0 10px; border-bottom: 1px solid var(--ink); }
-.game-group:first-of-type .game-group-label { padding-top: 4px; }
-.game-group-label h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 650; line-height: 1.3; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-.game-group-label h3 svg { flex-shrink: 0; color: var(--pour-deep); }
-.game-group-label p { margin: 0; font-size: 13px; line-height: 1.3; color: var(--muted); }
-:lang(ja) .game-group-label h3 { letter-spacing: .06em; }
-.game-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 23px; padding: 8px 16px; border-bottom: 1px solid #8e9eb3; }
-.game-card.is-selected { background: #e6edf7; padding-block: 17px; }
-.cover { width: 112px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
-.game-card-body { min-width: 0; }
-.game-row-trigger { display: block; position: relative; width: 100%; text-align: left; padding: 3px 46px 3px 0; border: 0; background: none; color: inherit; }
-.game-row-trigger h4 { margin: 0 0 1px; font: 400 clamp(29px, 2.6vw, 40px)/1.05 var(--display); letter-spacing: -.025em; }
-.game-row-trigger > span { display: block; font-size: clamp(13px, 1.3vw, 19px); line-height: 1.4; }
-.game-row-trigger > svg { position: absolute; right: 0; top: 50%; transform: translateY(-50%); transition: transform .18s; }
-@media (hover: hover) { .game-row-trigger:hover > svg { transform: translate(3px, -50%); } }
-.game-card-actions { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 320ms var(--ease-settle), opacity 180ms; }
-.game-card.is-selected .game-card-actions { grid-template-rows: 1fr; opacity: 1; }
-.game-actions-inner { min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
-.game-card.is-selected .game-actions-inner { padding-top: 8px; }
-.game-actions-inner .card-cta { min-height: 40px; }
-.card-cta { min-height: 40px; padding: 9px 18px; font-size: 16px; gap: 9px; }
-.card-sample { font-size: 16px; }
+.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+.game-gallery { min-width: 0; padding: clamp(30px, 3.05vw, 56px) clamp(24px, 3.25vw, 56px) 36px; }
+.catalog-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 18px; margin-bottom: clamp(25px, 2.8vw, 44px); }
+.catalog-heading h2 {
+  font: 950 clamp(36px, 5.5vw, 88px)/.98 var(--display);
+  letter-spacing: -.057em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.catalog-heading .text-button { color: var(--accent); }
+.game-group + .game-group { margin-top: clamp(24px, 3.7vw, 60px); }
+.game-group-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--accent);
+}
+.game-group-label h3 { margin: 0; font-size: clamp(16px, 1.85vw, 29px); font-weight: 900; line-height: 1.1; letter-spacing: .08em; text-transform: uppercase; }
+.game-group-label p { font-size: clamp(13px, 1.25vw, 18px); color: var(--muted); }
+.game-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 2vw, 30px);
+  min-height: 84px;
+  padding: clamp(11px, 1.35vw, 21px) 0;
+  border-bottom: 1px solid var(--line);
+}
+.game-card:last-child { border-bottom: 0; }
+.game-card h4 { margin: 0 0 3px; font: 900 clamp(20px, 2.3vw, 36px)/1.02 var(--display); letter-spacing: -.038em; overflow-wrap: anywhere; }
+.game-card p { color: var(--muted); font-size: clamp(14px, 1.28vw, 19px); line-height: 1.25; }
+.game-art { --art-surface: var(--blue-wash); display: grid; place-items: center; flex: none; color: var(--ink); background: var(--art-surface); }
+.game-art[data-format="board"], .game-art[data-format="truth-dare"], .game-art[data-format="dragon"] { --art-surface: var(--yellow-wash); }
+.game-art[data-format="likely"], .game-art[data-format="quiz"] { --art-surface: #ffd9ca; }
+.game-card .game-art { width: clamp(45px, 5.5vw, 81px); aspect-ratio: 1.2; border-radius: 6px 12px 8px 9px; rotate: -7deg; }
+.game-card:nth-of-type(even) .game-art { rotate: 5deg; }
+.card-cta { min-height: 46px; gap: 9px; padding-inline: clamp(11px, 1.4vw, 23px); font-size: clamp(13px, 1.18vw, 18px); }
+.card-cta svg { flex: none; }
+:lang(ja) .game-group-label h3 { letter-spacing: .03em; }
+
+@media (max-width: 950px) and (min-width: 741px) {
+  .catalog { grid-template-columns: minmax(0, .35fr) minmax(0, .65fr); }
+  .hero h1 { font-size: clamp(44px, 6.2vw, 60px); }
+  .game-card .game-art svg { width: 30px; height: 30px; }
+  .card-cta svg { display: none; }
+}
+@media (max-width: 740px) {
+  .catalog { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hero { display: grid; align-items: center; min-height: clamp(196px, 46vw, 268px); }
+  .hero-copy { width: 49%; padding: 22px 0 22px clamp(16px, 5vw, 32px); }
+  .hero h1 { font-size: clamp(31px, 7.8vw, 54px); }
+  .hero p { margin-top: 9px; font-size: clamp(13px, 3.15vw, 19px); }
+  .hero-art {
+    inset-inline-start: auto;
+    width: 57%;
+    object-position: center 70%;
+    mask-image: linear-gradient(to right, transparent, black 17%);
+  }
+  .game-gallery { padding: 27px clamp(15px, 4.5vw, 28px) 27px; }
+  .catalog-heading { margin-bottom: 23px; }
+  .catalog-heading h2 { font-size: clamp(29px, 9.3vw, 53px); text-wrap: initial; }
+  .game-card { gap: 10px; min-height: 72px; }
+  .game-card h4 { font-size: clamp(16px, 4.6vw, 24px); }
+  .game-card p { font-size: 13px; }
+  .game-card .game-art svg { width: 26px; height: 26px; }
+  .card-cta { padding-inline: 10px; font-size: 13px; }
+  .card-cta svg { display: none; }
+}
+@media (max-width: 360px) {
+  .game-card { grid-template-columns: auto minmax(0, 1fr); }
+  .card-cta { grid-column: 2; justify-self: start; }
+}
 
 .standard-page {
   max-width: 1280px;
@@ -181,13 +228,13 @@ img { display: block; max-width: 100%; }
 }
 .standard-page h1 {
   margin: 3px 0 11px;
-  font: 400 clamp(44px, 5.3vw, 76px)/1.05 var(--display);
+  font: 800 clamp(44px, 5.3vw, 76px)/1.05 var(--display);
   letter-spacing: -.015em;
   text-transform: none;
   overflow-wrap: anywhere;
 }
 .standard-page h2 {
-  font: 400 clamp(25px, 2.5vw, 36px)/1.16 var(--display);
+  font: 800 clamp(25px, 2.5vw, 36px)/1.16 var(--display);
   letter-spacing: -.01em;
 }
 .intro { margin: 0 0 26px; max-width: 67ch; font-size: clamp(16px, 1.55vw, 21px); color: var(--muted); }
@@ -196,7 +243,7 @@ img { display: block; max-width: 100%; }
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 18px;
   padding: clamp(16px, 2.4vw, 33px);
   min-width: 0;
 }
@@ -209,7 +256,7 @@ img { display: block; max-width: 100%; }
 }
 fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 legend { padding: 0; font-weight: 780; margin-bottom: 12px; }
-.brief-panel legend { font: 400 clamp(25px, 2.5vw, 36px)/1.16 var(--display); margin-bottom: 19px; }
+.brief-panel legend { font: 800 clamp(25px, 2.5vw, 36px)/1.16 var(--display); margin-bottom: 19px; }
 label { display: grid; gap: 7px; margin-bottom: 15px; min-width: 0; font-weight: 700; }
 label small { margin-left: .35em; font-weight: 520; color: var(--muted); }
 input, select, textarea {
@@ -240,11 +287,10 @@ textarea { resize: vertical; }
   border: 1px solid var(--line);
   border-radius: 9px;
   display: grid;
-  min-height: 305px;
   align-content: center;
 }
-.preview-placeholder img { width: 100%; height: 245px; object-fit: cover; }
-.preview-placeholder > div { padding: 8px clamp(15px, 2vw, 26px) 17px; }
+.preview-placeholder .game-art, .setup-game .game-art { height: clamp(126px, 15vw, 216px); }
+.preview-placeholder > div { padding: 16px clamp(15px, 2vw, 26px); }
 .preview-format { color: var(--accent); font-weight: 780; margin-bottom: 4px; }
 .field-note, .notice, .error { margin: 0 0 13px; }
 .field-note { color: var(--muted); }
@@ -309,7 +355,6 @@ textarea { resize: vertical; }
 .setup-player-settings > .stepper-field { flex: none; }
 .setup-player-settings p { flex: 1 1 200px; margin-bottom: 27px; }
 .setup-game { overflow: hidden; padding: 0; }
-.setup-game img { width: 100%; height: 270px; object-fit: cover; background: #e6edf7; }
 .setup-game-copy { padding: clamp(15px, 2vw, 28px); }
 .setup-game-copy p { margin: 8px 0; color: var(--muted); }
 .team-row { display: flex; align-items: start; gap: 10px; }
@@ -359,7 +404,7 @@ textarea { resize: vertical; }
   background: var(--panel);
 }
 .team-score span { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
-.team-score strong { font: 400 clamp(20px, 2.6vw, 35px)/1 var(--display); color: var(--team-color); white-space: nowrap; }
+.team-score strong { font: 800 clamp(20px, 2.6vw, 35px)/1 var(--display); color: var(--team-color); white-space: nowrap; }
 .team-score strong span { font: 680 12px/1 "DM Sans Variable", sans-serif; }
 .team-color-0 { --team-color: #315f9c; }
 .team-color-1 { --team-color: #397570; }
@@ -381,7 +426,7 @@ textarea { resize: vertical; }
 .board-column button {
   min-height: clamp(53px, 7.5vw, 95px);
   border: 1px solid var(--tile-color);
-  font: 400 clamp(29px, 5vw, 65px)/1 var(--display);
+  font: 800 clamp(29px, 5vw, 65px)/1 var(--display);
 }
 .board-column h2, .board-column button {
   border-radius: 8px;
@@ -396,7 +441,7 @@ textarea { resize: vertical; }
 .board-color-3 { --tile-color: #bbcee7; }
 .question-panel, .results { padding: clamp(19px, 4vw, 51px); }
 .question-panel h1 {
-  font: 400 clamp(34px, 4.5vw, 66px)/1.1 var(--display);
+  font: 800 clamp(34px, 4.5vw, 66px)/1.1 var(--display);
   text-transform: none;
   letter-spacing: -.035em;
   margin: 13px 0 22px;
@@ -463,7 +508,7 @@ textarea { resize: vertical; }
   .buzzer-button { padding: 10px; }
   .buzzer-copy strong { font-size: 14px; }
 }
-.point-count { font: 400 clamp(20px, 3vw, 31px)/1 var(--display); color: var(--accent); white-space: nowrap; }
+.point-count { font: 800 clamp(20px, 3vw, 31px)/1 var(--display); color: var(--accent); white-space: nowrap; }
 .quiz-choices, .clue-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -504,14 +549,14 @@ textarea { resize: vertical; }
 [data-party="likely"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
 [data-party="never"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
 [data-party="truth-dare"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
-.truth-dare-question { margin-bottom: 14px; color: var(--muted); font-size: clamp(17px, 2vw, 23px); }
+[data-party="dragon"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
 .truth-dare-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 485px; }
 .truth-dare-choices .button:not(.button-outline) {
   min-height: clamp(59px, 8vw, 93px);
   background: var(--choice-color);
   color: var(--ink);
   border-radius: 4px;
-  font: 400 clamp(24px, 4vw, 46px)/1 var(--display);
+  font: 800 clamp(24px, 4vw, 46px)/1 var(--display);
 }
 @media (hover: hover) {
   .truth-dare-choices .button:not(.button-outline):hover:not(:disabled) { background: var(--choice-color); filter: brightness(1.12); }
@@ -531,7 +576,7 @@ textarea { resize: vertical; }
   color: var(--muted);
 }
 .party-card-meta strong, .party-prefix, .party-pick { color: var(--party-accent); }
-.party-prefix { font: 400 clamp(24px, 3.2vw, 42px)/1.15 var(--display); }
+.party-prefix { font: 800 clamp(24px, 3.2vw, 42px)/1.15 var(--display); }
 .party-card.question-panel h1 { max-width: 26ch; margin-top: 7px; }
 .party-vote .button {
   min-width: min(135px, 100%);
@@ -561,7 +606,6 @@ textarea { resize: vertical; }
 @media (max-width: 660px) {
   .site-header { min-height: 62px; }
   .editor-grid, .setup-grid { grid-template-columns: minmax(0, 1fr); }
-  .setup-game img { height: 200px; object-fit: cover; }
   .play-board, .board-column { gap: 5px; }
   .board-column h2, .board-column button { border-radius: 6px; }
 }
@@ -576,75 +620,42 @@ textarea { resize: vertical; }
 }
 
 
-/* Shared editorial shell, carried through setup, editing and play. */
-.site-header { width: calc(100% - clamp(44px, 6.4vw, 104px)); max-width: 1436px; padding: 19px 0; min-height: 72px; border-bottom: 1px solid var(--accent); }
-.brand-lockup { display: flex; align-items: center; gap: 22px; }
-.brand-tagline { border-left: 1px solid var(--accent); padding-left: 22px; font-size: clamp(14px, 1.4vw, 20px); font-style: italic; letter-spacing: -.03em; }
-.header-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
-.header-nav > button:not(.button) { background: none; border: 0; padding: 4px 0; min-height: 35px; color: var(--ink); font-weight: 650; }
-.header-nav > button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 6px; }
-.standard-page > .intro { margin-bottom: 32px; }
-.setup-grid, .editor-grid { gap: 28px; }
-.brief-panel, .team-form, .setup-grid > form { background: transparent; border: 0; border-top: 1px solid var(--accent); border-radius: 0; padding: 25px 0; }
-.setup-game { border: 0; background: #e8eef6; }
-.setup-game-copy { padding: 26px 28px; }
-.draft-panel { border-color: #c6d0dc; }
-.question-panel, .results { border: 0; border-top: 1px solid var(--accent); border-bottom: 1px solid var(--line); border-radius: 0; min-height: 400px; }
-.party-play { padding-top: 26px; }
+/* Shared shell for creating, reviewing and hosting games. */
+.site-header { width: 100%; min-height: 69px; padding-block: 4px; background: var(--canvas); border-bottom: 1px solid var(--accent); }
+.brand-lockup { display: flex; align-items: center; }
+.header-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.header-nav > button:not(.button) { background: none; border: 0; padding: 4px 0; min-height: 44px; color: var(--ink); font-weight: 750; }
+.header-nav > button[aria-pressed="true"] { color: var(--accent); text-decoration: underline; text-underline-offset: 6px; }
+@media (min-width: 1000px) {
+  .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .site-header > .language-switch { justify-self: end; }
+}
+.standard-page > .intro { margin-bottom: 27px; }
+.standard-page h1, .standard-page h2 { letter-spacing: -.045em; }
+.setup-grid, .editor-grid { gap: 24px; }
+.brief-panel, .team-form, .setup-grid > form { border-top: 4px solid var(--accent); }
+.setup-game { background: var(--panel); }
+.setup-game-copy { padding: clamp(18px, 3vw, 28px); }
+.question-panel, .results { border-color: var(--line); min-height: 400px; }
+.party-play { padding-top: 22px; }
 .party-card.question-panel h1 { max-width: 29ch; }
 .truth-dare-choices { max-width: 600px; margin-top: 25px; }
-.question-panel .party-prefix { font: 650 14px/1.5 "DM Sans Variable", sans-serif; text-transform: uppercase; letter-spacing: .12em; }
-.team-score { border-radius: 3px; background: #e8eef6; }
-.board-column h2 { font-weight: 600; }
-@media (hover: hover) { input:hover, textarea:hover, select:hover { border-color: #647d9d; } }
+.question-panel .party-prefix { font: 700 14px/1.5 "DM Sans Variable", sans-serif; text-transform: uppercase; letter-spacing: .12em; }
+.team-score { border-radius: 12px; background: var(--blue-wash); }
+.board-column h2 { font-weight: 750; }
+@media (hover: hover) { input:hover, textarea:hover, select:hover { border-color: var(--accent); } }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-input, select, textarea { border-radius: 3px; }
-@media (min-width: 1600px) { .catalog { padding-top: 38px; } }
-@media (max-width: 1150px) {
-  .brand-tagline { display: none; }
-  .game-card { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding-inline: 12px; }
-  .cover { width: 96px; }
-  .game-actions-inner { gap: 8px 14px; }
-  .card-cta, .card-sample { font-size: 14px; }
-  .catalog-heading { min-height: 75px; }
-}
-@media (max-width: 900px) {
-  .catalog { gap: 24px; }
-  .hero h1 { font-size: clamp(65px, 8.8vw, 90px); }
-  .game-card { grid-template-columns: 72px minmax(0, 1fr); gap: 13px; }
-  .cover { width: 72px; }
-  .game-row-trigger h4 { font-size: 29px; }
-  .game-row-trigger { padding-right: 32px; }
-  .game-row-trigger > svg { width: 29px; }
-  .card-cta { padding: 9px 12px; }
-}
+input, select, textarea { border-radius: 10px; }
 @media (max-width: 740px) {
-  .site-header { gap: 10px; flex-wrap: wrap; padding-block: 17px; }
-  .header-nav { gap: 12px; font-size: 13px; }
-  .header-nav .resume { min-height: 32px; padding: 5px 10px; font-size: 12px; }
-  .catalog { grid-template-columns: 1fr; padding-top: 27px; gap: 32px; }
-  .hero h1 { font-size: clamp(68px, 13vw, 103px); margin-bottom: 17px; }
-  .hero > p { font-size: 17px; }
-  .club-hero { margin-top: 24px; aspect-ratio: 1.65; }
-  .hero > .hero-caption { margin-top: 13px; font-size: 15px; padding-bottom: 12px; }
-  .catalog-heading { min-height: 65px; }
-  .catalog-heading > h2 { font-size: 43px; padding-bottom: 18px; }
-  .game-card { grid-template-columns: 84px minmax(0, 1fr); padding: 14px 10px; gap: 17px; }
-  .cover { width: 84px; }
-  .game-row-trigger h4 { font-size: 31px; }
-  .game-row-trigger > span { font-size: 13px; }
-  .setup-grid, .editor-grid { grid-template-columns: 1fr; gap: 22px; }
-  .standard-page { padding-top: 20px; }
-  .standard-page h1 { font-size: 49px; }
-  .question-panel h1 { font-size: clamp(34px, 6vw, 49px); }
-  .setup-game img { height: 210px; }
+  .site-header { gap: 0 10px; flex-wrap: wrap; padding-block: 6px; }
+  .header-nav { gap: 14px; font-size: 13px; }
+  .header-nav .resume { min-height: 44px; padding: 5px 10px; font-size: 12px; }
+  .setup-grid, .editor-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .standard-page { padding-top: 18px; }
+  .standard-page h1 { font-size: clamp(34px, 9vw, 49px); }
+  .question-panel h1 { font-size: clamp(30px, 6vw, 49px); }
   .truth-dare-choices { width: 100%; }
-  .question-panel, .results { padding: 25px 20px; }
-}
-@media (max-width: 380px) {
-  .game-card { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
-  .cover { width: 64px; }
-  .game-row-trigger h4 { font-size: 27px; }
+  .question-panel, .results { padding: 23px 18px; }
 }
 
 /* Interaction choreography uses the existing blue-and-ivory surfaces. */
@@ -673,15 +684,9 @@ input, select, textarea { border-radius: 3px; }
   100% { opacity: 1; transform: none; }
 }
 .page-scene { animation: scene-arrive 340ms var(--ease-settle); }
-.game-card { animation: scene-arrive 420ms var(--ease-settle) backwards; animation-delay: calc(var(--item-order, 0) * 35ms); transition: background-color 240ms, padding-block 320ms var(--ease-settle); }
-.cover { transition: transform 450ms var(--ease-settle), box-shadow 250ms; }
-.game-card.is-selected .cover { transform: rotate(-3deg); }
-.game-card:focus-within .cover { box-shadow: 0 0 0 3px #c5d6ec; }
 .button { gap: 9px; transition: background-color 160ms, color 160ms, transform 180ms var(--ease-settle), box-shadow 180ms; }
 .button:not(:disabled):active { transform: translateY(1px) scale(.975); }
 .text-button, .header-nav > button { transition: color 160ms, opacity 160ms; }
-.game-row-trigger { transition: color 160ms; }
-.game-row-trigger > svg { transition: transform 320ms var(--ease-settle); }
 .game-journey { list-style: none; display: flex; align-items: center; gap: 28px; max-width: 1280px; margin: 25px auto 0; padding: 0 clamp(16px, 3vw, 42px); font-size: 13px; }
 .game-journey li { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); }
 .game-journey li[aria-current="step"] { color: var(--accent); font-weight: 750; }
@@ -696,7 +701,7 @@ input, select, textarea { border-radius: 3px; }
 .play-page > .round-progress span { flex: none; }
 .play-page > .round-progress progress { max-width: 280px; }
 .turn-enter { animation: card-arrive 380ms var(--ease-settle); transform-origin: 50% 20%; }
-.prompt-reveal, .friend-reveal { animation: prompt-arrive 430ms var(--ease-settle); transform-origin: left center; }
+.prompt-reveal { animation: prompt-arrive 430ms var(--ease-settle); transform-origin: left center; }
 .score-change { display: inline-block; animation: score-land 450ms var(--ease-settle); }
 .revealed-answer, .correct-choice, .party-pick { animation: prompt-arrive 350ms var(--ease-settle); }
 .clue-list li { animation: scene-arrive 300ms var(--ease-settle); }
@@ -716,7 +721,6 @@ input, textarea, select { transition: border-color 180ms, box-shadow 180ms; }
 input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 @media (hover: hover) and (pointer: fine) {
   .button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 10px #152f5817; }
-  .game-card:hover .cover { transform: rotate(-4deg) scale(1.035); }
   .truth-dare-choices .button:hover:not(:disabled) { transform: translateY(-4px); box-shadow: 0 7px 0 #b8cce4; }
   .truth-dare-choices .truth-dare-surprise:hover:not(:disabled) { box-shadow: 0 4px 10px #152f5817; }
   .board-column button:hover:not(:disabled) { transform: translateY(-3px); }
@@ -730,8 +734,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
-  .button:hover:not(:disabled), .button:not(:disabled):active, .game-card .cover,
-  .game-card:hover .cover, .truth-dare-choices .button:hover:not(:disabled),
+  .button:hover:not(:disabled), .button:not(:disabled):active,
+  .truth-dare-choices .button:hover:not(:disabled),
   .truth-dare-choices .button:hover > svg, .board-column button:hover:not(:disabled),
   .board-column button:not(:disabled):active { transform: none; }
 }
@@ -739,51 +743,77 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 
 .page-scene:has(.party-play, .setup-page) > .game-journey { max-width: 1160px; }
 
-/* The wheel is a live canvas chart of the friends eligible this round. */
-.friend-wheel-stage { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 4vw, 58px); padding: 8px 0; }
-.wheel-column { min-width: 0; }
-.wheel-frame { position: relative; width: min(100%, 390px); aspect-ratio: 1; margin: 10px auto 0; border-radius: 50%; border: 1px solid #b1c3d9; padding: 7px; background: #e6edf7; box-shadow: 0 7px 0 #d9e3ef, 0 18px 34px #152f5810; transition: box-shadow 250ms; }
-.wheel-disc { width: 100%; height: 100%; transition: transform var(--wheel-duration) cubic-bezier(.12, .72, .12, 1); }
-.wheel-disc canvas { display: block; width: 100%; height: 100%; }
-.wheel-pointer { position: absolute; z-index: 2; top: -16px; left: 50%; transform: translateX(-50%); color: var(--ink); filter: drop-shadow(0 2px 0 #fffefa); }
-.wheel-hub { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 86px; aspect-ratio: 1; transform: translate(-50%, -50%); padding: 0; border: 5px solid #e6edf7; border-radius: 50%; background: var(--field); color: var(--accent); box-shadow: 0 3px 12px #152f5826; font-size: 19px; font-weight: 750; transition: background-color 180ms, box-shadow 180ms; }
-@media (hover: hover) { .wheel-hub:hover:not(:disabled) { background: #e6edf7; box-shadow: 0 3px 18px #152f583a; } }
-.wheel-hub:active:not(:disabled) { background: #cfdef0; }
-.wheel-hub:disabled { cursor: default; }
-.wheel-spinning .wheel-frame { box-shadow: 0 7px 0 #c6d6ea, 0 18px 42px #315f9c26; }
-.wheel-picked .wheel-frame { box-shadow: 0 7px 0 #c6d6ea, 0 0 0 4px #e6edf7; }
-.wheel-picked .wheel-hub svg { animation: result-arrive 550ms var(--ease-settle); }
-.wheel-roster { margin: 24px auto 0; max-width: 390px; color: var(--muted); font-size: 13px; }
-.wheel-controls { display: flex; justify-content: center; margin-top: 20px; }
-.wheel-sound-toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 6px 13px; border: 1px solid var(--line); border-radius: 24px; background: transparent; color: var(--accent); font-size: 13px; font-weight: 650; }
-.wheel-sound-toggle[aria-pressed="true"] { background: #e6edf7; border-color: var(--accent); }
-@media (hover: hover) { .wheel-sound-toggle:hover { background: #e6edf7; border-color: var(--accent); } }
-.wheel-roster summary { cursor: pointer; width: fit-content; margin: auto; padding: 8px; text-underline-offset: 3px; }
-.wheel-roster summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.wheel-roster ul { display: flex; flex-wrap: wrap; justify-content: center; list-style: none; padding: 0; margin: 10px 0 0; gap: 7px; }
-.wheel-roster li { padding: 4px 10px; background: #e6edf7; border-radius: 20px; overflow-wrap: anywhere; max-width: 100%; }
-.wheel-content { min-width: 0; }
-.wheel-content .page-context { font-size: 13px; letter-spacing: .07em; text-transform: uppercase; }
-.wheel-content > h1 { margin-top: 16px; }
-.wheel-content .wheel-instruction { margin: 16px 0 10px; color: var(--muted); font-size: 19px; max-width: 29ch; }
-.wheel-content .field-note { font-size: 14px; }
-.wheel-status { min-height: 24px; margin-top: 16px; font-size: 14px; color: var(--accent); }
-.wheel-content .friend-reveal { font-size: clamp(35px, 4.2vw, 60px); animation: result-arrive 550ms var(--ease-settle); }
-.wheel-content .truth-dare-choices { margin-top: 22px; }
-.wheel-content .truth-dare-choices .button:not(.button-outline) { min-height: 128px; font-size: clamp(29px, 3.2vw, 44px); }
-@media (max-width: 850px) {
-  .friend-wheel-stage { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .wheel-frame { width: min(100%, 310px); }
-  .wheel-content { max-width: 600px; width: 100%; margin: auto; }
-  .wheel-roster { margin-top: 16px; }
-  .wheel-content .wheel-instruction { max-width: none; }
+/* Truth or Dare: the names shuffle and land on a friend, who is asked by the friend before. */
+.turn-intro { position: relative; }
+.turn-order { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 clamp(20px, 3vw, 30px); padding: 0; list-style: none; }
+.turn-order li { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 34px; padding: 4px 14px; border: 1px solid #c3d2e5; border-radius: 20px; background: var(--field); color: var(--ink); font-size: 14px; font-weight: 650; overflow-wrap: anywhere; transition: background-color 90ms, color 90ms, border-color 90ms, transform 140ms var(--ease-settle), box-shadow 140ms; }
+.turn-order li[data-state="done"] { border-style: dashed; background: transparent; color: #7d8ea4; }
+.turn-order li[data-state="done"] svg { flex: none; color: var(--accent); }
+.turn-order li[data-state="lit"] { border-color: var(--accent); background: var(--accent); color: #fffefa; transform: translateY(-2px) scale(1.06); box-shadow: 0 6px 14px rgb(36 78 135 / .25); }
+.turn-order[data-landed] li[data-state="lit"] { border-color: var(--ink); background: var(--ink); box-shadow: 0 0 0 3px var(--gold), 0 8px 18px rgb(21 47 88 / .22); animation: chip-land 520ms var(--ease-bounce); }
+@keyframes chip-land { 0% { transform: scale(.9); } 60% { transform: translateY(-3px) scale(1.12); } 100% { transform: translateY(-2px) scale(1.06); } }
+.turn-asker { min-height: 22px; margin: 0 0 6px; color: var(--muted); font: 650 14px/1.5 "DM Sans Variable", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.turn-asker strong { color: var(--accent); }
+.is-shuffling .turn-asker { color: var(--accent); }
+.party-card.question-panel .turn-intro h1 { max-width: 18ch; margin: 0; font-size: clamp(40px, 5.4vw, 74px); line-height: 1.02; }
+.turn-name { position: relative; display: inline-block; color: var(--accent); }
+.is-shuffling .turn-name { animation: name-flick 120ms ease-out; }
+.is-landed .turn-name { animation: name-land 640ms var(--ease-bounce); }
+.is-landed .turn-name::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: .02em; height: .09em; border-radius: 4px; background: var(--gold); transform-origin: left center; animation: name-underline 520ms var(--ease-settle) 120ms backwards; }
+.turn-name .score-burst { top: 45%; right: 50%; --team-color: var(--accent); }
+@keyframes name-flick { from { opacity: .3; transform: translateY(.22em); } }
+@keyframes name-land { 0% { transform: scale(.92); } 55% { transform: scale(1.08) rotate(-1.5deg); } 100% { transform: none; } }
+@keyframes name-underline { from { transform: scaleX(0); } }
+.turn-body { margin-top: clamp(18px, 2.6vw, 28px); }
+.turn-body > * { animation: scene-arrive 420ms var(--ease-settle) backwards; }
+.turn-body > .truth-dare-choices { margin-top: 0; animation-delay: 110ms; }
+.turn-body > .twist + .truth-dare-choices { margin-top: 4px; }
+.turn-body > .truth-lock { animation-delay: 200ms; }
+.turn-twist { max-width: 600px; }
+.twist-compact { max-width: 520px; margin: 18px 0 0; padding: 10px 16px 11px 10px; rotate: -.4deg; }
+.twist-compact .twist-icon { width: 38px; height: 38px; }
+.twist-compact .twist-name { font-size: 20px; }
+.twist-compact .twist-text { margin-top: 1px; font-size: 15px; }
+.truth-lock { display: flex; align-items: center; gap: 8px; max-width: 600px; margin: 14px 0 0; color: #7a4d0b; font-size: 15px; font-weight: 600; }
+.truth-lock svg { flex: none; }
+.truth-dare-choices .button:disabled:not(.button-outline) { opacity: .5; box-shadow: none; background: repeating-linear-gradient(-45deg, #e6edf5 0 8px, #edf2f8 8px 16px); }
+.party-prefix:is(.truth-dare-truth, .truth-dare-dare) { display: inline-flex; align-items: center; gap: 8px; padding: 4px 13px 4px 10px; border-radius: 20px; background: #e6edf7; }
+.party-prefix.truth-dare-dare { background: var(--accent); color: #fffefa; }
+.party-card-meta .asker-name { color: var(--ink); font-weight: 600; }
+/* A played card carries a large, faint mark of its kind in the corner. */
+.truth-dare-card[data-choice] { position: relative; overflow: clip; }
+.card-watermark { position: absolute; z-index: 0; top: clamp(96px, 11vw, 130px); right: clamp(-46px, -3vw, -20px); width: clamp(150px, 22vw, 280px); height: auto; color: var(--accent); opacity: .06; pointer-events: none; animation: watermark-in 700ms var(--ease-settle) 150ms backwards; }
+.truth-dare-card[data-choice] > :not(.card-watermark) { position: relative; z-index: 1; }
+@keyframes watermark-in { from { opacity: 0; transform: rotate(-14deg) scale(.86); } }
+.next-pick { display: grid; justify-items: end; gap: 8px; margin-left: auto; }
+.next-pick .field-label { margin: 0; color: var(--ink); font-weight: 650; }
+.next-pick-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 4px 18px; }
+.next-pick-names { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.next-pick-names .button { min-width: 88px; overflow-wrap: anywhere; animation: scene-arrive 380ms var(--ease-settle) backwards; }
+/* The end of the game: what the night came to, and the bravest friend. */
+.truth-dare-tally { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 18px; padding: 0; list-style: none; }
+.truth-dare-tally li { display: grid; justify-items: start; min-width: 104px; padding: 10px 18px 12px; border: 1px solid #c3d2e5; border-radius: 16px; background: #e6edf7; color: var(--muted); font-size: 14px; font-weight: 650; animation: result-arrive 520ms var(--ease-settle) backwards; }
+.truth-dare-tally li strong { color: var(--ink); font: 800 clamp(34px, 4vw, 46px)/1.05 var(--display); }
+.truth-dare-tally li[data-kind="dare"] { border-color: var(--accent); background: var(--accent); color: #dce8f6; animation-delay: 90ms; }
+.truth-dare-tally li[data-kind="dare"] strong { color: #fffefa; }
+.truth-dare-tally li[data-kind="pass"] { border-style: dashed; background: transparent; animation-delay: 180ms; }
+:is(.results p.truth-dare-bravest, p.dragon-award) { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 8px 18px 8px 13px; border: 1px solid #e7cf9c; border-radius: 30px; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; font-size: clamp(16px, 1.8vw, 20px); animation: result-arrive 620ms var(--ease-bounce) 260ms backwards; }
+:is(.truth-dare-bravest, .dragon-award) svg { flex: none; color: var(--gold); filter: drop-shadow(0 1px 0 var(--gold-deep)); }
+:is(.truth-dare-bravest, .dragon-award) strong { color: var(--ink); }
+@media (max-width: 740px) {
+  .turn-order { gap: 6px; }
+  .turn-order li { min-height: 30px; padding: 3px 11px; font-size: 13px; }
+  .party-card.question-panel .turn-intro h1 { font-size: clamp(34px, 9.4vw, 48px); }
+  .turn-asker { font-size: 12px; }
+  .twist-compact { margin-top: 14px; }
+  .next-pick { justify-items: stretch; width: 100%; }
+  .next-pick-names { justify-content: stretch; }
+  .next-pick-top { justify-content: space-between; }
+  .next-pick-names .button { flex: 1 1 calc(50% - 4px); }
+  .truth-dare-tally li { min-width: 0; flex: 1 1 0; padding: 8px 12px 10px; }
 }
 @media (max-width: 460px) {
-  .wheel-frame { width: min(100%, 260px); }
-  .wheel-hub { width: 72px; border-width: 4px; font-size: 16px; }
-  .friend-wheel-stage { gap: 22px; }
-  .wheel-content .friend-reveal { font-size: 36px; }
-  .wheel-content .truth-dare-choices .button:not(.button-outline) { min-height: 110px; }
+  .turn-body .truth-dare-choices .button:not(.button-outline) { min-height: 108px; }
 }
 
 /* Language menu: a globe button at the end of the header that opens the list of languages. */
@@ -791,7 +821,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .language-switch { position: relative; flex-shrink: 0; margin-left: 8px; }
 .language-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 13px 0 10px; border: 1px solid var(--line); border-radius: 20px; background: transparent; color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .05em; transition: background-color 160ms, border-color 160ms; }
 .language-toggle[aria-expanded="true"] { background: #e6edf7; border-color: var(--accent); }
-.language-menu { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; min-width: 176px; margin: 0; padding: 6px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 14px 30px #152f581f; animation: language-menu-in 140ms ease-out; }
+.language-menu { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; min-width: 176px; margin: 0; padding: 6px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 30px #152f581f; animation: language-menu-in 140ms ease-out; }
 .language-menu button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 2px; background: none; color: var(--ink); font-weight: 600; text-align: left; transition: background-color 160ms; }
 .language-menu button[aria-current] { color: var(--accent); font-weight: 750; }
 @keyframes language-menu-in { from { opacity: 0; transform: translateY(-4px); } }
@@ -807,21 +837,13 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .language-menu button { min-height: 44px; }
 }
 
-/* Fitting each language. English is the reference; these only apply where another language needs room. */
-/* A heading with one very long word breaks inside the word instead of pushing the page sideways.
-   Where a word should break, the language file marks the spot with a soft hyphen (\u00ad). */
-.catalog-heading > h2, .game-row-trigger h4 { overflow-wrap: anywhere; }
-/* Japanese has no spaces: break lines between phrases where the browser can, and anywhere before overflowing. */
+/* Japanese headings use a native sans alongside the Latin display face. */
+:lang(ja) { --display: "DM Sans Variable", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif; }
 :lang(ja) :is(h1, h2, h3, legend, p, .button, .text-button) { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
-/* Japanese characters are as wide as they are tall, so the largest phone headings step down a size. */
-@media (max-width: 740px) {
-  :lang(ja) .hero h1 { font-size: clamp(50px, 15vw, 103px); }
-  :lang(ja) .catalog-heading > h2 { font-size: 36px; }
-}
 /* Beside a longer heading, the heading wraps and the button keeps its arrow on one line. */
 :root:not(:lang(en)) .section-top > .button { flex-shrink: 0; white-space: nowrap; }
 /* "Konsekvens" is twice as long as "Dare". */
-:lang(da) .wheel-content .truth-dare-choices .button:not(.button-outline) { font-size: clamp(26px, 2.7vw, 37px); }
+:lang(da) .truth-dare-choices .button:not(.button-outline) { font-size: clamp(26px, 2.7vw, 37px); }
 
 /* Jeopardy: the five-by-five board, topics, the hidden bet and the final round.
    A board saved by an earlier build has four columns and rows and keeps the sizes above. */
@@ -836,7 +858,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .final-teaser { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; padding-top: 17px; border-top: 1px solid var(--line); }
 .final-teaser p { margin: 0; }
 .final-teaser p:first-of-type { display: grid; gap: 2px; }
-.final-teaser strong { font: 400 clamp(23px, 2.4vw, 33px)/1.1 var(--display); }
+.final-teaser strong { font: 800 clamp(23px, 2.4vw, 33px)/1.1 var(--display); }
 .final-teaser p:first-of-type span { color: var(--accent); font-weight: 720; overflow-wrap: anywhere; }
 .final-teaser .field-note { flex: 1 1 230px; }
 .item-picker .final-tile { grid-column: 1 / -1; }
@@ -851,7 +873,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .stepper button:not(:disabled):active { transform: scale(.88); }
 .stepper button:disabled { color: #9aa8b9; }
 .stepper button:focus-visible { outline-offset: -3px; }
-.stepper output { text-align: center; font: 400 25px/1 var(--display); font-variant-numeric: tabular-nums; animation: stepper-tick 260ms var(--ease-settle); }
+.stepper output { text-align: center; font: 800 25px/1 var(--display); font-variant-numeric: tabular-nums; animation: stepper-tick 260ms var(--ease-settle); }
 @keyframes stepper-tick { from { opacity: 0; transform: translateY(5px) scale(.9); } }
 .segmented { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(var(--segments), minmax(0, 1fr)); min-height: 46px; padding: 3px; border: 1px solid var(--line); border-radius: 30px; background: var(--field); }
 /* The blue thumb slides under the chosen option. */
@@ -1025,7 +1047,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .clue-list li:not(.clue-waiting)::before { content: counter(clue); flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 750; }
 .clue-list li:not(.clue-waiting) { animation: clue-turn 480ms var(--ease-settle); }
 @keyframes clue-turn { from { opacity: 0; transform: perspective(600px) rotateY(-28deg) translateX(-10px); } }
-.clue-list .clue-waiting { justify-content: center; border-style: dashed; background: transparent; color: #8fa3bd; font: 400 26px/1 var(--display); animation: none; }
+.clue-list .clue-waiting { justify-content: center; border-style: dashed; background: transparent; color: #8fa3bd; font: 800 26px/1 var(--display); animation: none; }
 .revealed-answer { box-shadow: 0 6px 16px rgb(32 83 60 / .12); animation: answer-arrive 520ms var(--ease-settle); }
 @keyframes answer-arrive { 0% { opacity: 0; transform: translateY(10px) scale(.94); } 60% { opacity: 1; transform: translateY(0) scale(1.025); } 100% { transform: none; } }
 
@@ -1053,7 +1075,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .countdown-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .countdown-ring circle { fill: none; stroke: #dce4ee; stroke-width: 5; }
 .countdown-ring circle + circle { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 400ms; }
-.countdown-ring strong { font: 400 34px/1 var(--display); color: var(--ink); animation: stepper-tick 300ms var(--ease-settle); }
+.countdown-ring strong { font: 800 34px/1 var(--display); color: var(--ink); animation: stepper-tick 300ms var(--ease-settle); }
 .countdown[data-urgent] .countdown-ring circle + circle { stroke: #b4572f; }
 .countdown[data-urgent] .countdown-ring strong { color: #9a4421; }
 .countdown[data-urgent] .countdown-ring { animation: ring-beat 1s ease-in-out infinite; }
@@ -1088,7 +1110,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .standing-bar { height: 12px; border-radius: 12px; background: #e3e9f1; overflow: hidden; }
 .standing-bar i { display: block; width: calc(var(--share) * 100%); min-width: 4px; height: 100%; border-radius: inherit; background: var(--team-color); transform-origin: left; animation: standing-grow 900ms var(--ease-settle) backwards; animation-delay: calc(var(--order) * 110ms + 500ms); }
 @keyframes standing-grow { from { transform: scaleX(0); } }
-.standings strong { font: 400 clamp(22px, 2.6vw, 32px)/1 var(--display); color: var(--team-color); white-space: nowrap; text-align: right; }
+.standings strong { font: 800 clamp(22px, 2.6vw, 32px)/1 var(--display); color: var(--team-color); white-space: nowrap; text-align: right; }
 .standings strong span { font: 680 12px/1 "DM Sans Variable", sans-serif; }
 @media (max-width: 520px) {
   .standings { grid-template-columns: minmax(0, 1fr) auto; }
@@ -1119,8 +1141,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 
 /* While the AI writes, the picture breathes and a bar runs along its foot. */
 .preview-placeholder[data-busy] { position: relative; }
-.preview-placeholder[data-busy] img { transform-origin: 50% 100%; animation: picture-breathe 3600ms ease-in-out infinite alternate; }
-.preview-placeholder[data-busy]::after { content: ""; position: absolute; top: 242px; left: 0; width: 38%; height: 3px; border-radius: 3px; background: var(--accent); animation: bar-run 1500ms ease-in-out infinite; }
+.preview-placeholder[data-busy] .game-art svg { transform-origin: 50% 100%; animation: picture-breathe 3600ms ease-in-out infinite alternate; }
+.preview-placeholder[data-busy]::after { content: ""; position: absolute; top: calc(clamp(126px, 15vw, 216px) - 3px); left: 0; width: 38%; height: 3px; border-radius: 3px; background: var(--accent); animation: bar-run 1500ms ease-in-out infinite; }
 @keyframes picture-breathe { to { transform: scale(1.045); } }
 @keyframes bar-run { from { transform: translateX(-100%); } to { transform: translateX(265%); } }
 
@@ -1133,7 +1155,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 
 /* A livelier table. Tiles are blue cards laid by hand with a suit for each category, every team has an animal
    that sits on its score, its buzzer and the tiles it takes, and the board says who picks next. */
-:root { --ease-bounce: cubic-bezier(.34, 1.56, .64, 1); --gold: #f2c35f; --gold-deep: #c9983a; }
+:root { --ease-bounce: cubic-bezier(.34, 1.56, .64, 1); --gold: #ffce61; --gold-deep: #ba841f; }
 .team-color-0 { --team-color: #2f64ad; }
 .team-color-1 { --team-color: #1d7f72; }
 .team-color-2 { --team-color: #a04a7a; }
@@ -1190,11 +1212,11 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .board-column h2 { grid-auto-flow: row; align-content: center; gap: 5px; border-radius: 14px 14px 7px 7px; background: var(--ink); box-shadow: inset 0 -4px 0 var(--gold); }
 .board-column h2 > span { min-width: 0; max-width: 100%; }
 .column-suit { color: var(--gold); }
-.board-color-0 { --tile-top: #3b70b8; --tile-bottom: #244e87; }
-.board-color-1 { --tile-top: #2f66ad; --tile-bottom: #1c437e; }
-.board-color-2 { --tile-top: #437bc0; --tile-bottom: #29599a; }
-.board-color-3 { --tile-top: #345f9e; --tile-bottom: #1b3f77; }
-.board-color-4 { --tile-top: #3d75b6; --tile-bottom: #22508d; }
+.board-color-0 { --tile-top: #3c4bd2; --tile-bottom: #2537b7; }
+.board-color-1 { --tile-top: #384ac7; --tile-bottom: #24339d; }
+.board-color-2 { --tile-top: #4353d2; --tile-bottom: #283bab; }
+.board-color-3 { --tile-top: #3745b6; --tile-bottom: #202c8c; }
+.board-color-4 { --tile-top: #384bd3; --tile-bottom: #2337a6; }
 .board-column button { position: relative; overflow: hidden; border: 0; border-radius: 14px; background: linear-gradient(165deg, var(--tile-top), var(--tile-bottom)); color: #fffefa; text-shadow: 0 2px 0 rgb(12 33 69 / .32); box-shadow: 0 5px 0 #14305a, 0 12px 18px rgb(21 47 88 / .16); rotate: var(--tilt, 0deg); transition: rotate 340ms var(--ease-bounce), translate 340ms var(--ease-bounce), scale 340ms var(--ease-bounce), box-shadow 200ms, filter 200ms; }
 .board-column button:nth-of-type(4) { color: #fdf1cf; }
 .board-column button:nth-of-type(5) { color: #f8dfa0; }
@@ -1339,7 +1361,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .turn-enter > .twist { animation: twist-in 560ms var(--ease-lift) 160ms backwards; }
 .twist-icon { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #f3d9a4; color: #7a4d0b; }
 .turn-enter > .twist .twist-icon svg { animation: twist-icon 900ms var(--ease-settle) 520ms backwards; }
-.twist-name { font: 400 clamp(22px, 2.5vw, 30px)/1.15 var(--display); }
+.twist-name { font: 800 clamp(22px, 2.5vw, 30px)/1.15 var(--display); }
 .twist-name small { display: block; margin-bottom: 2px; color: #8a5a12; font: 700 12px/1.4 "DM Sans Variable", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
 .twist-text { margin-top: 4px; }
 .twist[data-twist="water"] { border-color: #bcd3ec; background: linear-gradient(135deg, #e4eef9, #f6f9fd 70%); box-shadow: 0 8px 18px rgb(36 78 135 / .08); }
@@ -1382,9 +1404,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .board-column button:hover:not(:disabled), .board-column button:not(:disabled):active { rotate: var(--tilt, 0deg); translate: none; scale: none; }
 }
 
-/* Japanese headings: a Mincho face beside the serif display type, named so every system picks one. */
-:lang(ja) { --display: "DM Serif Display", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif; }
-
 /* Touch screens: everything that can be tapped is at least 44 pixels tall. */
 @media (pointer: coarse) {
   .text-button { min-width: 44px; min-height: 44px; padding-block: 7px; }
@@ -1395,8 +1414,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .segmented button { min-height: 44px; }
   .stepper, .segmented { min-height: 52px; }
   .stepper button { height: 50px; }
-  .card-cta, .game-actions-inner .card-cta { min-height: 44px; }
-  .wheel-roster summary { padding: 12px; }
+  .card-cta { min-height: 44px; }
   .drink-toggle { min-width: 44px; min-height: 44px; justify-content: center; }
   .sound-toggle { width: 44px; height: 44px; }
 }
@@ -1433,17 +1451,380 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .buzzer-copy { flex-basis: auto; }
   .party-card-meta { margin-bottom: 14px; }
   .party-card-footer { margin-top: 16px; padding-top: 12px; }
-  .friend-wheel-stage { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 24px; padding: 0; }
-  .wheel-frame { width: min(100%, 220px); margin-top: 14px; }
-  .wheel-hub { width: 64px; border-width: 4px; font-size: 15px; }
-  .wheel-controls, .wheel-roster { margin-top: 10px; }
-  .wheel-content > h1 { margin-top: 4px; }
-  .wheel-content .friend-reveal { font-size: 32px; }
-  .wheel-content .truth-dare-choices { margin-top: 12px; }
-  .truth-dare-choices .button:not(.button-outline),
-  .wheel-content .truth-dare-choices .button:not(.button-outline) { min-height: 78px; font-size: 27px; gap: 6px; }
-  .setup-game img { height: 140px; }
+  .turn-order { margin: -4px 0 10px; }
+  .turn-order li { min-height: 28px; }
+  .party-card.question-panel .turn-intro h1 { font-size: 34px; }
+  .turn-body { margin-top: 12px; }
+  .turn-body .twist { margin-bottom: 10px; padding-block: 8px; }
+  .truth-dare-choices .button:not(.button-outline) { min-height: 78px; font-size: 27px; gap: 6px; }
   @supports (grid-template-rows: subgrid) {
     .play-board { grid-template-rows: minmax(38px, auto) repeat(var(--board-size, 4), 1fr); }
   }
 }
+
+/* Dragon's Teeth, on the host's own design: a felt table with the dragon's picture on it (src/DragonArt.jsx),
+   our teeth in its mouth and the friends' name cards round it. Above the table stand whose turn it is
+   and what the last tooth did. Every loop stops when the device asks for less motion, and the table is then
+   shown as it is: mouth open, or shut after a bite. */
+.chomp-stage { position: relative; display: flex; flex-direction: column; align-items: center; }
+.chomp-turn { container-type: inline-size; display: grid; align-content: start; justify-items: center; gap: 10px; width: 100%; min-height: clamp(142px, 19vh, 178px); padding: 0 8px 14px; text-align: center; }
+/* The heading is as big as the window allows, and smaller when its sentence is long (`--letters`), so it
+   stays on one line and the table under it never moves. Below 30 px it wraps instead. */
+.dragon-play .chomp-heading { margin: 0; font: 900 clamp(40px, min(6vw, 9vh), 96px)/1.02 var(--display); font-size: max(30px, min(clamp(40px, min(6vw, 9vh), 96px), 96cqw / var(--letters, 19) / .53)); letter-spacing: -.045em; overflow-wrap: anywhere; text-wrap: balance; }
+.chomp-heading .turn-name { z-index: 0; animation: name-land 640ms var(--ease-bounce); }
+/* The brush stroke under the name is the design's own. */
+.chomp-heading .turn-name::after { content: ""; position: absolute; inset: auto -3% -.07em; z-index: -1; height: .15em; background: url("/art/dragon/underline.png") center / 100% 100% no-repeat; transform-origin: left center; animation: name-underline 520ms var(--ease-settle) 120ms backwards; }
+.chomp-events { display: grid; justify-items: center; gap: 12px; width: 100%; }
+.chomp-note { max-width: 62ch; margin: 0; color: var(--ink); font-size: clamp(16px, 1.55vw, 23px); line-height: 1.35; animation: scene-arrive 420ms var(--ease-settle); }
+.chomp-next { margin: -4px 0 0; color: var(--muted); font-size: clamp(14px, 1.2vw, 17px); font-weight: 600; }
+/* After a bite: what it brings on top, if anything, and who drinks, in one row. */
+.chomp-bite-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; max-width: 100%; }
+.chomp-bite-row > .drink-line { justify-content: center; max-width: none; margin: 0; font-size: max(17px, min(clamp(17px, 1.6vw, 23px), 96cqw / var(--letters, 60) / .53)); text-align: left; animation: scene-arrive 460ms var(--ease-settle) 320ms backwards; }
+/* The forfeit follows who drinks in the same line, as in the design. */
+.dragon-forfeit { font-weight: 500; }
+.dragon-trick { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 12px; max-width: 100%; margin: 0; padding: 6px 20px 6px 8px; border-radius: 30px; rotate: -.4deg; animation: twist-in 560ms var(--ease-lift); }
+.dragon-trick .twist-icon { width: 36px; height: 36px; }
+.dragon-trick .twist-name { font-size: clamp(18px, 1.7vw, 23px); }
+.dragon-trick :is(.drink-line, .twist-text) { margin: 0; font-size: clamp(16px, 1.45vw, 20px); text-align: left; }
+.chomp-trick-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; max-width: 100%; }
+.chomp-trick-row .next-pick-names { justify-content: center; }
+/* A big party's names are smaller buttons, so the table moves down as little as it can. */
+.chomp-trick-row .next-pick-names[data-crowd] { gap: 6px; }
+.chomp-trick-row .next-pick-names[data-crowd] .button { min-width: 64px; min-height: 44px; padding: 6px 14px; font-size: 15px; }
+.dragon-trick[data-trick="swish"] { border-color: #bcd3ec; background: linear-gradient(135deg, #e4eef9, #f6f9fd 70%); box-shadow: 0 8px 18px rgb(36 78 135 / .08); }
+.dragon-trick[data-trick="swish"] .twist-icon { background: #cfe0f3; color: var(--accent); }
+.dragon-trick .twist-icon svg { animation: twist-icon 900ms var(--ease-settle) 320ms backwards; }
+
+/* What comes next, as the design's gold button: on the felt under the dragon's paws where there is a mouse,
+   and under who drinks on a phone or a tablet, where the felt may reach below the screen. */
+.chomp-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px; animation: scene-arrive 460ms var(--ease-settle) 520ms backwards; }
+.chomp-actions .button { min-width: 150px; border: 1px solid #7b581c; background: var(--gold); color: var(--ink); box-shadow: 0 3px 0 #775019; }
+@media (hover: hover) { .chomp-actions .button:hover:not(:disabled) { background: #ffe294; } }
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) {
+  .chomp-actions { position: absolute; left: 50%; bottom: clamp(10px, 2.2vh, 22px); z-index: 3; translate: -50% 0; flex-wrap: nowrap; white-space: nowrap; }
+}
+
+/* The table: felt, the round on a stitched tag, the dragon in the middle. */
+.chomp-table { position: relative; isolation: isolate; container-type: size; width: min(100%, calc((100svh - 400px) * 2.2)); min-width: min(100%, 880px); aspect-ratio: 2.2; margin: 0 auto; }
+.chomp-paint { position: absolute; }
+.chomp-felt { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: fill; filter: drop-shadow(0 5px 3px rgb(78 57 24 / .16)); pointer-events: none; user-select: none; }
+/* Light and shade on the felt, cut to the felt's own shape: the table darkens round the dragon while a
+   tooth is tugged, and lights up at a bite, the golden tooth and the dragon's breath. */
+.chomp-table::after, .chomp-flash { content: ""; position: absolute; inset: 0; z-index: 0; -webkit-mask: url("/art/dragon/felt.webp") center / 100% 100% no-repeat; mask: url("/art/dragon/felt.webp") center / 100% 100% no-repeat; opacity: 0; pointer-events: none; }
+.chomp-table::after { background: radial-gradient(ellipse 30% 60% at 50% 52%, transparent 50%, rgb(3 24 30 / .62)); transition: opacity .3s; }
+.chomp-table[data-tug]::after { opacity: 1; transition-duration: calc(var(--tug) * .7); }
+.chomp-flash { --flash: .7; animation: felt-flash .45s ease-out; }
+.chomp-flash[data-cue="bite"] { background: #fffdf2; }
+.chomp-flash[data-cue="gold"] { background: radial-gradient(closest-side, #ffe9a8, rgb(255 206 97 / .3) 70%, transparent); animation-duration: .95s; }
+.chomp-flash[data-cue="fire"] { background: radial-gradient(closest-side, #ffb35c, rgb(238 127 45 / .35) 75%, transparent); animation-duration: 1.15s; }
+@keyframes felt-flash { 12% { opacity: var(--flash); } }
+.chomp-round { position: absolute; top: 2.4%; left: 50%; z-index: 2; display: flex; align-items: center; gap: .45em; margin: 0; padding: .13em 1em .2em; border: 1.5px dashed #e2d4a7; border-radius: 2em; background: #104c46; color: #fff2ca; box-shadow: 0 2px 3px rgb(5 45 35 / .44); font-size: clamp(15px, 4.2cqh, 24px); font-weight: 700; translate: -50% 0; white-space: nowrap; }
+/* Which way the turn goes round the name cards. It spins when a tail swish turns it. */
+.chomp-round-turn { display: grid; color: var(--gold); animation: turn-flip .7s var(--ease-bounce); }
+.chomp-round-turn svg { width: 1em; height: 1em; }
+@keyframes turn-flip { from { rotate: -200deg; scale: .4; } }
+.chomp-table[data-fit="none"] .chomp-round-turn { display: none; }
+.chomp-table[data-fresh="regrow"] .chomp-round { animation: tag-pop .6s var(--ease-bounce); }
+@keyframes tag-pop { 40% { scale: 1.2; } }
+/* `--pic` is the width the picture is drawn at, for what is sized by it. */
+.chomp-dragon { --pic: calc(84cqh * .82); position: absolute; top: 10%; left: 50%; z-index: 1; height: 84%; aspect-ratio: 943 / 1150; translate: -50% 0; transform-origin: 50% 70%; transition: scale .4s var(--ease-settle); }
+/* The body only breathes; what the dragon does once (a flinch, a roar, a snap) moves the layer inside it. */
+.chomp-body, .chomp-react { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.chomp-body { animation: dragon-breathe var(--breath, 4.4s) ease-in-out infinite; }
+@keyframes dragon-breathe { 50% { transform: translateY(-.4%) scale(1.012); } }
+.chomp-face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; filter: drop-shadow(1px 5px 3px rgb(6 46 48 / .56)); pointer-events: none; user-select: none; }
+/* The shut picture is wider than the open one: it keeps its own shape and sits on the same ground. */
+.chomp-face[data-face="shut"] { object-fit: contain; object-position: 50% 100%; }
+.chomp-face[data-face="shut"], .chomp-table:is([data-phase="bitten"], [data-phase="over"]) .chomp-face[data-face="open"] { visibility: hidden; }
+.chomp-table:is([data-phase="bitten"], [data-phase="over"]) .chomp-face[data-face="shut"] { visibility: visible; }
+
+/* The teeth: six stand in the lower jaw, five hang from the upper lip. A finger gets a tooth's whole share
+   of the mouth (the button's clipped inner layer); the tooth itself only leans and moves. An upper tooth
+   is a lower one turned over about its root, so every movement below is mirrored for it. */
+.chomp-teeth { position: absolute; inset: 0; }
+.chomp-tooth { position: absolute; padding: 0; border: 0; background: none; pointer-events: none; }
+.chomp-tooth:focus-visible { outline: none; }
+.chomp-tooth-hit { position: absolute; inset: 0; cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.chomp-tooth:disabled .chomp-tooth-hit { cursor: default; }
+.chomp-tooth-lean { position: absolute; top: var(--top); left: var(--at); width: var(--wide); height: var(--tall); translate: -50% 0; rotate: var(--lean); transform-origin: 50% 90%; pointer-events: none; animation: tooth-grow .5s var(--ease-bounce) backwards; animation-delay: calc(var(--order) * 45ms + 150ms); }
+.chomp-tooth[data-jaw="upper"] .chomp-tooth-lean { scale: 1 -1; }
+@keyframes tooth-grow { from { transform: scale(0); } }
+.chomp-tooth-art { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 1px #041f43); transform-origin: 50% 92%; transition: transform .14s, filter .14s; }
+.chomp-tooth-rim { fill: none; stroke: #fffaf0; stroke-width: 1.5; opacity: .85; }
+.chomp-tooth-shine { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; opacity: .7; animation: tooth-glint 7.5s linear infinite; animation-delay: calc(var(--order) * 110ms + 2.4s); }
+/* Now and then a glint runs across the teeth, from one corner of the mouth to the other. */
+@keyframes tooth-glint { 0%, 7%, 100% { opacity: .7; stroke-width: 5; } 3.5% { opacity: 1; stroke-width: 11; } }
+.chomp-tooth:focus-visible .chomp-tooth-art { transform: translateY(-6%); filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 0 5px rgb(255 206 97 / .7)); }
+@media (hover: hover) {
+  .chomp-tooth:enabled:hover .chomp-tooth-art { transform: translateY(-6%) rotate(calc(var(--fling) * -3deg)); filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 0 5px rgb(255 206 97 / .7)); }
+}
+.chomp-tooth:enabled:active .chomp-tooth-art { transform: scale(.94); }
+.chomp-tooth[data-state="out"] { visibility: hidden; }
+/* The upper lip, drawn once more over the upper teeth so they come out from behind it, with its shadow on them. */
+.chomp-lip { position: absolute; inset: 0; filter: drop-shadow(0 2px 1.5px rgb(3 22 52 / .6)); pointer-events: none; }
+.chomp-lip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; user-select: none; }
+/* A tooth that comes out is flung clear in a spin while its socket pops. The golden one hangs in the air
+   for a moment, throwing sparks. */
+.chomp-tooth[data-state="leaving"] .chomp-tooth-hit { display: none; }
+.chomp-tooth[data-state="leaving"] .chomp-tooth-lean { animation: tooth-out .6s cubic-bezier(.2, .7, .5, 1) both; }
+@keyframes tooth-out {
+  from { transform: translateY(-14%) scaleY(1.06); }
+  40% { opacity: 1; transform: translate(calc(var(--fling) * 45%), -135%) rotate(calc(var(--fling) * 190deg)); }
+  to { opacity: 0; transform: translate(calc(var(--fling) * 105%), -95%) rotate(calc(var(--fling) * 400deg)) scale(.75); }
+}
+.chomp-pop { position: absolute; width: var(--wide); aspect-ratio: 1; border: 2px solid #fff8e1; border-radius: 50%; opacity: 0; translate: -50% -50%; pointer-events: none; animation: socket-pop .45s ease-out; }
+@keyframes socket-pop { from { opacity: .95; scale: .25; } to { opacity: 0; scale: 1.5; } }
+.chomp-tooth[data-kind="gold"][data-state="leaving"] .chomp-tooth-lean { animation: tooth-gold 1.25s ease-out both; }
+@keyframes tooth-gold {
+  0% { transform: translateY(-14%) scaleY(1.06); }
+  26%, 68% { opacity: 1; transform: translateY(-75%) scale(1.35) rotate(-6deg); }
+  47% { transform: translateY(-82%) scale(1.42) rotate(5deg); }
+  100% { opacity: 0; transform: translateY(-150%) scale(1.1) rotate(14deg); }
+}
+.chomp-tooth[data-kind="gold"] .chomp-pop { border-color: var(--gold); animation-duration: .7s; }
+.gold-spark { position: absolute; top: 40%; left: 50%; width: 14%; aspect-ratio: 1; margin: -7% 0 0 -7%; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 1px #a4680b, 0 0 6px #fff3c4; opacity: 0; animation: gold-spark .85s ease-out forwards; animation-delay: calc(.28s + var(--order) * 25ms); }
+.gold-spark:nth-child(odd) { width: 9%; margin: -4.5% 0 0 -4.5%; background: #fff3c4; }
+@keyframes gold-spark { from { opacity: 1; transform: rotate(var(--turn)) translateX(0); } to { opacity: 0; transform: rotate(var(--turn)) translateX(560%) scale(.3); } }
+
+/* The tug: a tapped tooth strains in its socket while the dragon holds its breath, the table leans in and
+   the felt darkens round it. `--tug` is how long it lasts, longer as the odds of a bite grow. */
+.chomp-tooth[data-state="tug"] .chomp-tooth-art { filter: drop-shadow(0 0 5px rgb(255 232 166 / .9)) drop-shadow(0 2px 1px #041f43); animation: tooth-tug var(--tug, .5s) cubic-bezier(.4, 0, .9, .6) both; }
+@keyframes tooth-tug {
+  12% { transform: translateY(-1%) rotate(-4deg); }
+  28% { transform: translateY(-2.5%) rotate(5deg); }
+  44% { transform: translateY(-4%) rotate(-6deg); }
+  60% { transform: translateY(-6%) rotate(7deg); }
+  76% { transform: translateY(-9%) rotate(-7deg); }
+  90% { transform: translateY(-12%) rotate(5deg) scaleY(1.04); }
+  100% { transform: translateY(-14%) rotate(0deg) scaleY(1.06); }
+}
+.chomp-table[data-tug] .chomp-tooth-hit { cursor: progress; }
+.chomp-table[data-tug] .chomp-body { animation-play-state: paused; }
+.chomp-table[data-tug] .chomp-dragon { scale: 1.035; transition: scale var(--tug) cubic-bezier(.3, 0, .6, 1); }
+
+/* The dragon loses its patience as the safe teeth run out: it breathes faster and steam curls from its
+   nostrils, then it trembles, its eyes glow and the felt under it warms. A safe tooth makes it flinch (two
+   names, so the flinch plays again on the very next pull), its breath makes it rear up, a tail swish rocks
+   it, and a bite snaps it shut and shakes the table. */
+.chomp-table::before { content: ""; position: absolute; inset: -2% 15%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 178 74 / .62) 35%, transparent); opacity: 0; transition: opacity .8s; pointer-events: none; }
+.chomp-table[data-mood="restless"] { --breath: 2.8s; }
+.chomp-table[data-mood="restless"]::before { opacity: .5; }
+.chomp-table[data-mood="furious"] { --breath: 1.9s; }
+.chomp-table[data-mood="furious"]::before { opacity: 1; animation: felt-glow 1.2s ease-in-out infinite; }
+@keyframes felt-glow { 50% { opacity: .6; } }
+.chomp-table[data-mood="furious"] .chomp-dragon { animation: dragon-tremble .2s linear infinite; }
+@keyframes dragon-tremble { 25% { transform: translate(-1.2px, .6px); } 75% { transform: translate(1.2px, -.6px); } }
+.chomp-table[data-tug]::before { opacity: .9; transition-duration: var(--tug); }
+.chomp-table:is([data-phase="idle"], [data-phase="over"]) { --breath: 6s; }
+.chomp-steam, .chomp-glare { position: absolute; border-radius: 50%; opacity: 0; pointer-events: none; }
+.chomp-steam { width: 8%; aspect-ratio: 1; margin: -4% 0 0 -4%; background: radial-gradient(closest-side, rgb(255 255 255 / .95), rgb(255 255 255 / .4) 60%, transparent); }
+.chomp-table[data-mood="restless"] .chomp-steam { animation: steam-puff 2.8s ease-out calc((var(--side) + 1) * .09s) infinite; }
+.chomp-table[data-mood="furious"] .chomp-steam { animation: steam-puff 1.25s ease-out calc((var(--side) + 1) * .09s) infinite; }
+@keyframes steam-puff { 0% { opacity: 0; transform: scale(.3); } 18% { opacity: .8; } 100% { opacity: 0; transform: translate(calc(var(--side) * 150%), -210%) scale(1.9); } }
+.chomp-glare { width: 12%; aspect-ratio: 1; margin: -6% 0 0 -6%; background: radial-gradient(closest-side, rgb(255 226 150 / .9), rgb(255 150 60 / .45) 55%, transparent); mix-blend-mode: screen; transition: opacity .6s; }
+.chomp-table[data-mood="furious"] .chomp-glare { opacity: .85; animation: eye-glare 1.1s ease-in-out infinite; }
+@keyframes eye-glare { 50% { opacity: .4; } }
+.chomp-table:is([data-fresh="pull"], [data-fresh="gold"])[data-beat="0"] .chomp-react { animation: flinch-a .42s ease-out; }
+.chomp-table:is([data-fresh="pull"], [data-fresh="gold"])[data-beat="1"] .chomp-react { animation: flinch-b .42s ease-out; }
+@keyframes flinch-a { 30% { transform: translateY(1%) scale(.985, .97); } 65% { transform: translateY(-.5%) scale(1.005, 1.012); } }
+@keyframes flinch-b { 30% { transform: translateY(1%) scale(.985, .97); } 65% { transform: translateY(-.5%) scale(1.005, 1.012); } }
+.chomp-table[data-fresh="fire"] .chomp-react { animation: dragon-roar 1.1s var(--ease-settle); }
+@keyframes dragon-roar { 18% { transform: translateY(-2.5%) scale(1.05); } 60% { transform: translateY(-1.5%) scale(1.03); } }
+.chomp-table[data-fresh="swish"] .chomp-react { animation: dragon-sway .9s var(--ease-bounce); }
+@keyframes dragon-sway { 30% { transform: rotate(5deg); } 62% { transform: rotate(-4deg); } }
+
+/* The bite is the moment of the game: the dragon lunges and slams its mouth shut, the table shakes and
+   flashes, a burst opens behind it, "Chomp!" lands across it, the teeth that were still in fly out, and the
+   name cards jump. None of it is needed to follow the game: the heading above says who was bitten. */
+.chomp-table[data-fresh="bite"] .chomp-react { animation: dragon-snap .6s ease-in-out; }
+@keyframes dragon-snap { 0% { transform: translateY(-4%) scale(1.07, 1.12); } 22% { transform: translateY(1.5%) scale(1.13, .85); } 46% { transform: scale(.96, 1.07); } 70% { transform: scale(1.025, .975); } }
+.chomp-table[data-fresh="bite"] { animation: table-shake .55s .1s ease-out; }
+.chomp-table[data-fresh="bite"][data-sting] { animation: table-shake .5s .1s ease-out 2; }
+@keyframes table-shake { 15% { transform: translate(-7px, 2px); } 35% { transform: translate(6px, -2px); } 55% { transform: translate(-4px, 1px); } 75% { transform: translate(2px, 0); } }
+.chomp-burst { position: absolute; top: 47%; left: 50%; z-index: -1; width: min(215%, 78cqw); height: 108%; overflow: visible; opacity: 0; translate: -50% -50%; pointer-events: none; animation: burst-pop 1.55s cubic-bezier(.2, .9, .3, 1) forwards; }
+.burst-outer { fill: #ee7f2d; transform: rotate(7deg) scale(1.07); }
+.burst-inner { fill: var(--gold); stroke: #fff3cf; stroke-width: 1.5; }
+.chomp-table[data-sting] .burst-outer { fill: #2039bd; }
+@keyframes burst-pop {
+  0% { opacity: 0; transform: scale(.2) rotate(-14deg); }
+  9% { opacity: 1; transform: scale(1.09) rotate(3deg); }
+  17% { transform: scale(1) rotate(0deg); }
+  78% { opacity: 1; transform: scale(1.03) rotate(2deg); }
+  100% { opacity: 0; transform: scale(1.1) rotate(4deg); }
+}
+.chomp-slam { position: absolute; top: 44%; left: 50%; z-index: 3; margin: 0; color: var(--gold); font: 900 min(calc(var(--pic) * .25), calc(var(--pic) * 1.5 / var(--letters, 6)))/.95 var(--display); letter-spacing: -.02em; text-shadow: .05em .07em 0 var(--ink); text-transform: uppercase; opacity: 0; translate: -50% -50%; rotate: -7deg; white-space: nowrap; pointer-events: none; -webkit-text-stroke: .1em var(--ink); paint-order: stroke fill; animation: slam-in 1.55s cubic-bezier(.2, .9, .3, 1) forwards; }
+/* A bite that stings says so on a tag over the dragon's head, where the shut mouth leaves room. */
+.chomp-sting { position: absolute; top: 1.5%; left: 50%; z-index: 3; display: flex; align-items: center; gap: .4em; margin: 0; padding: .22em .9em .28em .65em; border-radius: 2em; background: var(--ink); color: #fff2ca; box-shadow: 0 0 0 2px var(--gold), 0 4px 10px rgb(4 20 40 / .45); font: 800 clamp(15px, calc(var(--pic) * .058), 22px)/1.2 var(--display); translate: -50% 0; rotate: -2deg; white-space: nowrap; animation: sting-in .6s var(--ease-bounce) .4s backwards; }
+.chomp-sting svg { flex: none; color: var(--gold); }
+@keyframes sting-in { from { opacity: 0; scale: 2.2; rotate: 9deg; } }
+@keyframes slam-in {
+  0% { opacity: 0; transform: scale(2.8); }
+  11% { opacity: 1; transform: scale(.9); }
+  19% { transform: scale(1.07); }
+  27% { transform: scale(1); }
+  80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(-14%) scale(1.06); }
+}
+.chomp-scatter { position: absolute; inset: 0; pointer-events: none; }
+.chomp-flying { position: absolute; width: 10.5%; margin: -7% 0 0 -5.25%; overflow: visible; filter: drop-shadow(0 2px 1px #041f43); opacity: 0; animation: tooth-fly .95s cubic-bezier(.2, .8, .4, 1) var(--wait) forwards; }
+@keyframes tooth-fly {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.9); }
+  32% { transform: translate(calc(var(--out) * .5), var(--up)) rotate(calc(var(--spin) * .4)) scale(1.1); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--out), calc(var(--up) * -.55)) rotate(var(--spin)) scale(.8); }
+}
+
+/* The dragon's breath: a ball of fire bursts out of its mouth at the table, flickers and is gone. */
+.chomp-fire { position: absolute; top: 19%; left: 50%; z-index: 3; width: 66%; overflow: visible; translate: -50% 0; pointer-events: none; }
+.flame { transform-box: view-box; transform-origin: 50% 68%; opacity: 0; animation: flame-burst 1.2s cubic-bezier(.2, .8, .3, 1) forwards; }
+.flame-outer { fill: #ee7f2d; --grow: 1.06; }
+.flame-middle { fill: var(--gold); --grow: .77; animation-delay: .04s; }
+.flame-inner { fill: #fff3cf; --grow: .46; animation-delay: .08s; }
+@keyframes flame-burst {
+  0% { opacity: 0; transform: scale(.08); }
+  14% { opacity: .95; }
+  38% { opacity: .95; transform: scale(var(--grow)); }
+  50% { transform: scale(calc(var(--grow) * .94), calc(var(--grow) * 1.05)); }
+  62% { opacity: .9; transform: scale(calc(var(--grow) * 1.03), calc(var(--grow) * .97)); }
+  100% { opacity: 0; transform: translateY(-6%) scale(calc(var(--grow) * 1.1)); }
+}
+/* The tail swish: three gusts cross the table the way the turn now goes. */
+.chomp-wind { position: absolute; inset: 4% 3%; z-index: 2; width: 94%; height: 92%; fill: none; stroke: #fff8e1; stroke-width: 1.1; stroke-linecap: round; opacity: .8; pointer-events: none; }
+.chomp-wind[data-turn="1"] { scale: -1 1; }
+.chomp-wind path { stroke-dasharray: .3 1.3; stroke-dashoffset: .3; animation: wind-sweep .75s cubic-bezier(.3, 0, .3, 1) forwards; }
+.chomp-wind path:nth-child(2) { animation-delay: .09s; }
+.chomp-wind path:nth-child(3) { animation-delay: .18s; }
+@keyframes wind-sweep { to { stroke-dashoffset: -1; } }
+
+/* The friends' name cards stand on the felt beside the dragon: the design's tent cards, the gold one for
+   whoever's turn it is. Their places are worked out in src/dragon-art.mjs as shares of the felt left free
+   beside the dragon, so they keep clear of it whatever shape the table takes. */
+.chomp-seats { margin: 0; padding: 0; list-style: none; }
+.chomp-seat { --gutter: calc((100cqw - 84cqh * .82) / 2); --card: calc(var(--wide) * var(--gutter)); position: absolute; top: calc(var(--down) * 1%); z-index: 1; display: grid; place-items: center; width: var(--card); height: calc(var(--tall) * 1cqh); background: url("/art/dragon/place.webp") center / 100% 100% no-repeat; color: var(--ink); font: 800 min(calc(var(--tall) * .36cqh), calc(var(--card) * .19))/1 var(--display); letter-spacing: -.02em; filter: drop-shadow(0 3px 2px rgb(6 50 44 / .63)); translate: -50% -50%; rotate: var(--tilt); }
+.chomp-seat[data-side="-1"] { left: calc(var(--across) * var(--gutter)); }
+.chomp-seat[data-side="1"] { left: calc(100% - var(--across) * var(--gutter)); }
+.chomp-seat[data-side="-1"] { --blow: -1; }
+.chomp-seat[data-side="1"] { --blow: 1; }
+/* The gold card of whoever's turn it is glows and bobs gently. */
+.chomp-seat[data-active] { background-image: url("/art/dragon/place-active.webp"); filter: drop-shadow(0 3px 2px rgb(6 50 44 / .63)) drop-shadow(0 0 8px rgb(255 206 97 / .75)); animation: seat-up .5s var(--ease-bounce), seat-bob 2.8s ease-in-out .5s infinite; }
+@keyframes seat-up { from { scale: .9; } 55% { scale: 1.08; } }
+@keyframes seat-bob { 50% { transform: translateY(-5%); } }
+/* The cards feel what happens at the table: they jump at a bite and the bitten friend's shakes, they are
+   blown back by the dragon's breath, and a tail swish runs round them like a wave. */
+.chomp-table[data-fresh="bite"] .chomp-seat { animation: seat-jump .55s var(--ease-bounce) calc(.1s + var(--seat) * 30ms); }
+.chomp-table[data-fresh="bite"] .chomp-seat[data-active] { animation: seat-up .5s var(--ease-bounce), seat-shake .75s .12s ease-in-out; }
+@keyframes seat-jump { 30% { transform: translateY(-24%) rotate(calc(var(--tilt) * -1.5)); } 62% { transform: translateY(4%); } }
+@keyframes seat-shake { 15% { transform: translateX(-7%) rotate(-5deg); } 30% { transform: translateX(6%) rotate(4deg); } 45% { transform: translateX(-5%) rotate(-3deg); } 60% { transform: translateX(4%) rotate(2deg); } 78% { transform: translateX(-2%); } }
+.chomp-table[data-fresh="fire"] .chomp-seat { animation: seat-blown 1.05s var(--ease-settle) .1s; }
+@keyframes seat-blown { 22% { transform: translateX(calc(var(--blow) * 9%)) rotate(calc(var(--blow) * 8deg)); } 55% { transform: translateX(calc(var(--blow) * 5%)) rotate(calc(var(--blow) * 3deg)); } }
+.chomp-table[data-fresh="swish"] .chomp-seat { animation: seat-wave .5s var(--ease-bounce) calc(.12s + var(--seat) * 70ms); }
+@keyframes seat-wave { 40% { transform: translateY(-16%); } }
+.chomp-seat-name { display: block; max-width: 84%; padding-bottom: .1em; font-size: calc(var(--fit, 1) * 1em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chomp-seat-bites { position: absolute; top: -9px; right: 2%; display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px 2px 5px; border-radius: 12px; background: var(--ink); color: #fffefa; box-shadow: 0 0 0 2px var(--gold); font: 800 12px/1.3 "DM Sans Variable", sans-serif; letter-spacing: 0; }
+.chomp-seat-bites svg { color: var(--gold); }
+/* A drop on the cards a bite's splash reached. */
+.chomp-seat-splash { position: absolute; top: -10px; left: 2%; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fffefa; box-shadow: 0 0 0 2px #fffefa; animation: splash-in .55s var(--ease-bounce) .6s backwards; }
+@keyframes splash-in { from { opacity: 0; scale: .2; translate: 0 -14px; } }
+/* More friends than cards: a row of names above the table and one card for whoever's turn it is. */
+.chomp-seats[data-fit="wide"] .chomp-seat-lone, .dragon-seats[data-fit="wide"] { display: none; }
+.dragon-seats { display: flex; align-items: flex-start; justify-content: center; gap: 8px; }
+.dragon-seats .turn-order { justify-content: center; margin: 0; }
+.seat-direction { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fffefa; animation: seat-turn 620ms var(--ease-bounce); }
+@keyframes seat-turn { from { transform: rotate(-180deg) scale(.6); } }
+.dragon-seats .turn-order li[data-state="lit"] { border-color: var(--ink); background: var(--ink); color: #fffefa; box-shadow: 0 0 0 3px var(--gold), 0 8px 18px rgb(21 47 88 / .22); animation: chip-land 520ms var(--ease-bounce); }
+.seat-bites { display: inline-flex; align-items: center; gap: 2px; margin-left: 2px; padding: 1px 6px 1px 4px; border-radius: 12px; background: #fbefd6; color: #7a4d0b; font-size: 12px; font-weight: 800; }
+
+/* Under the table: the house rule, between two fine lines, and a way to pass. */
+.chomp-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; max-width: 980px; margin: 10px auto 0; color: var(--muted); font-size: clamp(13px, 1.15vw, 17px); font-style: italic; text-align: center; }
+.chomp-footer::before, .chomp-footer::after { content: ""; flex: 1 1 24px; height: 1px; background: #a9b6c9; }
+.chomp-footer .text-button { color: var(--ink); font-style: normal; }
+
+/* The dragon on the setup screen: a small round of felt. */
+.dragon-preview .chomp-table { width: 100%; min-width: 0; aspect-ratio: 1.3; margin-block: 14px 0; }
+.dragon-preview .chomp-felt { inset: 2% 6%; width: 88%; height: 96%; }
+.dragon-preview .chomp-dragon { top: 6%; height: 90%; }
+
+/* The trick teeth on the setup screen: three tiles that switch on and off. */
+.dragon-tricks { min-width: 0; margin: 0 0 18px; padding: 0; border: 0; container-type: inline-size; }
+.dragon-tricks legend { margin-bottom: 9px; }
+.dragon-tricks .field-note { margin: 8px 0 0; font-size: 14px; }
+.dragon-trick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dragon-trick-grid button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 96px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--ink); line-height: 1.2; text-align: center; overflow-wrap: anywhere; hyphens: auto; transition: background-color 180ms, color 180ms, border-color 180ms, box-shadow 180ms, transform 180ms var(--ease-settle); }
+.dragon-trick-grid button > span { display: grid; gap: 2px; min-width: 0; }
+.dragon-trick-grid strong { font-weight: 700; }
+.dragon-trick-grid small { margin: 0; color: var(--muted); font-size: 13px; }
+.dragon-trick-grid button > svg:first-child { flex: none; color: #a4680b; transition: color 180ms, transform 300ms var(--ease-settle); }
+.dragon-trick-grid button[aria-pressed="true"] { border-color: #dcc48b; background: linear-gradient(160deg, #fbefd6, #fdf8ea 75%); box-shadow: 0 5px 12px rgb(164 104 11 / .14); }
+.dragon-trick-grid button[aria-pressed="true"] > svg:first-child { transform: rotate(-8deg) scale(1.12); }
+.dragon-trick-grid button[aria-pressed="false"] { border-style: dashed; color: var(--muted); }
+.dragon-trick-grid button[aria-pressed="false"] > svg:first-child { color: #8fa3bd; }
+.dragon-trick-grid button:active { transform: scale(.97); }
+.dragon-trick-grid .topic-check { border-color: #a4680b; color: #a4680b; }
+@container (max-width: 420px) {
+  .dragon-trick-grid { grid-template-columns: minmax(0, 1fr); }
+  .dragon-trick-grid button { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 56px; padding: 8px 14px; text-align: left; }
+}
+.dragon-forfeits textarea { min-height: 84px; }
+
+/* The end: the dragon with its mouth shut among the name cards, every friend's bites on their card, and
+   the tally in a row of bars under the table. */
+.chomp-stage > .celebration { z-index: 4; }
+.chomp-stage[data-phase="over"] .turn-name { color: inherit; }
+.dragon-awards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
+.dragon-awards p.dragon-award { margin: 0; }
+.dragon-tally { display: grid; justify-items: center; max-width: 720px; margin: 26px auto 0; text-align: center; }
+.dragon-tally .standings { width: 100%; margin: 0 0 14px; text-align: left; }
+.dragon-tally > p { margin: 0; color: var(--muted); }
+.dragon-tally > .text-button { margin-top: 12px; }
+.dragon-standings li { --team-color: var(--accent); }
+.dragon-standings strong { color: var(--ink); }
+
+/* A touch screen: the picture is never drawn narrower than a finger needs for each tooth (372 px), so on
+   a wide table the felt grows taller instead of the dragon smaller. */
+@media (pointer: coarse) and (min-width: 701px) {
+  .dragon-play .chomp-table { min-height: 541px; }
+}
+/* A phone: the dragon takes the full width, the name cards stand in the four corners, and the table is as
+   tall as the dragon and the cards need. A picture wider than the screen is cropped at its frills. */
+@media (max-width: 700px) {
+  .chomp-turn { min-height: 0; padding-inline: 0; }
+  .dragon-play .chomp-heading { font-size: clamp(31px, 8.6vw, 52px); }
+  .chomp-stage { margin-inline: calc(clamp(16px, 3vw, 42px) * -1); }
+  .chomp-turn { padding-inline: clamp(16px, 3vw, 42px); }
+  .chomp-table { container-type: inline-size; width: 100%; min-width: 0; aspect-ratio: auto; padding: 52px 0 54px; overflow-x: clip; }
+  .chomp-felt { inset: 0 -1%; width: 102%; }
+  .chomp-round { top: 10px; font-size: clamp(11px, 3.3cqw, 15px); }
+  .chomp-table[data-fit="wide"] .chomp-round-turn, .chomp-round[data-long] .chomp-round-turn { display: none; }
+  .chomp-dragon { --pic: clamp(372px, 96cqw, 440px); position: relative; top: auto; width: var(--pic); height: auto; }
+  .chomp-burst { width: 150%; }
+  .chomp-seat-splash { top: -8px; width: 22px; height: 22px; }
+  .chomp-seat { top: auto; left: auto; width: 22%; height: 44px; font-size: clamp(14px, 4vw, 19px); translate: none; }
+  .chomp-seat[data-side] { left: auto; }
+  .chomp-seat:is([data-corner="tl"], [data-corner="bl"]) { left: 2%; }
+  .chomp-seat:is([data-corner="tr"], [data-corner="br"]) { right: 2%; }
+  .chomp-seat:is([data-corner="tl"], [data-corner="tr"]) { top: 5px; }
+  .chomp-seat:is([data-corner="bl"], [data-corner="br"]) { bottom: 6px; }
+  .chomp-seats[data-fit="wide"] .chomp-seat:not(.chomp-seat-lone) { display: none; }
+  .chomp-seats[data-fit="wide"] .chomp-seat-lone, .dragon-seats[data-fit="wide"] { display: grid; }
+  .dragon-seats[data-fit="wide"] { display: flex; }
+  .chomp-actions .button { flex: 1 1 auto; }
+  .chomp-trick-row .next-pick-names { width: 100%; }
+  .dragon-preview .chomp-table { aspect-ratio: 1.3; padding: 0; overflow: visible; }
+  .dragon-preview .chomp-dragon { position: absolute; top: 6%; width: auto; height: 90%; }
+  .chomp-footer { padding-inline: 4px; }
+}
+/* A phone held sideways keeps the wide table; the felt is as tall as the dragon needs, so the page scrolls. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .chomp-turn { min-height: 0; }
+  .dragon-play .chomp-heading { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing flies: a pulled tooth is simply gone, the dragon's breath is only told, and a bite is the
+     shut mouth and the words above the table. */
+  .chomp-tooth[data-state="leaving"] { visibility: hidden; }
+  .chomp-fire, .chomp-wind, .chomp-flash, .chomp-burst, .chomp-slam, .chomp-scatter, .chomp-steam, .chomp-pop { display: none; }
+}
+
+/* Embers rise behind the dragon instead of bubbles. */
+.backdrop[data-kind="embers"] .backdrop-bubble { border: 0; background: radial-gradient(circle, rgb(255 236 186 / .95), rgb(242 164 58 / .5) 45%, transparent 70%); scale: .55; }
+.backdrop[data-kind="embers"] .backdrop-bubble:nth-child(3n) { background: radial-gradient(circle, rgb(255 254 250 / .9), rgb(122 160 214 / .45) 45%, transparent 70%); }
