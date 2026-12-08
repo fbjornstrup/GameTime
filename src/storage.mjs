@@ -2,6 +2,7 @@ import {
   dragonFormat, dragonRounds, dragonState, dragonStings, dragonTeeth, dragonTempers, dragonTricks, lowerTeeth,
   maxForfeitLength, maxForfeits,
 } from "./dragon.mjs";
+import { savedLink } from "./account.mjs";
 import { isLanguage } from "./i18n/languages.mjs";
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists } from "./party.mjs";
@@ -156,6 +157,8 @@ export function savedDraft(format, value) {
       !draft.topics.every((topic) => typeof topic === "string" && topic.trim() && topic.length <= 60)) delete draft.topics;
   if (!difficulties.includes(draft.difficulty)) delete draft.difficulty;
   if (!hasGameShape(format, draft.game)) delete draft.game;
+  // A draft saved to an account remembers which saved game it is, so saving again updates that one.
+  if (!draft.game || !savedLink(draft.saved)) delete draft.saved;
   if (!wholeNumber(draft.rounds, 1, maxTruthDareTurns)) delete draft.rounds;
   if (format === dragonFormat) {
     if (!wholeNumber(draft.rounds, dragonRounds.min, dragonRounds.max)) delete draft.rounds;

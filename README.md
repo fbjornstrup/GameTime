@@ -91,9 +91,28 @@ This project's own live site is https://one-more-sand.vercel.app. It is redeploy
 
 `pnpm build` also packages the app for OpenAI Sites: the browser app in `dist/client`, a worker in `dist/server/index.js` that serves the site and the AI endpoint, and `dist/.openai/hosting.json`. A hosted worker needs the server-only `OPENAI_API_KEY` binding to create games.
 
+## Accounts, saved games and share links
+
+An account is optional: everything above works without one. **Sign in** in the header (beside the language) opens a small panel where a host signs in or makes an account with an email and a password. A new password needs at least 8 characters, letters and at least one number, and is typed twice.
+
+- **Save game** sits under the heading of a finished draft in Jeopardy, Quickfire Quiz, Guess the Connection, Most Likely To and Never Have I Ever. Pressed while signed out, it asks the host to sign in or make an account, then saves. After a change it reads **Save changes**. The header's **My games** lists the saved games; **Open** puts one back in its builder.
+- **Share link** saves the game if needed and makes a link such as `https://onemoreround.site/?game=Ab3dEf6hIj9k`, with **Copy link** and, on a phone, the phone's own share sheet. A friend who opens the link sees the game at the top of the library and opens it in their own builder, ready to set up teams and play; saving it there gives them their own copy. The link always shows the version saved last. **Stop sharing** turns it off.
+- A shared link shows the game's title and questions only: never the facts or inside jokes typed to write it, and never who made it.
+- **Delete account** removes the account and every game saved to it.
+
+The accounts and saved games live in a Supabase project (`one-more`, in the EU). The tables, the row-level security that keeps every account's games to itself, and the two functions behind share links are in `supabase/migrations/`. The browser talks to Supabase directly with the project's publishable key, which is in `src/account.mjs` (it is meant to be public; `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` override it). The Supabase client is only downloaded once someone opens the panel, saves, opens a shared link or comes back signed in. One account holds up to 200 games.
+
+Two settings live in the Supabase dashboard, under **Authentication**:
+
+- **Confirm email** (Sign In / Providers → Email). While it is on, a new account must click a link in an email first, and Supabase's built-in mail service only sends to the project's own team, so strangers cannot sign up. Turn it off for simple sign-up, or connect a mail service under **Emails → SMTP Settings** and keep it on. The app handles both: with it on, it tells the new account to check their inbox.
+- **URL Configuration**: set the Site URL to `https://onemoreround.site` and add `https://one-more-sand.vercel.app/**` as a redirect URL, so links in emails come back to the site.
+
+There is no "forgot password" yet: it needs the mail service above.
+
 ## What stays on the device, and what is sent
 
 - Drafts, team names, scores, the friends list and the game in progress are saved in the host's browser only.
+- A game the host saves to an account is stored in that account in Supabase, with the topic and the facts or inside jokes it was written from, so they can be used again when it is reopened. Only the account can read them. A shared link shows the game itself, not those notes. The account's email and password are kept by Supabase Auth.
 - When you create or rewrite with AI, the topic or topics, the facts or inside jokes you typed, the chosen language, today's date, and the draft being rewritten are sent to OpenAI. A new draft also sends the answers of the draft it replaces, so they are not repeated. The friends list is not.
 - The chosen language is saved in the browser too.
 
@@ -113,6 +132,7 @@ All wording lives in `src/i18n/`, one file per language (`en.mjs`, `da.mjs`, `de
 | `src/styles.css` | All styling. |
 | `server/generate.mjs` | The AI endpoint (`POST /api/generate`): checks the request, calls OpenAI, checks the result. |
 | `api/generate.js`, `vercel.json` | Vercel hosting. |
+| `supabase/migrations/` | The database behind accounts, saved games and share links. |
 | `server/site-entry.mjs`, `worker/`, `.openai/`, `scripts/` | OpenAI Sites hosting. |
 | `tests/` | Automated tests (`node --test`). |
 | `public/` | Photos, logo files and the pictures of the dragon's table (`art/dragon/`). |

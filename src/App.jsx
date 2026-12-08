@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { AccountPanel } from "./Account.jsx";
+import { draftFromShared, gameStamp, sharedCodeIn } from "./account.mjs";
+import { sharedGame } from "./cloud.mjs";
 import { Editor } from "./Editor.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { SiteHeader } from "./Header.jsx";
@@ -187,15 +190,30 @@ export function App() {
   const [catalogGroup, setCatalogGroup] = useState("all");
   // The game whose picture a change of page carries across: the one picked in the library, or the one come back from.
   const [morph, setMorph] = useState(null);
+  // A game a friend shared: the code in the address, then the game it names once it has been fetched.
+  const [shared, setShared] = useState(() => {
+    const code = sharedCodeIn(window.location.search);
+    return code ? { code, state: "loading" } : null;
+  });
   const [screen, setPage] = useState(() => {
     const saved = readSession(null);
-    return saved && wasPlaying(saved.id) ? { page: "play", format: saved.format } : { page: "home" };
+    // A shared link opens the library, where the shared game waits above the list.
+    return saved && wasPlaying(saved.id) && !shared ? { page: "play", format: saved.format } : { page: "home" };
   });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
     [...Object.keys(formats), dragonFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
   ));
   const [session, setSession] = useState(() => readSession(null));
   const [nextSession, setNextSession] = useState(null);
+  // Counts the saved games opened from the account panel, so the builder starts afresh with each one.
+  const [opened, setOpened] = useState(0);
+  // A game just opened from the panel or a shared link: the builder shows its draft first, once.
+  const revealDraft = useRef(false);
+  const takeReveal = () => {
+    const reveal = revealDraft.current;
+    revealDraft.current = false;
+    return reveal;
+  };
   const [roster, setRoster] = useState(() => savedRoster(readSaved(rosterKey, "")));
   // How much the table drinks in the card games: remembered on the device, and changeable in a game.
   const [drinks, setDrinks] = useState(() => savedDrinkLevel(readSaved(drinksKey, undefined)));
@@ -226,6 +244,19 @@ export function App() {
     window.scrollTo(0, 0);
   }, [page, format, round, finished]);
   useEffect(() => { rememberPlaying(page === "play" ? session?.id : null); }, [page, session?.id]);
+  useEffect(() => {
+    if (shared?.state !== "loading") return undefined;
+    const { code } = shared;
+    let ended = false;
+    sharedGame(code).then((value) => {
+      if (ended) return;
+      const opened = draftFromShared(value);
+      setShared(opened ? { code, state: "ready", ...opened } : { code, state: "missing" });
+    }, () => {
+      if (!ended) setShared({ code, state: "failed" });
+    });
+    return () => { ended = true; };
+  }, [shared]);
   useEffect(() => { save(playerKey, playerCount); }, [playerCount]);
   useEffect(() => { save(rosterKey, roster); }, [roster]);
   useEffect(() => { save(drinksKey, drinks); }, [drinks]);
@@ -288,6 +319,36 @@ export function App() {
     save(key, next);
     setDrafts((existing) => ({ ...existing, [format]: next }));
   };
+
+  // A game opened from the account panel becomes the draft in its builder, linked to its saved copy.
+  function openSaved({ format: savedFormat, draft }) {
+    const next = savedDraft(savedFormat, draft);
+    save(draftKey(savedFormat), next);
+    setDrafts((existing) => ({ ...existing, [savedFormat]: next }));
+    setOpened((count) => count + 1);
+    revealDraft.current = true;
+    setScreen({ page: "edit", format: savedFormat });
+  }
+
+  // The shared game is let go, and its code taken out of the address so a reload does not offer it again.
+  function dismissShared() {
+    setShared(null);
+    const address = new URL(window.location.href);
+    address.searchParams.delete("game");
+    try { history.replaceState(history.state, "", address.pathname + address.search + address.hash); } catch { /* Kept as it is. */ }
+  }
+
+  function openShared() {
+    const { format: sharedFormat, draft } = shared;
+    dismissShared();
+    openSaved({ format: sharedFormat, draft });
+  }
+
+  // Whether the builder holds a game for this format that is not saved as it stands, which opening another would lose.
+  function unsavedDraft(savedFormat) {
+    const current = drafts[savedFormat];
+    return Boolean(current?.game) && !(current.saved && current.saved.stamp === gameStamp(savedFormat, current.game));
+  }
 
   function persistSession(next) {
     stored.current = save(sessionKey, next);
@@ -372,6 +433,8 @@ export function App() {
           </section>
         </div>}
         {page === "home" && <Catalog group={catalogGroup} morph={morph}
+          shared={shared && { ...shared, unsaved: shared.state === "ready" && unsavedDraft(shared.format) }}
+          onOpenShared={openShared} onDismissShared={dismissShared}
           resume={session && { format: session.format, game: session.game, finished: sessionIsFinished }}
           onResume={() => setScreen({ page: "play", format: session.format })}
           onCreate={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
@@ -381,7 +444,8 @@ export function App() {
         {page === "edit" && dragon && <DragonSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks, language }, content.dragon))} />}
-        {page === "edit" && !ownScreens && <Editor key={format} format={format} draft={drafts[format]} onUpdate={updateDraft}
+        {page === "edit" && !ownScreens && <Editor key={`${format}-${opened}`} format={format} draft={drafts[format]} onUpdate={updateDraft}
+          takeReveal={takeReveal}
           {...rosterProps} onBack={home}
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
         {page === "setup" && <Setup format={format} game={setupGame}
@@ -412,6 +476,7 @@ export function App() {
             { penalty: previous.penalty, betTile: pickBetTile(previous.game) }))}
           onExit={home} />}
       </main>
+      <AccountPanel onOpen={openSaved} unsavedDraft={unsavedDraft} />
     </div>
   );
 }
