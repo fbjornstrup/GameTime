@@ -1,37 +1,46 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Coin, Crown, Fire, HandGrabbing, Tooth, Wind } from "@phosphor-icons/react";
 import { Segmented, Stepper } from "./Controls.jsx";
-import { DenScenery, DragonArt } from "./DragonArt.jsx";
+import { DragonTable } from "./DragonArt.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
-import { Celebration, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
+import { Celebration } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { withName } from "./TruthDare.jsx";
 import { SoundToggle, useShuffleSounds } from "./TurnShuffle.jsx";
-import { toothLayout } from "./dragon-art.mjs";
+import { mostCorners, seatSpots } from "./dragon-art.mjs";
 import { createDragonSounds } from "./dragon-sounds.mjs";
 import { motionOff } from "./motion.mjs";
 import {
-  canUndo, dragonFormat, dragonMood, dragonRounds, dragonSoundFor, dragonState, dragonSummary, dragonTeeth,
-  dragonTempers, dragonTricks, readForfeits, roundPulls, tugLength,
+  canUndo, dragonFormat, dragonMood, dragonRounds, dragonSoundFor, dragonState, dragonSummary,
+  dragonTempers, dragonTricks, readForfeits, tugLength,
 } from "./dragon.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { drinkLevel, readRoster, sips } from "./party.mjs";
 
 const trickIcons = { gold: Coin, fire: Fire, swish: Wind };
 const haptics = { tug: [10, 110, 10], pull: 8, gold: [12, 40, 12], fire: 60, swish: 20, bite: [40, 50, 140] };
-// The friends are shown as a row of names while it still fits on a phone.
+// A party too large for name cards is shown as a row of names, while that still fits on a phone.
 const mostNamesShown = 10;
+
+// The name cards on the table, with every friend's bites. When the friends do not all fit (on a phone
+// more than four, anywhere more than eight), one card stands for whoever's turn it is.
+function tableSeats(players, current, bites) {
+  const spots = seatSpots(players.length);
+  const fit = !spots ? "none" : players.length > mostCorners ? "wide" : "all";
+  const seats = spots ? players.map((name, index) => ({ name, spot: spots[index], active: name === current, bites: bites[name] })) : [];
+  if (fit !== "all" && current) {
+    seats.push({ name: current, spot: seatSpots(mostCorners)[0], active: true, bites: bites[current], lone: true });
+  }
+  return { seats, fit };
+}
 
 export function DragonSetup({
   draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack,
 }) {
   const { t } = useLanguage();
-  const {
-    teeth = dragonTeeth.start, rounds = dragonRounds.start, temper = "sleepy", tricks = dragonTricks,
-    forfeit = false, forfeitText = "",
-  } = draft ?? {};
+  const { rounds = dragonRounds.start, temper = "sleepy", tricks = dragonTricks, forfeit = false, forfeitText = "" } = draft ?? {};
   const { names, error } = readRoster(roster, playerCount, (number) => t("roster.player", { number }));
   const forfeitHelp = useId();
   const update = (patch) => onUpdate((previous) => ({ ...previous, ...patch }));
@@ -47,13 +56,11 @@ export function DragonSetup({
       <div className="setup-grid">
         <form className="panel" aria-label={t("dragon.setup")} onSubmit={(event) => {
           event.preventDefault();
-          if (!error) onStart(names, { teeth, rounds, temper, tricks, forfeit, ownForfeits: forfeit ? readForfeits(forfeitText) : [] });
+          if (!error) onStart(names, { rounds, temper, tricks, forfeit, ownForfeits: forfeit ? readForfeits(forfeitText) : [] });
         }}>
           <div className="section-top"><h2>{t("common.whoIsPlaying")}</h2></div>
           <PartyRoster value={roster} onChange={onRosterChange} error={error} />
           {!roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
-          <Stepper label={t("dragon.teeth")} value={teeth} min={dragonTeeth.min} max={dragonTeeth.max}
-            onChange={(value) => update({ teeth: value })} />
           <Stepper label={t("dragon.rounds")} value={rounds} min={dragonRounds.min} max={dragonRounds.max}
             onChange={(value) => update({ rounds: value })} />
           <DrinkLevel value={drinks} onChange={onDrinksChange} />
@@ -88,11 +95,7 @@ export function DragonSetup({
           <button type="submit" className="button" disabled={Boolean(error)}>{t("dragon.start")}</button>
         </form>
         <aside className="panel setup-game dragon-preview" aria-label={t("common.rules")}>
-          <div className="dragon-stage">
-            <DenScenery />
-            {/* The teeth grow in again whenever their number changes. */}
-            <DragonArt teeth={teeth} mood={temper === "grumpy" ? "restless" : "calm"} label={t("dragon.preview")} round={teeth} />
-          </div>
+          <DragonTable size="preview" mood={temper === "grumpy" ? "restless" : "calm"} label={t("dragon.preview")} />
           <div className="setup-game-copy">
             <h2>{t("dragon.rulesHeading")}</h2>
             <p>{t("dragon.rules")}</p>
@@ -104,11 +107,12 @@ export function DragonSetup({
   );
 }
 
-// Everyone at the table in turn order: who pulls now, which way the turn goes, and how often each was bitten.
-function DragonSeats({ players, current, direction, bites }) {
+// A larger party in turn order, as a row of names: who pulls now, which way the turn goes, and how often
+// each was bitten. `fit` says where the name cards take over: on wide screens, or nowhere.
+function DragonSeats({ players, current, direction, bites, fit }) {
   const Arrow = direction > 0 ? ArrowRight : ArrowLeft;
   return (
-    <div className="dragon-seats" aria-hidden="true">
+    <div className="dragon-seats" data-fit={fit} aria-hidden="true">
       <span className="seat-direction" key={direction}><Arrow size={16} weight="bold" /></span>
       <ul className="turn-order">
         {players.map((name) => (
@@ -122,21 +126,25 @@ function DragonSeats({ players, current, direction, bites }) {
   );
 }
 
-// What the last tooth did: a sigh of relief, or a trick in the warm style of the other games' twists.
-function TrickCard({ kind, name, count, children }) {
+// How much room a text takes, in letters: a kana or kanji character is as wide as two and a bit. The style
+// sheet writes a long heading smaller by it, so the heading stays on one line and the table keeps its place.
+function letterWidth(text) {
+  return Math.round([...text].reduce((sum, letter) => sum + (letter.codePointAt(0) > 0x2e7f ? 2.2 : 1), 0));
+}
+
+// What a trick tooth did, in the warm colours of the other games' twists, on one line so the table
+// below stays where it is.
+function TrickCard({ kind, name, count }) {
   const { t } = useLanguage();
   const Icon = trickIcons[kind];
   const dry = count === 0;
   const text = kind === "swish" ? t("dragon.swish.text")
     : t(`dragon.${kind}.text${dry ? ".dry" : ""}`, { name, count });
   return (
-    <aside className="twist dragon-trick" data-trick={kind} aria-label={t("twist.label")}>
-      <span className="twist-icon"><Icon size={26} weight="light" aria-hidden="true" /></span>
-      <div>
-        <p className="twist-name"><small>{t("dragon.trickTooth")}</small>{t(`dragon.trick.${kind}`)}</p>
-        {kind === "swish" ? <p className="twist-text">{text}</p> : <DrinkLine sips={count}>{text}</DrinkLine>}
-        {children}
-      </div>
+    <aside className="twist dragon-trick" data-trick={kind} aria-label={t("dragon.trickTooth")}>
+      <span className="twist-icon"><Icon size={20} weight="light" aria-hidden="true" /></span>
+      <p className="twist-name">{t(`dragon.trick.${kind}`)}</p>
+      {kind === "swish" ? <p className="twist-text">{text}</p> : <DrinkLine sips={count}>{text}</DrinkLine>}
     </aside>
   );
 }
@@ -164,14 +172,13 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
   const { t } = useLanguage();
   const { sounds, muted, toggle } = useShuffleSounds(createDragonSounds);
   const fresh = useFresh(session);
-  const [look, setLook] = useState(null);
   // The tooth being tugged, before anyone learns what it does: { tooth, length }.
   const [tug, setTug] = useState(null);
   const tugTimer = useRef(0);
   const scrollTimer = useRef(0);
   useEffect(() => () => clearTimeout(tugTimer.current), []);
   const heading = useRef(null);
-  const table = useRef(null);
+  const stage = useRef(null);
   const byKeyboard = useRef(false);
   const state = dragonState(session);
   const level = drinkLevel(session);
@@ -193,30 +200,22 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
   // nearest tooth still in, to the friends to pick from after the golden tooth, or to the heading.
   // A tooth tapped with a finger or a mouse keeps no focus, so no tooth looks picked out for the next friend.
   useEffect(() => {
-    if (!fresh || !table.current) return undefined;
+    if (!fresh || !stage.current) return undefined;
     const active = document.activeElement;
-    const lost = !active || active === document.body ||
-      (table.current.contains(active) && !active.matches("button, [role='button'][tabindex]"));
-    const names = table.current.querySelector(".next-pick-names");
-    // The nearest tooth in the drawing, not in number: after the last upper tooth comes its neighbour.
-    const layout = toothLayout(session.teeth);
-    const away = (element) => {
-      const tooth = layout[element.dataset.index];
-      return Math.hypot(tooth.x - layout[fresh.tooth].x, tooth.y - layout[fresh.tooth].y);
-    };
-    const teeth = [...table.current.querySelectorAll(".dragon-tooth[role='button']")];
+    const lost = !active || active === document.body || active.disabled;
+    const names = stage.current.querySelector(".next-pick-names");
+    const teeth = [...stage.current.querySelectorAll(".chomp-tooth:not(:disabled)")];
+    const away = (element) => Math.abs(element.dataset.index - fresh.tooth);
     const nearest = fresh.tooth == null ? null : teeth.sort((a, b) => away(a) - away(b))[0];
     const target = fresh.cue === "bite" || fresh.cue === "regrow" ? heading.current
       : !byKeyboard.current ? null : names?.querySelector("button") ?? nearest;
     if (lost) target?.focus({ preventScroll: true });
-    // The friends to pick from may sit below the dragon on a phone.
-    names?.scrollIntoView({ block: "nearest", behavior: motionOff() ? "auto" : "smooth" });
-    // After the chomp, the breath or the tail, a phone scrolls on to who drinks, once the den has shown it.
-    const below = { bite: ".dragon-bite", fire: ".dragon-trick", swish: ".dragon-trick" }[fresh.cue];
-    if (!below) return undefined;
-    // A friend who taps the next tooth first keeps the den where it is.
-    scrollTimer.current = setTimeout(() => table.current?.querySelector(below)
-      ?.scrollIntoView({ block: "nearest", behavior: motionOff() ? "auto" : "smooth" }), fresh.cue === "bite" ? 1100 : 900);
+    // Who drinks and what a trick tooth did stand above the table. On a phone that may have scrolled
+    // away, so the page moves back to it once the table has shown what happened. A friend who taps the
+    // next tooth first keeps the page where it is.
+    if (!["bite", "gold", "fire", "swish"].includes(fresh.cue)) return undefined;
+    scrollTimer.current = setTimeout(() => stage.current?.querySelector(".chomp-turn")
+      ?.scrollIntoView({ block: "nearest", behavior: motionOff() ? "auto" : "smooth" }), fresh.cue === "bite" ? 900 : 600);
     return () => clearTimeout(scrollTimer.current);
   }, [fresh]);
 
@@ -226,7 +225,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
     if (!refocus.current) return;
     refocus.current = false;
     const active = document.activeElement;
-    if (!active || active === document.body) heading.current?.focus({ preventScroll: true });
+    if (!active || active === document.body || active.disabled) heading.current?.focus({ preventScroll: true });
   }, [session]);
   const act = (action) => {
     refocus.current = true;
@@ -240,16 +239,13 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
     byKeyboard.current = viaKeyboard;
     const length = motionOff() ? 0 : tugLength(state);
     if (!length) {
-      setLook(null);
       onAction({ type: "pull", tooth });
       return;
     }
-    setLook(toothLayout(session.teeth)[tooth]);
     setTug({ tooth, length });
     feel("tug");
     tugTimer.current = setTimeout(() => {
       setTug(null);
-      setLook(null);
       onAction({ type: "pull", tooth });
     }, length);
   };
@@ -261,10 +257,8 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
 
   const bitten = state.phase === "bitten";
   const mood = bitten ? "calm" : dragonMood(state);
-  const pulls = roundPulls(session, state);
-  const biteTooth = bitten ? state.last.tooth : null;
-  const pulledTeeth = pulls.map(({ tooth }) => tooth).filter((tooth) => tooth !== biteTooth);
   const last = state.last && state.last.round === state.round && !bitten ? state.last : null;
+  const trick = last && dragonTricks.includes(last.kind) ? last : null;
   const bites = Object.fromEntries(session.players.map((name) => [name, state.tally[name].bitten]));
   const forfeit = bitten ? session.forfeits?.[state.round] : null;
   const finalRound = state.round + 1 === session.rounds;
@@ -273,9 +267,14 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
   const headingName = bitten ? victim : state.pick ? last.player : state.puller;
   const headingKey = bitten ? "dragon.bittenName" : state.pick ? "dragon.pickHeading" : "dragon.yourTurn";
   const headingText = `${bitten ? `${t("dragon.chomp")} ` : ""}${t(headingKey, { name: headingName })}`;
+  // The line under the heading: what the last tooth did and the odds now, or how the round opens.
+  const odds = bitten ? "" : t("dragon.odds", { count: state.biting, left: state.left });
+  const happened = last?.kind === "safe" ? t("dragon.safe", { name: last.player })
+    : last?.kind === "pass" ? t("dragon.passed", { name: last.player }) : "";
+  const note = happened ? `${happened} ${odds}` : state.round ? t("dragon.regrown") : t(state.biting > 1 ? "dragon.hint.grumpy" : "dragon.hint");
   // Read out after a change on this screen: what the tooth did, then whose turn it is.
-  const eventText = !fresh || bitten ? "" : last?.kind === "safe" ? t("dragon.safe", { name: last.player })
-    : last ? t(`dragon.trick.${last.kind}`) : "";
+  const eventText = !fresh || bitten ? "" : trick ? t(`dragon.trick.${trick.kind}`) : happened;
+  const { seats, fit } = tableSeats(session.players, headingName, bites);
 
   return (
     <div className="standard-page party-play dragon-play" data-party={dragonFormat}>
@@ -288,68 +287,49 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
           <DrinkLevelMenu value={level} onChange={onDrinksChange} />
         </div>
       </div>
-      <section className="panel party-card dragon-table" ref={table} data-phase={state.phase}>
-        <div className="dragon-head-row">
-          <div className="party-card-meta">
-            <RoundProgress value={state.round + 1} total={session.rounds}
-              label={t("common.roundOf", { number: state.round + 1, total: session.rounds })} />
-            {!bitten && <span className="dragon-mood" data-mood={mood}>
-              <span className="mood-meter" aria-hidden="true"><i /><i /><i /></span>
-              <span>{t(`dragon.mood.${mood}`)}</span>
-            </span>}
-          </div>
-          {session.players.length <= mostNamesShown && <DragonSeats players={session.players}
-            current={bitten ? victim : state.pick ? last.player : state.puller} direction={state.direction} bites={bites} />}
-          <h1 ref={heading} tabIndex={-1} data-page-heading className="dragon-heading" key={headingText}>
-            {bitten && <span className="dragon-chomp-word">{t("dragon.chomp")} </span>}
+      <div className="chomp-stage" ref={stage} data-phase={state.phase}>
+        <div className="chomp-turn">
+          {fit !== "all" && session.players.length <= mostNamesShown && <DragonSeats players={session.players}
+            current={headingName} direction={state.direction} bites={bites} fit={fit} />}
+          <h1 ref={heading} tabIndex={-1} data-page-heading className="chomp-heading" key={headingText}
+            style={{ "--letters": letterWidth(headingText) }}>
+            {bitten && `${t("dragon.chomp")} `}
             {withName(t(headingKey), headingName, (name) => <span className="turn-name">{name}</span>)}
           </h1>
-          {!bitten && <p className="dragon-odds">
-            <Tooth size={18} weight="fill" aria-hidden="true" />
-            {t("dragon.odds", { count: state.biting, left: state.left })}
-          </p>}
-        </div>
-
-        <div className="dragon-stage" data-fresh={fresh?.cue} data-mood={mood} data-tug={tug ? "" : undefined}
-          style={tug ? { "--tug": `${tug.length}ms` } : undefined}>
-          <DenScenery />
-          <DragonArt teeth={session.teeth} pulled={pulledTeeth} golden={session.plan[state.round]?.tricks.gold ?? null}
-            mood={mood} phase={bitten ? "bitten" : "pull"} biter={biteTooth} fresh={fresh} tugging={tug?.tooth ?? null}
-            interactive={!bitten && !state.pick} look={look} onLook={tug ? () => {} : setLook} onPull={pull}
-            toothLabel={(index) => t("dragon.tooth", { number: index + 1 })} label={t("dragon.label")} round={state.round} />
-          {bitten ? <p className="dragon-chomp" aria-hidden="true">
-            {t("dragon.chomp")}<small>{victim}</small>{fresh?.cue === "bite" && <ScoreBurst />}
-          </p> : <p className="dragon-turn-tag" aria-hidden="true" key={headingName}>
-            {state.pick ? <Coin size={16} weight="fill" /> : <Tooth size={16} weight="fill" />}<span>{headingName}</span>
-          </p>}
-        </div>
-
-        <div className="dragon-events">
-          {bitten ? <div className="dragon-bite">
-            <DrinkLine sips={count}>{t(count ? "dragon.bite.text" : "dragon.bite.text.dry", { name: victim, count })}</DrinkLine>
-            {forfeit && <p className="dragon-forfeit"><small>{t("dragon.forfeitLabel")}</small>
-              <span lang={gameLanguage(session)}>{forfeit}</span></p>}
-            <button className="button" onClick={() => onAction({ type: "next" })}>
-              {t(finalRound ? "dragon.results" : "dragon.nextRound")}
-            </button>
-          </div> : last && last.kind !== "safe" ? <TrickCard key={last.index} kind={last.kind} name={last.player}
-            count={last.kind === "swish" ? 0 : count}>
-            {state.pick && <div className="next-pick">
-              <p className="field-label">{t("dragon.whoNext")}</p>
-              <div className="next-pick-names">
-                {session.players.filter((name) => name !== last.player).map((name) => (
+          <div className="chomp-events">
+            {bitten ? <>
+              <DrinkLine sips={count}>
+                {t(count ? "dragon.bite.text" : "dragon.bite.text.dry", { name: victim, count })}
+                {forfeit && <> <span className="dragon-forfeit" lang={gameLanguage(session)}>{forfeit}</span></>}
+              </DrinkLine>
+              <div className="chomp-actions">
+                <button className="button" onClick={() => onAction({ type: "next" })}>
+                  {t(finalRound ? "dragon.results" : "dragon.nextRound")}
+                </button>
+              </div>
+            </> : trick ? <div className="chomp-trick-row">
+              <TrickCard key={trick.index} kind={trick.kind} name={trick.player} count={trick.kind === "swish" ? 0 : count} />
+              {/* The heading asks who pulls next; these are the answers. */}
+              {state.pick && <div className="next-pick-names" role="group" aria-label={t("dragon.whoNext")}>
+                {session.players.filter((name) => name !== trick.player).map((name) => (
                   <button key={name} className="button button-outline" onClick={() => act({ type: "pick", name })}>{name}</button>
                 ))}
-              </div>
-            </div>}
-          </TrickCard> : last ? <p className="dragon-safe" key={last.index}>{t("dragon.safe", { name: last.player })}</p>
-            : <p className="dragon-safe dragon-hint">{t(state.round ? "dragon.regrown" : "dragon.hint")}</p>}
-          <p className="visually-hidden" aria-live="polite">{fresh ? `${eventText} ${headingText}`.trim() : ""}</p>
+              </div>}
+            </div> : <p className="chomp-note" key={`${state.round}-${last?.index ?? "open"}`}>{note}</p>}
+            <p className="visually-hidden" aria-live="polite">{fresh ? `${eventText} ${headingText}`.trim() : ""}</p>
+          </div>
         </div>
-        <div className="party-card-footer">
-          <p>{t(count ? "drinks.footer" : "drinks.footer.dry")}</p>
-        </div>
-      </section>
+        <DragonTable phase={bitten ? "bitten" : "pull"} pulled={state.pulled} golden={session.plan[state.round]?.tricks.gold ?? null}
+          mood={mood} fresh={fresh} tugging={tug?.tooth ?? null} tug={tug?.length ?? 0} interactive={!bitten && !state.pick}
+          onPull={pull} toothLabel={(index) => t("dragon.tooth", { number: index + 1 })}
+          label={t(bitten ? "dragon.shut" : "dragon.label")} roundKey={state.round}
+          round={t("common.roundOf", { number: state.round + 1, total: session.rounds })} seats={seats} fit={fit} />
+      </div>
+      <p className="chomp-footer">
+        <span>{t(count ? "drinks.footer" : "drinks.footer.dry")}</span>
+        {!bitten && <button className="text-button" disabled={state.pick || Boolean(tug)}
+          onClick={() => act({ type: "pass" })}>{t("dragon.pass")}</button>}
+      </p>
     </div>
   );
 }
@@ -359,40 +339,45 @@ function DragonResults({ session, state, onReplay, onExit }) {
   const summary = dragonSummary(session, state);
   const most = Math.max(1, ...summary.rows.map(({ bitten }) => bitten));
   const ranked = [...summary.rows].sort((a, b) => b.bitten - a.bitten || b.pulled - a.pulled);
+  const bites = Object.fromEntries(summary.rows.map(({ name, bitten }) => [name, bitten]));
+  const { seats, fit } = tableSeats(session.players, null, bites);
   return (
     <div className="standard-page party-play dragon-play" data-party={dragonFormat}>
       <div className="play-toolbar">
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
       </div>
-      <section className="panel results party-card dragon-results">
+      <div className="chomp-stage" data-phase="over">
         <Celebration />
-        <div className="dragon-stage dragon-asleep">
-          <DenScenery />
-          <DragonArt teeth={session.teeth} phase="asleep" label={t("dragon.asleep")} />
-        </div>
-        <div className="dragon-results-copy">
-          <p className="page-context">{t("format.dragon.name")}</p>
-          <h1 tabIndex={-1} data-page-heading>{t("dragon.done")}</h1>
-          {summary.favourite && <p className="dragon-award"><Crown size={22} weight="fill" aria-hidden="true" />
-            <span>{withName(t("dragon.favourite"), summary.favourite, (name) => <strong>{name}</strong>)}</span></p>}
-          {summary.steadiest && <p className="dragon-award"><HandGrabbing size={22} weight="fill" aria-hidden="true" />
-            <span>{withName(t("dragon.steadiest"), summary.steadiest, (name) => <strong>{name}</strong>)}</span></p>}
-          <ol className="standings dragon-standings" aria-label={t("dragon.tally")}>
-            {ranked.map(({ name, bitten, pulled }, place) => (
-              <li key={name} style={{ "--order": place, "--share": bitten / most }}>
-                <span className="standing-name">{name}</span>
-                <span className="standing-bar" aria-hidden="true"><i /></span>
-                <strong>{bitten} <span>{t("dragon.biteCount", { count: bitten })} · {t("dragon.pullCount", { count: pulled })}</span></strong>
-              </li>
-            ))}
-          </ol>
-          <p>{t("dragon.teethPulled", { count: summary.teeth })} · {t("common.playerCount", { count: session.players.length })}</p>
-          <div className="action-row">
-            <button className="button" onClick={onReplay}>{t("common.playAgain")}</button>
-            <button className="text-button" onClick={onExit}>{t("common.pickAnother")}</button>
+        <div className="chomp-turn">
+          <h1 tabIndex={-1} data-page-heading className="chomp-heading"><span className="turn-name">{t("dragon.done")}</span></h1>
+          <div className="chomp-events">
+            {(summary.favourite || summary.steadiest) && <div className="dragon-awards">
+              {summary.favourite && <p className="dragon-award"><Crown size={22} weight="fill" aria-hidden="true" />
+                <span>{withName(t("dragon.favourite"), summary.favourite, (name) => <strong>{name}</strong>)}</span></p>}
+              {summary.steadiest && <p className="dragon-award"><HandGrabbing size={22} weight="fill" aria-hidden="true" />
+                <span>{withName(t("dragon.steadiest"), summary.steadiest, (name) => <strong>{name}</strong>)}</span></p>}
+            </div>}
+            <div className="chomp-actions">
+              <button className="button" onClick={onReplay}>{t("common.playAgain")}</button>
+            </div>
           </div>
         </div>
-      </section>
+        <DragonTable phase="over" label={t("dragon.shut")} seats={seats} fit={fit}
+          round={t("common.roundOf", { number: session.rounds, total: session.rounds })} />
+      </div>
+      <div className="dragon-tally">
+        <ol className="standings dragon-standings" aria-label={t("dragon.tally")}>
+          {ranked.map(({ name, bitten, pulled }, place) => (
+            <li key={name} style={{ "--order": place, "--share": bitten / most }}>
+              <span className="standing-name">{name}</span>
+              <span className="standing-bar" aria-hidden="true"><i /></span>
+              <strong>{bitten} <span>{t("dragon.biteCount", { count: bitten })} · {t("dragon.pullCount", { count: pulled })}</span></strong>
+            </li>
+          ))}
+        </ol>
+        <p>{t("dragon.teethPulled", { count: summary.teeth })} · {t("common.playerCount", { count: session.players.length })}</p>
+        <button className="text-button" onClick={onExit}>{t("common.pickAnother")}</button>
+      </div>
     </div>
   );
 }

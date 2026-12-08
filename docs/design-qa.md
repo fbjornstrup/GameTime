@@ -383,3 +383,24 @@ Evidence:
 - The tug and the pile: `qa/dragon-tug-en-1440.jpg` and `qa/dragon-pile-da-390.jpg`.
 - The game, retaken with the den: `qa/dragon-fire-en-1440.jpg`, `qa/dragon-furious-en-1440.jpg`, `qa/dragon-bite-en-1440.jpg`, `qa/dragon-play-da-390.jpg`, `qa/dragon-gold-da-390.jpg` and `qa/dragon-bite-da-390.jpg`.
 - The setup and the results: `qa/dragon-setup-en-1440.jpg`, `qa/dragon-results-en-1440.jpg` and `qa/dragon-results-ja-390.jpg`.
+
+## Dragon's Teeth at the table
+
+final result: passed
+
+The host supplied a design for the dragon game ("Dragon Chomp": one page with its own pictures) and asked for the game to be built on it, adapted to our look. The cave, the hoard of gold, the mood chip and the "Chomp!" stamp are gone. The play screen is now the design's: a big heading that says whose turn it is with a hand-drawn gold line under the name, one line under it for what just happened, and a dark green felt table with a stitched edge, the round on a stitched tag at its top, the dragon's picture in the middle and the friends' names on cream tent cards round it, the gold card for whoever's turn it is. After a bite the picture changes to the dragon with its mouth shut and "Next round" is a gold button on the felt. The pictures are the design's own (`public/art/dragon/`); the teeth are ours, drawn over the picture's six sockets so each can be tugged and pulled. The heading is DM Sans in navy and cobalt, the controls are ours, and the name stays Dragon's Teeth.
+
+What the design changed in the rules: there are always six teeth, so the teeth setting is gone and a round hides one trick tooth instead of one or two; and a friend can pass a turn ("Pass this turn" under the table), which is saved with the game and can be undone. A dragon game saved by an earlier build with another number of teeth is not opened. What we kept on top of the design: the temper, the three trick teeth, the drink levels, the forfeits, the tug before a pull lands, Undo, the sounds and the buzz. The dragon breathes, trembles while the felt under it warms as the safe teeth run out, flinches at a pull, breathes a ball of fire, sways, and snaps shut with a shake of the table.
+
+The first look in a browser found six things, all fixed. The trick-tooth card and the forfeit card pushed the table down, so "Next round" fell below a 900 px window: what a trick tooth did is now one line the height of the hint, with the golden tooth's name buttons beside it, and the forfeit follows who drinks in the same line. A long heading wrapped and moved the table (the bite in English and Japanese, the golden tooth's question in German): a long heading is now written smaller instead. The results link "Pick another game" lay in cream over the dragon's feet: it moved under the standings. The dragon's breath looked like a leaf: it is now a ball of fire with three tongues. Long names were cut off on the small cards of a table of eight: a long name is written smaller. On a phone in Japanese the round tag touched the corner card: the tag and the cards are a little smaller there.
+
+Checks. The unit tests (145), the build and the build tests (5) pass, with new tests for passing, the tap strips, the name cards and the saved shapes. A real browser played the game at 1440 × 900, 1920 × 1080, 1280 × 720, 1024 × 768 and 760 × 900 in all five languages: the table sat at the same place in every state (start, safe pull, breath, golden tooth, pick, tail, bite), nothing scrolled sideways and the console showed no errors. With parties of 2, 3, 4, 6, 8 and 10 on phones 390, 360 and 320 px wide, a phone held sideways (844 × 390) and a tablet (820 × 1180), every tooth and every other control was at least 44 px both ways, nothing lay over the middle of a tooth, and no name was cut off. With reduced motion a tooth came out at once, no flame was drawn and nothing was running. A tooth pulled with Enter handed the focus to the next tooth and one pulled with the mouse left none picked out; a pass moved the turn on, Undo took it back, and a reload kept the teeth as they were.
+
+Earlier entries about the dragon's den describe the build they were written for.
+
+Evidence:
+- The library and the setup: `qa/dragon-catalog-en-1440.jpg` and `qa/dragon-setup-en-1440.jpg`.
+- A game on a desktop: `qa/dragon-play-en-1440.jpg`, `qa/dragon-fire-en-1440.jpg`, `qa/dragon-gold-en-1440.jpg`, `qa/dragon-furious-en-1440.jpg`, `qa/dragon-bite-en-1440.jpg`, `qa/dragon-results-en-1440.jpg` and, with eight friends, `qa/dragon-eight-ja-1440.jpg`.
+- A game on a phone: `qa/dragon-play-da-390.jpg`, `qa/dragon-gold-da-390.jpg`, `qa/dragon-bite-da-390.jpg`, `qa/dragon-results-ja-390.jpg` and, with eight friends, `qa/dragon-eight-de-390.jpg`.
+
+These replace the earlier `qa/dragon-*.jpg` pictures as the reference for Dragon's Teeth.

@@ -10,7 +10,7 @@ Make and host a custom party game on one shared screen.
 | **Most Likely To** | Two friends face off on each card and the group votes. |
 | **Never Have I Ever** | Take turns reading the cards. |
 | **Truth or Dare** | The game picks the next friend, who picks Truth, Dare, or Surprise me. |
-| **Dragon's Teeth** | Take turns pulling a dragon's teeth. Most come out quietly; one bites, and whoever pulled it drinks. |
+| **Dragon's Teeth** | Take turns pulling one of the dragon's six teeth. Most come out quietly; one bites, and whoever pulled it drinks. A turn can always be passed. |
 
 Choose **Create game** to build a round around your topic and your group’s inside jokes. Custom generation uses AI and needs an API key. The builder’s **Surprise me** action can also fill an editable draft from the built-in library when AI is unavailable.
 
@@ -115,6 +115,6 @@ All wording lives in `src/i18n/`, one file per language (`en.mjs`, `da.mjs`, `de
 | `api/generate.js`, `vercel.json` | Vercel hosting. |
 | `server/site-entry.mjs`, `worker/`, `.openai/`, `scripts/` | OpenAI Sites hosting. |
 | `tests/` | Automated tests (`node --test`). |
-| `public/` | Photos and logo files. |
+| `public/` | Photos, logo files and the pictures of the dragon's table (`art/dragon/`). |
 | `docs/` | The design QA log and reference screenshots of the intended look. |
 | `AGENTS.md` | Design decisions and working rules for AI coding assistants. |

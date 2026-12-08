@@ -1,13 +1,14 @@
 import { defaultLanguage, isLanguage } from "./i18n/languages.mjs";
 import { defaultDrinkLevel, isDrinkLevel, shuffle } from "./party.mjs";
 
-// Dragon's Teeth: a dragon lies with its mouth open and the friends take turns pulling its teeth.
-// One tooth (two when it is grumpy) makes it bite, and whoever pulled that tooth drinks. Some teeth
-// hide a trick. Everything left to chance is planned when the game starts and saved with it, so a
-// reload or an undo never changes which tooth bites.
+// Dragon's Teeth: a dragon sits at the table with its mouth open and the friends take turns pulling
+// its teeth. One tooth (two when it is grumpy) makes it bite, and whoever pulled that tooth drinks.
+// Some teeth hide a trick. Everything left to chance is planned when the game starts and saved with
+// it, so a reload or an undo never changes which tooth bites.
 
 export const dragonFormat = "dragon";
-export const dragonTeeth = { min: 6, max: 12, start: 10 };
+// The dragon's picture has six sockets, so every round has six teeth.
+export const dragonTeeth = 6;
 export const dragonRounds = { min: 1, max: 12, start: 5 };
 export const dragonTempers = ["sleepy", "grumpy"];
 export const dragonTricks = ["gold", "fire", "swish"];
@@ -19,11 +20,6 @@ export function bitingTeeth(temper) {
   return temper === "grumpy" ? 2 : 1;
 }
 
-// How many teeth sit in the upper jaw: the rest are in the lower one.
-export function upperTeeth(teeth) {
-  return Math.ceil(teeth / 2);
-}
-
 // The host's own forfeits, one a line, or none: then the game uses its ready-made ones.
 export function readForfeits(text) {
   if (typeof text !== "string") return [];
@@ -31,12 +27,11 @@ export function readForfeits(text) {
     .filter((line) => /\p{L}/u.test(line)).map((line) => line.slice(0, maxForfeitLength)))].slice(0, maxForfeits);
 }
 
-// One round: which teeth bite and which hide a trick. A round hides one trick, or two in a mouth
-// of nine teeth or more, chosen from the tricks the host switched on.
-function planRound(teeth, temper, tricks, random) {
-  const order = shuffle(Array.from({ length: teeth }, (_, index) => index), random);
+// One round: which teeth bite, and which one hides a trick, chosen from the tricks the host switched on.
+function planRound(temper, tricks, random) {
+  const order = shuffle(Array.from({ length: dragonTeeth }, (_, index) => index), random);
   const bites = order.slice(0, bitingTeeth(temper)).sort((a, b) => a - b);
-  const hidden = shuffle(tricks, random).slice(0, Math.min(tricks.length, teeth >= 9 ? 2 : 1));
+  const hidden = shuffle(tricks, random).slice(0, 1);
   return { bites, tricks: Object.fromEntries(hidden.map((trick, index) => [trick, order[bites.length + index]])) };
 }
 
@@ -48,18 +43,17 @@ function planForfeits(list, rounds, random) {
 }
 
 export function createDragonSession(players, {
-  teeth = dragonTeeth.start, rounds = dragonRounds.start, temper = "sleepy", tricks = dragonTricks,
+  rounds = dragonRounds.start, temper = "sleepy", tricks = dragonTricks,
   forfeit = false, ownForfeits = [], drinks = defaultDrinkLevel, language = defaultLanguage,
 } = {}, ready = [], random = Math.random) {
   if (players.length < 2 || players.length > maxDragonPlayers) throw new RangeError("Dragon's Teeth needs 2 to 24 players.");
-  if (!Number.isInteger(teeth) || teeth < dragonTeeth.min || teeth > dragonTeeth.max) throw new RangeError("The dragon has 6 to 12 teeth.");
   if (!Number.isInteger(rounds) || rounds < dragonRounds.min || rounds > dragonRounds.max) throw new RangeError("Play 1 to 12 rounds.");
   const chosenTricks = dragonTricks.filter((trick) => tricks.includes(trick));
   const own = Array.isArray(ownForfeits) ? ownForfeits.filter((line) => typeof line === "string" && line.trim()) : [];
   return {
     format: dragonFormat,
     players: [...players],
-    teeth,
+    teeth: dragonTeeth,
     rounds,
     temper: dragonTempers.includes(temper) ? temper : "sleepy",
     tricks: chosenTricks,
@@ -68,7 +62,7 @@ export function createDragonSession(players, {
     drinks: isDrinkLevel(drinks) ? drinks : defaultDrinkLevel,
     // The language the ready-made forfeits were planned in, so they keep it after a switch.
     language: isLanguage(language) ? language : defaultLanguage,
-    plan: Array.from({ length: rounds }, () => planRound(teeth, temper, chosenTricks, random)),
+    plan: Array.from({ length: rounds }, () => planRound(temper, chosenTricks, random)),
     forfeits: forfeit ? planForfeits(own.length ? own : ready, rounds, random) : null,
     pulls: [],
     started: 1,
@@ -81,8 +75,9 @@ export function toothKind(round, tooth) {
   return dragonTricks.find((trick) => round.tricks[trick] === tooth) ?? "safe";
 }
 
-// Everything the screens show, worked out from the pulls so far. Null when the saved pulls do not fit
-// the game: a tooth pulled twice in a round, a pull out of turn, or a pull after the last bite.
+// Everything the screens show, worked out from the pulls so far. A friend who passes leaves a pull without
+// a tooth (`pass`). Null when the saved pulls do not fit the game: a tooth pulled twice in a round, a pull
+// out of turn, or a pull after the last bite.
 export function dragonState(session) {
   const { players, plan, pulls, started } = session;
   const count = players.length;
@@ -93,11 +88,19 @@ export function dragonState(session) {
   let direction = 1;
   let pick = false;
   const bitten = [];
-  const tally = Object.fromEntries(players.map((name) => [name, { pulled: 0, bitten: 0, tricks: 0 }]));
+  const tally = Object.fromEntries(players.map((name) => [name, { pulled: 0, bitten: 0, tricks: 0, passed: 0 }]));
   let last = null;
   for (const [index, pull] of pulls.entries()) {
     const current = plan[round];
-    if (!current || pick || round >= started || pulled.includes(pull.tooth) || pull.player !== players[seat]) return null;
+    if (!current || pick || round >= started || pull.player !== players[seat]) return null;
+    if (pull.pass) {
+      if (pull.tooth !== undefined || pull.next !== undefined) return null;
+      last = { ...pull, kind: "pass", round, index };
+      tally[pull.player].passed += 1;
+      seat = step(seat, direction);
+      continue;
+    }
+    if (pulled.includes(pull.tooth)) return null;
     const kind = toothKind(current, pull.tooth);
     last = { ...pull, kind, round, index };
     if (kind === "bite") {
@@ -137,7 +140,7 @@ export function dragonState(session) {
     round: phase === "pull" ? round : Math.min(started - 1, plan.length - 1),
     started,
     pulled: phase === "pull" ? pulled : [],
-    left: open ? session.teeth - pulled.length : 0,
+    left: open ? dragonTeeth - pulled.length : 0,
     biting: open ? open.bites.length : 0,
     puller: phase === "pull" ? players[seat] : null,
     direction,
@@ -152,7 +155,7 @@ export function dragonState(session) {
 export function dragonMood(state) {
   if (!state || state.phase !== "pull") return "calm";
   const odds = state.biting / state.left;
-  return odds > 0.34 ? "furious" : odds > 0.15 ? "restless" : "calm";
+  return odds > 0.34 ? "furious" : odds > 0.2 ? "restless" : "calm";
 }
 
 // How long a tapped tooth is tugged before it comes out, in milliseconds: the table holds its breath
@@ -166,28 +169,19 @@ export function dragonFinished(session) {
   return session.started > session.plan.length;
 }
 
-// The teeth pulled in the round on screen, the biting one included once it has bitten.
-export function roundPulls(session, state = dragonState(session)) {
-  if (!state) return [];
-  const roundIndex = state.phase === "bitten" ? state.started - 1 : state.round;
-  let round = 0;
-  const pulls = [];
-  for (const pull of session.pulls) {
-    if (round === roundIndex) pulls.push(pull);
-    if (toothKind(session.plan[round], pull.tooth) === "bite") round += 1;
-    if (round > roundIndex) break;
-  }
-  return pulls;
-}
-
 export function dragonAction(session, action) {
   const state = dragonState(session);
   if (!state) return session;
   if (action.type === "drinks") return isDrinkLevel(action.level) ? { ...session, drinks: action.level } : session;
   if (action.type === "pull") {
     if (state.phase !== "pull" || state.pick || !Number.isInteger(action.tooth) || action.tooth < 0 ||
-        action.tooth >= session.teeth || state.pulled.includes(action.tooth)) return session;
+        action.tooth >= dragonTeeth || state.pulled.includes(action.tooth)) return session;
     return { ...session, pulls: [...session.pulls, { tooth: action.tooth, player: state.puller }] };
+  }
+  // Passing is always fine: the turn simply moves on.
+  if (action.type === "pass") {
+    if (state.phase !== "pull" || state.pick) return session;
+    return { ...session, pulls: [...session.pulls, { pass: true, player: state.puller }] };
   }
   if (action.type === "pick") {
     if (!state.pick || action.name === state.last.player || !session.players.includes(action.name)) return session;
@@ -199,7 +193,7 @@ export function dragonAction(session, action) {
   if (action.type === "undo") {
     if (state.phase === "over") return session;
     // A round that has just opened goes back to the bite that closed the one before.
-    if (state.phase === "pull" && !state.pulled.length && state.started > 1 && !state.pick) {
+    if (state.phase === "pull" && state.started > 1 && state.last?.kind === "bite") {
       return { ...session, started: session.started - 1 };
     }
     const lastPull = session.pulls.at(-1);
@@ -232,7 +226,7 @@ export function dragonSummary(session, state = dragonState(session)) {
   };
 }
 
-// The sound for a change in the game, so a reload or an undo stays quiet.
+// The sound for a change in the game, so a reload or an undo stays quiet. A pass has a name and no sound.
 export function dragonSoundFor(before, after) {
   if (!before || !after || before.id !== after.id) return null;
   if (after.pulls.length === before.pulls.length + 1) {

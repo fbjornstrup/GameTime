@@ -230,6 +230,8 @@ test("a dragon game reloads mid-round, after a bite and at the end, and damaged 
   const safe = [...Array(game.teeth).keys()].filter((tooth) => !game.plan[0].bites.includes(tooth) && !Object.values(game.plan[0].tricks).includes(tooth));
   game = dragonAction(game, { type: "pull", tooth: safe[0] });
   assert.deepEqual(savedSession(stored(game)), stored(game));
+  game = dragonAction(game, { type: "pass" });
+  assert.deepEqual(savedSession(stored(game)), stored(game), "a pass is saved with the pulls");
   game = dragonAction(game, { type: "pull", tooth: game.plan[0].bites[0] });
   assert.equal(dragonState(savedSession(stored(game))).phase, "bitten");
   game = dragonAction(dragonAction(game, { type: "next" }), { type: "pull", tooth: game.plan[1].bites[0] });
@@ -238,7 +240,7 @@ test("a dragon game reloads mid-round, after a bite and at the end, and damaged 
 
   const fresh = stored(createDragonSession(["Anna", "Mads"], {}, []));
   for (const broken of [
-    { ...fresh, teeth: 20 },
+    { ...fresh, teeth: 10 },
     { ...fresh, players: ["Anna", "Anna"] },
     { ...fresh, temper: "volcanic" },
     { ...fresh, tricks: ["laser"] },
@@ -247,6 +249,8 @@ test("a dragon game reloads mid-round, after a bite and at the end, and damaged 
     { ...fresh, plan: fresh.plan.map(({ bites }) => ({ bites, tricks: { gold: bites[0] } })) },
     { ...fresh, pulls: [{ tooth: 0, player: "Mads" }] },
     { ...fresh, pulls: "none" },
+    { ...fresh, pulls: [{ pass: "yes", player: "Anna" }] },
+    { ...fresh, pulls: [{ pass: true, tooth: 0, player: "Anna" }] },
     { ...fresh, started: 3 },
     { ...fresh, forfeits: [7] },
     { ...fresh, language: "klingon" },
@@ -259,6 +263,6 @@ test("a dragon game reloads mid-round, after a bite and at the end, and damaged 
 
 test("a dragon game's settings are kept as a draft when they are usable", () => {
   assert.deepEqual(savedDraft("dragon", { teeth: 8, rounds: 4, temper: "grumpy", tricks: ["gold"], forfeit: true, forfeitText: "Roar" }),
-    { teeth: 8, rounds: 4, temper: "grumpy", tricks: ["gold"], forfeit: true, forfeitText: "Roar" });
+    { rounds: 4, temper: "grumpy", tricks: ["gold"], forfeit: true, forfeitText: "Roar" }, "the dragon's teeth are no longer a setting");
   assert.deepEqual(savedDraft("dragon", { teeth: 40, rounds: 20, temper: "?", tricks: ["laser"], forfeit: "yes", forfeitText: 3 }), {});
 });
