@@ -155,6 +155,13 @@ export function dragonMood(state) {
   return odds > 0.34 ? "furious" : odds > 0.15 ? "restless" : "calm";
 }
 
+// How long a tapped tooth is tugged before it comes out, in milliseconds: the table holds its breath
+// a little longer as the odds of a bite grow. Nothing is tugged while the golden tooth's finder picks.
+export function tugLength(state) {
+  if (!state || state.phase !== "pull" || state.pick || !state.left) return 0;
+  return Math.round(420 + 580 * state.biting / state.left);
+}
+
 export function dragonFinished(session) {
   return session.started > session.plan.length;
 }

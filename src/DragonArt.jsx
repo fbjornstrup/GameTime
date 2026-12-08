@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { jawGap, mouthPath, toothLayout, upperLipPath } from "./dragon-art.mjs";
+import { jawGap, mouthPath, restSpot, toothLayout, upperLipPath } from "./dragon-art.mjs";
 
 // The dragon, drawn front on, lying with its head on its paws and its mouth wide open.
 // Everything that moves is moved by the style sheet from the data attributes set here, so a device
@@ -26,16 +26,18 @@ const flip = () => "translate(400 0) scale(-1 1)";
 const hoard = [[166, 426, 15], [234, 428, 14], [200, 420, 16], [180, 436, 16], [222, 437, 15], [150, 440, 13],
   [252, 440, 13], [200, 434, 17], [192, 442, 14], [214, 444, 13]];
 
-function toothPath(tooth) {
+const toothLength = (tooth) => tooth.fang ? 40 : tooth.jaw === "upper" ? 31 : 27;
+
+// The tooth's outline from its root: down for the upper jaw, up for the lower one, unless `way` says.
+function toothPath(tooth, way = tooth.jaw === "upper" ? 1 : -1) {
   const width = tooth.fang ? 25 : 24;
-  const length = tooth.fang ? 40 : tooth.jaw === "upper" ? 31 : 27;
-  const way = tooth.jaw === "upper" ? 1 : -1;
+  const length = toothLength(tooth);
   const half = width / 2;
   return `M${-half} 0 C${-half} ${way * length * 0.45} ${-width * 0.16} ${way * length * 0.82} 0 ${way * length} ` +
     `C${width * 0.16} ${way * length * 0.82} ${half} ${way * length * 0.45} ${half} 0 Z`;
 }
 
-function Tooth({ tooth, pulled, biter, interactive, label, onPull, onLook }) {
+function Tooth({ tooth, pulled, biter, tugging, interactive, label, onPull, onLook }) {
   const way = tooth.jaw === "upper" ? 1 : -1;
   const place = `translate(${tooth.x} ${tooth.y}) rotate(${tooth.angle})`;
   if (pulled) {
@@ -43,7 +45,7 @@ function Tooth({ tooth, pulled, biter, interactive, label, onPull, onLook }) {
       <ellipse className="socket-gum" cx="0" cy={way * 3} rx="10" ry="5.5" /><ellipse cx="0" cy={way * 3.5} rx="5" ry="2.6" />
     </g>;
   }
-  const length = tooth.fang ? 40 : tooth.jaw === "upper" ? 31 : 27;
+  const length = toothLength(tooth);
   const press = interactive ? {
     role: "button",
     tabIndex: 0,
@@ -60,7 +62,7 @@ function Tooth({ tooth, pulled, biter, interactive, label, onPull, onLook }) {
     onFocus: () => onLook(tooth),
   } : { "aria-hidden": true };
   return (
-    <g transform={place} className={`dragon-tooth${biter ? " is-biter" : ""}`} data-jaw={tooth.jaw} data-index={tooth.index}
+    <g transform={place} className={`dragon-tooth${biter ? " is-biter" : ""}${tugging ? " is-tugging" : ""}`} data-jaw={tooth.jaw} data-index={tooth.index}
       style={{ "--order": tooth.index }} {...press}>
       {/* A finger needs room: the tap area is as wide as the gap to the next tooth and taller than the tooth. */}
       <rect className="tooth-reach" x={-tooth.reach / 2 + 1} width={tooth.reach - 2}
@@ -75,43 +77,88 @@ function Tooth({ tooth, pulled, biter, interactive, label, onPull, onLook }) {
   );
 }
 
-// The tooth that has just come out, flying off. Gold when it was the golden tooth.
-function FlyingTooth({ tooth, kind }) {
-  const away = tooth.x < 200 ? -1 : 1;
+// A tooth pulled this round, lying on its side on the hoard. The one that has just come out (`landing`)
+// flies there from its place in the mouth, turning over once; the golden tooth throws sparks and stays gold.
+function RestingTooth({ tooth, order, gold, landing }) {
+  const spot = restSpot(order);
+  const length = toothLength(tooth);
+  const way = tooth.jaw === "upper" ? 1 : -1;
+  // The middle of the tooth as it stood in the mouth, measured from where it comes to rest.
+  const turn = tooth.angle * Math.PI / 180;
+  const from = {
+    "--from-x": `${tooth.x - Math.sin(turn) * way * length / 2 - spot.x}px`,
+    "--from-y": `${tooth.y + Math.cos(turn) * way * length / 2 - spot.y}px`,
+    "--from-turn": `${tooth.angle + (way < 0 ? 180 : 0) - spot.angle}deg`,
+    "--spin": `${tooth.x < 200 ? 360 : -360}deg`,
+  };
   return (
-    <g className="tooth-flight" data-kind={kind} style={{ "--away": `${away * (40 + Math.abs(tooth.x - 200) * 0.3)}px`, "--spin": `${away * 260}deg` }}>
-      <g transform={`translate(${tooth.x} ${tooth.y}) rotate(${tooth.angle})`}>
-        <path className="tooth-shape" d={toothPath(tooth)} />
+    <g className={`tooth-rest${landing ? " is-landing" : ""}`} data-kind={gold ? "gold" : undefined} style={landing ? from : undefined}>
+      <g transform={`translate(${spot.x} ${spot.y}) rotate(${spot.angle}) scale(.7) translate(0 ${-length / 2})`}>
+        <path className="tooth-shape" d={toothPath(tooth, 1)} />
       </g>
-      {kind === "gold" && [0, 1, 2, 3, 4].map((index) => (
+      {landing && gold && [0, 1, 2, 3, 4].map((index) => (
         <circle key={index} className="gold-spark" cx={tooth.x} cy={tooth.y} r="3" style={{ "--turn": `${index * 72}deg` }} />
       ))}
     </g>
   );
 }
 
+// The den round the dragon: a rocky overhang with stalactites, rock at the walls, a ledge with a few stones
+// and embers drifting up. Drawn square and cropped to fit, so the rock stays in view in a phone's tall den
+// and in the wider dens of the setup and results.
+const stalactites = [[52, 100], [108, 84], [332, 84], [388, 100]];
+export function DenScenery() {
+  return (
+    <svg className="den-scenery" viewBox="0 0 440 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <path className="den-rock-back" d="M0 0 H440 V64 C424 68 416 104 404 106 C392 108 388 76 372 74 C350 72 344 92 326 92 C306 92 300 68 280 66 C250 64 236 78 220 78 C204 78 190 64 160 66 C140 68 134 92 114 92 C96 92 90 72 68 74 C52 76 48 108 36 106 C24 104 16 68 0 64 Z" />
+      <path className="den-rock-back" d="M0 118 C22 160 28 236 16 296 C10 334 14 366 0 392 Z M440 118 C418 160 412 236 424 296 C430 334 426 366 440 392 Z" />
+      <path className="den-rock" d="M0 0 H440 V26 C426 28 414 38 400 44 L388 100 L376 46 C368 40 362 34 350 34 C340 34 338 48 340 54 L332 84 L322 54 C316 44 306 30 284 30 C262 30 250 40 220 40 C190 40 178 30 156 30 C134 30 124 44 118 54 L108 84 L100 54 C102 48 100 34 90 34 C78 34 72 40 64 46 L52 100 L40 44 C26 38 14 28 0 26 Z" />
+      <path className="den-crack" d="M150 12 l12 9 l-5 9 M286 10 l-9 10 l6 8 M214 22 l8 -6" />
+      <g className="den-dust">
+        {[...stalactites, [220, 44]].map(([x, y], index) => (
+          <circle key={index} cx={x} cy={y} r={index === 4 ? 2.4 : 3} style={{ "--wait": `${index * 60}ms` }} />
+        ))}
+      </g>
+      <path className="den-rock" d="M0 440 V398 C30 392 52 404 80 401 C120 397 150 410 220 410 C290 410 320 397 360 401 C388 404 410 392 440 398 V440 Z" />
+      <g className="den-stones">
+        <path d="M30 440 C26 418 46 406 68 410 C88 414 96 430 92 440 Z" />
+        <path d="M88 440 C88 430 98 424 108 426 C118 428 120 436 120 440 Z" />
+        <path d="M410 440 C414 418 394 406 372 410 C352 414 344 430 348 440 Z" />
+        <path d="M352 440 C352 430 342 424 332 426 C322 428 320 436 320 440 Z" />
+      </g>
+      <g className="den-embers">
+        {[[80, 370, 0], [140, 320, 1.6], [300, 350, 0.8], [360, 300, 2.4], [190, 250, 3.2], [262, 226, 4]].map(([x, y, wait], index) => (
+          <circle key={index} cx={x} cy={y} r={index % 2 ? 2.2 : 3} style={{ "--wait": `${wait}s` }} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 // `phase` is "idle" on the setup screen, "pull" while the friends pull teeth and "bitten" once it has bitten.
+// `pulled` lists this round's pulled teeth in the order they came out, and `golden` is the golden tooth.
 // `fresh` is the change that has just happened on this screen ({ cue, tooth, key }), so it can be shown moving.
+// `tugging` is the tooth being tugged before the table learns what it does.
 export function DragonArt({
-  teeth, pulled = [], mood = "calm", phase = "idle", biter = null, fresh = null, interactive = false,
-  look = null, onLook = () => {}, onPull = () => {}, toothLabel = () => "", label, round = 0,
+  teeth, pulled = [], golden = null, mood = "calm", phase = "idle", biter = null, fresh = null, tugging = null,
+  interactive = false, look = null, onLook = () => {}, onPull = () => {}, toothLabel = () => "", label, round = 0,
 }) {
   const id = useId().replace(/[^a-z0-9]/gi, "");
   const layout = toothLayout(teeth);
   const upper = layout.filter((tooth) => tooth.jaw === "upper");
   const lower = layout.filter((tooth) => tooth.jaw === "lower");
-  const flying = fresh && fresh.tooth != null && fresh.cue !== "bite" ? layout[fresh.tooth] : null;
+  const landing = fresh && fresh.cue !== "bite" ? fresh.tooth : null;
   const lookX = look ? Math.max(-1, Math.min(1, (look.x - 200) / 150)) : 0;
   const lookY = look ? Math.max(-1, Math.min(1, (look.y - 170) / 160)) : 0;
   const ref = (name) => `url(#${name}-${id})`;
   const tooth = (entry) => (
     <Tooth key={entry.index} tooth={entry} pulled={pulled.includes(entry.index)} biter={biter === entry.index}
-      interactive={interactive && !pulled.includes(entry.index)} label={toothLabel(entry.index)} onPull={onPull} onLook={onLook} />
+      tugging={tugging === entry.index} interactive={interactive && !pulled.includes(entry.index)} label={toothLabel(entry.index)} onPull={onPull} onLook={onLook} />
   );
 
   return (
     <svg className="dragon-art" viewBox="0 0 400 440" role="group" aria-label={label}
-      data-mood={mood} data-phase={phase} data-fresh={fresh?.cue} data-beat={fresh?.beat}
+      data-mood={mood} data-phase={phase} data-fresh={fresh?.cue} data-beat={fresh?.beat} data-tug={tugging == null ? undefined : ""}
       style={{ "--look-x": lookX, "--look-y": lookY }} onPointerLeave={interactive ? () => onLook(null) : undefined}>
       <defs>
         <linearGradient id={`horn-${id}`} x1="0" y1="0" x2="0" y2="1">
@@ -231,7 +278,13 @@ export function DragonArt({
           <g className="dragon-paw" transform={flip()}><path d={paw} />
             <path className="dragon-talon" d="M44 430 C44 444 52 450 60 448 C56 442 56 436 58 430 Z M76 432 C76 446 84 452 92 450 C88 444 88 438 90 432 Z M108 430 C108 444 116 450 124 448 C120 442 120 436 122 430 Z" />
           </g>
-          {flying && <FlyingTooth key={`tooth-${fresh.key}`} tooth={flying} kind={fresh.cue} />}
+          {/* This round's pulled teeth on the hoard, in the order they came out. */}
+          <g className="tooth-pile">
+            {pulled.map((index, order) => (
+              <RestingTooth key={index} tooth={layout[index]} order={order}
+                gold={index === golden} landing={index === landing} />
+            ))}
+          </g>
         </g>
       </g>
     </svg>

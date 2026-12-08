@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   canUndo, createDragonSession, dragonAction, dragonFinished, dragonMood, dragonSoundFor, dragonState, dragonSummary,
-  readForfeits, roundPulls, toothKind, upperTeeth,
+  readForfeits, roundPulls, toothKind, tugLength, upperTeeth,
 } from "../src/dragon.mjs";
+import { restSpot } from "../src/dragon-art.mjs";
 
 // A repeatable stand-in for Math.random.
 function sequence(seed) {
@@ -149,6 +150,26 @@ test("the dragon grows restless as the safe teeth run out", () => {
   session = act(session, pull(8), pull(9), pull(2), pull(3));
   assert.equal(dragonState(session).left, 2);
   assert.equal(dragonMood(dragonState(session)), "furious");
+});
+
+test("a tapped tooth is tugged longer as the odds of a bite grow, and not at all when nothing can be pulled", () => {
+  let session = known({ teeth: 10 });
+  const first = tugLength(dragonState(session));
+  assert.ok(first >= 400 && first <= 600, `a calm pull keeps the table waiting briefly (${first} ms)`);
+  session = act(session, pull(4), pull(5), pull(6), pull(7), pull(8), pull(9), pull(2), pull(3));
+  const late = tugLength(dragonState(session));
+  assert.ok(late > first && late <= 1000, `the last teeth take longer, never more than a second (${late} ms)`);
+  assert.equal(tugLength(dragonState(act(session, pull(1)))), 0, "the golden tooth's finder picks before anyone pulls");
+  assert.equal(tugLength(dragonState(act(session, pull(0)))), 0, "nothing to pull after a bite");
+});
+
+test("pulled teeth come to rest on the hoard between the paws, each in its own place", () => {
+  const spots = Array.from({ length: 11 }, (_, order) => restSpot(order));
+  for (const { x, y } of spots) {
+    assert.ok(x >= 140 && x <= 262, `between the paws (${x})`);
+    assert.ok(y >= 412 && y <= 446, `on the hoard (${y})`);
+  }
+  assert.equal(new Set(spots.map(({ x, y }) => `${x},${y}`)).size, spots.length);
 });
 
 test("forfeits are the host's own lines, or the ready-made ones, planned one a round", () => {

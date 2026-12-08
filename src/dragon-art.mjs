@@ -50,3 +50,12 @@ export function toothLayout(teeth) {
     return { ...tooth, reach: Math.min(64, ...neighbours) };
   });
 }
+
+// Where a pulled tooth comes to rest, by the order it came out in the round: on the hoard between the
+// paws, the first ones in front and the later ones scattered round them. The angle lays it on its side.
+const restSpots = [[188, 438, 78], [218, 441, -64], [162, 432, 104], [242, 433, -96], [203, 426, 24], [174, 445, -38],
+  [230, 446, 52], [150, 442, 140], [254, 444, -128], [198, 446, 160], [215, 422, -20], [178, 424, 66]];
+export function restSpot(order) {
+  const [x, y, angle] = restSpots[order % restSpots.length];
+  return { x, y, angle };
+}

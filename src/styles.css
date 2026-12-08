@@ -1593,14 +1593,20 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .dragon-tooth[role="button"]:hover .tooth-wiggle { animation: tooth-wiggle .5s ease-in-out infinite; }
 }
 
-/* A tooth that comes out pops up and falls away; the golden one throws sparks; the dragon's breath bursts out. */
-.tooth-flight { pointer-events: none; transform-box: fill-box; transform-origin: center; animation: tooth-fly .85s cubic-bezier(.3, .6, .6, 1) forwards; }
-@keyframes tooth-fly {
-  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
-  35% { transform: translate(calc(var(--away) * .45), -64px) rotate(calc(var(--spin) * .4)) scale(1.25); opacity: 1; }
-  100% { transform: translate(var(--away), 210px) rotate(var(--spin)) scale(.9); opacity: 0; }
+/* A tooth that comes out pops up, turns over and lands on the hoard, where it stays for the round. The golden
+   one throws sparks and stays gold; the dragon's breath bursts out. */
+.tooth-pile { pointer-events: none; }
+.tooth-rest { transform-box: fill-box; transform-origin: center; }
+.tooth-rest .tooth-shape { stroke-width: 3.5; }
+.tooth-rest[data-kind="gold"] .tooth-shape { fill: var(--gold); stroke: #a4680b; }
+.tooth-rest.is-landing { animation: tooth-land .95s both; }
+@keyframes tooth-land {
+  0% { transform: translate(var(--from-x), var(--from-y)) rotate(calc(var(--from-turn) + var(--spin))) scale(1.43); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  38% { transform: translate(calc(var(--from-x) * .55), calc(var(--from-y) - 46px)) rotate(calc((var(--from-turn) + var(--spin)) * .45)) scale(1.3); animation-timing-function: cubic-bezier(.55, 0, .9, .5); }
+  80% { transform: translate(0, 0) rotate(0deg) scale(1); animation-timing-function: ease-out; }
+  90% { transform: translate(0, -6px) rotate(0deg) scale(1); animation-timing-function: ease-in; }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
 }
-.tooth-flight[data-kind="gold"] .tooth-shape { fill: var(--gold); stroke: #a4680b; }
 .gold-spark { fill: var(--gold); stroke: #a4680b; stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: gold-spark .75s ease-out forwards; }
 @keyframes gold-spark { to { transform: rotate(var(--turn)) translateX(46px) scale(.3); opacity: 0; } }
 .dragon-fire { pointer-events: none; }
@@ -1615,7 +1621,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   100% { opacity: 0; transform: translateY(26px) scale(calc(var(--grow) * 1.12)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tooth-flight, .dragon-fire { display: none; }
+  .gold-spark, .dragon-fire { display: none; }
 }
 
 /* The dragon asleep at the end of the game: eyes shut, mouth closed, and a few Zs instead of smoke. */
@@ -1726,14 +1732,20 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 }
 .dragon-forfeits textarea { min-height: 84px; }
 
-/* The end: the dragon asleep, who it liked best, and everyone's bites in a row of bars. */
-.dragon-asleep { width: min(240px, 60%); margin: 0 0 6px; }
+/* The end: the dragon asleep in its den beside who it liked best and everyone's bites in a row of bars;
+   on a phone the den comes first. */
+.dragon-results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 400px); grid-template-areas: "copy den"; align-items: center; gap: clamp(22px, 3.4vw, 48px); }
+.dragon-results-copy { grid-area: copy; min-width: 0; }
+.dragon-results > .dragon-asleep { grid-area: den; }
+.dragon-asleep .dragon-art { max-width: 330px; padding: 30px 16px 12px; }
 .dragon-standings li { --team-color: var(--accent); }
 .dragon-standings strong { color: var(--ink); }
 .results p.dragon-award + p.dragon-award { margin-left: 8px; }
 
 @media (max-width: 860px) {
   .dragon-table { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "stage" "events" "footer"; }
+  .dragon-results { grid-template-columns: minmax(0, 1fr); grid-template-areas: "den" "copy"; gap: 18px; }
+  .dragon-asleep .dragon-art { max-width: 250px; padding-top: 22px; }
   .dragon-turn-tag { display: flex; }
   .dragon-table > .dragon-stage { margin-top: 16px; }
 }
@@ -1782,3 +1794,40 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* Embers rise behind the dragon instead of bubbles. */
 .backdrop[data-kind="embers"] .backdrop-bubble { border: 0; background: radial-gradient(circle, rgb(255 236 186 / .95), rgb(242 164 58 / .5) 45%, transparent 70%); scale: .55; }
 .backdrop[data-kind="embers"] .backdrop-bubble:nth-child(3n) { background: radial-gradient(circle, rgb(255 254 250 / .9), rgb(122 160 214 / .45) 45%, transparent 70%); }
+
+/* The tug: a tapped tooth strains in its socket while the dragon holds its breath and stares at it. The den
+   leans in and warms. `--tug` is how long it lasts, longer as the odds of a bite grow. */
+.dragon-tooth[data-jaw="upper"] { --out: 1; }
+.dragon-tooth[data-jaw="lower"] { --out: -1; }
+.dragon-art .dragon-tooth.is-tugging .tooth-wiggle { animation: tooth-tug var(--tug, .5s) cubic-bezier(.4, 0, .9, .6) both; }
+@keyframes tooth-tug {
+  12% { transform: translateY(calc(var(--out) * 1px)) rotate(-4deg); }
+  28% { transform: translateY(calc(var(--out) * 2px)) rotate(5deg); }
+  44% { transform: translateY(calc(var(--out) * 3px)) rotate(-6deg); }
+  60% { transform: translateY(calc(var(--out) * 4px)) rotate(7deg); }
+  76% { transform: translateY(calc(var(--out) * 6px)) rotate(-7deg); }
+  90% { transform: translateY(calc(var(--out) * 8px)) rotate(5deg) scaleY(1.05); }
+  100% { transform: translateY(calc(var(--out) * 10px)) rotate(0deg) scaleY(1.08); }
+}
+.dragon-art[data-tug] { --lid: 0; cursor: progress; }
+.dragon-art[data-tug] .dragon-breath { animation-play-state: paused; }
+.dragon-art[data-tug] .dragon-pupil { transform: scaleX(.42); }
+.dragon-art[data-tug] .dragon-brow[data-side="left"] { transform: translateY(4px) rotate(11deg); }
+.dragon-art[data-tug] .dragon-brow[data-side="right"] { transform: translateY(4px) rotate(-11deg); }
+.dragon-stage > .dragon-art { transform-origin: 50% 62%; transition: scale .4s var(--ease-settle); }
+.dragon-stage[data-tug] > .dragon-art { scale: 1.045; transition: scale var(--tug) cubic-bezier(.3, 0, .6, 1); }
+.dragon-stage[data-tug]::before { opacity: .9; transition-duration: var(--tug); }
+
+/* The den: rock overhead, stones on the floor, embers drifting up. Faint enough that the dragon stays the
+   picture; a bite shakes a little dust from the ceiling. */
+.den-scenery { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.den-rock { fill: #c0d0e7; stroke: #a2b8d7; stroke-width: 2; stroke-linejoin: round; }
+.den-rock-back { fill: #d2deef; }
+.den-crack { fill: none; stroke: #a2b8d7; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.den-stones path { fill: #b3c6e0; stroke: #9fb5d4; stroke-width: 2; }
+.den-dust circle { fill: #9fb5d4; opacity: 0; }
+.dragon-stage[data-fresh="bite"] .den-dust circle { animation: den-dust .9s ease-in .3s backwards; animation-delay: calc(var(--wait) + .3s); }
+@keyframes den-dust { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .9; } 100% { opacity: 0; transform: translateY(130px); } }
+.den-embers circle { fill: var(--gold); opacity: 0; transform-box: fill-box; transform-origin: center; animation: den-ember 6.5s ease-out infinite; animation-delay: var(--wait); }
+@keyframes den-ember { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 20% { opacity: .7; } 100% { opacity: 0; transform: translate(14px, -150px) scale(1.1); } }
+.dragon-stage[data-mood="furious"] .den-embers circle { animation-duration: 3.2s; }

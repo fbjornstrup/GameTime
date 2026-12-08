@@ -1,10 +1,12 @@
-// Dragon's Teeth's sounds, all made on the spot: a pop when a tooth comes out, a sparkle for the golden
-// tooth, a gust for the dragon's breath and the tail, a crunch with a growl for the bite, and a soft rise
-// when the teeth grow back. Audio support or permissions must never interrupt the game.
+// Dragon's Teeth's sounds, all made on the spot: a heartbeat and a creak while a tooth is tugged, a pop
+// when it comes out, a sparkle for the golden tooth, a gust for the dragon's breath and the tail, a crunch
+// with a growl for the bite, and a soft rise when the teeth grow back. Audio support or permissions must
+// never interrupt the game.
 
 // A tone: [frequency, starts after (s), lasts (s), volume, wave, frequency it slides to].
 // A rush of noise: ["noise", starts after, lasts, volume, filter, filter frequency from, filter frequency to].
 const cues = {
+  tug: [[62, 0, 0.16, 0.24, "sine", 44], [60, 0.2, 0.2, 0.2, "sine", 42], ["noise", 0.02, 0.5, 0.035, "bandpass", 480, 1500]],
   pull: [[520, 0, 0.09, 0.08, "sine", 1180], [1560, 0.05, 0.06, 0.03, "triangle"]],
   gold: [[520, 0, 0.09, 0.07, "sine", 1180],
     ...[1318.5, 1568, 2093, 2637].map((note, index) => [note, 0.08 + index * 0.06, 0.32, 0.05, "sine"])],
