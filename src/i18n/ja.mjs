@@ -460,7 +460,7 @@ export default {
     "dragon.sting.double": "ダブルガブッ",
     "dragon.sting.splash": "しぶきゾーン",
     "dragon.sting.share": "道連れ",
-    "dragon.sting.splash.text": { one: "{name}が{count}口飲む。しぶきを浴びた{others}も。", other: "{name}が{count}口飲む。しぶきを浴びた{others}も。" },
+    "dragon.sting.splash.text": { one: "{name}が{count}口飲む。しぶきを浴びた{others}も1口。", other: "{name}が{count}口飲む。しぶきを浴びた{others}も1口。" },
     "dragon.sting.share.text": { one: "{name}が{count}口飲み、一緒に飲む人を1人選ぶ。", other: "{name}が{count}口飲み、一緒に飲む人を1人選ぶ。" },
     "dragon.nextRound": "次のラウンド →",
     "dragon.results": "結果を見る →",

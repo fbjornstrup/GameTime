@@ -48,7 +48,9 @@ function Tooth({ spot, spots, open, order, state, gold, paint, interactive, labe
   const down = (y) => (y - box.top) / box.height * 100;
   return (
     <button type="button" className="chomp-tooth" data-index={spot.index} data-jaw={spot.jaw} data-state={state}
-      data-kind={gold ? "gold" : undefined} disabled={!interactive || state !== "in"} aria-label={label}
+      data-kind={gold ? "gold" : undefined} aria-label={label}
+      // A tooth being tugged waits without being switched off, so the keyboard keeps its place on it.
+      disabled={!interactive || (state !== "in" && state !== "tug")} aria-disabled={state === "tug" ? "true" : undefined}
       style={{
         left: percent(box.left), top: percent(box.top), width: percent(box.width), height: percent(box.height),
         "--at": percent(across(spot.x)), "--top": percent(down(spot.art.top)),
@@ -61,10 +63,12 @@ function Tooth({ spot, spots, open, order, state, gold, paint, interactive, labe
         // A held key pulls one tooth, not one for every friend in turn.
         if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
         if (!event.key.startsWith("Arrow")) return;
-        // The arrow keys walk along a jaw and across to the other one.
-        event.preventDefault();
+        // The arrow keys walk along a jaw and across to the other one. With no tooth that way the key
+        // is left alone, so it still scrolls the page.
         const next = stepTooth(spots, spot.index, event.key, open);
-        if (next != null) event.currentTarget.parentElement.querySelector(`[data-index="${next}"]`)?.focus();
+        if (next == null) return;
+        event.preventDefault();
+        event.currentTarget.parentElement.querySelector(`[data-index="${next}"]`)?.focus();
       }}>
       <span className="chomp-tooth-hit" style={{ clipPath: `polygon(${spot.area.map(([x, y]) => `${percent(across(x))} ${percent(down(y))}`).join(", ")})` }} />
       <span className="chomp-tooth-lean">
@@ -198,14 +202,14 @@ export function DragonTable({
         {cue === "bite" && slam && <p className="chomp-slam" key={`slam-${fresh.key}`} aria-hidden="true"
           style={{ "--letters": letterWidth(slam) }}>{slam}</p>}
         {/* What this bite brings on top stays pinned over the dragon's head until the next round. */}
-        {phase === "bitten" && sting && <p className="chomp-sting" data-sting={sting.kind}>
+        {phase === "bitten" && sting && <p className="chomp-sting">
           <StingIcon size="1.05em" weight="fill" aria-hidden="true" />{sting.name}
         </p>}
       </div>
       {seats.length > 0 && <ul className="chomp-seats" data-fit={fit} aria-hidden="true">
         {seats.map(({ name, spot, active, bites, lone, splashed }, seat) => (
           <li key={lone ? "lone" : name} className={`chomp-seat${lone ? " chomp-seat-lone" : ""}`} data-active={active ? "" : undefined}
-            data-side={spot.side} data-corner={spot.corner ?? undefined} data-splashed={splashed ? "" : undefined}
+            data-side={spot.side} data-corner={spot.corner ?? undefined}
             style={{ "--across": spot.across, "--down": spot.down, "--wide": spot.wide, "--tall": spot.tall, "--tilt": `${spot.tilt}deg`, "--seat": seat }}>
             <span className="chomp-seat-name" style={{ "--fit": nameFit(name) }}>{name}</span>
             {bites > 0 && <span className="chomp-seat-bites"><ToothIcon size={13} weight="fill" />{bites}</span>}

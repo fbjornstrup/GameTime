@@ -264,7 +264,8 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
     };
     if (!length) {
       onAction({ type: "pull", tooth });
-      setTimeout(() => { busy.current = false; });
+      // No tug takes up a second press here, so the next tooth waits a moment instead.
+      setTimeout(() => { busy.current = false; }, 350);
       return;
     }
     setTug({ tooth, length });

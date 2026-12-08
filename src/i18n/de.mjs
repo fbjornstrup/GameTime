@@ -460,7 +460,7 @@ export default {
     "dragon.sting.double": "Doppelbiss",
     "dragon.sting.splash": "Spritzzone",
     "dragon.sting.share": "Plus eins",
-    "dragon.sting.splash.text": { one: "{name} nimmt {count} Schluck. Auch erwischt: {others}.", other: "{name} nimmt {count} Schlucke. Auch erwischt: {others}." },
+    "dragon.sting.splash.text": { one: "{name} nimmt {count} Schluck. Auch ein Schluck für {others}.", other: "{name} nimmt {count} Schlucke. Auch ein Schluck für {others}." },
     "dragon.sting.share.text": { one: "{name} nimmt {count} Schluck und wählt jemanden, der mittrinkt.", other: "{name} nimmt {count} Schlucke und wählt jemanden, der mittrinkt." },
     "dragon.nextRound": "Nächste Runde →",
     "dragon.results": "Zum Ergebnis →",

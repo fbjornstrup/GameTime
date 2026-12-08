@@ -188,8 +188,8 @@ export function dragonState(session) {
   };
 }
 
-// How the dragon feels: calm with plenty of safe teeth, restless once a pull in six would bite, then
-// furious near the end.
+// How the dragon feels: calm with plenty of safe teeth, restless once the odds of a bite pass one in six
+// (a grumpy dragon's do from the first pull), then furious near the end.
 export function dragonMood(state) {
   if (!state || state.phase !== "pull") return "calm";
   const odds = state.biting / state.left;
@@ -264,7 +264,7 @@ export function dragonSummary(session, state = dragonState(session)) {
   };
 }
 
-// The sound for a change in the game, so a reload or an undo stays quiet. A pass has a name and no sound.
+// The sound for a change in the game, so a reload or an undo stays quiet. A pass has a soft sound of its own.
 export function dragonSoundFor(before, after) {
   if (!before || !after || before.id !== after.id) return null;
   if (after.pulls.length === before.pulls.length + 1) {

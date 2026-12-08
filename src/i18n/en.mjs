@@ -483,7 +483,7 @@ const ui = {
   "dragon.sting.double": "Double chomp",
   "dragon.sting.splash": "Splash zone",
   "dragon.sting.share": "Plus one",
-  "dragon.sting.splash.text": { one: "{name} takes {count} sip. Splashed too: {others}.", other: "{name} takes {count} sips. Splashed too: {others}." },
+  "dragon.sting.splash.text": { one: "{name} takes {count} sip. A sip for {others} too.", other: "{name} takes {count} sips. A sip for {others} too." },
   "dragon.sting.share.text": { one: "{name} takes {count} sip and picks a friend to drink along.", other: "{name} takes {count} sips and picks a friend to drink along." },
   "dragon.nextRound": "Next round →",
   "dragon.results": "See results →",

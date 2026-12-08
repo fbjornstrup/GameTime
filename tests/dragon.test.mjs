@@ -5,7 +5,7 @@ import {
   dragonState, dragonStings, dragonSummary, dragonTeeth, lowerTeeth, readForfeits, toothKind, tugLength,
 } from "../src/dragon.mjs";
 import {
-  dragonShape, lipCover, mostSeats, narrowestDragon, nearestTooth, seatSpots, stepTooth, toothSpots,
+  dragonShape, eyes, lipCover, mostSeats, narrowestDragon, nearestTooth, nostrils, seatSpots, stepTooth, toothSpots,
 } from "../src/dragon-art.mjs";
 
 // A repeatable stand-in for Math.random.
@@ -245,6 +245,10 @@ test("every tooth, upper and lower, has ground of its own wide enough for a fing
     for (let y = 30.05; y < 72; y += 0.5) {
       assert.ok(spots.filter((spot) => inside([x, y], spot.area)).length <= 1, `two teeth share ${x}, ${y}`);
     }
+  }
+  // The face above the lip is no tooth's ground: a poke on the nose or an eye pulls nothing.
+  for (const point of [...nostrils, ...eyes, [50, 38], [50, 33], [38, 37], [62, 37]]) {
+    assert.deepEqual(spots.filter((spot) => inside(point, spot.area)), [], `${point} on the dragon's face pulls a tooth`);
   }
   // The lip that covers the upper teeth's roots is a closed strip above their tips.
   assert.ok(spots.slice(lowerTeeth).every((spot) => inside([spot.x, spot.y - 1], lipCover) && !inside(spot.tip, lipCover)));
