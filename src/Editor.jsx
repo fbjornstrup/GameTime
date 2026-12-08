@@ -9,10 +9,11 @@ import { DrinkLevel } from "./DrinkLevel.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex, formats, formatItems, maxTopics,
-  replaceItem, roundItem, validReplacement } from "./game.mjs";
+  replaceItem, roundItem, unfinishedItems, validReplacement } from "./game.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
 import { isPartyFormat, partyPrefixes, readRoster, shuffle } from "./party.mjs";
+import { ranOut, within } from "./request.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
 
 const letters = ["A", "B", "C", "D"];
@@ -32,13 +33,16 @@ function serverProblem(response, data) {
   return data?.error ? new Error(data.error) : problem("editor.error.offline");
 }
 
+// The server answers within a minute or not at all.
+const requestLimit = 90_000;
+
 // Sends one request to the game's AI address. A phone that locks while waiting drops the connection,
 // so a request that failed while the page was hidden is sent once more when the page is back.
 export async function askServer(body, signal) {
   const send = () => fetch("/api/generate", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    signal,
+    signal: within(requestLimit, signal),
     body: JSON.stringify(body),
   });
   let hidden = document.visibilityState === "hidden";
@@ -202,7 +206,7 @@ function TopicPicker({ topics, onChange }) {
           aria-label={t("editor.topicRemove", { topic })}
           onClick={() => onChange(topics.filter((entry) => entry !== topic))}>{topic} <X size={14} weight="bold" aria-hidden="true" /></button>)}
       </div>}
-      <p className="field-note">{t("editor.topicsHint")}</p>
+      <p className="field-note" role="status">{t(full ? "editor.topicsFull" : "editor.topicsHint")}</p>
     </div>
   );
 }
@@ -244,6 +248,7 @@ export function Editor({
   const items = game ? formatItems(format, game) : [];
   const pickedItem = game ? roundItem(format, game, picked) : null;
   const ready = canPlay(format, game);
+  const unfinished = game && !ready ? unfinishedItems(format, game) : [];
   const needsTopic = board ? !topics.length : !party && !topic.trim();
   const categoryName = (column) => game.categories[column].name || t("editor.category", { number: column + 1 });
 
@@ -384,7 +389,8 @@ export function Editor({
       }
       setError({
         target: replace ? "item" : "game",
-        key: issue instanceof SyntaxError || issue instanceof TypeError ? "editor.error.offline" : issue.key,
+        key: ranOut(issue) ? "error.timeout"
+          : issue instanceof SyntaxError || issue instanceof TypeError ? "editor.error.offline" : issue.key,
         message: issue.message,
       });
     } finally {
@@ -407,6 +413,9 @@ export function Editor({
   // The button that takes the draft on: beside the heading, and on a phone docked at the foot of the screen.
   const canGo = ready && !pending && !partyRoster?.error && !checkingFacts;
   const go = () => onPlay(game, partyRoster?.names);
+  // What holds the draft back: the items still to finish, marked in the picker, or else what a draft needs.
+  const notReady = unfinished.length ? t("editor.unfinished", { count: unfinished.length })
+    : t(party ? "editor.notReady.party" : "editor.notReady.trivia");
   const goText = t(party ? "editor.playDeck" : "editor.toTeams");
   const mark = marks[picked];
   const markLabel = (index) => marks[index] ? ` (${t(marks[index].changed ? "editor.facts.corrected" : "editor.facts.unsure")})` : "";
@@ -448,6 +457,8 @@ export function Editor({
               </label>
               {/* Until there is a draft, these stay at the foot of the screen while the form is filled in. */}
               <div className="game-create-actions" data-docked={game ? undefined : ""}>
+                {needsTopic && !pending && <p className="dock-note dock-note--hint">
+                  {t(board ? "editor.needsTopic.board" : "editor.needsTopic.text")}</p>}
                 <button type="submit" className="button" disabled={needsTopic}>
                   {t(pending === "game" ? "editor.creating" : game ? "editor.newDraft"
                     : party ? "editor.createDeck" : "editor.createGame")}
@@ -518,16 +529,18 @@ export function Editor({
                     {boardPoints.slice(0, size).map((points, row) => {
                       const index = column * size + row;
                       return <button type="button" key={points} aria-pressed={picked === index} data-fact={markKind(index)}
+                        data-missing={unfinished.includes(index) || undefined}
                         aria-label={t("editor.tile", { category: categoryName(column), points }) + markLabel(index)}
                         onClick={() => pick(index)}>{points}</button>;
                     })}
                   </div>
                 )) : items.map((_, index) => (
                   <button type="button" key={index} aria-pressed={picked === index} data-fact={markKind(index)}
+                    data-missing={unfinished.includes(index) || undefined}
                     aria-label={t(`${kind}.numbered`, { number: index + 1 }) + markLabel(index)} onClick={() => pick(index)}>{index + 1}</button>
                 ))}
                 {final !== null && <button type="button" className="final-tile" aria-pressed={picked === final}
-                  data-fact={markKind(final)} aria-label={marks[final] ? t("final.name") + markLabel(final) : undefined}
+                  data-fact={markKind(final)} data-missing={unfinished.includes(final) || undefined} aria-label={marks[final] ? t("final.name") + markLabel(final) : undefined}
                   onClick={() => pick(final)}>{t("final.name")}</button>}
               </div>
               {board && picked !== final && <label><span>{t("editor.categoryName")}</span>
@@ -562,12 +575,16 @@ export function Editor({
                 </button>
               </div>
               {error?.target === "item" && <p role="alert" className="error">{errorText}</p>}
-              {!ready && <p role="status" className="field-note">
-                {t(party ? "editor.notReady.party" : "editor.notReady.trivia")}
+              {!ready && <p role="status" className="field-note unfinished-note">
+                {notReady}
+                {unfinished.some((index) => index !== picked) && <button type="button" className="text-button"
+                  onClick={() => pick(unfinished.find((index) => index !== picked))}>{t("editor.unfinished.show")}</button>}
               </p>}
             </fieldset>
           )}
           {game && <div className="go-dock draft-go">
+            {!canGo && !pending && !checkingFacts && <p className="dock-note" role="status">
+              {partyRoster?.error ? t(`roster.error.${partyRoster.error}`) : notReady}</p>}
             <button className="button" disabled={!canGo} onClick={go}>{goText}</button>
           </div>}
         </section>

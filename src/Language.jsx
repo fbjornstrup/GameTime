@@ -33,10 +33,10 @@ export function LanguageProvider({ initial, children }) {
     return { language, setLanguage, t: translator(language), content: locale(language) };
   }, [language]);
 
+  // The tab's title follows the page as well as the language, so the app sets it (`App` in src/App.jsx).
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = value.t("meta.title");
-  }, [language, value]);
+  }, [language]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

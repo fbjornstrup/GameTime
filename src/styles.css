@@ -2292,3 +2292,46 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .right-teams > .action-row > .team-tick { flex: 1 1 40%; }
   .right-teams-go { width: 100%; min-height: 52px; }
 }
+
+/* What holds a docked button back is said in the dock, beside the button, not somewhere up the page. */
+.go-dock, .game-create-actions[data-docked] { flex-wrap: wrap; }
+.dock-note { flex: 1 1 100%; margin: 0 0 8px; color: #8a3a2a; font-size: 15px; font-weight: 650; line-height: 1.35; }
+
+/* A card game's next card is one tap away on a phone, upright or sideways, however long the card is: its button
+   stays at the foot of the screen while the card is read, like the docked start button of a setup page. */
+.card-go { display: flex; gap: 12px; }
+@media (max-width: 740px), (orientation: landscape) and (max-height: 500px) {
+  .party-card-footer { display: contents; }
+  .party-card-footer > * { position: relative; z-index: 1; }
+  .party-card-footer > p { margin: 16px 0 0; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); }
+  .party-card-footer > :is(.next-pick, .text-button) { margin-top: 12px; }
+  .party-card-footer > .card-go {
+    position: sticky; bottom: 0; z-index: 3; width: auto; margin-top: 4px;
+    padding: 12px 0 max(10px, env(safe-area-inset-bottom));
+    background: var(--party-card); box-shadow: 0 -14px 14px -8px var(--party-card);
+  }
+  .party-card-footer > .card-go > .button { flex: 1 1 auto; min-height: 52px; }
+}
+.dock-note--hint { color: var(--muted); font-weight: 500; }
+.game-create-actions:not([data-docked]) > .dock-note { margin-bottom: 2px; }
+/* A draft item that cannot be played yet is marked where the host picks it. */
+.item-picker button[data-missing] { position: relative; border-color: #b4472f; box-shadow: inset 0 0 0 1px #b4472f; }
+.item-picker button[data-missing]::before {
+  content: ""; position: absolute; top: 4px; left: 4px; width: 8px; height: 8px; border-radius: 50%;
+  background: #b4472f; box-shadow: 0 0 0 2px #f4f6f9;
+}
+.unfinished-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; color: #8a3a2a; }
+/* In a draft every item is a finger's size on a touch screen. */
+@media (pointer: coarse) { .item-picker button { min-width: 44px; min-height: 44px; } }
+/* The friend a truth or a dare is for, in letters the table can read from where it sits. */
+.card-for { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; animation: scene-arrive 460ms var(--ease-settle) 90ms backwards; }
+.card-for > .party-prefix { margin: 0; flex: none; }
+.card-for-name { min-width: 0; color: var(--ink); font: 800 clamp(20px, 2.4vw, 28px)/1.15 var(--display); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .card-for { animation: none; } }
+.party-card-meta > span { min-width: 0; overflow-wrap: anywhere; }
+.truth-dare-tally li[data-kind="hotseat"] { animation-delay: 140ms; }
+/* Five or six teams are three rows of buzzers on a phone held upright: lower ones, with the animal beside the
+   name, so the host's "Reveal" stays on screen with them. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-button { flex-wrap: nowrap; min-height: 84px; padding: 10px 12px; }
+}

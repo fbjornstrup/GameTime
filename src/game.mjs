@@ -89,6 +89,30 @@ export function validCategory(category, size) {
     category.items.every((item) => validItem("board", item));
 }
 
+// The items of a draft that cannot be played as they are, by their place in the draft: the builder marks
+// them, so the host is not left hunting for the one empty field.
+export function unfinishedItems(format, game) {
+  if (!Object.hasOwn(formats, format) || !game || typeof game !== "object") return [];
+  if (format === "board") {
+    if (!Array.isArray(game.categories)) return [];
+    const size = game.categories.length;
+    const missing = game.categories.flatMap((category, column) => (Array.isArray(category?.items) ? category.items : [])
+      .flatMap((item, row) => validItem("board", item) ? [] : [column * size + row]));
+    return size === 5 && !validFinal(game.final) ? [...missing, size * size] : missing;
+  }
+  if (!Array.isArray(game.items)) return [];
+  const seen = new Set();
+  return game.items.flatMap((item, index) => {
+    if (!validItem(format, item)) return [index];
+    if (!isPartyFormat(format)) return [];
+    // The second of two cards with the same prompt is the one to change.
+    const key = partyPromptKey(item.prompt);
+    if (seen.has(key)) return [index];
+    seen.add(key);
+    return [];
+  });
+}
+
 export function canPlay(format, game) {
   if (!Object.hasOwn(formats, format) || !isText(game?.title, 72)) return false;
   if (format === "board") {

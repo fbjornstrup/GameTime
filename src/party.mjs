@@ -57,8 +57,8 @@ export function shuffle(entries, random) {
 
 // `error` is "" or the reason the list cannot be used: "few", "many", "long" or "duplicate".
 export function readRoster(value, playerCount, playerName = (number) => `Player ${number}`) {
-  // Names are separated by commas or new lines, including the commas a Japanese keyboard types.
-  const names = value.split(/[,，、\n]+/).map((name) => name.trim()).filter(Boolean);
+  // Names are separated by commas, semicolons or new lines, including the commas a Japanese keyboard types.
+  const names = value.split(/[,，、;；\n]+/).map((name) => name.trim()).filter(Boolean);
   if (!names.length) return {
     names: Array.from({ length: playerCount }, (_, index) => playerName(index + 1)),
     error: "",
@@ -182,7 +182,8 @@ export function partyAction(session, action, random = Math.random) {
   const turn = partyTurn(session);
   if (!turn || action.index !== turn.index) return session;
   if (action.type === "pick" && turn.nominees.includes(action.name)) {
-    return { ...session, pick: action.name };
+    // A second tap on the same friend takes the pick back.
+    return { ...session, pick: session.pick === action.name ? null : action.name };
   }
   if (action.type === "next") {
     return { ...session, pick: null, completed: [...session.completed, turn.index] };
