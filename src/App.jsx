@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowCircleRight, ArrowRight, Champagne } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { Editor } from "./Editor.jsx";
+import { GameArt } from "./GameArt.jsx";
 import { GameJourney } from "./GameFeedback.jsx";
 import { HostGame } from "./HostGame.jsx";
 import { LanguageMenu, useLanguage } from "./Language.jsx";
@@ -73,18 +74,16 @@ const catalogGroups = [
 
 function Catalog({ onCreate, group, onGroupChange }) {
   const { t } = useLanguage();
-  const [expanded, setExpanded] = useState("board");
   const groups = catalogGroups.filter(({ id }) => group === "all" || id === group);
-  const visible = groups.flatMap(({ formats }) => formats);
-  const selected = visible.includes(expanded) ? expanded : visible[0];
   const heading = useRef(null);
   return (
     <div className="catalog">
       <section className="hero">
-        <Heading ref={heading}>{t("home.hero.line1")}<br />{t("home.hero.line2")}</Heading>
-        <p>{t("home.hero.intro")}</p>
-        <img className="club-hero" src="/art/club-hero.jpg" alt={t("home.hero.photo")} fetchPriority="high" />
-        <p className="hero-caption">{t("home.hero.caption")}</p>
+        <div className="hero-copy">
+          <Heading ref={heading}>{t("home.hero.line1")}<br />{t("home.hero.line2")}</Heading>
+          <p>{t("home.hero.intro")}</p>
+        </div>
+        <img className="hero-art" src="/art/game-night.webp" width="948" height="1659" alt="" fetchPriority="high" />
       </section>
       <section className="game-gallery" key={group} aria-label={t("home.gallery")}>
         <div className="catalog-heading">
@@ -99,29 +98,21 @@ function Catalog({ onCreate, group, onGroupChange }) {
           <section className={`game-group game-group--${id}`} key={id} aria-labelledby={`group-${id}`}
             id={id === "party" ? "drinking-games" : "trivia-games"}>
             <div className="game-group-label">
-              <h3 id={`group-${id}`}>{id === "party" && <Champagne size={17} weight="fill" aria-hidden="true" />}{t(`header.${id}`)}</h3>
-              <p>{t(`home.group.${id}`)}</p>
+              <h3 id={`group-${id}`}>{t(`header.${id}`)}</h3>
+              {id === "party" && <p>{t("home.group.party")}</p>}
             </div>
             {formats.map((format) => {
               const name = t(`format.${format}.name`);
-              const open = selected === format;
-              return <article className={`game-card${open ? " is-selected" : ""}`} key={format}
-                style={{ "--item-order": visible.indexOf(format) }} aria-label={name}>
-                <img className="cover" src={`/art/club-${format}.jpg`} alt="" />
+              return <article className="game-card" key={format} aria-label={name}>
+                <GameArt format={format} />
                 <div className="game-card-body">
-                  <button className="game-row-trigger" aria-expanded={open} aria-controls={`actions-${format}`}
-                    onClick={() => setExpanded(format)}>
-                    <h4>{name}</h4>
-                    <span>{t(`format.${format}.tagline`)}</span>
-                    <ArrowCircleRight size={42} weight="thin" aria-hidden="true" />
-                  </button>
-                  <div className="game-card-actions" id={`actions-${format}`} inert={!open} aria-hidden={!open}>
-                    <div className="game-actions-inner">
-                    <button className="button card-cta" onClick={() => onCreate(format)}
-                      aria-label={t("home.makeGame", { game: name })}>{t("home.make")} <ArrowRight size={19} aria-hidden="true" /></button>
-                    </div>
-                  </div>
+                  <h4>{name}</h4>
+                  <p>{t(`format.${format}.tagline`)}</p>
                 </div>
+                <button className="button card-cta" onClick={() => onCreate(format)}
+                  aria-label={t("home.makeGame", { game: name })}>
+                  {t("home.make")} <ArrowRight size={18} weight="bold" aria-hidden="true" />
+                </button>
               </article>;
             })}
           </section>
@@ -220,7 +211,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
           <button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
-          <img src={`/art/club-${format}.jpg`} alt="" />
+          <GameArt format={format} size={86} />
           <div className="setup-game-copy">
             <h2>{game.title}</h2>
             <p>{t(`format.${format}.rules`)}</p>
@@ -254,13 +245,12 @@ export function App() {
   const stored = useRef(true);
   const startConfirmation = useRef(null);
   const confirmationOpener = useRef(null);
-  const { page, format } = screen;
+  const { page, format, game: setupGame } = screen;
   const party = isPartyFormat(format);
   const truthDare = format === truthDareFormat;
   const dragon = format === dragonFormat;
   // The drinking games without a deck: each has its own setup and play screens.
   const ownScreens = truthDare || dragon;
-  const setupGame = screen.game;
   // Dragon's Teeth keeps its place between rounds, so a phone stays on the dragon; it moves the focus itself.
   const round = page === "play" && session && !dragon ? (party || truthDare ? session.completed.length : session.current?.index) : null;
   const sessionIsFinished = finishedSession(session);
@@ -387,7 +377,6 @@ export function App() {
             </svg>
             <span className="brand-name" aria-hidden="true">one more</span>
           </button>
-          <span className="brand-tagline">{t("header.tagline")}</span>
         </div>
         <nav className="header-nav" aria-label={t("header.categories")}>
           <button aria-pressed={page === "home" && catalogGroup === "trivia"}
@@ -425,7 +414,7 @@ export function App() {
         {page === "edit" && !ownScreens && <Editor key={format} format={format} draft={drafts[format]} onUpdate={updateDraft}
           {...rosterProps} onBack={home}
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
-        {page === "setup" && !party && !ownScreens && <Setup format={format} game={setupGame}
+        {page === "setup" && <Setup format={format} game={setupGame}
           onStart={(names, rules) => start(createSession(format, setupGame, names, playerCount,
             { penalty: rules.penalty, betTile: pickBetTile(setupGame) }))}
           playerCount={playerCount} onPlayerCountChange={changePlayerCount} onEdit={withdrawStart}

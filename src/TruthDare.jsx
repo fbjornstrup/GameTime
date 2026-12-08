@@ -3,6 +3,7 @@ import { Confetti, Crown, Lightning, LockSimple, Question, Shuffle } from "@phos
 import { Segmented, Stepper } from "./Controls.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Celebration, LoadingState, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
+import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
@@ -63,7 +64,7 @@ export function TruthDareSetup({
           <button type="submit" className="button" disabled={Boolean(error)}>{t("truthDare.pickFriend")}</button>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
-          <img src="/art/club-truth-dare.jpg" alt="" />
+          <GameArt format={truthDareFormat} size={86} />
           <div className="setup-game-copy">
             <h2>{t("truthDare.rulesHeading")}</h2>
             <p>{t("truthDare.rules")}</p>

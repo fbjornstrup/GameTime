@@ -10,7 +10,6 @@ const ui = {
 
   // Header
   "header.home": "One More home",
-  "header.tagline": "Good company, great games",
   "header.categories": "Game categories",
   "header.trivia": "Trivia games",
   "header.party": "Drinking games",
@@ -71,20 +70,17 @@ const ui = {
   "format.never.rules": "Take turns reading the cards. If you’ve done it, you drink, or put a finger down on a dry night. If nobody has, the reader drinks. Share the story if you want.",
 
   // Home
-  "home.hero.line1": "Stay for",
-  "home.hero.line2": "another round.",
-  "home.hero.intro": "Pick a game. Add your people. Make it yours.",
-  "home.hero.photo": "Friends dealing blue playing cards around a candlelit table",
-  "home.hero.caption": "Made for your group, from the first round.",
+  "home.hero.line1": "Just one",
+  "home.hero.line2": "more.",
+  "home.hero.intro": "Your friends. Your inside jokes. Your game.",
   "home.gallery": "Choose a game",
   "home.heading.all": "What are we playing?",
   "home.heading.party": "A little party spirit.",
   "home.heading.trivia": "A friendly battle of wits.",
   "home.showAll": "All games",
-  "home.group.trivia": "Teams, points, no drinks needed",
-  "home.group.party": "Sips only · or play it dry · 18+",
-  "home.make": "Make your own",
-  "home.makeGame": "Make your own {game}",
+  "home.group.party": "Play it dry · 18+",
+  "home.make": "Create game",
+  "home.makeGame": "Create game: {game}",
 
   // Replacing a game in progress
   "replace.label": "Replace current game",
@@ -133,7 +129,7 @@ const ui = {
   "editor.topicCount": "{count} of {max}",
   "editor.topicsHint": "Pick up to five. The five categories are shared out between them.",
   "editor.topicOwn": "Your own topic",
-  "editor.topicOwnPlaceholder": "Or add your own, like our last group trip",
+  "editor.topicOwnPlaceholder": "E.g. our last group trip",
   "editor.topicAdd": "Add",
   "editor.topicRemove": "Remove {topic}",
   "editor.difficulty": "Difficulty",

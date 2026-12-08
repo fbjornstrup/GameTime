@@ -1,3 +1,13 @@
+# Illustrated One More redesign
+
+final result: passed
+
+The revised selected mock was compared against the packaged home page at 1440 × 1024 CSS pixels and 1× density. The full view matched the split layout, group order, bold sans typography, cream and cobalt palette, and full-height illustration. A focused comparison confirmed legible game names, consistent rows, and right-aligned creation actions. The shipped wordmark uses the existing return-arrow mark. The small game icons use the app’s installed icon library on tinted tiles.
+
+The first 390 × 844 check found that the illustration’s natural height pushed the catalog down. The final phone hero uses a 196 px frame with a cropped illustration. The gallery and mobile Jeopardy board fit the viewport without horizontal scrolling. The home page also fit German and Japanese at 320 px and a phone-sized landscape viewport.
+
+Browser verification covered all six creation entry points, custom topic entry, the editable fallback draft, team setup, opening a Jeopardy clue, buzzing and revealing the answer, party deck play, and a named Truth or Dare wheel with dry-night settings. The local environment exercised the existing fallback behavior for AI calls. The automated suite passed 119 tests and five packaged-build checks.
+
 # Roundcraft blue redesign
 
 _Design QA log from the original build, kept as the record of the approved look. Roundcraft was the working name for One More. Image paths are relative to this folder._
