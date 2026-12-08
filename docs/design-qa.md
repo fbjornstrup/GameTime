@@ -433,3 +433,41 @@ Evidence:
 - A game on a phone: `qa/dragon-play-da-390.jpg`, `qa/dragon-gold-da-390.jpg`, `qa/dragon-chomp-da-390.jpg`, `qa/dragon-bite-da-390.jpg`, `qa/dragon-results-ja-390.jpg` and, with eight friends, `qa/dragon-eight-de-390.jpg`.
 
 These replace the earlier `qa/dragon-*.jpg` pictures as the reference for Dragon's Teeth.
+
+## The library moves again
+
+final result: passed
+
+The host found the front page "completely static", with none of the motion it once had, and asked for it back across the whole app, with 21st.dev as the inspiration. The library before commit `a5b7d52` had rows that came in one after another, tilted under a mouse and opened; the rows were since made plain, and the header's motion switch was removed, so nothing on the page moved at all. Nothing was put back as it was: the layout, the wording and the single "Create game" per row are unchanged, and the motion is new.
+
+The library. The heading rises word by word out of a blur and a yellow line draws itself under "more.", the intro follows sentence by sentence, each group label draws its rule and the rows come in one after another while their icon tiles pop into place. The picture is now a stage pinned under the words, so things can be drawn on it and keep their place at every window size: the lamp's glow breathes, the red buzzer sends out rings every few seconds, a few stars twinkle in the sky, and the picture leans a little away from a mouse. On a wide window the header and the picture stay while the list scrolls. A whole row now opens its game, not only its button: a light follows the mouse across the row, the tile straightens and lifts, the icon makes a move of its own (the hourglass turns over, the board flips, the puzzle piece snaps, the tooth chomps), the arrow in the button runs through, and every few seconds one icon moves by itself so the page is never quite still.
+
+The rest of the app. The header marks the group shown with a line that draws itself, and a game waiting to be resumed has a small live dot. A gleam crosses a main button under a mouse. The steps of making a game are joined by a line that fills as the host moves on. The making and setup pages arrive part by part, a new draft is dealt into its panel (its fields one after another, its questions tile by tile), and the game's icon keeps moving while a game is being written. A change of page is one movement: the old page fades up and out, the new one rises in, the header stays put, and the game's picture flies from its row to the page it opens, and back to its row on the way home. The play screens already moved and were left alone.
+
+The look into a browser found these, all fixed. In Danish, German and Japanese the hero heading ran to three lines and the intro lay over a face in the picture: the heading is now fitted to its panel and is two lines in every language. The line under the heading showed as a yellow dot before it was drawn. The lamp's glow could not be seen. On a tablet held upright the picture was blown up to a detail, and on a phone held sideways it fell below the words. Where the picture's sky fades out at the top, the panel behind it was a different blue. A star lay on the intro. The Japanese intro ran over the picture on a phone. The game's picture turned into a ghost half way across a page change and, on the way back, shrank to nothing before popping in: the row and the panel it lands on were fading in under it, so they are now in place from the start, and the picture carries its tile's colour. Dragon's Teeth has no icon on its setup page for the picture to land on, so its tile fades with the page instead of leaving a coloured square behind. A panel that had a draft dealt into it must not play its own entrance again.
+
+Checks. The unit tests (149), the build and the build tests (5) pass. A real browser (Chromium) looked at the library in all five languages at 1440 × 1024, 1100 × 700 and 820 × 1100, and at 1920 × 1080, 1024 × 768 with touch, 390 × 844, 320 × 640 and a phone held sideways (844 × 390): the heading was two lines everywhere, no words lay on a face or the lamp, the rings stayed on the buzzer, and nothing scrolled sideways. It walked from the library through Truth or Dare's setup, Dragon's Teeth's setup, the builder, a draft from the library, the team setup and a game, and back, at 1440 × 1024, 1024 × 768 and 390 × 844: after every change of page the new page stood at its top with its heading focused, and the console showed no errors of ours (the AI is not set up here and answered 503, which the builder handles). The page change was frozen at set moments in both directions, in the dev server and in the production build. With reduced motion no animation was running, everything was there at once and a page changed at once. The filter buttons, the row lit by keyboard focus, and the list scrolled to its end on a short window were checked too. Not checked: Safari and Firefox, a real phone, the frame rate, and a game written by the AI.
+
+Evidence:
+- The library at rest: `qa/home-motion-en-1440.jpg`, `qa/home-motion-de-1440.jpg`, `qa/home-motion-da-390.jpg` and `qa/home-motion-ja-390.jpg`.
+- The library arriving, frozen at six moments, and three on a phone: `qa/home-motion-arrival-en-1440.jpg` and `qa/home-motion-arrival-da-390.jpg`.
+- A row under the mouse: `qa/home-motion-row-en-1440.jpg`.
+- A short window scrolled to the end of the list, the header and the picture still there: `qa/home-motion-scrolled-en-1440.jpg`.
+- A change of page at four moments, there and back: `qa/home-motion-change-en-1440.jpg` and `qa/home-motion-return-en-1440.jpg`.
+- A draft being dealt into its panel: `qa/home-motion-draft-en-1440.jpg`.
+
+These are the reference for the library; the earlier `qa/library-groups-*.jpg` pictures show its layout before the motion.
+
+### A calmer pace
+
+final result: passed
+
+The host asked for the movements to be a bit slower. What arrives or moves by itself now takes its time, and what answers a hand stays quick, because slow feedback reads as lag. The arrivals moved from a curve that does most of its travel in the first tenth of its time to a calmer one, and are about a third longer with wider gaps between the parts: the library is settled after about 1.8 seconds instead of 1.4, and its rows are readable within a second. The lamp breathes over 7 seconds and the buzzer rings every 7. A change of page takes about two thirds of a second, and the game's picture now starts and lands softly instead of darting off. A row under a mouse lights up as fast as before; its icon's move and the arrow are a little longer.
+
+Three things beside the pace. The welcome (the heading word by word, the line under it, the picture settling) plays once per visit to the site; back in the library the hero is simply there and only the list arrives, so coming back from a game is not slower than it was. The icons no longer move by themselves while the mouse is on the list, where a picture moving beside the pointer pulls the eye away. And nothing waits for an animation: a row clicked in the first instant after the page loads opens its game.
+
+The games in play keep their pace: the host found slow turns tiresome there.
+
+Checks. The unit tests (149), the build and the build tests (5) pass. A real browser froze the arrival and the page change at set moments, walked every page at 1440 × 1024 and 390 × 844, and confirmed that the welcome did not play again after coming back, that no icon moved by itself in ten seconds with the mouse on the list and one did with the mouse off it, and that a click straight after load opened the builder. With reduced motion nothing was running. Nothing scrolled sideways and the console showed no errors of ours.
+
+Evidence, retaken at the new pace: `qa/home-motion-arrival-en-1440.jpg` (at 0.2, 0.5, 0.85, 1.25, 1.8 and 2.8 seconds), `qa/home-motion-arrival-da-390.jpg`, `qa/home-motion-change-en-1440.jpg` and `qa/home-motion-return-en-1440.jpg` (at 0.09, 0.24, 0.42 and 0.64 seconds; on the way back the hero is there from the first frame).

@@ -10,9 +10,11 @@ const icons = {
   dragon: Tooth,
 };
 
-export function GameArt({ format, size = 40 }) {
+// A game's picture: its icon on a tinted tile. Each icon has a small move of its own in the style sheet
+// (the hourglass turns over, the tooth chomps). `morph` marks the tile a page change carries across.
+export function GameArt({ format, size = 40, morph = false }) {
   const Icon = icons[format];
-  return <span className="game-art" data-format={format} aria-hidden="true">
+  return <span className="game-art" data-format={format} data-morph={morph ? "" : undefined} aria-hidden="true">
     <Icon size={size} weight="duotone" />
   </span>;
 }

@@ -130,13 +130,21 @@ img { display: block; max-width: 100%; }
   grid-template-columns: minmax(0, .38fr) minmax(0, .62fr);
   min-height: calc(100svh - 69px);
 }
-.hero { position: relative; isolation: isolate; overflow: hidden; min-width: 0; background: #1828a9; color: #fff5da; }
-.hero-copy { position: relative; z-index: 1; padding: clamp(24px, 3.1vw, 52px); }
+/* The words stand in the blue above the table, and the picture starts under them at the friends' heads. */
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-width: 0; background: #0620aa; color: #fff5da; }
+.hero-copy { position: relative; z-index: 1; padding: clamp(24px, 3.1vw, 52px) clamp(24px, 3.1vw, 52px) 0; container-type: inline-size; }
+/* The heading is as big as the window allows, and smaller when a line is long (`--letters`), so it keeps to two lines. */
 .hero h1 {
   font: 950 clamp(54px, 6.9vw, 116px)/.93 var(--display);
+  font-size: min(clamp(54px, 6.9vw, 116px), 100cqw / var(--letters, 8) / .56);
   letter-spacing: -.065em;
   overflow-wrap: anywhere;
 }
+.hero-line { display: block; }
+.hero-line--marked { position: relative; isolation: isolate; width: fit-content; max-width: 100%; }
+.hero-underline { position: absolute; z-index: -1; left: -1%; bottom: -.1em; width: 102%; height: .17em; overflow: visible; pointer-events: none; }
+/* The gap is longer than the line, so nothing of it shows before it is drawn. */
+.hero-underline path { fill: none; stroke: #ffd23f; stroke-width: .075em; stroke-linecap: round; stroke-dasharray: 1 3; vector-effect: non-scaling-stroke; }
 .hero p {
   margin-top: 15px;
   max-width: 28ch;
@@ -144,8 +152,28 @@ img { display: block; max-width: 100%; }
   font-weight: 750;
   line-height: 1.25;
   text-wrap: pretty;
+  /* Room for two lines even when one is enough, so a single long line stands clear of the lamp. */
+  min-height: 2.5em;
 }
-.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+.hero p span { display: inline-block; }
+/* The stage is the whole picture, so what moves over it stays on the lamp and the buzzer at any size. It is
+   wide enough to cover from the friends' heads down, and its top fades into the blue. */
+.hero-art { position: relative; flex: 1; min-height: 0; margin-top: clamp(14px, 2.7vw, 42px); container-type: size; pointer-events: none; }
+.hero-stage {
+  --wide: max(100cqw, 100cqh * .859);
+  position: absolute;
+  left: calc((100cqw - var(--wide)) / 2);
+  top: calc(var(--wide) * -.586);
+  width: var(--wide);
+  height: calc(var(--wide) * 1.75);
+}
+.hero-stage img { width: 100%; height: 100%; mask-image: linear-gradient(to bottom, transparent, black 6%); user-select: none; }
+.hero-stage i { position: absolute; }
+.hero-glow { left: 57%; top: 29%; width: 54%; aspect-ratio: 1.15; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 236 160 / .5), rgb(255 236 160 / .16) 55%, rgb(255 236 160 / 0)); mix-blend-mode: screen; }
+.hero-buzz { left: 53.7%; top: 77.4%; width: 15%; aspect-ratio: 2.4; translate: -50% -50%; border: max(2px, .55cqw) solid rgb(255 245 218 / .95); border-radius: 50%; opacity: 0; }
+.hero-flash { left: 53.7%; top: 76.2%; width: 14%; aspect-ratio: 1.5; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / .9), rgb(255 255 255 / 0)); mix-blend-mode: soft-light; opacity: 0; }
+.hero-spark { width: calc(2.7% * var(--size)); aspect-ratio: 1; translate: -50% -50%; background: #fff5da; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); opacity: 0; }
+.hero-spark:nth-of-type(odd) { background: #ffd23f; }
 .game-gallery { min-width: 0; padding: clamp(30px, 3.05vw, 56px) clamp(24px, 3.25vw, 56px) 36px; }
 .catalog-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 18px; margin-bottom: clamp(25px, 2.8vw, 44px); }
 .catalog-heading h2 {
@@ -157,17 +185,21 @@ img { display: block; max-width: 100%; }
 .catalog-heading .text-button { color: var(--accent); }
 .game-group + .game-group { margin-top: clamp(24px, 3.7vw, 60px); }
 .game-group-label {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 5px 16px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--accent);
+  padding-bottom: 12px;
 }
+.game-group-label::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--accent); transform-origin: left; }
 .game-group-label h3 { margin: 0; font-size: clamp(16px, 1.85vw, 29px); font-weight: 900; line-height: 1.1; letter-spacing: .08em; text-transform: uppercase; }
 .game-group-label p { font-size: clamp(13px, 1.25vw, 18px); color: var(--muted); }
+/* The whole row opens the game. A soft light follows a mouse across it (`--spot-x`, `--spot-y`). */
 .game-card {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -175,22 +207,74 @@ img { display: block; max-width: 100%; }
   min-height: 84px;
   padding: clamp(11px, 1.35vw, 21px) 0;
   border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .game-card:last-child { border-bottom: 0; }
+.game-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5px -14px;
+  border-radius: 18px;
+  background: radial-gradient(280px circle at calc(var(--spot-x, 50%) + 14px) calc(var(--spot-y, 50%) - 5px), rgb(32 57 189 / .14), rgb(32 57 189 / .05) 72%);
+  opacity: 0;
+  scale: .985;
+  transition: opacity 240ms, scale 360ms var(--ease-settle);
+}
+.game-card:active::before { opacity: 1; scale: .995; }
+.game-card:has(.card-cta:focus-visible)::before { opacity: 1; scale: 1; }
 .game-card h4 { margin: 0 0 3px; font: 900 clamp(20px, 2.3vw, 36px)/1.02 var(--display); letter-spacing: -.038em; overflow-wrap: anywhere; }
 .game-card p { color: var(--muted); font-size: clamp(14px, 1.28vw, 19px); line-height: 1.25; }
+.game-card-body { transition: translate 420ms var(--ease-settle); }
 .game-art { --art-surface: var(--blue-wash); display: grid; place-items: center; flex: none; color: var(--ink); background: var(--art-surface); }
 .game-art[data-format="board"], .game-art[data-format="truth-dare"], .game-art[data-format="dragon"] { --art-surface: var(--yellow-wash); }
 .game-art[data-format="likely"], .game-art[data-format="quiz"] { --art-surface: #ffd9ca; }
-.game-card .game-art { width: clamp(45px, 5.5vw, 81px); aspect-ratio: 1.2; border-radius: 6px 12px 8px 9px; rotate: -7deg; }
+.game-card .game-art { width: clamp(45px, 5.5vw, 81px); aspect-ratio: 1.2; border-radius: 6px 12px 8px 9px; rotate: -7deg; transition: rotate 540ms var(--ease-bounce), scale 540ms var(--ease-bounce), box-shadow 340ms; }
 .game-card:nth-of-type(even) .game-art { rotate: 5deg; }
 .card-cta { min-height: 46px; gap: 9px; padding-inline: clamp(11px, 1.4vw, 23px); font-size: clamp(13px, 1.18vw, 18px); }
 .card-cta svg { flex: none; }
 :lang(ja) .game-group-label h3 { letter-spacing: .03em; }
+@media (hover: hover) {
+  .game-card:hover::before { opacity: 1; scale: 1; }
+  .game-card:hover .game-card-body { translate: 5px 0; }
+  .game-card:hover .game-art { rotate: 0deg; scale: 1.1; box-shadow: 0 9px 20px rgb(17 26 78 / .15); }
+  .game-card:hover .card-cta:not(:disabled) { background-color: var(--accent-hover); }
+}
 
+/* Each game's icon has a small move of its own: on its row under a mouse, now and then by itself
+   (`data-nudge`), and over and over while its game is being written. */
+.game-art[data-format="board"] { --art-motion: art-flip; }
+.game-art[data-format="quiz"] { --art-motion: art-turn; }
+.game-art[data-format="connection"] { --art-motion: art-snap; }
+.game-art[data-format="truth-dare"] { --art-motion: art-wobble; }
+.game-art[data-format="likely"] { --art-motion: art-stamp; }
+.game-art[data-format="never"] { --art-motion: art-fan; }
+.game-art[data-format="dragon"] { --art-motion: art-chomp; }
+.game-card[data-nudge] .game-art svg { animation: var(--art-motion) 1250ms var(--ease-calm); }
+@media (hover: hover) {
+  .game-card:hover .game-art svg { animation: var(--art-motion) 1150ms var(--ease-calm); }
+  .game-card:hover .card-cta svg { animation: arrow-swap 700ms var(--ease-calm); }
+}
+@keyframes art-flip { from { transform: perspective(160px) rotateY(0); } to { transform: perspective(160px) rotateY(180deg); } }
+@keyframes art-turn { from { transform: rotate(0); } 70% { transform: rotate(194deg); } to { transform: rotate(180deg); } }
+@keyframes art-snap { 30% { transform: translate(-4px, -5px) rotate(-18deg); } 62% { transform: translate(1px, 1px) rotate(5deg) scale(1.08); } }
+@keyframes art-wobble { 22% { transform: rotate(-20deg) scale(1.1); } 48% { transform: rotate(15deg) scale(1.1); } 72% { transform: rotate(-7deg); } }
+@keyframes art-stamp { 35% { transform: scale(1.38) rotate(-10deg); } 60% { transform: scale(.88) rotate(2deg); } }
+@keyframes art-fan { 30% { transform: rotate(-16deg) translateX(-2px); } 62% { transform: rotate(11deg) translateX(2px); } }
+@keyframes art-chomp { 18%, 54% { transform: translateY(4px) scaleY(.78); } 36% { transform: none; } 76% { transform: translateY(-2px); } }
+@keyframes arrow-swap { 44% { transform: translateX(110%); opacity: 0; } 45% { transform: translateX(-60%); opacity: 0; } }
+
+/* On a wide window the header and the picture stay put while the list of games scrolls past. */
+@media (min-width: 741px) and (min-height: 620px) {
+  .app-shell[data-page="home"] .site-header { position: sticky; top: 0; z-index: 20; }
+  .hero { position: sticky; top: 69px; height: calc(100svh - 69px); }
+  /* In a tall narrow column the picture is never zoomed in by more than half: it stands at the bottom instead. */
+  .hero-stage { --wide: clamp(100cqw, 100cqh * .859, 150cqw); top: max(var(--wide) * -.586, 100cqh - var(--wide) * 1.75); }
+}
 @media (max-width: 950px) and (min-width: 741px) {
   .catalog { grid-template-columns: minmax(0, .35fr) minmax(0, .65fr); }
-  .hero h1 { font-size: clamp(44px, 6.2vw, 60px); }
+  .hero h1 { font-size: min(clamp(44px, 6.2vw, 60px), 100cqw / var(--letters, 8) / .56); }
   .game-card .game-art svg { width: 30px; height: 30px; }
   .card-cta svg { display: none; }
 }
@@ -198,14 +282,12 @@ img { display: block; max-width: 100%; }
   .catalog { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .hero { display: grid; align-items: center; min-height: clamp(196px, 46vw, 268px); }
   .hero-copy { width: 49%; padding: 22px 0 22px clamp(16px, 5vw, 32px); }
-  .hero h1 { font-size: clamp(31px, 7.8vw, 54px); }
-  .hero p { margin-top: 9px; font-size: clamp(13px, 3.15vw, 19px); }
-  .hero-art {
-    inset-inline-start: auto;
-    width: 57%;
-    object-position: center 70%;
-    mask-image: linear-gradient(to right, transparent, black 17%);
-  }
+  .hero h1 { font-size: min(clamp(31px, 7.8vw, 54px), 100cqw / var(--letters, 8) / .56); }
+  .hero p { min-height: 0; max-width: min(28ch, 92%); margin-top: 9px; font-size: clamp(13px, 3.15vw, 19px); }
+  /* A phone shows the table beside the words: the picture covers the right of the band and fades in from the left. */
+  .hero-art { position: absolute; inset: 0 0 0 auto; width: 57%; margin: 0; mask-image: linear-gradient(to right, transparent, black 17%); }
+  .hero-stage { --wide: max(100cqw, 100cqh * .5715); top: calc((100cqh - var(--wide) * 1.75) * .7); }
+  .hero-stage img { mask-image: none; }
   .game-gallery { padding: 27px clamp(15px, 4.5vw, 28px) 27px; }
   .catalog-heading { margin-bottom: 23px; }
   .catalog-heading h2 { font-size: clamp(29px, 9.3vw, 53px); text-wrap: initial; }
@@ -659,7 +741,7 @@ input, select, textarea { border-radius: 10px; }
 }
 
 /* Interaction choreography uses the existing blue-and-ivory surfaces. */
-:root { --ease-settle: cubic-bezier(.16, 1, .3, 1); --ease-lift: cubic-bezier(.22, .61, .36, 1); }
+:root { --ease-settle: cubic-bezier(.16, 1, .3, 1); --ease-lift: cubic-bezier(.22, .61, .36, 1); --ease-calm: cubic-bezier(.25, 1, .5, 1); --ease-travel: cubic-bezier(.4, 0, .2, 1); }
 @keyframes scene-arrive {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
@@ -1831,3 +1913,120 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* Embers rise behind the dragon instead of bubbles. */
 .backdrop[data-kind="embers"] .backdrop-bubble { border: 0; background: radial-gradient(circle, rgb(255 236 186 / .95), rgb(242 164 58 / .5) 45%, transparent 70%); scale: .55; }
 .backdrop[data-kind="embers"] .backdrop-bubble:nth-child(3n) { background: radial-gradient(circle, rgb(255 254 250 / .9), rgb(122 160 214 / .45) 45%, transparent 70%); }
+
+/* The library arrives in order: the heading word by word, a line drawn under it, then the picture's own
+   life (the lamp breathes, the buzzer sends out rings, stars twinkle) and the games one row after another. */
+.hero .word, .catalog-heading .word { display: inline-block; animation: word-rise 900ms var(--ease-calm) backwards; }
+.hero .word { animation-delay: calc(var(--word) * 120ms + 180ms); }
+.catalog-heading .word { animation-duration: 800ms; animation-delay: calc(var(--word) * 90ms + 100ms); }
+@keyframes word-rise { from { opacity: 0; transform: translateY(.38em) rotate(3deg); filter: blur(8px); } }
+.hero-underline path { animation: line-draw 950ms var(--ease-calm) backwards; animation-delay: calc(var(--words) * 120ms + 480ms); }
+@keyframes line-draw { from { stroke-dashoffset: 1.05; } }
+.hero p span { animation: scene-arrive 720ms var(--ease-calm) backwards; animation-delay: calc(var(--words) * 120ms + var(--sentence) * 180ms + 560ms); }
+/* The picture leans a little away from a mouse (`--drift-x`, `--drift-y`), and the heading a little with it. */
+.hero-stage { transform: translate3d(calc(var(--drift-x, 0) * -9px), calc(var(--drift-y, 0) * -7px), 0) scale(1.04); transition: transform 1800ms var(--ease-calm); }
+.hero h1 { translate: calc(var(--drift-x, 0) * 5px) calc(var(--drift-y, 0) * 3px); transition: translate 1800ms var(--ease-calm); }
+.hero-stage img { animation: picture-settle 2000ms var(--ease-calm) backwards; }
+@keyframes picture-settle { from { opacity: 0; transform: scale(1.09); } 35% { opacity: 1; } }
+.hero-glow { animation: lamp-glow 7000ms ease-in-out 800ms infinite alternate backwards; }
+@keyframes lamp-glow { from { opacity: .2; scale: .9; } to { opacity: 1; scale: 1.08; } }
+.hero-buzz { animation: buzz-ring 7200ms cubic-bezier(.2, .7, .3, 1) 2400ms infinite; }
+.hero-buzz + .hero-buzz { animation-delay: 2740ms; }
+@keyframes buzz-ring { 0% { opacity: 0; scale: .5; } 6% { opacity: .95; } 34%, 100% { opacity: 0; scale: 2.6; } }
+.hero-flash { animation: buzz-flash 7200ms ease-out 2400ms infinite; }
+@keyframes buzz-flash { 0%, 24%, 100% { opacity: 0; } 4% { opacity: 1; } }
+.hero-spark { animation: spark-twinkle 6000ms ease-in-out infinite; animation-delay: calc(var(--wait) * 1.3 + 1900ms); }
+@keyframes spark-twinkle { 0%, 40%, 100% { opacity: 0; scale: .3; rotate: -25deg; } 18% { opacity: 1; scale: 1; rotate: 0deg; } }
+@media (max-width: 740px) {
+  .hero-stage { transform: none; }
+}
+.game-group-label { animation: scene-arrive 660ms var(--ease-calm) backwards; animation-delay: calc(var(--item-order, 0) * 75ms + 280ms); }
+.game-group-label::after { animation: rule-draw 1000ms var(--ease-calm) backwards; animation-delay: calc(var(--item-order, 0) * 75ms + 360ms); }
+@keyframes rule-draw { from { transform: scaleX(0); } }
+.game-card { animation: row-arrive 720ms var(--ease-calm) backwards; animation-delay: calc(var(--item-order, 0) * 75ms + 340ms); }
+@keyframes row-arrive { from { opacity: 0; transform: translateY(16px); } }
+.game-card .game-art { animation: art-pop 800ms var(--ease-bounce) backwards; animation-delay: calc(var(--item-order, 0) * 75ms + 460ms); }
+@keyframes art-pop { from { opacity: 0; transform: scale(.4) rotate(-24deg); } }
+/* The welcome plays once. Back in the library the words and the picture are simply there, and only the list arrives. */
+.catalog[data-returning] .hero :is(.word, .hero-underline path, p span), .catalog[data-returning] .hero-stage img { animation: none; }
+/* With motion reduced the picture is simply lit and the stars are simply out. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-stage, .hero h1 { transform: none; translate: none; }
+  .hero-spark { opacity: .85; }
+  .hero-glow { opacity: .6; }
+}
+
+/* The header says which group is shown with a line that draws itself, and a game waiting to be resumed has a live dot. */
+.header-nav > button:not(.button) { position: relative; }
+.header-nav > button:not(.button)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 7px; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 460ms var(--ease-calm); }
+.header-nav > button[aria-pressed="true"] { text-decoration: none; }
+.header-nav > button[aria-pressed="true"]::after { transform: scaleX(1); }
+@media (hover: hover) { .header-nav > button:not(.button):hover::after { transform: scaleX(1); } }
+.header-nav .resume[data-live]::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e2573f; animation: live-dot 2600ms ease-out infinite; }
+@keyframes live-dot { 0% { box-shadow: 0 0 0 0 rgb(226 87 63 / .55); } 70%, 100% { box-shadow: 0 0 0 9px rgb(226 87 63 / 0); } }
+
+/* A gleam crosses a main button under a mouse. */
+.button:not(.button-outline, :disabled) { background-image: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .26) 50%, transparent 62%); background-repeat: no-repeat; background-size: 260% 100%; background-position: 135% 0; }
+@media (hover: hover) and (pointer: fine) {
+  .button:not(.button-outline, :disabled):hover, .game-card:hover .card-cta:not(:disabled) {
+    background-image: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .26) 50%, transparent 62%);
+    background-repeat: no-repeat;
+    background-size: 260% 100%;
+    background-position: -45% 0;
+    transition: background-color 160ms, color 160ms, transform 180ms var(--ease-settle), box-shadow 180ms, background-position 950ms var(--ease-calm);
+  }
+  .game-card:hover .card-cta:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgb(32 57 189 / .26); }
+}
+.game-card:active .card-cta:not(:disabled) { transform: translateY(1px) scale(.975); }
+
+/* The steps of making a game are joined by a line that fills as the host moves on. */
+.game-journey { gap: 0; }
+.game-journey li + li::before { content: ""; flex: none; width: clamp(12px, 2.4vw, 30px); height: 2px; margin-inline: clamp(5px, 1vw, 12px) clamp(1px, .5vw, 6px); border-radius: 2px; background: var(--line); }
+.game-journey .step-complete + li::before { background: #397570; transform-origin: left; animation: rule-draw 820ms var(--ease-calm) 300ms backwards; }
+.game-journey li[aria-current="step"] > svg { animation: result-arrive 700ms var(--ease-calm) 380ms backwards; }
+@media (max-width: 740px) { .game-journey { gap: 0; } }
+
+/* The making and setup pages arrive in order: the way back, the heading, the intro, then the two panels. */
+.standard-page:not(.play-page, .party-play, .pending-session) > :is(.back-link, h1, .intro) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
+.standard-page:not(.play-page, .party-play, .pending-session) > h1 { animation-delay: 90ms; }
+.standard-page:not(.play-page, .party-play, .pending-session) > .intro { animation-delay: 180ms; }
+:is(.editor-grid, .setup-grid) > * { animation: scene-arrive 760ms var(--ease-calm) 260ms backwards; }
+:is(.editor-grid, .setup-grid) > :nth-child(2) { animation-delay: 380ms; }
+/* A draft that has just been written is dealt in: its fields one after another, its questions tile by tile. */
+.draft-fields > * { animation: scene-arrive 620ms var(--ease-calm) backwards; }
+.draft-fields > :nth-child(2) { animation-delay: 90ms; }
+.draft-fields > :nth-child(3) { animation-delay: 180ms; }
+.draft-fields > :nth-child(4) { animation-delay: 270ms; }
+.draft-fields > :nth-child(n + 5) { animation-delay: 360ms; }
+.draft-fields .item-picker > * { animation: tile-pop 540ms var(--ease-bounce) backwards; animation-delay: calc(var(--deal, 0) * 42ms + 180ms); }
+.draft-fields .item-picker > :nth-child(2) { --deal: 1; }
+.draft-fields .item-picker > :nth-child(3) { --deal: 2; }
+.draft-fields .item-picker > :nth-child(4) { --deal: 3; }
+.draft-fields .item-picker > :nth-child(5) { --deal: 4; }
+.draft-fields .item-picker > :nth-child(6) { --deal: 5; }
+.draft-fields .item-picker > :nth-child(7) { --deal: 6; }
+.draft-fields .item-picker > :nth-child(8) { --deal: 7; }
+.draft-fields .item-picker > :nth-child(9) { --deal: 8; }
+.draft-fields .item-picker > :nth-child(n + 10) { --deal: 9; }
+@keyframes tile-pop { from { opacity: 0; transform: translateY(10px) scale(.7); } }
+.draft-panel :is(.notice, .facts-status, .fact-note) { animation: scene-arrive 540ms var(--ease-calm) backwards; }
+/* While a game is being written its icon keeps moving. */
+.preview-placeholder[data-busy] .game-art svg { transform-origin: 50% 50%; animation: var(--art-motion) 1900ms var(--ease-calm) infinite; }
+
+/* A change of page is one view transition where the browser has them: the old page fades up and out, the
+   new one rises in, the header stays put and the game's picture moves across from its row. */
+@supports (view-transition-name: none) {
+  .page-scene { animation: none; }
+  .site-header { view-transition-name: site-header; }
+  .game-journey { view-transition-name: game-journey; }
+  .game-art[data-morph], .preview-placeholder .game-art, .setup-game .game-art { view-transition-name: game-art; }
+  /* Where the picture lands is there already (its row, its panel), so the picture is whole all the way across. */
+  .game-card:has(.game-art[data-morph]), .game-card .game-art[data-morph], .editor-grid > .draft-panel, .setup-grid > .setup-game { animation: none; }
+}
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: page-leave 280ms ease-in both; }
+::view-transition-new(root) { animation: page-enter 620ms var(--ease-calm) 130ms both; }
+@keyframes page-leave { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes page-enter { from { opacity: 0; transform: translateY(16px); } }
+::view-transition-group(game-art) { animation-duration: 680ms; animation-timing-function: var(--ease-travel); border-radius: 12px; background: var(--morph-surface, transparent); overflow: clip; }
+::view-transition-old(game-art), ::view-transition-new(game-art) { height: 100%; object-fit: contain; }

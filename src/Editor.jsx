@@ -211,6 +211,8 @@ export function Editor({
 }) {
   const { language, t, content } = useLanguage();
   const [picked, setPicked] = useState(0);
+  // Counts the drafts shown, so each new one deals its fields in afresh.
+  const [arrival, setArrival] = useState(0);
   const [instruction, setInstruction] = useState("");
   const [pending, setPending] = useState("");
   // Errors and notices are kept as the name of their text, so they follow a change of language.
@@ -301,6 +303,7 @@ export function Editor({
   function showDraft(nextGame, message, nextTopic = topic, nextTopics) {
     stopCheck();
     setMarks({});
+    setArrival((count) => count + 1);
     focusDraft.current = true;
     update({ game: { ...nextGame, language }, topic: nextTopic, ...(nextTopics ? { topics: nextTopics } : {}) });
     setPicked(0);
@@ -482,7 +485,7 @@ export function Editor({
           {game && !pending && facts?.state === "failed" && <p role="status" className="facts-status facts-status--failed">
             {t("editor.facts.failed")}</p>}
           {game && (
-            <fieldset disabled={Boolean(pending)}>
+            <fieldset className="draft-fields" key={arrival} disabled={Boolean(pending)}>
               <label><span>{t("editor.title")}</span>
                 <input maxLength={72} value={game.title} onChange={(event) => update({ game: { ...game, title: event.target.value } })} />
               </label>
