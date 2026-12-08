@@ -1102,6 +1102,19 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .clue-list li:not(.clue-waiting) { animation: clue-turn 480ms var(--ease-settle); }
 @keyframes clue-turn { from { opacity: 0; transform: perspective(600px) rotateY(-28deg) translateX(-10px); } }
 .clue-list .clue-waiting { justify-content: center; border-style: dashed; background: transparent; color: #8fa3bd; font: 800 26px/1 var(--display); animation: none; }
+/* A friend on a large phone had the three clues side by side in columns a word wide, so words broke in the
+   middle. An upright phone or tablet has the clues one under another, each as wide as the card. Where three
+   narrow columns stay (a phone lying sideways, a small window) the number stands over its sentence, which so
+   has the whole column, and only a long word is hyphenated. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .clue-list { grid-template-columns: 1fr; }
+}
+@media (min-width: 431px) and (max-width: 1100px) {
+  .clue-list li:not(.clue-waiting) { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 7px; padding-block: 12px; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; }
+}
+@media (min-width: 431px) and (max-width: 720px) and (orientation: portrait) {
+  .clue-list li:not(.clue-waiting) { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding-block: 10px; hyphens: manual; }
+}
 .revealed-answer { box-shadow: 0 6px 16px rgb(32 83 60 / .12); animation: answer-arrive 520ms var(--ease-settle); }
 @keyframes answer-arrive { 0% { opacity: 0; transform: translateY(10px) scale(.94); } 60% { opacity: 1; transform: translateY(0) scale(1.025); } 100% { transform: none; } }
 
@@ -1135,6 +1148,24 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .countdown[data-urgent] .countdown-ring { animation: ring-beat 1s ease-in-out infinite; }
 .countdown[data-done] .countdown-ring strong { color: var(--muted); }
 @keyframes ring-beat { 50% { transform: scale(1.06); } }
+/* A board played against the clock: the clock of the moment stands at the end of the line that says whose move
+   it is, so it adds no height to a clue. It empties like the Final round's ring and turns warm for its last
+   three seconds; when the time is up the line itself says so. */
+.buzz-clock { position: relative; flex: none; display: grid; place-items: center; width: 52px; height: 52px; margin-left: auto; }
+.buzz-clock svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.buzz-clock circle { fill: none; stroke: #dce4ee; stroke-width: 6; }
+.buzz-clock circle + circle { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 300ms; }
+.buzz-clock b { font: 800 22px/1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; animation: stepper-tick 260ms var(--ease-settle); }
+.buzz-clock[data-urgent] circle + circle { stroke: #b4572f; }
+.buzz-clock[data-urgent] b { color: #9a4421; }
+.buzz-clock[data-urgent] { animation: ring-beat 1s ease-in-out infinite; }
+.buzz-clock[data-done] b { color: var(--muted); }
+.buzzer-callout[data-time-up] { color: #9a4421; }
+.buzzer-callout[data-time-up] > svg { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .buzz-clock, .buzz-clock b { animation: none; }
+  .buzz-clock circle + circle { transition: none; }
+}
 
 /* The end of a game: paper falls once, and every team takes its place. */
 .results { position: relative; overflow: clip; }
@@ -2034,7 +2065,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 @media (max-width: 999px) and (min-width: 741px) {
   /* Between a phone and a laptop only the step the host is on is named. */
   .game-journey { margin-left: auto; }
-  .game-journey li:not([aria-current="step"]) > span:last-child { display: none; }
+  .game-journey li:not([aria-current="step"]) > span:last-child, .game-journey li:not([aria-current="step"]) .step-link > span:last-child { display: none; }
 }
 @media (max-width: 740px) {
   .site-header { flex-wrap: wrap; padding-block: 6px 9px; }
@@ -2054,7 +2085,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .library-tabs button { font-size: 13px; padding-inline: 6px; }
 }
 @media (max-width: 400px) {
-  .game-journey li:not([aria-current="step"]) > span:last-child { display: none; }
+  .game-journey li:not([aria-current="step"]) > span:last-child, .game-journey li:not([aria-current="step"]) .step-link > span:last-child { display: none; }
   .game-journey li + li:not([aria-current="step"]) { flex: 1; }
 }
 @media (pointer: coarse) {
@@ -2064,7 +2095,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .site-header > :is(.library-tabs, .game-journey) { order: 0; flex: 0 1 auto; margin-left: auto; }
   .site-header > .language-switch { order: 1; margin-left: 12px; }
   .site-header { flex-wrap: nowrap; }
-  .game-journey li:not([aria-current="step"]) > span:last-child { display: none; }
+  .game-journey li:not([aria-current="step"]) > span:last-child, .game-journey li:not([aria-current="step"]) .step-link > span:last-child { display: none; }
   .game-journey li + li { flex: none; }
   .game-journey li + li::before { flex: none; width: 16px; }
 }
@@ -2241,6 +2272,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .play-page .jeopardy-question:has(> .team-buzzers) > .action-row { grid-area: 5 / 1; align-self: end; padding-top: 0; border-top: 0; }
   .play-page .jeopardy-question .buzzer-grid { grid-area: 2 / 2 / span 4; align-self: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .play-page .buzzer-callout > svg { width: 20px; height: 20px; }
+  .play-page .buzz-clock { width: 38px; height: 38px; }
+  .play-page .buzz-clock b { font-size: 16px; }
   .play-page .buzzer-callout strong { font-size: 15px; }
   .play-page .buzzer-callout p > span, .play-page .buzzer-key-hint { display: none; }
   .play-page .buzzer-host-controls .button { width: auto; min-height: 44px; padding: 6px 16px; font-size: 14px; }
@@ -2335,3 +2368,46 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 @media (max-width: 600px) and (orientation: portrait) {
   .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-button { flex-wrap: nowrap; min-height: 84px; padding: 10px 12px; }
 }
+
+/* Most Likely To: every friend at the table is on the card, since a friend with four players was offered two
+   of them. Up to four are large buttons; a bigger table has chips, smaller again from nine friends on, and all
+   of them still take a finger. The columns are equal and the pick's tick sits on the button's corner, so
+   picking a name never moves or resizes the others. */
+.vote-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--vote-min, 190px), 1fr)); gap: 10px; }
+.party-vote .vote-names .button { position: relative; min-width: 0; }
+.party-vote .vote-names .button > span { min-width: 0; }
+.party-vote .vote-check { position: absolute; top: -8px; right: -5px; border-radius: 50%; background: var(--field); color: var(--party-accent); }
+.party-vote[data-table="some"] .vote-names { --vote-min: 132px; gap: 8px; }
+.party-vote[data-table="many"] .vote-names { --vote-min: 112px; gap: 8px; }
+.party-vote:not([data-table="few"]) .vote-names .button { min-height: 46px; padding: 6px 14px; font-size: clamp(15px, 1.5vw, 19px); }
+.party-vote[data-table="many"] .vote-names .button { padding-inline: 10px; font-size: clamp(14px, 1.3vw, 17px); }
+@media (max-width: 600px) {
+  .vote-names { --vote-min: 118px; }
+  .party-vote[data-table="some"] .vote-names { --vote-min: 96px; }
+  .party-vote[data-table="many"] .vote-names { --vote-min: 84px; gap: 6px; }
+  .party-vote[data-table="many"] .vote-names .button { padding-inline: 6px; font-size: 14px; }
+}
+@media (max-width: 360px) {
+  .vote-names { --vote-min: 104px; }
+  .party-vote[data-table="few"] .vote-names .button { padding-inline: 10px; }
+  /* On the narrowest phones up to eight friends stand two across, so a long name stays whole. */
+  .party-vote[data-table="some"] .vote-names { --vote-min: 104px; gap: 6px; }
+  .party-vote[data-table="many"] .vote-names { --vote-min: 72px; }
+  .party-vote[data-table="many"] .vote-names .button { padding-inline: 4px; font-size: 13px; }
+}
+
+/* On a laptop a large table's names can make the card taller than a low window, so the card's foot, with the
+   button for the next card, stays at the foot of the window there as it does on a phone. */
+@media (min-width: 741px) and (min-height: 501px) {
+  [data-party="likely"] .party-card-footer {
+    position: sticky; bottom: 0; z-index: 3; margin-bottom: -14px; padding-bottom: 14px;
+    background: var(--party-card); box-shadow: 0 -14px 14px -8px var(--party-card);
+  }
+}
+
+/* A finished step that can be gone back to is a link: the team page's way back to the game being made. Its
+   finger-sized area reaches past its mark without moving anything in the header. */
+.step-link { position: relative; display: flex; align-items: center; gap: inherit; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.step-link::after { content: ""; position: absolute; inset: -11px; }
+.step-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 14px; }
+@media (hover: hover) { .step-link:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; } }

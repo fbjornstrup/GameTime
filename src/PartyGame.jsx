@@ -23,6 +23,26 @@ export function PartyRoster({ value, onChange, error }) {
   );
 }
 
+// The vote on a Most Likely To card: every friend at the table, in the order they were entered so a name is
+// found in the same place on every card. A small table has big buttons; a larger one has chips that still take
+// a finger.
+function Vote({ turn, pick, onPick }) {
+  const { t } = useLanguage();
+  const count = turn.nominees.length;
+  return (
+    <fieldset className="party-vote" data-table={count <= 4 ? "few" : count <= 8 ? "some" : "many"}>
+      <legend>{t("party.vote")}</legend>
+      <div className="vote-names">
+        {turn.nominees.map((name) => (
+          <button className="button button-outline" key={name} aria-pressed={pick === name} onClick={() => onPick(name)}>
+            <span>{name}</span>{pick === name && <CheckCircle size={22} weight="fill" className="vote-check" aria-hidden="true" />}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function PartyGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
   const { t } = useLanguage();
   const { format, game, completed, pick } = session;
@@ -55,17 +75,8 @@ export function PartyGame({ session, onAction, onDrinksChange, onReplay, onExit 
           <h1 tabIndex={-1} data-page-heading lang={gameLanguage(game)}>{game.items[turn.index].prompt}</h1>
           {turn.nominees.length > 0 ? (
             <>
-              <fieldset className="party-vote">
-                <legend>{t("party.vote")}</legend>
-                <div className="action-row">
-                  {turn.nominees.map((name) => (
-                    <button className="button button-outline" key={name} aria-pressed={pick === name}
-                      onClick={() => onAction({ type: "pick", index: turn.index, name })}>
-                      {pick === name && <CheckCircle size={21} className="vote-check" aria-hidden="true" />}{name}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
+              <Vote turn={turn} pick={pick}
+                onPick={(name) => onAction({ type: "pick", index: turn.index, name })} />
               {pick && <div className="party-pick" role="status">
                 <DrinkLine sips={drinks.sips}>
                   {t(dry ? "drinks.likely.dry" : "drinks.likely", { name: pick, count: drinks.sips })}

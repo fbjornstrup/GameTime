@@ -153,11 +153,8 @@ export function partyTurn(session) {
   if (index >= session.game.items.length) return null;
   const { players } = session;
   const reader = players[index % players.length];
-  if (session.format !== "likely") return { index, reader, nominees: [] };
-  const stride = Math.ceil(players.length / session.game.items.length);
-  const first = (index * stride + 1) % players.length;
-  const gap = 1 + Math.floor(index * stride / players.length) % (players.length - 1);
-  return { index, reader, nominees: [players[first], players[(first + gap) % players.length]] };
+  // In Most Likely To the whole table is on every card: a friend asked why only two of four names were offered.
+  return { index, reader, nominees: session.format === "likely" ? [...players] : [] };
 }
 
 export function partyAction(session, action, random = Math.random) {

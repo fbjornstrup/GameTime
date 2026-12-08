@@ -97,12 +97,20 @@ function Heading({ children, ...props }) {
 }
 
 function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart, onBack }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const teamName = (number) => t("setup.team", { number });
   const defaultNames = Array.from({ length: maxTeams }, (_, index) => teamName(index + 1));
   const [names, setNames] = useState(defaultNames);
+  // A team that still has the name it was given follows a change of language; a name the host typed stays.
+  const given = useRef(defaultNames);
+  useEffect(() => {
+    const before = given.current;
+    given.current = defaultNames;
+    setNames((current) => current.map((name) => before.includes(name) ? defaultNames[before.indexOf(name)] : name));
+  }, [language]);
   const [teamPreference, setTeamPreference] = useState(null);
   const [penalty, setPenalty] = useState(false);
+  const [timers, setTimers] = useState(false);
   const addTeamButton = useRef(null);
   const focusAddTeam = useRef(false);
   const maxTeamCount = Math.min(maxTeams, playerCount);
@@ -148,7 +156,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
       <div className="setup-grid">
         <form className="panel team-form" aria-label={t("setup.form")} onSubmit={(event) => {
           event.preventDefault();
-          if (ready) onStart(cleanNames, { penalty });
+          if (ready) onStart(cleanNames, { penalty, timers });
         }}>
           <div className="setup-player-settings">
             <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />
@@ -181,6 +189,14 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
               setPenalty(event.target.checked);
             }} />
             <span>{t("setup.penalty")}<small>{t("setup.penaltyHint")}</small></span>
+          </label>}
+          {/* The three clocks of a board against the clock: to buzz, to answer, and for the others after a miss. */}
+          {format === "board" && <label className="check-row">
+            <input type="checkbox" role="switch" checked={timers} onChange={(event) => {
+              onEdit();
+              setTimers(event.target.checked);
+            }} />
+            <span>{t("setup.timers")}<small>{t("setup.timersHint")}</small></span>
           </label>}
           <div className="go-dock">
             {/* What is missing is said beside the button it holds back. */}
@@ -418,7 +434,11 @@ export function App() {
   return (
     <div className="app-shell" data-page={page}>
       <SiteHeader group={catalogGroup} onHome={home} onGroup={showLibrary}
-        journey={page === "home" ? null : { page, party: party || ownScreens }} />
+        journey={page === "home" ? null : {
+          page, party: party || ownScreens,
+          // On the team page the step already done is the way back to it. In a game the steps only show the way come.
+          onMake: page === "setup" ? () => setScreen({ page: "edit", format }) : undefined,
+        }} />
       {page !== "home" && <Backdrop kind={page !== "play" || !session ? "quiet" : dragon ? "embers"
         : party || ownScreens ? "party" : "trivia"} />}
       <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene">
@@ -448,7 +468,7 @@ export function App() {
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
         {page === "setup" && <Setup format={format} game={setupGame}
           onStart={(names, rules) => start(createSession(format, setupGame, names, playerCount,
-            { penalty: rules.penalty, betTile: pickBetTile(setupGame) }))}
+            { penalty: rules.penalty, timers: rules.timers, betTile: pickBetTile(setupGame) }))}
           playerCount={playerCount} onPlayerCountChange={changePlayerCount} onEdit={withdrawStart}
           onBack={() => setScreen({ page: "edit", format })} />}
         {page === "play" && session && party && <PartyGame session={session}
@@ -471,7 +491,7 @@ export function App() {
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}
           onRematch={() => replay((previous) => createSession(previous.format, previous.game,
             previous.teams.map(({ name }) => name), previous.playerCount,
-            { penalty: previous.penalty, betTile: pickBetTile(previous.game) }))}
+            { penalty: previous.penalty, timers: previous.timers, betTile: pickBetTile(previous.game) }))}
           onExit={home} />}
       </main>
     </div>

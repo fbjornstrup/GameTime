@@ -62,11 +62,19 @@ function planStings(rounds, random) {
   return stings;
 }
 
-// A forfeit for each round's bite, without repeats until the list runs out.
-function planForfeits(list, rounds, random) {
+// A forfeit for each round's bite: the host's own lines and ours, mixed. A friend wrote one line of her own
+// and met it at every bite, so each of the host's lines is used once and ours fill the rounds they do not
+// cover, shuffled together. Nothing comes twice until both lists are used up; a host who writes a line for
+// every round plays with those alone.
+function planForfeits(own, ready, rounds, random) {
+  const ours = ready.filter((line) => !own.includes(line));
   const planned = [];
-  while (list.length && planned.length < rounds) planned.push(...shuffle(list, random));
-  return planned.slice(0, rounds);
+  while ((own.length || ours.length) && planned.length < rounds) {
+    const left = rounds - planned.length;
+    const mine = shuffle(own, random).slice(0, left);
+    planned.push(...shuffle([...mine, ...shuffle(ours, random).slice(0, left - mine.length)], random));
+  }
+  return planned;
 }
 
 // The trick teeth a party can play with. Between two friends the turn has no other way to go, so the
@@ -97,7 +105,7 @@ export function createDragonSession(players, {
     language: isLanguage(language) ? language : defaultLanguage,
     plan: Array.from({ length: rounds }, () => planRound(dragonTeeth, temper, chosenTricks, random)),
     stings: planStings(rounds, random),
-    forfeits: forfeit ? planForfeits(own.length ? own : ready, rounds, random) : null,
+    forfeits: forfeit ? planForfeits(own, ready, rounds, random) : null,
     pulls: [],
     started: 1,
   };
