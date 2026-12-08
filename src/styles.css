@@ -1477,8 +1477,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .chomp-events { display: grid; justify-items: center; gap: 12px; width: 100%; }
 .chomp-note { max-width: 62ch; margin: 0; color: var(--ink); font-size: clamp(16px, 1.55vw, 23px); line-height: 1.35; animation: scene-arrive 420ms var(--ease-settle); }
 .chomp-next { margin: -4px 0 0; color: var(--muted); font-size: clamp(14px, 1.2vw, 17px); font-weight: 600; }
-/* After a bite: what it brings on top, if anything, and who drinks, in one row. */
-.chomp-bite-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; max-width: 100%; }
+/* After a bite: who drinks, and the forfeit after it, in one line. */
+.chomp-bite-row { display: flex; justify-content: center; max-width: 100%; }
 .chomp-bite-row > .drink-line { justify-content: center; max-width: none; margin: 0; font-size: max(17px, min(clamp(17px, 1.6vw, 23px), 96cqw / var(--letters, 60) / .53)); text-align: left; animation: scene-arrive 460ms var(--ease-settle) 320ms backwards; }
 /* The forfeit follows who drinks in the same line, as in the design. */
 .dragon-forfeit { font-weight: 500; }
@@ -1556,9 +1556,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 @keyframes tooth-glint { 0%, 7%, 100% { opacity: .7; stroke-width: 5; } 3.5% { opacity: 1; stroke-width: 11; } }
 .chomp-tooth:focus-visible .chomp-tooth-art { transform: translateY(-6%); filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 0 5px rgb(255 206 97 / .7)); }
 @media (hover: hover) {
-  .chomp-tooth:enabled:hover .chomp-tooth-art { transform: translateY(-6%) rotate(calc(var(--fling) * -3deg)); filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 0 5px rgb(255 206 97 / .7)); }
+  .chomp-tooth:enabled:not([data-state="tug"]):hover .chomp-tooth-art { transform: translateY(-6%) rotate(calc(var(--fling) * -3deg)); filter: drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 0 5px rgb(255 206 97 / .7)); }
 }
-.chomp-tooth:enabled:active .chomp-tooth-art { transform: scale(.94); }
+.chomp-tooth:enabled:not([data-state="tug"]):active .chomp-tooth-art { transform: scale(.94); }
 .chomp-tooth[data-state="out"] { visibility: hidden; }
 /* The upper lip, drawn once more over the upper teeth so they come out from behind it, with its shadow on them. */
 .chomp-lip { position: absolute; inset: 0; filter: drop-shadow(0 2px 1.5px rgb(3 22 52 / .6)); pointer-events: none; }
@@ -1716,8 +1716,11 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 @keyframes seat-jump { 30% { transform: translateY(-24%) rotate(calc(var(--tilt) * -1.5)); } 62% { transform: translateY(4%); } }
 @keyframes seat-shake { 15% { transform: translateX(-7%) rotate(-5deg); } 30% { transform: translateX(6%) rotate(4deg); } 45% { transform: translateX(-5%) rotate(-3deg); } 60% { transform: translateX(4%) rotate(2deg); } 78% { transform: translateX(-2%); } }
 .chomp-table[data-fresh="fire"] .chomp-seat { animation: seat-blown 1.05s var(--ease-settle) .1s; }
+/* The gold card takes up its bobbing again afterwards. */
+.chomp-table[data-fresh="fire"] .chomp-seat[data-active] { animation: seat-blown 1.05s var(--ease-settle) .1s, seat-bob 2.8s ease-in-out 1.2s infinite; }
 @keyframes seat-blown { 22% { transform: translateX(calc(var(--blow) * 9%)) rotate(calc(var(--blow) * 8deg)); } 55% { transform: translateX(calc(var(--blow) * 5%)) rotate(calc(var(--blow) * 3deg)); } }
 .chomp-table[data-fresh="swish"] .chomp-seat { animation: seat-wave .5s var(--ease-bounce) calc(.12s + var(--seat) * 70ms); }
+.chomp-table[data-fresh="swish"] .chomp-seat[data-active] { animation: seat-wave .5s var(--ease-bounce) calc(.12s + var(--seat) * 70ms), seat-bob 2.8s ease-in-out 1.3s infinite; }
 @keyframes seat-wave { 40% { transform: translateY(-16%); } }
 .chomp-seat-name { display: block; max-width: 84%; padding-bottom: .1em; font-size: calc(var(--fit, 1) * 1em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chomp-seat-bites { position: absolute; top: -9px; right: 2%; display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px 2px 5px; border-radius: 12px; background: var(--ink); color: #fffefa; box-shadow: 0 0 0 2px var(--gold); font: 800 12px/1.3 "DM Sans Variable", sans-serif; letter-spacing: 0; }

@@ -19,13 +19,13 @@ const lowerArt = { wide: 12.3, tall: 13.4 };
 const upperArt = { wide: 10.2, tall: 10.5 };
 const rooted = 0.9;
 const tipFrom = (art) => art.tall * (rooted - 3 / 80);
-// A finger's ground starts a little beyond a tooth's tip, ends this far under a socket, and reaches up
-// over the snout to just under the eyes.
+// A finger's ground starts a little beyond a tooth's tip and ends this far under a socket. An upper
+// tooth's ground ends this far over the lip's edge, so a poke on the nose pulls nothing.
 const beyond = 1.3;
 // An upper tooth is rooted this far behind the lip's edge.
 const tucked = 0.4;
 const under = 5;
-const snout = 31;
+const over = 2;
 const edges = [10.9, 12, 88, 89.2];
 
 // The edge of the upper lip, traced on the picture from one corner of the mouth to the other. A strip of
@@ -84,13 +84,14 @@ export function toothSpots(count = lowerJaw + fangs.length) {
     const low = [line[index * 2 + 2], line[index * 2 + 1], line[index * 2]];
     if (index === fangs.length - 1) low.unshift([to, low[0][1]]);
     if (!index) low.push([from, low.at(-1)[1]]);
+    const top = edge - over;
     spots.push({
       index: lowerJaw + index, jaw: "upper", x, y, angle,
       // Drawn like a lower tooth standing on the lip; the style sheet turns it over about its root.
       art: { top: y - upperArt.tall * rooted, ...upperArt },
       tip: [x, y + tipFrom(upperArt)], body: [x, y + tipFrom(upperArt) / 2],
-      area: [[from, snout], [to, snout], ...low],
-      core: { left: from, right: to, top: snout, bottom: Math.min(...low.map((point) => point[1])) },
+      area: [[from, top], [to, top], ...low],
+      core: { left: from, right: to, top, bottom: Math.min(...low.map((point) => point[1])) },
     });
   });
   return spots.slice(0, count).map((spot) => {
