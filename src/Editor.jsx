@@ -11,6 +11,7 @@ import { PlayerPicker } from "./PlayerPicker.jsx";
 import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex, formats, formatItems, maxTopics,
   replaceItem, roundItem, validReplacement } from "./game.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
+import { motionOff } from "./motion.mjs";
 import { isPartyFormat, partyPrefixes, readRoster, shuffle } from "./party.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
 
@@ -225,6 +226,8 @@ export function Editor({
   const checking = useRef(null);
   const request = useRef(null);
   const draftHeading = useRef(null);
+  const draftPanel = useRef(null);
+  const failure = useRef(null);
   const focusDraft = useRef(false);
   const details = formats[format];
   const kind = `kind.${details.label}`;
@@ -248,12 +251,25 @@ export function Editor({
     request.current?.abort();
     checking.current?.abort();
   }, []);
+  // Where the draft sits under the form (a phone), it is brought to the top of the screen when writing starts
+  // and when the draft arrives, so the host watches the game being written instead of a greyed-out button.
+  function showDraftPanel() {
+    const panel = draftPanel.current;
+    if (!panel) return;
+    const { top } = panel.getBoundingClientRect();
+    if (top < 0 || top > window.innerHeight * .4) panel.scrollIntoView({ block: "start", behavior: motionOff() ? "auto" : "smooth" });
+  }
   useEffect(() => {
     if (focusDraft.current) {
       focusDraft.current = false;
-      draftHeading.current?.focus();
+      draftHeading.current?.focus({ preventScroll: true });
+      showDraftPanel();
     }
   }, [game]);
+  // A draft that could not be written says so beside the button that asked for it, which may be off screen by then.
+  useEffect(() => {
+    if (error?.target === "game") failure.current?.scrollIntoView({ block: "center", behavior: motionOff() ? "auto" : "smooth" });
+  }, [error]);
 
   function update(patch) {
     onUpdate((previous) => ({ ...previous, ...patch }));
@@ -332,6 +348,7 @@ export function Editor({
     setPending(mode);
     setError(null);
     setNotice("");
+    if (!replace) showDraftPanel();
     try {
       const { response, data } = await askServer({
         format, topic: requestTopic, notes: surprise ? "" : notes, difficulty,
@@ -387,6 +404,10 @@ export function Editor({
   };
   const errorText = error && (error.key ? t(error.key) : error.message);
   const checkingFacts = facts?.state === "checking";
+  // The button that takes the draft on: beside the heading, and on a phone docked at the foot of the screen.
+  const canGo = ready && !pending && !partyRoster?.error && !checkingFacts;
+  const go = () => onPlay(game, partyRoster?.names);
+  const goText = t(party ? "editor.playDeck" : "editor.toTeams");
   const mark = marks[picked];
   const markLabel = (index) => marks[index] ? ` (${t(marks[index].changed ? "editor.facts.corrected" : "editor.facts.unsure")})` : "";
   const markKind = (index) => marks[index] ? marks[index].changed ? "corrected" : "unsure" : undefined;
@@ -425,7 +446,8 @@ export function Editor({
                   onChange={(event) => update({ notes: event.target.value })} />
                 <small>{t("editor.notesHint")}</small>
               </label>
-              <div className="game-create-actions">
+              {/* Until there is a draft, these stay at the foot of the screen while the form is filled in. */}
+              <div className="game-create-actions" data-docked={game ? undefined : ""}>
                 <button type="submit" className="button" disabled={needsTopic}>
                   {t(pending === "game" ? "editor.creating" : game ? "editor.newDraft"
                     : party ? "editor.createDeck" : "editor.createGame")}
@@ -445,17 +467,16 @@ export function Editor({
                   </div>
                 </div>
               )}
-              {error?.target === "game" && <p role="alert" className="error">{errorText}</p>}
+              {error?.target === "game" && <p role="alert" className="error" ref={failure}>{errorText}</p>}
             </fieldset>
           </form>
         </aside>
-        <section className="panel draft-panel" aria-label={t("editor.draft")} aria-busy={Boolean(pending)}>
+        <section className="panel draft-panel" ref={draftPanel} aria-label={t("editor.draft")} aria-busy={Boolean(pending)}>
           <div className="section-top">
             <h2 ref={draftHeading} tabIndex={-1}>
               {t(game ? party ? "editor.reviewDeck" : "editor.reviewGame" : "editor.preview")}
             </h2>
-            {game && <button className="button" disabled={!ready || Boolean(pending) || Boolean(partyRoster?.error) || checkingFacts}
-              onClick={() => onPlay(game, partyRoster?.names)}>{t(party ? "editor.playDeck" : "editor.toTeams")}</button>}
+            {game && <button className="button draft-play" disabled={!canGo} onClick={go}>{goText}</button>}
           </div>
           {!game && <div className="preview-placeholder" data-busy={pending ? "" : undefined}>
             <GameArt format={format} size={86} />
@@ -546,6 +567,9 @@ export function Editor({
               </p>}
             </fieldset>
           )}
+          {game && <div className="go-dock draft-go">
+            <button className="button" disabled={!canGo} onClick={go}>{goText}</button>
+          </div>}
         </section>
       </div>
     </div>

@@ -101,7 +101,7 @@ export function DragonSetup({
               aria-describedby={forfeitHelp} onChange={(event) => update({ forfeitText: event.target.value })} />
             <small id={forfeitHelp}>{t("dragon.forfeits.hint")}</small>
           </label>}
-          <button type="submit" className="button" disabled={Boolean(error)}>{t("dragon.start")}</button>
+          <div className="go-dock"><button type="submit" className="button" disabled={Boolean(error)}>{t("dragon.start")}</button></div>
         </form>
         <aside className="panel setup-game dragon-preview" aria-label={t("common.rules")}>
           <DragonTable mood={temper === "grumpy" ? "restless" : "calm"} label={t("dragon.preview")} />

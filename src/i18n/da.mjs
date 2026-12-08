@@ -62,6 +62,8 @@ export default {
     "home.heading.party": "Lidt feststemning.",
     "home.heading.trivia": "En venskabelig dyst på viden.",
     "home.showAll": "Alle spil",
+    "home.resume.live": "Spil i gang",
+    "home.resume.done": "Færdigt spil",
     "home.group.party": "Spil også uden alkohol · 18+",
     "home.make": "Lav et spil",
     "home.makeGame": "Lav et spil: {game}",

@@ -4,6 +4,7 @@ import { letterWidth } from "./DragonArt.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
 import { dragonFormat } from "./dragon.mjs";
+import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
 import { truthDareFormat } from "./truth-dare.mjs";
 
@@ -62,7 +63,7 @@ function usePointerDrift(target) {
   }, [target]);
 }
 
-function Hero({ heading }) {
+function Hero() {
   const { t } = useLanguage();
   const hero = useRef(null);
   usePointerDrift(hero);
@@ -75,7 +76,7 @@ function Hero({ heading }) {
     <section className="hero" ref={hero} style={{ "--words": words }}>
       <div className="hero-copy">
         {/* The longer line sets the size, so the heading keeps to two lines in every language. */}
-        <h1 tabIndex={-1} data-page-heading ref={heading} style={{ "--letters": Math.max(letterWidth(first), letterWidth(last)) }}>
+        <h1 tabIndex={-1} data-page-heading style={{ "--letters": Math.max(letterWidth(first), letterWidth(last)) }}>
           <span className="hero-line"><Words text={first} /></span>{" "}
           <span className="hero-line hero-line--marked">
             <Words text={last} from={firstWords} />
@@ -139,51 +140,71 @@ function lightRow(event) {
 // The welcome (the heading word by word, the picture settling) is for arriving at the site; it plays once.
 let welcomed = false;
 
+// A game that was left: the library offers the way back to it, or to its results, above the list.
+function ResumeCard({ game, onResume }) {
+  const { t } = useLanguage();
+  const name = t(`format.${game.format}.name`);
+  const title = game.game?.title;
+  return (
+    <article className="resume-card" data-live={game.finished ? undefined : ""} onClick={onResume}>
+      <GameArt format={game.format} size={30} />
+      <div className="resume-card-body">
+        <p className="resume-card-state">{t(game.finished ? "home.resume.done" : "home.resume.live")}</p>
+        {/* A game's own title is in the language it was written in. */}
+        <h3 lang={title ? gameLanguage(game.game) : undefined}>{title || name}</h3>
+        {title && <p>{name}</p>}
+      </div>
+      <button className="button card-cta">
+        {t(game.finished ? "header.results" : "header.resume")} <ArrowRight size={18} weight="bold" aria-hidden="true" />
+      </button>
+    </article>
+  );
+}
+
 // `morph` is the game whose picture a page change carries across: the one just picked, or the one come back from.
-export function Catalog({ onCreate, group, onGroupChange, morph }) {
+// `resume` is the game on this device that was left, if any.
+export function Catalog({ onCreate, group, morph, resume, onResume }) {
   const { t } = useLanguage();
   const [returning] = useState(welcomed);
   useEffect(() => { welcomed = true; }, []);
   const groups = catalogGroups.filter(({ id }) => group === "all" || id === group);
   const visible = groups.flatMap(({ formats }) => formats);
   const nudged = useNudge(visible);
-  const heading = useRef(null);
   return (
     <div className="catalog" data-returning={returning ? "" : undefined}>
-      <Hero heading={heading} />
-      <section className="game-gallery" key={group} aria-label={t("home.gallery")} onPointerMove={lightRow}>
-        <div className="catalog-heading">
-          <h2><Words text={t(`home.heading.${group}`)} /></h2>
-          {group !== "all" && <button className="text-button" onClick={() => {
-            onGroupChange("all");
-            // This button leaves the page with the filter, so hand focus to the page heading.
-            heading.current?.focus({ preventScroll: true });
-          }}>{t("home.showAll")}</button>}
+      <Hero />
+      <section className="game-gallery" aria-label={t("home.gallery")} onPointerMove={lightRow}>
+        {/* The list is made again when the header shows another group, so its rows arrive afresh. */}
+        <div className="gallery-list" key={group}>
+          <div className="catalog-heading">
+            <h2><Words text={t(`home.heading.${group}`)} /></h2>
+          </div>
+          {resume && <ResumeCard game={resume} onResume={onResume} />}
+          {groups.map(({ id, formats }) => (
+            <section className={`game-group game-group--${id}`} key={id} aria-labelledby={`group-${id}`}
+              id={id === "party" ? "drinking-games" : "trivia-games"} style={{ "--item-order": visible.indexOf(formats[0]) }}>
+              <div className="game-group-label">
+                <h3 id={`group-${id}`}>{t(`header.${id}`)}</h3>
+                {id === "party" && <p>{t("home.group.party")}</p>}
+              </div>
+              {formats.map((format) => {
+                const name = t(`format.${format}.name`);
+                // The whole row opens the game; the button is what a keyboard and a screen reader use.
+                return <article className="game-card" key={format} aria-label={name} style={{ "--item-order": visible.indexOf(format) }}
+                  data-nudge={nudged === format ? "" : undefined} onClick={() => onCreate(format)}>
+                  <GameArt format={format} morph={morph === format} />
+                  <div className="game-card-body">
+                    <h4>{name}</h4>
+                    <p>{t(`format.${format}.tagline`)}</p>
+                  </div>
+                  <button className="button card-cta" aria-label={t("home.makeGame", { game: name })}>
+                    {t("home.make")} <ArrowRight size={18} weight="bold" aria-hidden="true" />
+                  </button>
+                </article>;
+              })}
+            </section>
+          ))}
         </div>
-        {groups.map(({ id, formats }) => (
-          <section className={`game-group game-group--${id}`} key={id} aria-labelledby={`group-${id}`}
-            id={id === "party" ? "drinking-games" : "trivia-games"} style={{ "--item-order": visible.indexOf(formats[0]) }}>
-            <div className="game-group-label">
-              <h3 id={`group-${id}`}>{t(`header.${id}`)}</h3>
-              {id === "party" && <p>{t("home.group.party")}</p>}
-            </div>
-            {formats.map((format) => {
-              const name = t(`format.${format}.name`);
-              // The whole row opens the game; the button is what a keyboard and a screen reader use.
-              return <article className="game-card" key={format} aria-label={name} style={{ "--item-order": visible.indexOf(format) }}
-                data-nudge={nudged === format ? "" : undefined} onClick={() => onCreate(format)}>
-                <GameArt format={format} morph={morph === format} />
-                <div className="game-card-body">
-                  <h4>{name}</h4>
-                  <p>{t(`format.${format}.tagline`)}</p>
-                </div>
-                <button className="button card-cta" aria-label={t("home.makeGame", { game: name })}>
-                  {t("home.make")} <ArrowRight size={18} weight="bold" aria-hidden="true" />
-                </button>
-              </article>;
-            })}
-          </section>
-        ))}
       </section>
     </div>
   );

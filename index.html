@@ -9,7 +9,13 @@
     <style>html { background: #f7f5ef; }</style>
     <meta name="description" content="One More — good company, great games. Make a custom party game, set up teams, and play together on one screen." />
     <link rel="icon" type="image/png" sizes="96x96" href="/brand/one-more-icon-96.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/brand/one-more-icon-180.png" />
+    <!-- Added to a phone's home screen the game opens like an app, without the browser's bars. The home-screen
+         icon has its own ivory ground: an iPhone paints a see-through icon black. -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/brand/one-more-touch-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="One More" />
     <title>One More — Pick tonight’s game</title>
   </head>
   <body>

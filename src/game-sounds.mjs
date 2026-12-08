@@ -115,12 +115,13 @@ export function soundFor(before, after) {
     if (after.completed.length < before.completed.length) return null;
     return after.format === "board" && now.index === after.betTile ? "bet" : "open";
   }
-  if (was && !now) {
+  // A round is scored when it leaves the table, or when the next question takes its place at once.
+  if (was && (!now || was.index !== now.index)) {
     if (after.completed.length <= before.completed.length) return null;
     const { team, points } = after.last ?? {};
     return points < 0 ? "wrong" : team != null && points > 0 ? "right" : "pass";
   }
-  if (!was || !now || was.index !== now.index) return null;
+  if (!was || !now) return null;
   if (!was.revealed && now.revealed) return "reveal";
   if ((now.missedTeams?.length ?? 0) > (was.missedTeams?.length ?? 0)) return "wrong";
   if (Number.isInteger(now.buzzedTeam) && !Number.isInteger(was.buzzedTeam)) return "buzz";

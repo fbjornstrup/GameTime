@@ -239,6 +239,18 @@ export function tileClaim(session, index) {
   return Number.isInteger(team) && team >= 0 && team < session.teams.length ? team : team === null ? null : undefined;
 }
 
+// A quiz and a connection game go straight on to the next question once one is scored. Until something
+// is done with that question, the score before it can still be taken back.
+function freshFollowUp({ format, current, last }) {
+  return format !== "board" && Boolean(current) && Boolean(last) && !current.revealed && current.clues === 1 &&
+    current.index === last.round.index + 1;
+}
+
+// Whether the last scored round can be taken back: between rounds, or on a question nobody has touched yet.
+export function canUndo(session) {
+  return Boolean(session.last) && (!session.current || freshFollowUp(session));
+}
+
 export function hostAction(session, action) {
   const { current, format, game, completed, teams, last } = session;
   const final = finalIndex(format, game);
@@ -329,7 +341,11 @@ export function hostAction(session, action) {
       if (action.type === "award" && onBet && team !== current.bet?.team) return session;
       if (action.type === "award" && format === "board" &&
           Object.hasOwn(current, "buzzedTeam") && team !== current.buzzedTeam) return session;
-      return finish(team, onBet ? current.bet?.amount ?? 0 : roundPoints(format, current, game));
+      const scored = finish(team, onBet ? current.bet?.amount ?? 0 : roundPoints(format, current, game));
+      // `next` asks for the following question at once, where the questions come in order.
+      const following = current.index + 1;
+      return action.next === true && format !== "board" && following < itemCount(format, game)
+        ? { ...scored, current: { index: following, revealed: false, clues: 1 } } : scored;
     }
     case "settle": {
       // The final clue: every team's bet is added or taken away at once, which ends the game.
@@ -349,7 +365,7 @@ export function hostAction(session, action) {
       };
     }
     case "undo": {
-      if (current || !last) return session;
+      if (!canUndo(session)) return session;
       const { [last.round.index]: undone, ...claims } = session.claims ?? {};
       return {
         ...session,

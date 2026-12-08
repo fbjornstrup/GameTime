@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   betLimit,
   canPlay,
+  canUndo,
   createSession,
   finalIndex,
   hostAction,
@@ -66,6 +67,58 @@ test("a connection scores less after extra clues and undo reopens the round", ()
   assert.deepEqual(session.completed, []);
   assert.equal(session.current.clues, 2);
   assert.equal(winners(session).length, 2);
+});
+
+test("a quiz goes straight on to the next question, and its score can be taken back until that one is touched", () => {
+  let session = createSession("quiz", samples.quiz, ["Team A", "Team B"]);
+  session = hostAction(session, { type: "open", index: 0 });
+  assert.equal(canUndo(session), false);
+  session = hostAction(session, { type: "reveal" });
+  session = hostAction(session, { type: "award", team: 1, next: true });
+  assert.deepEqual(session.current, { index: 1, revealed: false, clues: 1 });
+  assert.deepEqual(session.completed, [0]);
+  assert.equal(session.teams[1].score, 100);
+  assert.equal(canUndo(session), true);
+  // Undo puts the first question back with its answer showing.
+  const undone = hostAction(session, { type: "undo" });
+  assert.deepEqual(undone.current, { index: 0, revealed: true, clues: 1 });
+  assert.equal(undone.teams[1].score, 0);
+  assert.deepEqual(undone.completed, []);
+  assert.equal(canUndo(undone), false);
+  // Once the next question is answered, the earlier score stands.
+  session = hostAction(session, { type: "reveal" });
+  assert.equal(canUndo(session), false);
+  assert.equal(hostAction(session, { type: "undo" }), session);
+  // A skipped question moves on as well, and the last one ends the game instead of opening another.
+  session = hostAction(session, { type: "skip", next: true });
+  assert.equal(session.current.index, 2);
+  for (let index = 2; index < 10; index++) {
+    session = hostAction(session, { type: "reveal" });
+    session = hostAction(session, { type: "award", team: 0, next: true });
+  }
+  assert.equal(session.current, null);
+  assert.equal(isOver(session), true);
+  assert.equal(session.teams[0].score, 800);
+  assert.equal(hostAction(session, { type: "undo" }).current.index, 9);
+});
+
+test("a connection round with a second clue showing keeps the score before it, and a board never opens a tile by itself", () => {
+  let session = createSession("connection", samples.connection, ["Team A", "Team B"]);
+  session = hostAction(session, { type: "open", index: 0 });
+  session = hostAction(session, { type: "reveal" });
+  session = hostAction(session, { type: "award", team: 0, next: true });
+  assert.equal(session.current.index, 1);
+  assert.equal(canUndo(session), true);
+  session = hostAction(session, { type: "clue" });
+  assert.equal(canUndo(session), false);
+
+  let board = createSession("board", samples.board, ["Team A", "Team B"]);
+  board = hostAction(board, { type: "open", index: 0 });
+  board = hostAction(board, { type: "buzz", index: 0, team: 0 });
+  board = hostAction(board, { type: "reveal" });
+  board = hostAction(board, { type: "award", team: 0, next: true });
+  assert.equal(board.current, null);
+  assert.equal(canUndo(board), true);
 });
 
 test("a used board tile stays closed and opening a fresh tile clears the undo option", () => {

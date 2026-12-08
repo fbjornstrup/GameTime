@@ -78,6 +78,8 @@ const ui = {
   "home.heading.party": "A little party spirit.",
   "home.heading.trivia": "A friendly battle of wits.",
   "home.showAll": "All games",
+  "home.resume.live": "Game in progress",
+  "home.resume.done": "Finished game",
   "home.group.party": "Play it dry · 18+",
   "home.make": "Create game",
   "home.makeGame": "Create game: {game}",

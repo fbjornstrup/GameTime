@@ -692,7 +692,6 @@ textarea { resize: vertical; }
   .board-column h2, .board-column button { border-radius: 6px; }
 }
 @media (max-width: 430px) {
-  .site-header .resume { padding-inline: 10px; }
   .scoreboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .board-column { grid-template-rows: 53px repeat(var(--board-size, 4), 1fr); }
   .board-column h2 { font-size: 13px; padding: 3px; }
@@ -705,13 +704,6 @@ textarea { resize: vertical; }
 /* Shared shell for creating, reviewing and hosting games. */
 .site-header { width: 100%; min-height: 69px; padding-block: 4px; background: var(--canvas); border-bottom: 1px solid var(--accent); }
 .brand-lockup { display: flex; align-items: center; }
-.header-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
-.header-nav > button:not(.button) { background: none; border: 0; padding: 4px 0; min-height: 44px; color: var(--ink); font-weight: 750; }
-.header-nav > button[aria-pressed="true"] { color: var(--accent); text-decoration: underline; text-underline-offset: 6px; }
-@media (min-width: 1000px) {
-  .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-  .site-header > .language-switch { justify-self: end; }
-}
 .standard-page > .intro { margin-bottom: 27px; }
 .standard-page h1, .standard-page h2 { letter-spacing: -.045em; }
 .setup-grid, .editor-grid { gap: 24px; }
@@ -729,9 +721,6 @@ textarea { resize: vertical; }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 input, select, textarea { border-radius: 10px; }
 @media (max-width: 740px) {
-  .site-header { gap: 0 10px; flex-wrap: wrap; padding-block: 6px; }
-  .header-nav { gap: 14px; font-size: 13px; }
-  .header-nav .resume { min-height: 44px; padding: 5px 10px; font-size: 12px; }
   .setup-grid, .editor-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .standard-page { padding-top: 18px; }
   .standard-page h1 { font-size: clamp(34px, 9vw, 49px); }
@@ -768,12 +757,7 @@ input, select, textarea { border-radius: 10px; }
 .page-scene { animation: scene-arrive 340ms var(--ease-settle); }
 .button { gap: 9px; transition: background-color 160ms, color 160ms, transform 180ms var(--ease-settle), box-shadow 180ms; }
 .button:not(:disabled):active { transform: translateY(1px) scale(.975); }
-.text-button, .header-nav > button { transition: color 160ms, opacity 160ms; }
-.game-journey { list-style: none; display: flex; align-items: center; gap: 28px; max-width: 1280px; margin: 25px auto 0; padding: 0 clamp(16px, 3vw, 42px); font-size: 13px; }
-.game-journey li { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); }
-.game-journey li[aria-current="step"] { color: var(--accent); font-weight: 750; }
-.game-journey .step-complete { color: #397570; }
-.game-journey svg { flex: none; }
+.text-button { transition: color 160ms, opacity 160ms; }
 .round-progress { display: grid; gap: 8px; width: min(230px, 58%); font-size: 14px; color: var(--muted); }
 .round-progress progress { display: block; appearance: none; -webkit-appearance: none; width: 100%; height: 4px; border: 0; border-radius: 4px; overflow: hidden; background: #dce4ee; color: var(--accent); }
 .round-progress progress::-webkit-progress-bar { background: #dce4ee; }
@@ -808,11 +792,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .board-column button:hover:not(:disabled) { transform: translateY(-3px); }
 }
 @media (max-width: 740px) {
-  .game-journey { gap: 15px; margin-top: 20px; font-size: 11px; }
-  .game-journey li { gap: 5px; }
-  .game-journey li svg { width: 15px; }
   .truth-dare-choices .button:not(.button-outline) { min-height: 130px; }
-  .header-nav > button:not(.button) { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
@@ -821,9 +801,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .truth-dare-choices .button:hover > svg, .board-column button:hover:not(:disabled),
   .board-column button:not(:disabled):active { transform: none; }
 }
-
-
-.page-scene:has(.party-play, .setup-page) > .game-journey { max-width: 1160px; }
 
 /* Truth or Dare: the names shuffle and land on a friend, who is asked by the friend before. */
 .turn-intro { position: relative; }
@@ -899,7 +876,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 }
 
 /* Language menu: a globe button at the end of the header that opens the list of languages. */
-.site-header > .brand-lockup { margin-right: auto; }
 .language-switch { position: relative; flex-shrink: 0; margin-left: 8px; }
 .language-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 13px 0 10px; border: 1px solid var(--line); border-radius: 20px; background: transparent; color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .05em; transition: background-color 160ms, border-color 160ms; }
 .language-toggle[aria-expanded="true"] { background: #e6edf7; border-color: var(--accent); }
@@ -912,10 +888,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .language-menu button:hover { background: #e6edf7; }
 }
 @media (max-width: 600px) {
-  /* The links take their own row; the language button sits beside the logo. */
-  .site-header { display: flex; flex-wrap: wrap; }
-  .site-header > .language-switch { order: 1; margin-left: 0; }
-  .site-header > .header-nav { order: 2; flex-basis: 100%; margin-top: 0; }
   .language-menu button { min-height: 44px; }
 }
 
@@ -1489,7 +1461,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* Touch screens: everything that can be tapped is at least 44 pixels tall. */
 @media (pointer: coarse) {
   .text-button { min-width: 44px; min-height: 44px; padding-block: 7px; }
-  .header-nav > button:not(.button), .header-nav .resume { min-width: 44px; min-height: 44px; }
   .language-toggle, .language-menu button { min-height: 44px; }
   .item-picker button { min-width: 44px; min-height: 44px; }
   .topic-chips button { min-height: 44px; }
@@ -1507,9 +1478,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .wordmark { min-height: 44px; }
   .brand-symbol { width: 36px; height: 39px; }
   .brand-name { font-size: 29px; letter-spacing: -1.2px; }
-  .game-journey { margin-top: 10px; }
-  /* The steps are done once a game is on the table, and the room is needed for the game. */
-  .page-scene:has(.play-page, .party-play) > .game-journey { display: none; }
   .standard-page { padding-top: 12px; padding-bottom: 24px; }
   .standard-page h1 { font-size: 34px; margin-bottom: 8px; }
   .standard-page > .intro { margin-bottom: 16px; }
@@ -1930,9 +1898,10 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 @keyframes picture-settle { from { opacity: 0; transform: scale(1.09); } 35% { opacity: 1; } }
 .hero-glow { animation: lamp-glow 7000ms ease-in-out 800ms infinite alternate backwards; }
 @keyframes lamp-glow { from { opacity: .2; scale: .9; } to { opacity: 1; scale: 1.08; } }
-.hero-buzz { animation: buzz-ring 7200ms cubic-bezier(.2, .7, .3, 1) 2400ms infinite; }
+/* Its own name: `buzz-ring` is the ring round a winning buzzer in a game, and the later of two rules of one name wins. */
+.hero-buzz { animation: hero-ring 7200ms cubic-bezier(.2, .7, .3, 1) 2400ms infinite; }
 .hero-buzz + .hero-buzz { animation-delay: 2740ms; }
-@keyframes buzz-ring { 0% { opacity: 0; scale: .5; } 6% { opacity: .95; } 34%, 100% { opacity: 0; scale: 2.6; } }
+@keyframes hero-ring { 0% { opacity: 0; scale: .5; } 6% { opacity: .95; } 34%, 100% { opacity: 0; scale: 2.6; } }
 .hero-flash { animation: buzz-flash 7200ms ease-out 2400ms infinite; }
 @keyframes buzz-flash { 0%, 24%, 100% { opacity: 0; } 4% { opacity: 1; } }
 .hero-spark { animation: spark-twinkle 6000ms ease-in-out infinite; animation-delay: calc(var(--wait) * 1.3 + 1900ms); }
@@ -1956,15 +1925,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .hero-glow { opacity: .6; }
 }
 
-/* The header says which group is shown with a line that draws itself, and a game waiting to be resumed has a live dot. */
-.header-nav > button:not(.button) { position: relative; }
-.header-nav > button:not(.button)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 7px; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 460ms var(--ease-calm); }
-.header-nav > button[aria-pressed="true"] { text-decoration: none; }
-.header-nav > button[aria-pressed="true"]::after { transform: scaleX(1); }
-@media (hover: hover) { .header-nav > button:not(.button):hover::after { transform: scaleX(1); } }
-.header-nav .resume[data-live]::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e2573f; animation: live-dot 2600ms ease-out infinite; }
-@keyframes live-dot { 0% { box-shadow: 0 0 0 0 rgb(226 87 63 / .55); } 70%, 100% { box-shadow: 0 0 0 9px rgb(226 87 63 / 0); } }
-
 /* A gleam crosses a main button under a mouse. */
 .button:not(.button-outline, :disabled) { background-image: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .26) 50%, transparent 62%); background-repeat: no-repeat; background-size: 260% 100%; background-position: 135% 0; }
 @media (hover: hover) and (pointer: fine) {
@@ -1978,13 +1938,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .game-card:hover .card-cta:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgb(32 57 189 / .26); }
 }
 .game-card:active .card-cta:not(:disabled) { transform: translateY(1px) scale(.975); }
-
-/* The steps of making a game are joined by a line that fills as the host moves on. */
-.game-journey { gap: 0; }
-.game-journey li + li::before { content: ""; flex: none; width: clamp(12px, 2.4vw, 30px); height: 2px; margin-inline: clamp(5px, 1vw, 12px) clamp(1px, .5vw, 6px); border-radius: 2px; background: var(--line); }
-.game-journey .step-complete + li::before { background: #397570; transform-origin: left; animation: rule-draw 820ms var(--ease-calm) 300ms backwards; }
-.game-journey li[aria-current="step"] > svg { animation: result-arrive 700ms var(--ease-calm) 380ms backwards; }
-@media (max-width: 740px) { .game-journey { gap: 0; } }
 
 /* The making and setup pages arrive in order: the way back, the heading, the intro, then the two panels. */
 .standard-page:not(.play-page, .party-play, .pending-session) > :is(.back-link, h1, .intro) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
@@ -2018,7 +1971,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 @supports (view-transition-name: none) {
   .page-scene { animation: none; }
   .site-header { view-transition-name: site-header; }
-  .game-journey { view-transition-name: game-journey; }
   .game-art[data-morph], .preview-placeholder .game-art, .setup-game .game-art { view-transition-name: game-art; }
   /* Where the picture lands is there already (its row, its panel), so the picture is whole all the way across. */
   .game-card:has(.game-art[data-morph]), .game-card .game-art[data-morph], .editor-grid > .draft-panel, .setup-grid > .setup-game { animation: none; }
@@ -2030,3 +1982,280 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 @keyframes page-enter { from { opacity: 0; transform: translateY(16px); } }
 ::view-transition-group(game-art) { animation-duration: 680ms; animation-timing-function: var(--ease-travel); border-radius: 12px; background: var(--morph-surface, transparent); overflow: clip; }
 ::view-transition-old(game-art), ::view-transition-new(game-art) { height: 100%; object-fit: contain; }
+
+/* The header. The logo, then the library's switch on the home page or the steps of the game being made
+   everywhere else, then the language. On a phone the switch or the steps take a row of their own. */
+/* The header is a layer of its own (it has a view-transition name), so it is placed above the page: otherwise
+   the language menu that drops out of it is painted under the picture on a phone. */
+.site-header { position: relative; z-index: 20; gap: 8px 16px; }
+.site-header > .language-switch { margin-left: auto; }
+
+/* The library's switch: one pill, and a thumb that slides to the group shown. A tab is as wide as its words,
+   so the thumb's place comes from the picked tab (`--thumb-x`, `--thumb-wide`, set in `src/Header.jsx`). */
+.library-tabs { position: relative; isolation: isolate; display: flex; flex: none; padding: 4px; border: 1px solid var(--line); border-radius: 30px; background: var(--field); }
+.library-tabs::before { content: ""; position: absolute; z-index: -1; inset-block: 4px; left: 0; width: var(--thumb-wide, 0px); border-radius: 30px; background: var(--accent); box-shadow: 0 3px 10px rgb(32 57 189 / .28); translate: var(--thumb-x, 0px) 0; }
+.library-tabs[data-ready]::before { transition: translate 460ms var(--ease-settle), width 460ms var(--ease-settle); }
+.library-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 38px; padding: 6px 17px; border: 0; border-radius: 30px; background: none; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.1; white-space: nowrap; transition: color 240ms; }
+.library-tabs button[aria-pressed="true"] { color: var(--on-accent); }
+.library-tabs button:focus-visible { outline-offset: 1px; }
+.library-tabs svg { flex: none; transition: scale 420ms var(--ease-bounce); }
+.library-tabs button[aria-pressed="true"] svg { scale: 1.1; }
+@media (hover: hover) { .library-tabs button:not([aria-pressed="true"]):hover { color: var(--accent); } }
+
+/* The steps of making a game: a round mark each, joined by a line that fills as the host moves on. */
+.game-journey { display: flex; align-items: center; min-width: 0; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.game-journey li { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.step-mark { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border: 1.5px solid var(--line); border-radius: 50%; background: var(--field); transition: background-color 300ms, border-color 300ms, color 300ms; }
+.game-journey li[aria-current="step"] { color: var(--ink); font-weight: 750; }
+.game-journey li[aria-current="step"] .step-mark { border-color: var(--accent); background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 4px rgb(32 57 189 / .13); animation: result-arrive 700ms var(--ease-calm) 380ms backwards; }
+.game-journey .step-complete { color: #2f6b66; }
+.game-journey .step-complete .step-mark { border-color: #397570; background: #e2f0ec; }
+.game-journey li + li::before { content: ""; flex: none; width: clamp(14px, 2.6vw, 38px); height: 2px; margin-inline: clamp(4px, .8vw, 10px) clamp(2px, .5vw, 6px); border-radius: 2px; background: var(--line); }
+.game-journey .step-complete + li::before { background: #397570; transform-origin: left; animation: rule-draw 820ms var(--ease-calm) 300ms backwards; }
+
+@media (min-width: 741px) {
+  /* The home page's header follows the page under it: the logo over the picture, the switch over the list
+     and in line with its heading, the language over the buttons at the list's end. */
+  .app-shell[data-page="home"] .site-header { display: grid; grid-template-columns: 38% auto minmax(0, 1fr); column-gap: 0; padding-inline: 0; }
+  .app-shell[data-page="home"] .brand-lockup { padding-left: clamp(24px, 3.1vw, 52px); }
+  .app-shell[data-page="home"] .library-tabs { margin-left: clamp(24px, 3.25vw, 56px); }
+  .app-shell[data-page="home"] .language-switch { justify-self: end; margin-right: clamp(24px, 3.25vw, 56px); }
+}
+@media (max-width: 950px) and (min-width: 741px) {
+  .app-shell[data-page="home"] .site-header { grid-template-columns: 35% auto minmax(0, 1fr); }
+  .library-tabs button { padding-inline: 12px; font-size: 14px; }
+  .library-tabs svg { display: none; }
+}
+@media (min-width: 1000px) {
+  /* Anywhere else the steps stand in the middle of the header. */
+  .app-shell:not([data-page="home"]) .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .app-shell:not([data-page="home"]) .language-switch { justify-self: end; }
+}
+@media (max-width: 999px) and (min-width: 741px) {
+  /* Between a phone and a laptop only the step the host is on is named. */
+  .game-journey { margin-left: auto; }
+  .game-journey li:not([aria-current="step"]) > span:last-child { display: none; }
+}
+@media (max-width: 740px) {
+  .site-header { flex-wrap: wrap; padding-block: 6px 9px; }
+  .site-header > .language-switch { order: 1; margin-left: auto; }
+  .site-header > :is(.library-tabs, .game-journey) { order: 2; flex: 1 0 100%; }
+  .library-tabs button { flex: 1 1 auto; padding-inline: 8px; font-size: 14px; }
+  .game-journey { justify-content: space-between; font-size: 12px; }
+  .game-journey li { gap: 6px; }
+  .game-journey li + li { flex: 1; }
+  .game-journey li + li::before { flex: 1; min-width: 10px; width: auto; margin-inline: 8px 4px; }
+  .step-mark { width: 24px; height: 24px; }
+  /* Once a game is on the table its steps are done, and a phone needs the room for the game. */
+  .game-journey[data-page="play"] { display: none; }
+}
+@media (max-width: 480px) {
+  .library-tabs svg { display: none; }
+  .library-tabs button { font-size: 13px; padding-inline: 6px; }
+}
+@media (max-width: 400px) {
+  .game-journey li:not([aria-current="step"]) > span:last-child { display: none; }
+  .game-journey li + li:not([aria-current="step"]) { flex: 1; }
+}
+@media (pointer: coarse) {
+  .library-tabs button { min-height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .site-header > :is(.library-tabs, .game-journey) { order: 0; flex: 0 1 auto; margin-left: auto; }
+  .site-header > .language-switch { order: 1; margin-left: 12px; }
+  .site-header { flex-wrap: nowrap; }
+  .game-journey li:not([aria-current="step"]) > span:last-child { display: none; }
+  .game-journey li + li { flex: none; }
+  .game-journey li + li::before { flex: none; width: 16px; }
+}
+
+/* A game that was left waits above the list with a live dot, and the whole card is the way back to it. */
+.resume-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(12px, 1.6vw, 24px); margin-bottom: clamp(22px, 2.5vw, 40px); padding: clamp(12px, 1.15vw, 18px) clamp(14px, 1.5vw, 24px); border: 1px solid var(--line); border-radius: 20px; background: var(--panel); box-shadow: 0 12px 28px rgb(17 26 78 / .07); cursor: pointer; -webkit-tap-highlight-color: transparent; animation: row-arrive 720ms var(--ease-calm) 220ms backwards; transition: border-color 220ms, box-shadow 320ms, translate 320ms var(--ease-settle); }
+.resume-card .game-art { width: clamp(46px, 4.6vw, 66px); aspect-ratio: 1.2; border-radius: 6px 12px 8px 9px; rotate: -6deg; }
+.resume-card-state { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .09em; line-height: 1.3; text-transform: uppercase; }
+.resume-card[data-live] .resume-card-state { color: #a93a25; }
+.resume-card[data-live] .resume-card-state::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e2573f; animation: live-dot 2600ms ease-out infinite; }
+@keyframes live-dot { 0% { box-shadow: 0 0 0 0 rgb(226 87 63 / .55); } 70%, 100% { box-shadow: 0 0 0 9px rgb(226 87 63 / 0); } }
+.resume-card h3 { margin: 3px 0 0; font: 900 clamp(18px, 1.75vw, 28px)/1.08 var(--display); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.resume-card-body > p:last-child:not(.resume-card-state) { margin-top: 2px; color: var(--muted); font-size: clamp(13px, 1.1vw, 16px); line-height: 1.25; }
+:lang(ja) .resume-card-state { letter-spacing: .03em; }
+@media (hover: hover) {
+  .resume-card:hover { border-color: var(--accent); box-shadow: 0 16px 34px rgb(32 57 189 / .14); translate: 0 -2px; }
+  .resume-card:hover .card-cta:not(:disabled) { background-color: var(--accent-hover); }
+  .resume-card:hover .card-cta svg { animation: arrow-swap 700ms var(--ease-calm); }
+}
+@media (max-width: 740px) {
+  .resume-card { gap: 10px; border-radius: 16px; }
+  .resume-card-state { font-size: 11px; }
+}
+@media (max-width: 420px) {
+  /* A narrow phone gives the button a row of its own, so the game's title keeps its room. */
+  .resume-card { grid-template-columns: auto minmax(0, 1fr); }
+  .resume-card .card-cta { grid-column: 1 / -1; }
+}
+
+/* A Jeopardy board fits a laptop: where the window is wide but not tall, the tiles are as tall as it leaves
+   room for (`--tile-high`) and the game's title steps back, so every clue is on screen without scrolling.
+   A phone, a tablet held upright and a tall window keep their sizes. */
+@media (min-width: 900px) and (min-height: 560px) and (max-height: 980px) {
+  .play-page[data-format="board"] { padding-top: 20px; }
+  .play-page[data-format="board"] .scoreboard { margin-bottom: 12px; }
+  .play-page[data-format="board"] > .round-progress { margin-bottom: 16px; }
+  .play-page[data-format="board"] .round-stage h1 { font-size: clamp(32px, 5.4svh, 60px); }
+  .play-page[data-format="board"] .stage-head { margin-bottom: 14px; }
+  .play-board[data-size="5"] { --tile-high: clamp(46px, (100svh - 494px) / 5, 80px); }
+  .play-board[data-size="5"] .board-column button { min-height: min(var(--tile-high), clamp(46px, 6.1vw, 80px)); font-size: min(clamp(26px, 4.2vw, 54px), var(--tile-high) * .68); }
+  /* A clue, its buzzers and the button that reveals the answer are on screen together as well. */
+  .play-page > .round-progress { margin-bottom: 14px; }
+  .play-page .question-panel { min-height: 0; padding: clamp(22px, 4svh, 51px) clamp(28px, 3.5vw, 51px); }
+  .play-page .question-panel h1 { font-size: clamp(32px, 6.2svh, 76px); }
+  .play-page .team-buzzers { margin: clamp(14px, 2.5svh, 30px) 0 clamp(12px, 2.2svh, 24px); padding-top: clamp(14px, 2.4svh, 24px); }
+  .play-page .buzzer-callout { margin-bottom: 12px; }
+  .play-page .buzzer-button { min-height: clamp(76px, 11svh, 108px); }
+  .play-page .jeopardy-host-actions { padding-top: 14px; }
+}
+@media (min-width: 900px) and (min-height: 560px) and (max-height: 860px) {
+  /* A low tile shows the team that took it beside the clue's value instead of above it. */
+  .play-board[data-size="5"] .board-column button[data-taken] { flex-direction: row; gap: 8px; }
+  .play-board[data-size="5"] .board-column button[data-taken] .mascot { padding: 4px; }
+  .play-board[data-size="5"] .board-column button[data-taken] .mascot svg { width: 20px; height: 20px; }
+}
+
+/* The trivia toolbar's tools carry an icon for phones, where they are round buttons beside the speaker. Undo
+   comes and goes with every question, and as a round button it never adds a row or moves the question. */
+.toolbar-tool > svg { display: none; }
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
+  .play-page > .play-toolbar { flex-wrap: nowrap; }
+  .play-page > .play-toolbar > div { flex: none; flex-wrap: nowrap; gap: 8px; }
+  .toolbar-tool {
+    display: grid; flex: none; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0;
+    border: 1px solid var(--line); border-radius: 50%; background: var(--field); color: var(--accent);
+    text-decoration: none; transition: border-color 180ms, transform 180ms var(--ease-settle);
+  }
+  .toolbar-tool:active { transform: scale(.92); }
+  .toolbar-tool > svg { display: block; }
+  .toolbar-tool > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .play-page > .play-toolbar .sound-toggle { width: 44px; height: 44px; }
+}
+
+/* On a phone the button a game goes on with is as wide as its card, where a thumb finds it without looking. */
+@media (max-width: 600px) {
+  .party-card-footer > .button, .between-rounds .button { width: 100%; min-height: 52px; }
+  .party-card-footer > .action-row { width: 100%; }
+  .party-card-footer > .action-row > .button { flex: 1 1 auto; min-height: 52px; }
+  .play-page .question-panel > .action-row > .button { flex: 1 1 auto; min-height: 52px; }
+  .play-page .score-actions .action-row > .button { flex: 1 1 40%; min-height: 52px; }
+}
+
+/* The button that takes a game on to its next step is docked at the foot of its panel and stays at the foot of
+   the screen while the panel is filled in, so starting is one tap away however long the page is: the setup
+   pages' start button, the builder's two buttons until there is a draft, and on one column (a phone) the
+   draft's own button, which there replaces the one beside the heading. */
+.go-dock, .game-create-actions[data-docked] {
+  --pad: clamp(16px, 2.4vw, 33px);
+  position: sticky; bottom: 0; z-index: 3;
+  margin: 18px calc(-1 * var(--pad)) 0; padding: 12px var(--pad) max(14px, env(safe-area-inset-bottom));
+  border-radius: 0 0 17px 17px; background: var(--panel); box-shadow: 0 -14px 14px -8px var(--panel);
+}
+.go-dock { display: flex; }
+.go-dock:last-child, .game-create-actions[data-docked]:last-child { margin-bottom: calc(-1 * var(--pad)); }
+.go-dock > .button, .game-create-actions[data-docked] > .button { margin-top: 0; }
+.draft-go { display: none; }
+/* A field reached with the keyboard is never left under the dock. */
+html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
+.draft-panel { scroll-margin-top: 12px; }
+@media (max-width: 740px) {
+  .go-dock > .button { flex: 1; min-height: 52px; }
+  .game-create-actions[data-docked] > .button { min-height: 52px; }
+  .draft-go { display: flex; }
+  .draft-panel .draft-play { display: none; }
+}
+
+/* A phone lying sideways on the table is how a shared game is played, so a trivia game takes the whole screen
+   there: the site's header steps aside, the way out, the scores and the tools share one row, and the board or
+   the clue has the rest, with every tile, or the clue and every buzzer, on screen at once. The team that picks
+   is ringed on its score card, which stands in for the line under the title. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app-shell[data-page="play"] > .site-header { display: none; }
+  .party-play { padding-top: 6px; }
+  .party-play > .play-toolbar { margin-bottom: 2px; }
+  .party-play > .play-toolbar > .back-link { min-height: 44px; align-content: center; }
+  .play-page { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 10px; padding-top: 6px; padding-bottom: 10px; }
+  .play-page > * { grid-column: 1 / -1; min-width: 0; }
+  .play-page > .play-toolbar { display: contents; }
+  .play-page > .play-toolbar > .back-link { grid-area: 1 / 1; min-height: 44px; margin: 0; align-content: center; }
+  .play-page > .play-toolbar > div { grid-area: 1 / 3; justify-content: flex-end; min-width: 148px; }
+  .play-page > .scoreboard, .play-page[data-format="board"] > .scoreboard {
+    grid-area: 1 / 2; position: static; display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    gap: 6px; margin: 0; padding: 0; overflow: visible; background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .play-page[data-format="board"] > .scoreboard:has(> li:nth-child(3)) { grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); overflow: visible; }
+  .play-page .team-score, .play-page[data-format="board"] .team-score {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 7px;
+    min-height: 44px; padding: 3px 8px 3px 5px; border-radius: 12px; box-shadow: 0 2px 0 #dde5ef;
+  }
+  .play-page > .scoreboard .team-score { container-type: inline-size; }
+  .play-page > .scoreboard .team-mascot { grid-row: 1 / span 2; }
+  .play-page > .scoreboard .team-mascot .mascot { padding: 5px; }
+  .play-page > .scoreboard .team-mascot .mascot svg { width: 20px; height: 20px; }
+  .play-page > ul.scoreboard li.team-score .team-name { align-self: end; overflow: hidden; font-size: 11px; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+  .play-page > ul.scoreboard li.team-score > strong { align-self: start; justify-self: start; font-size: 18px; }
+  .play-page > ul.scoreboard li.team-score > strong span:last-child { font-size: 10px; }
+  /* A narrow score card is the animal and the score. */
+  @container (max-width: 104px) {
+    .play-page > ul.scoreboard li.team-score .team-name, .play-page > ul.scoreboard li.team-score > strong span:last-child { display: none; }
+    .play-page > ul.scoreboard li.team-score > strong { grid-row: 1 / span 2; align-self: center; font-size: 15px; }
+    .play-page > .scoreboard .team-mascot .mascot { padding: 3px; }
+  }
+  .play-page .team-score .leader-mark { top: -8px; width: 13px; height: 13px; }
+  .play-page .team-score .score-delta { top: auto; bottom: -15px; z-index: 2; }
+  .play-page .team-score[data-picking] { border-color: var(--team-color); box-shadow: 0 0 0 2px var(--team-color); }
+  .play-page .scoreboard-swipe-hint, .play-page > .round-progress { display: none; }
+
+  /* The board: nothing above it but the top row. */
+  .play-page[data-format="board"] .round-stage { margin-top: 6px; }
+  .play-page[data-format="board"] .round-stage > .page-context,
+  .play-page[data-format="board"] .stage-head { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .play-board[data-size] .board-column { grid-template-rows: 30px repeat(var(--board-size, 4), 1fr); }
+  .play-board[data-size] .board-column h2 { min-height: 0; padding: 2px 6px; font-size: 12px; line-height: 1.1; }
+  .play-board[data-size] .board-column h2 .column-suit { display: none; }
+  .play-board[data-size="5"] .board-column button { min-height: clamp(44px, (100svh - 142px) / 5, 58px); font-size: 24px; }
+  .play-board[data-size="4"] .board-column button { min-height: clamp(44px, (100svh - 136px) / 4, 70px); font-size: 26px; }
+  .play-board .board-column button[data-taken] { flex-direction: row; gap: 8px; }
+  .play-board .board-column button[data-taken] .mascot { padding: 4px; }
+  .play-board .board-column button[data-taken] .mascot svg { width: 20px; height: 20px; }
+  @supports (grid-template-rows: subgrid) {
+    .play-board[data-size] { grid-template-rows: 30px repeat(var(--board-size, 4), 1fr); }
+  }
+
+  /* A clue: the question, who buzzed and the host's buttons on the left, the buzzers on the right. */
+  .play-page > .question-panel { margin-top: 6px; padding: 12px 18px 14px; }
+  .play-page .question-panel h1 { margin: 6px 0 10px; font-size: clamp(22px, 6.4svh, 30px); }
+  .play-page .point-count { padding: 3px 12px; font-size: 18px; }
+  .play-page .jeopardy-question:has(> .team-buzzers) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; gap: 0 20px; }
+  .play-page .jeopardy-question:has(> .team-buzzers) > .question-top { grid-area: 1 / 1 / auto / -1; }
+  .play-page .jeopardy-question:has(> .team-buzzers) > h1 { grid-area: 2 / 1; margin-bottom: 8px; }
+  .play-page .jeopardy-question > .team-buzzers { display: contents; }
+  .play-page .jeopardy-question .buzzer-callout { grid-area: 3 / 1; gap: 8px; margin: 0 0 8px; }
+  .play-page .jeopardy-question .buzzer-host-controls { grid-area: 4 / 1; gap: 4px 14px; margin: 0 0 8px; }
+  .play-page .jeopardy-question:has(> .team-buzzers) > .action-row { grid-area: 5 / 1; align-self: end; padding-top: 0; border-top: 0; }
+  .play-page .jeopardy-question .buzzer-grid { grid-area: 2 / 2 / span 4; align-self: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .play-page .buzzer-callout > svg { width: 20px; height: 20px; }
+  .play-page .buzzer-callout strong { font-size: 15px; }
+  .play-page .buzzer-callout p > span, .play-page .buzzer-key-hint { display: none; }
+  .play-page .buzzer-host-controls .button { width: auto; min-height: 44px; padding: 6px 16px; font-size: 14px; }
+  .play-page .buzzer-button { min-height: clamp(56px, 20svh, 84px); padding: 6px 10px; gap: 8px; }
+  .play-page .buzzer-copy strong { font-size: 14px; }
+  .play-page .buzzer-copy > span { font-size: 12px; }
+  /* Five or six teams buzz from three across, by animal and name. */
+  .play-page .jeopardy-question:has(.buzzer-grid > :nth-child(5)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+  .play-page .jeopardy-question .buzzer-grid:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-copy > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-copy strong { font-size: 13px; }
+  .play-page .quiz-choices { margin-bottom: 12px; }
+  .play-page .results .result-illustration { width: 34px; height: 34px; }
+}
+/* Five or six teams on a small phone: the scores have a row of their own under the tools. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 780px) {
+  .play-page > .scoreboard:has(> li:nth-child(5)), .play-page[data-format="board"] > .scoreboard:has(> li:nth-child(5)) { grid-area: 2 / 1 / auto / -1; margin-top: 2px; }
+}
