@@ -114,12 +114,13 @@ function useNudge(formats) {
     const games = list.split(" ");
     let last = -1;
     const timer = setInterval(() => {
-      if (document.hidden) return;
+      // Never while someone is choosing: a picture that moves beside the mouse pulls the eye away.
+      if (document.hidden || document.querySelector(".game-gallery:hover")) return;
       let pick = Math.floor(Math.random() * games.length);
       if (pick === last) pick = (pick + 1) % games.length;
       last = pick;
       setNudged({ format: games[pick] });
-    }, 3200);
+    }, 4500);
     return () => clearInterval(timer);
   }, [list]);
   return nudged?.format;
@@ -135,15 +136,20 @@ function lightRow(event) {
   row.style.setProperty("--spot-y", `${Math.round(event.clientY - box.top)}px`);
 }
 
+// The welcome (the heading word by word, the picture settling) is for arriving at the site; it plays once.
+let welcomed = false;
+
 // `morph` is the game whose picture a page change carries across: the one just picked, or the one come back from.
 export function Catalog({ onCreate, group, onGroupChange, morph }) {
   const { t } = useLanguage();
+  const [returning] = useState(welcomed);
+  useEffect(() => { welcomed = true; }, []);
   const groups = catalogGroups.filter(({ id }) => group === "all" || id === group);
   const visible = groups.flatMap(({ formats }) => formats);
   const nudged = useNudge(visible);
   const heading = useRef(null);
   return (
-    <div className="catalog">
+    <div className="catalog" data-returning={returning ? "" : undefined}>
       <Hero heading={heading} />
       <section className="game-gallery" key={group} aria-label={t("home.gallery")} onPointerMove={lightRow}>
         <div className="catalog-heading">

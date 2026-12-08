@@ -457,3 +457,17 @@ Evidence:
 - A draft being dealt into its panel: `qa/home-motion-draft-en-1440.jpg`.
 
 These are the reference for the library; the earlier `qa/library-groups-*.jpg` pictures show its layout before the motion.
+
+### A calmer pace
+
+final result: passed
+
+The host asked for the movements to be a bit slower. What arrives or moves by itself now takes its time, and what answers a hand stays quick, because slow feedback reads as lag. The arrivals moved from a curve that does most of its travel in the first tenth of its time to a calmer one, and are about a third longer with wider gaps between the parts: the library is settled after about 1.8 seconds instead of 1.4, and its rows are readable within a second. The lamp breathes over 7 seconds and the buzzer rings every 7. A change of page takes about two thirds of a second, and the game's picture now starts and lands softly instead of darting off. A row under a mouse lights up as fast as before; its icon's move and the arrow are a little longer.
+
+Three things beside the pace. The welcome (the heading word by word, the line under it, the picture settling) plays once per visit to the site; back in the library the hero is simply there and only the list arrives, so coming back from a game is not slower than it was. The icons no longer move by themselves while the mouse is on the list, where a picture moving beside the pointer pulls the eye away. And nothing waits for an animation: a row clicked in the first instant after the page loads opens its game.
+
+The games in play keep their pace: the host found slow turns tiresome there.
+
+Checks. The unit tests (149), the build and the build tests (5) pass. A real browser froze the arrival and the page change at set moments, walked every page at 1440 × 1024 and 390 × 844, and confirmed that the welcome did not play again after coming back, that no icon moved by itself in ten seconds with the mouse on the list and one did with the mouse off it, and that a click straight after load opened the builder. With reduced motion nothing was running. Nothing scrolled sideways and the console showed no errors of ours.
+
+Evidence, retaken at the new pace: `qa/home-motion-arrival-en-1440.jpg` (at 0.2, 0.5, 0.85, 1.25, 1.8 and 2.8 seconds), `qa/home-motion-arrival-da-390.jpg`, `qa/home-motion-change-en-1440.jpg` and `qa/home-motion-return-en-1440.jpg` (at 0.09, 0.24, 0.42 and 0.64 seconds; on the way back the hero is there from the first frame).

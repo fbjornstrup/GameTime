@@ -226,11 +226,11 @@ img { display: block; max-width: 100%; }
 .game-card:has(.card-cta:focus-visible)::before { opacity: 1; scale: 1; }
 .game-card h4 { margin: 0 0 3px; font: 900 clamp(20px, 2.3vw, 36px)/1.02 var(--display); letter-spacing: -.038em; overflow-wrap: anywhere; }
 .game-card p { color: var(--muted); font-size: clamp(14px, 1.28vw, 19px); line-height: 1.25; }
-.game-card-body { transition: translate 360ms var(--ease-settle); }
+.game-card-body { transition: translate 420ms var(--ease-settle); }
 .game-art { --art-surface: var(--blue-wash); display: grid; place-items: center; flex: none; color: var(--ink); background: var(--art-surface); }
 .game-art[data-format="board"], .game-art[data-format="truth-dare"], .game-art[data-format="dragon"] { --art-surface: var(--yellow-wash); }
 .game-art[data-format="likely"], .game-art[data-format="quiz"] { --art-surface: #ffd9ca; }
-.game-card .game-art { width: clamp(45px, 5.5vw, 81px); aspect-ratio: 1.2; border-radius: 6px 12px 8px 9px; rotate: -7deg; transition: rotate 460ms var(--ease-bounce), scale 460ms var(--ease-bounce), box-shadow 300ms; }
+.game-card .game-art { width: clamp(45px, 5.5vw, 81px); aspect-ratio: 1.2; border-radius: 6px 12px 8px 9px; rotate: -7deg; transition: rotate 540ms var(--ease-bounce), scale 540ms var(--ease-bounce), box-shadow 340ms; }
 .game-card:nth-of-type(even) .game-art { rotate: 5deg; }
 .card-cta { min-height: 46px; gap: 9px; padding-inline: clamp(11px, 1.4vw, 23px); font-size: clamp(13px, 1.18vw, 18px); }
 .card-cta svg { flex: none; }
@@ -251,10 +251,10 @@ img { display: block; max-width: 100%; }
 .game-art[data-format="likely"] { --art-motion: art-stamp; }
 .game-art[data-format="never"] { --art-motion: art-fan; }
 .game-art[data-format="dragon"] { --art-motion: art-chomp; }
-.game-card[data-nudge] .game-art svg { animation: var(--art-motion) 950ms var(--ease-settle); }
+.game-card[data-nudge] .game-art svg { animation: var(--art-motion) 1250ms var(--ease-calm); }
 @media (hover: hover) {
-  .game-card:hover .game-art svg { animation: var(--art-motion) 950ms var(--ease-settle); }
-  .game-card:hover .card-cta svg { animation: arrow-swap 560ms var(--ease-settle); }
+  .game-card:hover .game-art svg { animation: var(--art-motion) 1150ms var(--ease-calm); }
+  .game-card:hover .card-cta svg { animation: arrow-swap 700ms var(--ease-calm); }
 }
 @keyframes art-flip { from { transform: perspective(160px) rotateY(0); } to { transform: perspective(160px) rotateY(180deg); } }
 @keyframes art-turn { from { transform: rotate(0); } 70% { transform: rotate(194deg); } to { transform: rotate(180deg); } }
@@ -741,7 +741,7 @@ input, select, textarea { border-radius: 10px; }
 }
 
 /* Interaction choreography uses the existing blue-and-ivory surfaces. */
-:root { --ease-settle: cubic-bezier(.16, 1, .3, 1); --ease-lift: cubic-bezier(.22, .61, .36, 1); }
+:root { --ease-settle: cubic-bezier(.16, 1, .3, 1); --ease-lift: cubic-bezier(.22, .61, .36, 1); --ease-calm: cubic-bezier(.25, 1, .5, 1); --ease-travel: cubic-bezier(.4, 0, .2, 1); }
 @keyframes scene-arrive {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
@@ -1916,37 +1916,39 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 
 /* The library arrives in order: the heading word by word, a line drawn under it, then the picture's own
    life (the lamp breathes, the buzzer sends out rings, stars twinkle) and the games one row after another. */
-.hero .word, .catalog-heading .word { display: inline-block; animation: word-rise 700ms var(--ease-settle) backwards; }
-.hero .word { animation-delay: calc(var(--word) * 90ms + 120ms); }
-.catalog-heading .word { animation-duration: 640ms; animation-delay: calc(var(--word) * 70ms + 60ms); }
+.hero .word, .catalog-heading .word { display: inline-block; animation: word-rise 900ms var(--ease-calm) backwards; }
+.hero .word { animation-delay: calc(var(--word) * 120ms + 180ms); }
+.catalog-heading .word { animation-duration: 800ms; animation-delay: calc(var(--word) * 90ms + 100ms); }
 @keyframes word-rise { from { opacity: 0; transform: translateY(.38em) rotate(3deg); filter: blur(8px); } }
-.hero-underline path { animation: line-draw 720ms var(--ease-settle) backwards; animation-delay: calc(var(--words) * 90ms + 400ms); }
+.hero-underline path { animation: line-draw 950ms var(--ease-calm) backwards; animation-delay: calc(var(--words) * 120ms + 480ms); }
 @keyframes line-draw { from { stroke-dashoffset: 1.05; } }
-.hero p span { animation: scene-arrive 560ms var(--ease-settle) backwards; animation-delay: calc(var(--words) * 90ms + var(--sentence) * 140ms + 460ms); }
+.hero p span { animation: scene-arrive 720ms var(--ease-calm) backwards; animation-delay: calc(var(--words) * 120ms + var(--sentence) * 180ms + 560ms); }
 /* The picture leans a little away from a mouse (`--drift-x`, `--drift-y`), and the heading a little with it. */
-.hero-stage { transform: translate3d(calc(var(--drift-x, 0) * -9px), calc(var(--drift-y, 0) * -7px), 0) scale(1.04); transition: transform 1200ms var(--ease-settle); }
-.hero h1 { translate: calc(var(--drift-x, 0) * 5px) calc(var(--drift-y, 0) * 3px); transition: translate 1200ms var(--ease-settle); }
-.hero-stage img { animation: picture-settle 1500ms var(--ease-settle) backwards; }
+.hero-stage { transform: translate3d(calc(var(--drift-x, 0) * -9px), calc(var(--drift-y, 0) * -7px), 0) scale(1.04); transition: transform 1800ms var(--ease-calm); }
+.hero h1 { translate: calc(var(--drift-x, 0) * 5px) calc(var(--drift-y, 0) * 3px); transition: translate 1800ms var(--ease-calm); }
+.hero-stage img { animation: picture-settle 2000ms var(--ease-calm) backwards; }
 @keyframes picture-settle { from { opacity: 0; transform: scale(1.09); } 35% { opacity: 1; } }
-.hero-glow { animation: lamp-glow 5200ms ease-in-out 600ms infinite alternate backwards; }
+.hero-glow { animation: lamp-glow 7000ms ease-in-out 800ms infinite alternate backwards; }
 @keyframes lamp-glow { from { opacity: .2; scale: .9; } to { opacity: 1; scale: 1.08; } }
-.hero-buzz { animation: buzz-ring 5600ms cubic-bezier(.2, .7, .3, 1) 1700ms infinite; }
-.hero-buzz + .hero-buzz { animation-delay: 1960ms; }
+.hero-buzz { animation: buzz-ring 7200ms cubic-bezier(.2, .7, .3, 1) 2400ms infinite; }
+.hero-buzz + .hero-buzz { animation-delay: 2740ms; }
 @keyframes buzz-ring { 0% { opacity: 0; scale: .5; } 6% { opacity: .95; } 34%, 100% { opacity: 0; scale: 2.6; } }
-.hero-flash { animation: buzz-flash 5600ms ease-out 1700ms infinite; }
+.hero-flash { animation: buzz-flash 7200ms ease-out 2400ms infinite; }
 @keyframes buzz-flash { 0%, 24%, 100% { opacity: 0; } 4% { opacity: 1; } }
-.hero-spark { animation: spark-twinkle 4600ms ease-in-out infinite; animation-delay: calc(var(--wait) + 1300ms); }
+.hero-spark { animation: spark-twinkle 6000ms ease-in-out infinite; animation-delay: calc(var(--wait) * 1.3 + 1900ms); }
 @keyframes spark-twinkle { 0%, 40%, 100% { opacity: 0; scale: .3; rotate: -25deg; } 18% { opacity: 1; scale: 1; rotate: 0deg; } }
 @media (max-width: 740px) {
   .hero-stage { transform: none; }
 }
-.game-group-label { animation: scene-arrive 520ms var(--ease-settle) backwards; animation-delay: calc(var(--item-order, 0) * 55ms + 200ms); }
-.game-group-label::after { animation: rule-draw 820ms var(--ease-settle) backwards; animation-delay: calc(var(--item-order, 0) * 55ms + 280ms); }
+.game-group-label { animation: scene-arrive 660ms var(--ease-calm) backwards; animation-delay: calc(var(--item-order, 0) * 75ms + 280ms); }
+.game-group-label::after { animation: rule-draw 1000ms var(--ease-calm) backwards; animation-delay: calc(var(--item-order, 0) * 75ms + 360ms); }
 @keyframes rule-draw { from { transform: scaleX(0); } }
-.game-card { animation: row-arrive 560ms var(--ease-settle) backwards; animation-delay: calc(var(--item-order, 0) * 55ms + 260ms); }
+.game-card { animation: row-arrive 720ms var(--ease-calm) backwards; animation-delay: calc(var(--item-order, 0) * 75ms + 340ms); }
 @keyframes row-arrive { from { opacity: 0; transform: translateY(16px); } }
-.game-card .game-art { animation: art-pop 640ms var(--ease-bounce) backwards; animation-delay: calc(var(--item-order, 0) * 55ms + 360ms); }
+.game-card .game-art { animation: art-pop 800ms var(--ease-bounce) backwards; animation-delay: calc(var(--item-order, 0) * 75ms + 460ms); }
 @keyframes art-pop { from { opacity: 0; transform: scale(.4) rotate(-24deg); } }
+/* The welcome plays once. Back in the library the words and the picture are simply there, and only the list arrives. */
+.catalog[data-returning] .hero :is(.word, .hero-underline path, p span), .catalog[data-returning] .hero-stage img { animation: none; }
 /* With motion reduced the picture is simply lit and the stars are simply out. */
 @media (prefers-reduced-motion: reduce) {
   .hero-stage, .hero h1 { transform: none; translate: none; }
@@ -1956,11 +1958,11 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 
 /* The header says which group is shown with a line that draws itself, and a game waiting to be resumed has a live dot. */
 .header-nav > button:not(.button) { position: relative; }
-.header-nav > button:not(.button)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 7px; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 340ms var(--ease-settle); }
+.header-nav > button:not(.button)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 7px; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 460ms var(--ease-calm); }
 .header-nav > button[aria-pressed="true"] { text-decoration: none; }
 .header-nav > button[aria-pressed="true"]::after { transform: scaleX(1); }
 @media (hover: hover) { .header-nav > button:not(.button):hover::after { transform: scaleX(1); } }
-.header-nav .resume[data-live]::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e2573f; animation: live-dot 1900ms ease-out infinite; }
+.header-nav .resume[data-live]::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e2573f; animation: live-dot 2600ms ease-out infinite; }
 @keyframes live-dot { 0% { box-shadow: 0 0 0 0 rgb(226 87 63 / .55); } 70%, 100% { box-shadow: 0 0 0 9px rgb(226 87 63 / 0); } }
 
 /* A gleam crosses a main button under a mouse. */
@@ -1971,7 +1973,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
     background-repeat: no-repeat;
     background-size: 260% 100%;
     background-position: -45% 0;
-    transition: background-color 160ms, color 160ms, transform 180ms var(--ease-settle), box-shadow 180ms, background-position 700ms var(--ease-settle);
+    transition: background-color 160ms, color 160ms, transform 180ms var(--ease-settle), box-shadow 180ms, background-position 950ms var(--ease-calm);
   }
   .game-card:hover .card-cta:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgb(32 57 189 / .26); }
 }
@@ -1980,23 +1982,23 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* The steps of making a game are joined by a line that fills as the host moves on. */
 .game-journey { gap: 0; }
 .game-journey li + li::before { content: ""; flex: none; width: clamp(12px, 2.4vw, 30px); height: 2px; margin-inline: clamp(5px, 1vw, 12px) clamp(1px, .5vw, 6px); border-radius: 2px; background: var(--line); }
-.game-journey .step-complete + li::before { background: #397570; transform-origin: left; animation: rule-draw 620ms var(--ease-settle) 220ms backwards; }
-.game-journey li[aria-current="step"] > svg { animation: result-arrive 560ms var(--ease-settle) 300ms backwards; }
+.game-journey .step-complete + li::before { background: #397570; transform-origin: left; animation: rule-draw 820ms var(--ease-calm) 300ms backwards; }
+.game-journey li[aria-current="step"] > svg { animation: result-arrive 700ms var(--ease-calm) 380ms backwards; }
 @media (max-width: 740px) { .game-journey { gap: 0; } }
 
 /* The making and setup pages arrive in order: the way back, the heading, the intro, then the two panels. */
-.standard-page:not(.play-page, .party-play, .pending-session) > :is(.back-link, h1, .intro) { animation: scene-arrive 520ms var(--ease-settle) backwards; }
-.standard-page:not(.play-page, .party-play, .pending-session) > h1 { animation-delay: 60ms; }
-.standard-page:not(.play-page, .party-play, .pending-session) > .intro { animation-delay: 120ms; }
-:is(.editor-grid, .setup-grid) > * { animation: scene-arrive 580ms var(--ease-settle) 180ms backwards; }
-:is(.editor-grid, .setup-grid) > :nth-child(2) { animation-delay: 280ms; }
+.standard-page:not(.play-page, .party-play, .pending-session) > :is(.back-link, h1, .intro) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
+.standard-page:not(.play-page, .party-play, .pending-session) > h1 { animation-delay: 90ms; }
+.standard-page:not(.play-page, .party-play, .pending-session) > .intro { animation-delay: 180ms; }
+:is(.editor-grid, .setup-grid) > * { animation: scene-arrive 760ms var(--ease-calm) 260ms backwards; }
+:is(.editor-grid, .setup-grid) > :nth-child(2) { animation-delay: 380ms; }
 /* A draft that has just been written is dealt in: its fields one after another, its questions tile by tile. */
-.draft-fields > * { animation: scene-arrive 480ms var(--ease-settle) backwards; }
-.draft-fields > :nth-child(2) { animation-delay: 70ms; }
-.draft-fields > :nth-child(3) { animation-delay: 140ms; }
-.draft-fields > :nth-child(4) { animation-delay: 210ms; }
-.draft-fields > :nth-child(n + 5) { animation-delay: 280ms; }
-.draft-fields .item-picker > * { animation: tile-pop 440ms var(--ease-bounce) backwards; animation-delay: calc(var(--deal, 0) * 32ms + 120ms); }
+.draft-fields > * { animation: scene-arrive 620ms var(--ease-calm) backwards; }
+.draft-fields > :nth-child(2) { animation-delay: 90ms; }
+.draft-fields > :nth-child(3) { animation-delay: 180ms; }
+.draft-fields > :nth-child(4) { animation-delay: 270ms; }
+.draft-fields > :nth-child(n + 5) { animation-delay: 360ms; }
+.draft-fields .item-picker > * { animation: tile-pop 540ms var(--ease-bounce) backwards; animation-delay: calc(var(--deal, 0) * 42ms + 180ms); }
 .draft-fields .item-picker > :nth-child(2) { --deal: 1; }
 .draft-fields .item-picker > :nth-child(3) { --deal: 2; }
 .draft-fields .item-picker > :nth-child(4) { --deal: 3; }
@@ -2007,9 +2009,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .draft-fields .item-picker > :nth-child(9) { --deal: 8; }
 .draft-fields .item-picker > :nth-child(n + 10) { --deal: 9; }
 @keyframes tile-pop { from { opacity: 0; transform: translateY(10px) scale(.7); } }
-.draft-panel :is(.notice, .facts-status, .fact-note) { animation: scene-arrive 420ms var(--ease-settle) backwards; }
+.draft-panel :is(.notice, .facts-status, .fact-note) { animation: scene-arrive 540ms var(--ease-calm) backwards; }
 /* While a game is being written its icon keeps moving. */
-.preview-placeholder[data-busy] .game-art svg { transform-origin: 50% 50%; animation: var(--art-motion) 1500ms var(--ease-settle) infinite; }
+.preview-placeholder[data-busy] .game-art svg { transform-origin: 50% 50%; animation: var(--art-motion) 1900ms var(--ease-calm) infinite; }
 
 /* A change of page is one view transition where the browser has them: the old page fades up and out, the
    new one rises in, the header stays put and the game's picture moves across from its row. */
@@ -2022,9 +2024,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .game-card:has(.game-art[data-morph]), .game-card .game-art[data-morph], .editor-grid > .draft-panel, .setup-grid > .setup-game { animation: none; }
 }
 ::view-transition { pointer-events: none; }
-::view-transition-old(root) { animation: page-leave 200ms ease-in both; }
-::view-transition-new(root) { animation: page-enter 440ms var(--ease-settle) 70ms both; }
+::view-transition-old(root) { animation: page-leave 280ms ease-in both; }
+::view-transition-new(root) { animation: page-enter 620ms var(--ease-calm) 130ms both; }
 @keyframes page-leave { to { opacity: 0; transform: translateY(-10px); } }
 @keyframes page-enter { from { opacity: 0; transform: translateY(16px); } }
-::view-transition-group(game-art) { animation-duration: 500ms; animation-timing-function: var(--ease-settle); border-radius: 12px; background: var(--morph-surface, transparent); overflow: clip; }
+::view-transition-group(game-art) { animation-duration: 680ms; animation-timing-function: var(--ease-travel); border-radius: 12px; background: var(--morph-surface, transparent); overflow: clip; }
 ::view-transition-old(game-art), ::view-transition-new(game-art) { height: 100%; object-fit: contain; }
