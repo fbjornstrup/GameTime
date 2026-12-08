@@ -4,6 +4,7 @@ import { Segmented, Stepper } from "./Controls.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Celebration, LoadingState, RoundProgress } from "./GameFeedback.jsx";
 import { FriendWheel } from "./FriendWheel.jsx";
+import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
@@ -15,7 +16,7 @@ import {
 } from "./truth-dare.mjs";
 
 export function TruthDareSetup({
-  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, sample, onUpdate, onStart, onBack,
+  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack,
 }) {
   const { t } = useLanguage();
   const { difficulty = "mixed", notes = "" } = draft ?? {};
@@ -30,30 +31,28 @@ export function TruthDareSetup({
     <div className="standard-page setup-page" data-party={truthDareFormat}>
       <button className="text-button back-link" onClick={onBack}>{t("common.allGames")}</button>
       <h1 tabIndex={-1} data-page-heading>{t("format.truth-dare.name")}</h1>
-      <p className="intro">{t(sample ? "truthDare.intro.sample" : "truthDare.intro.custom")}</p>
+      <p className="intro">{t("truthDare.intro.custom")}</p>
       <div className="setup-grid">
         <form className="panel" aria-label={t("truthDare.setup")} onSubmit={(event) => {
           event.preventDefault();
-          if (!error) onStart(names, { difficulty, notes: sample ? "" : notes, sample, rounds });
+          if (!error) onStart(names, { difficulty, notes, rounds });
         }}>
           <div className="section-top"><h2>{t("common.whoIsPlaying")}</h2></div>
           <PartyRoster value={roster} onChange={onRosterChange} error={error} />
           {!roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
           <Stepper label={t("truthDare.rounds")} value={rounds} min={1} max={maxTruthDareTurns} onChange={(value) => update({ rounds: value })} />
           <DrinkLevel value={drinks} onChange={onDrinksChange} />
-          {!sample && <>
-            <Segmented label={t("common.vibe")} value={difficulty} onChange={(value) => update({ difficulty: value })}
-              options={difficulties.map((value) => ({ value, label: t(`vibe.${value}`) }))} />
-            <label><span>{t("truthDare.lore")} <small>{t("common.optional")}</small></span>
-              <textarea rows={3} maxLength={1500} value={notes}
-                placeholder={t("truthDare.lorePlaceholder")}
-                onChange={(event) => update({ notes: event.target.value })} />
-            </label>
-          </>}
-          <button type="submit" className="button" disabled={Boolean(error)}>{t(sample ? "common.playSample" : "truthDare.pickFriend")}</button>
+          <Segmented label={t("common.vibe")} value={difficulty} onChange={(value) => update({ difficulty: value })}
+            options={difficulties.map((value) => ({ value, label: t(`vibe.${value}`) }))} />
+          <label><span>{t("truthDare.lore")} <small>{t("common.optional")}</small></span>
+            <textarea rows={3} maxLength={1500} value={notes}
+              placeholder={t("truthDare.lorePlaceholder")}
+              onChange={(event) => update({ notes: event.target.value })} />
+          </label>
+          <button type="submit" className="button" disabled={Boolean(error)}>{t("truthDare.pickFriend")}</button>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
-          <img src="/art/club-truth-dare.jpg" alt="" />
+          <GameArt format={truthDareFormat} size={86} />
           <div className="setup-game-copy">
             <h2>{t("truthDare.rulesHeading")}</h2>
             <p>{t("truthDare.rules")}</p>

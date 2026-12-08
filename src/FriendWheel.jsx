@@ -7,12 +7,12 @@ import { createWheelSounds } from "./wheel-sounds.mjs";
 const muteKey = "roundcraft.wheel-muted.1";
 
 const wheelColors = [
-  { fill: "#183b68", text: "#fffefa" },
-  { fill: "#dce8f6", text: "#152f58" },
-  { fill: "#466f9f", text: "#fffefa" },
-  { fill: "#a7c3e3", text: "#152f58" },
-  { fill: "#315f9c", text: "#fffefa" },
-  { fill: "#edf2f8", text: "#152f58" },
+  { fill: "#2039bd", text: "#fffefa" },
+  { fill: "#ffce61", text: "#111a4e" },
+  { fill: "#ff9f87", text: "#111a4e" },
+  { fill: "#d9dfff", text: "#111a4e" },
+  { fill: "#6953af", text: "#fffefa" },
+  { fill: "#fff0c8", text: "#111a4e" },
 ];
 
 export function FriendWheel({ players, winner, picked, onPick, children }) {
@@ -87,7 +87,7 @@ export function FriendWheel({ players, winner, picked, onPick, children }) {
       context.closePath();
       context.fillStyle = color.fill;
       context.fill();
-      context.strokeStyle = "#f7f5ef";
+      context.strokeStyle = "#fbf5e9";
       context.lineWidth = 2;
       context.stroke();
 

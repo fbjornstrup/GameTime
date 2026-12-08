@@ -11,7 +11,7 @@ Make and host a custom party game on one shared screen.
 | **Never Have I Ever** | Take turns reading the cards. |
 | **Truth or Dare** | A spinning wheel picks a friend, who picks Truth, Dare, or Surprise me. |
 
-Every game has a ready-to-play sample, so the app works without any setup. **Make your own** builds a game around a topic and your group's inside jokes; that part uses AI and needs an API key.
+Choose **Create game** to build a round around your topic and your group’s inside jokes. Custom generation uses AI and needs an API key. The builder’s **Surprise me** action can also fill an editable draft from the built-in library when AI is unavailable.
 
 Jeopardy buzzers are on the shared screen: tap a team's button on a phone or tablet, or press number keys 1–6 on a keyboard. The first team gets the floor. If they miss, the host can reopen buzzers for the remaining teams or reset an accidental buzz. Separate phones do not connect as individual buzzers.
 
@@ -34,7 +34,7 @@ Every card says in one line who drinks. In Never Have I Ever and Most Likely To 
 
 ## Languages
 
-The game speaks English, Danish, German, French and Japanese. The globe button in the header switches everything at once: the screens, the ready-to-play samples, the built-in question library, and the language the AI writes in.
+The game speaks English, Danish, German, French and Japanese. The globe button in the header switches the screens, the built-in question library, and the language the AI writes in.
 
 - The first visit uses the browser's language when it is one of the five, otherwise English. The choice is remembered on that device.
 - A game keeps the language it was written in. Switching language while a draft or a game is open changes the screens around it, not the questions already written.
@@ -49,7 +49,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the address that appears (normally `http://127.0.0.1:4173`). Choose **Try sample** to play right away, or **Make your own** to build a game. For an in-person game, connect or mirror the host's browser to a shared display.
+Open the address that appears (normally `http://127.0.0.1:4173`) and choose **Create game** beside a format. For an in-person game, connect or mirror the host's browser to a shared display.
 
 ## Turn on AI
 
