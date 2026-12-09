@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight, LinkSimple, X } from "@phosphor-icons/react";
 import { letterWidth } from "./DragonArt.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
@@ -161,9 +161,39 @@ function ResumeCard({ game, onResume }) {
   );
 }
 
+// A game a friend shared with a link: what it is once it has arrived, and the way to open it in the builder.
+function SharedCard({ shared, onOpen, onDismiss }) {
+  const { t } = useLanguage();
+  const ready = shared.state === "ready";
+  const name = ready ? t(`format.${shared.format}.name`) : "";
+  return (
+    <article className="resume-card shared-card" data-state={shared.state} aria-busy={shared.state === "loading"}>
+      {ready ? <GameArt format={shared.format} size={30} />
+        : <span className="game-art" aria-hidden="true"><LinkSimple size={30} weight="duotone" /></span>}
+      <div className="resume-card-body">
+        <p className="resume-card-state">{t("shared.label")}</p>
+        {ready ? <>
+          <h3 lang={shared.language}>{shared.title.trim() || name}</h3>
+          <p>{shared.unsaved ? t("shared.replaces", { game: name }) : name}</p>
+        </> : <p className="shared-card-message" role="status">
+          {t(shared.state === "loading" ? "shared.loading" : `shared.${shared.state}`)}
+        </p>}
+      </div>
+      <div className="shared-card-actions">
+        {ready && <button className="button card-cta" onClick={onOpen}>
+          {t("shared.open")} <ArrowRight size={18} weight="bold" aria-hidden="true" />
+        </button>}
+        <button className="icon-button" aria-label={t("shared.dismiss")} onClick={onDismiss}>
+          <X size={18} weight="bold" aria-hidden="true" />
+        </button>
+      </div>
+    </article>
+  );
+}
+
 // `morph` is the game whose picture a page change carries across: the one just picked, or the one come back from.
-// `resume` is the game on this device that was left, if any.
-export function Catalog({ onCreate, group, morph, resume, onResume }) {
+// `resume` is the game on this device that was left, if any; `shared` a game a friend's link brought.
+export function Catalog({ onCreate, group, morph, resume, onResume, shared, onOpenShared, onDismissShared }) {
   const { t } = useLanguage();
   const [returning] = useState(welcomed);
   useEffect(() => { welcomed = true; }, []);
@@ -179,6 +209,7 @@ export function Catalog({ onCreate, group, morph, resume, onResume }) {
           <div className="catalog-heading">
             <h2><Words text={t(`home.heading.${group}`)} /></h2>
           </div>
+          {shared && <SharedCard shared={shared} onOpen={onOpenShared} onDismiss={onDismissShared} />}
           {resume && <ResumeCard game={resume} onResume={onResume} />}
           {groups.map(({ id, formats }) => (
             <section className={`game-group game-group--${id}`} key={id} aria-labelledby={`group-${id}`}

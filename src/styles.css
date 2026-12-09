@@ -884,7 +884,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 }
 
 /* Language menu: a globe button at the end of the header that opens the list of languages. */
-.language-switch { position: relative; flex-shrink: 0; margin-left: 8px; }
+.language-switch { position: relative; flex-shrink: 0; }
 .language-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 13px 0 10px; border: 1px solid var(--line); border-radius: 20px; background: transparent; color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .05em; transition: background-color 160ms, border-color 160ms; }
 .language-toggle[aria-expanded="true"] { background: #e6edf7; border-color: var(--accent); }
 .language-menu { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; min-width: 176px; margin: 0; padding: 6px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 30px #152f581f; animation: language-menu-in 140ms ease-out; }
@@ -2072,11 +2072,11 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 ::view-transition-old(game-art), ::view-transition-new(game-art) { height: 100%; object-fit: contain; }
 
 /* The header. The logo, then the library's switch on the home page or the steps of the game being made
-   everywhere else, then the language. On a phone the switch or the steps take a row of their own. */
+   everywhere else, then the account and the language. On a phone the switch or the steps take a row of their own. */
 /* The header is a layer of its own (it has a view-transition name), so it is placed above the page: otherwise
    the language menu that drops out of it is painted under the picture on a phone. */
 .site-header { position: relative; z-index: 20; gap: 8px 16px; }
-.site-header > .language-switch { margin-left: auto; }
+.site-header > .header-tools { margin-left: auto; }
 
 /* The library's switch: one pill, and a thumb that slides to the group shown. A tab is as wide as its words,
    so the thumb's place comes from the picked tab (`--thumb-x`, `--thumb-wide`, set in `src/Header.jsx`). */
@@ -2107,7 +2107,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .app-shell[data-page="home"] .site-header { display: grid; grid-template-columns: 38% auto minmax(0, 1fr); column-gap: 0; padding-inline: 0; }
   .app-shell[data-page="home"] .brand-lockup { padding-left: clamp(24px, 3.1vw, 52px); }
   .app-shell[data-page="home"] .library-tabs { margin-left: clamp(24px, 3.25vw, 56px); }
-  .app-shell[data-page="home"] .language-switch { justify-self: end; margin-right: clamp(24px, 3.25vw, 56px); }
+  .app-shell[data-page="home"] .header-tools { justify-self: end; margin-right: clamp(24px, 3.25vw, 56px); }
 }
 @media (max-width: 950px) and (min-width: 741px) {
   .app-shell[data-page="home"] .site-header { grid-template-columns: 35% auto minmax(0, 1fr); }
@@ -2117,7 +2117,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 @media (min-width: 1000px) {
   /* Anywhere else the steps stand in the middle of the header. */
   .app-shell:not([data-page="home"]) .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-  .app-shell:not([data-page="home"]) .language-switch { justify-self: end; }
+  .app-shell:not([data-page="home"]) .header-tools { justify-self: end; }
 }
 @media (max-width: 999px) and (min-width: 741px) {
   /* Between a phone and a laptop only the step the host is on is named. */
@@ -2126,7 +2126,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 }
 @media (max-width: 740px) {
   .site-header { flex-wrap: wrap; padding-block: 6px 9px; }
-  .site-header > .language-switch { order: 1; margin-left: auto; }
+  .site-header > .header-tools { order: 1; margin-left: auto; }
   .site-header > :is(.library-tabs, .game-journey) { order: 2; flex: 1 0 100%; }
   .library-tabs button { flex: 1 1 auto; padding-inline: 8px; font-size: 14px; }
   .game-journey { justify-content: space-between; font-size: 12px; }
@@ -2150,7 +2150,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .site-header > :is(.library-tabs, .game-journey) { order: 0; flex: 0 1 auto; margin-left: auto; }
-  .site-header > .language-switch { order: 1; margin-left: 12px; }
+  .site-header > .header-tools { order: 1; margin-left: 12px; }
   .site-header { flex-wrap: nowrap; }
   .game-journey li:not([aria-current="step"]) > span:last-child, .game-journey li:not([aria-current="step"]) .step-link > span:last-child { display: none; }
   .game-journey li + li { flex: none; }
@@ -2386,6 +2386,163 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .right-teams > .action-row > .team-tick { flex: 1 1 40%; }
   .right-teams[data-long-names] > .action-row > .team-tick { flex-basis: 100%; }
   .right-teams-go { width: 100%; min-height: 52px; }
+}
+
+/* The account: optional, for keeping the games a host makes. A pill beside the language opens a panel over the
+   page with signing in, making an account, and the saved games. */
+.header-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; min-width: 0; }
+.account-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 40px; min-height: 40px; padding: 0 14px 0 9px; border: 1px solid var(--line); border-radius: 20px; background: transparent; color: var(--accent); font-size: 14px; font-weight: 700; line-height: 1.1; white-space: nowrap; transition: background-color 160ms, border-color 160ms; }
+.account-toggle[data-signed-in] { padding-left: 6px; }
+.account-toggle[aria-expanded="true"] { background: #e6edf7; border-color: var(--accent); }
+.account-initial { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 800; animation: account-initial-pop 420ms var(--ease-bounce); }
+@keyframes account-initial-pop { from { transform: scale(.4); opacity: 0; } }
+@media (hover: hover) { .account-toggle:hover { border-color: var(--accent); } }
+/* Where the header is narrow the pill keeps its picture and the words go: they are still its label. */
+@media (max-width: 1120px) and (min-width: 741px) {
+  .app-shell[data-page="home"] .account-toggle-text { display: none; }
+  .app-shell[data-page="home"] .account-toggle { padding: 0; width: 40px; }
+}
+@media (max-width: 520px) {
+  .account-toggle-text { display: none; }
+  .account-toggle, .account-toggle[data-signed-in] { padding: 0; width: 40px; }
+}
+@media (pointer: coarse) {
+  .account-toggle { min-height: 44px; min-width: 44px; }
+}
+@media (pointer: coarse) and (max-width: 520px) {
+  .account-toggle, .account-toggle[data-signed-in] { width: 44px; }
+}
+/* The smallest phones keep the logo, the account and the language on one row by drawing the logo a little smaller. */
+@media (max-width: 374px) {
+  .brand-symbol { width: 37px; height: 40px; }
+  .brand-name { font-size: 29px; letter-spacing: -1.2px; }
+  .wordmark { gap: 6px; }
+  .header-tools { gap: 6px; }
+  .language-toggle { padding: 0 10px 0 8px; }
+}
+
+.icon-button { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); transition: background-color 160ms, color 160ms; }
+.icon-button:disabled { opacity: .46; }
+@media (hover: hover) { .icon-button:hover:not(:disabled) { background: var(--blue-wash); color: var(--accent); } }
+@media (pointer: coarse) { .icon-button { width: 44px; height: 44px; } }
+.button-danger { background: #a8361f; }
+@media (hover: hover) { .button-danger:hover:not(:disabled) { background: #842816; } }
+
+.account-dialog { width: min(100% - 24px, 470px); max-height: min(100% - 24px, 780px); margin: auto; padding: 0; border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 20px; background: var(--panel); color: var(--ink); box-shadow: 0 28px 70px rgb(17 26 78 / .25); overflow: auto; overscroll-behavior: contain; }
+.account-dialog::backdrop { background: rgb(17 26 78 / .4); }
+.account-sheet { padding: clamp(18px, 3.4vw, 30px); }
+.account-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.account-top h2 { padding-top: 2px; font: 850 clamp(27px, 3vw, 34px)/1.1 var(--display); letter-spacing: -.045em; }
+.account-top .icon-button { margin: -6px -8px 0 0; }
+.account-reason { margin: -4px 0 16px; padding: 10px 13px; border-radius: 10px; background: var(--yellow-wash); font-weight: 650; line-height: 1.35; }
+.account-form .segmented-field { margin-bottom: 18px; }
+.account-form .segmented-field > .field-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.account-field { display: grid; gap: 7px; margin-bottom: 14px; }
+.account-field label { display: block; margin: 0; font-weight: 700; }
+.password-input { position: relative; }
+.password-input input { padding-right: 52px; }
+.password-show { position: absolute; top: 50%; right: 3px; translate: 0 -50%; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); transition: color 160ms, background-color 160ms; }
+.password-show[aria-pressed="true"] { color: var(--accent); }
+@media (hover: hover) { .password-show:hover { background: var(--blue-wash); color: var(--accent); } }
+.password-rules { display: grid; gap: 6px; margin: -2px 0 18px; padding: 0; list-style: none; color: var(--muted); font-size: 14px; line-height: 1.3; }
+.password-rules li { display: flex; align-items: center; gap: 9px; transition: color 220ms; }
+.rule-mark { display: grid; place-items: center; flex: none; width: 19px; height: 19px; border: 1.5px solid var(--line); border-radius: 50%; background: var(--field); color: var(--on-accent); transition: background-color 220ms, border-color 220ms; }
+.password-rules li[data-met] { color: #20533c; }
+.password-rules li[data-met] .rule-mark { border-color: #2f7d58; background: #2f7d58; animation: rule-tick 380ms var(--ease-bounce); }
+@keyframes rule-tick { from { transform: scale(.55); } }
+.account-form .error { margin: 0 0 14px; }
+.account-form .error .text-button, .saved-games .error .text-button { min-height: 0; padding: 0 2px; color: inherit; }
+.account-submit { width: 100%; gap: 9px; }
+.account-privacy { margin: 13px 0 0; font-size: 14px; line-height: 1.4; }
+.account-sent .notice { margin-bottom: 16px; }
+.account-sent .button { width: 100%; }
+.account-who { margin: -8px 0 20px; color: var(--muted); overflow-wrap: anywhere; }
+.saved-games h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 11px; font: 850 19px/1.2 var(--display); letter-spacing: -.025em; }
+.saved-count { display: inline-grid; place-items: center; min-width: 25px; height: 25px; padding: 0 8px; border-radius: 13px; background: var(--blue-wash); color: var(--accent); font-size: 13px; letter-spacing: 0; }
+.saved-games .loading-state { padding: 8px 0 18px; }
+.saved-games > .error { margin-bottom: 18px; }
+.saved-list { display: grid; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+.saved-game { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 10px 8px 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--field); animation: row-arrive 560ms var(--ease-calm) backwards; }
+.saved-game:nth-child(2) { animation-delay: 60ms; }
+.saved-game:nth-child(3) { animation-delay: 120ms; }
+.saved-game:nth-child(n + 4) { animation-delay: 180ms; }
+.saved-game .game-art { width: 44px; aspect-ratio: 1.2; border-radius: 6px 10px 7px 8px; rotate: -6deg; }
+.saved-game h4 { margin: 0; font: 800 16px/1.2 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.saved-game-body p { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.3; }
+.saved-game-actions { display: flex; align-items: center; gap: 2px; }
+.saved-game .card-cta { min-height: 40px; padding-inline: 16px; font-size: 14px; }
+.saved-game-confirm, .saved-game > .error { grid-column: 1 / -1; margin: 0; }
+.saved-game-confirm p { margin: 2px 0 8px; font-weight: 650; line-height: 1.35; }
+.saved-game-confirm .action-row { flex-wrap: wrap; }
+.saved-empty { display: flex; align-items: center; gap: 11px; margin: 0 0 20px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); line-height: 1.4; }
+.saved-empty svg { flex: none; color: var(--accent); }
+.account-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.account-delete { color: #81382e; }
+.account-delete-confirm { margin-top: 4px; }
+.account-delete-confirm p { margin-bottom: 8px; font-weight: 650; }
+.account-delete-confirm .action-row { flex-wrap: wrap; }
+@media (max-width: 520px) {
+  /* A phone keeps the panel near the top, where the keyboard does not cover it. */
+  .account-dialog { width: calc(100% - 16px); max-height: calc(100% - 16px); margin: 8px auto auto; }
+  .saved-game { grid-template-columns: auto minmax(0, 1fr); }
+  .saved-game-actions { grid-column: 1 / -1; justify-content: space-between; }
+  .saved-game .card-cta { flex: 1; }
+}
+@media (pointer: coarse) { .saved-game .card-cta { min-height: 44px; } }
+
+/* The builder's Save and Share buttons stand in a row under the draft's heading; Save turns green once the
+   draft is saved as it stands. */
+.draft-keep { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 16px; }
+.draft-keep .button { min-height: 42px; padding-inline: 16px; }
+@media (pointer: coarse) { .draft-keep .button { min-height: 44px; } }
+.save-game { gap: 8px; }
+.save-game[data-saved] { border-color: #8fbda5; background: #e1eee7; color: #20533c; cursor: default; }
+@media (hover: hover) { .save-game[data-saved]:hover:not(:disabled) { background: #e1eee7; color: #20533c; } }
+.save-game[data-saved] svg { animation: save-game-pop 460ms var(--ease-bounce); }
+@keyframes save-game-pop { from { transform: scale(.5) rotate(-12deg); } }
+.draft-panel > .draft-keep + .error { margin-top: -4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .account-dialog[open] { animation: account-arrive 460ms var(--ease-settle); }
+  .account-dialog[open]::backdrop { animation: account-dim 300ms ease-out; }
+}
+@keyframes account-arrive { from { opacity: 0; transform: translateY(16px) scale(.985); } }
+@keyframes account-dim { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .account-initial, .saved-game, .password-rules li[data-met] .rule-mark, .save-game[data-saved] svg { animation: none; }
+}
+
+/* A game's link: the address in a field that selects itself, a Copy button that ticks, the phone's own share sheet
+   where there is one, and a way to turn the link off. */
+.share-box { margin: 0 0 18px; padding: 14px; border: 1px solid #c3cdf0; border-radius: 14px; background: var(--blue-wash); animation: scene-arrive 520ms var(--ease-calm) backwards; }
+.share-link { margin-bottom: 10px; }
+.share-link input { font-size: 15px; font-weight: 600; color: var(--accent); background: var(--field); text-overflow: ellipsis; }
+.share-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+.share-actions .button { gap: 8px; }
+.share-actions .button[data-copied] { background: #2f7d58; }
+.share-actions .button[data-copied] svg { animation: save-game-pop 420ms var(--ease-bounce); }
+.share-box > .field-note { margin: 0; font-size: 14px; line-height: 1.4; }
+.share-box > .error { margin: 10px 0 0; }
+.share-game { gap: 8px; }
+.saved-game-share { grid-column: 1 / -1; }
+.saved-game-share .share-box { margin: 2px 0 0; background: var(--panel); }
+.shared-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: var(--blue-wash); color: var(--accent); font-size: 12px; font-weight: 750; vertical-align: 1px; }
+@media (max-width: 740px) {
+  .draft-keep .button, .share-actions .button { flex: 1 1 auto; }
+}
+
+/* A game a friend shared waits above the list like a game that was left, with its own way to say no thanks. */
+.shared-card { border-color: #c3cdf0; background: linear-gradient(100deg, var(--panel) 55%, var(--blue-wash)); cursor: default; }
+.shared-card .resume-card-state { color: var(--accent); }
+.shared-card-actions { display: flex; align-items: center; gap: 4px; }
+.shared-card-message { margin-top: 3px; font-weight: 650; line-height: 1.35; }
+.shared-card[data-state="loading"] .game-art svg { animation: icon-turn 1600ms linear infinite; }
+@media (max-width: 420px) {
+  .shared-card-actions { grid-column: 1 / -1; }
+  .shared-card-actions .card-cta { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .share-box, .share-actions .button[data-copied] svg, .shared-card[data-state="loading"] .game-art svg { animation: none; }
 }
 
 /* What holds a docked button back is said in the dock, beside the button, not somewhere up the page. */

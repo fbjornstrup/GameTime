@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Atom, BookOpen, Check, CircleNotch, Cpu, FilmSlate, ForkKnife, GlobeHemisphereWest, Hourglass, MusicNotes, SoccerBall,
   Sparkle, X } from "@phosphor-icons/react";
+import { SaveGameButton, ShareBox, ShareGameButton, useAccount } from "./Account.jsx";
+import { gameStamp } from "./account.mjs";
 import { Segmented } from "./Controls.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
@@ -213,6 +215,7 @@ function TopicPicker({ topics, onChange }) {
 
 export function Editor({
   format, draft, playerCount, onPlayerCountChange, roster, onRosterChange, drinks, onDrinksChange, onUpdate, onBack, onPlay,
+  takeReveal,
 }) {
   const { language, t, content } = useLanguage();
   const [picked, setPicked] = useState(0);
@@ -224,6 +227,13 @@ export function Editor({
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState("");
   const [replacement, setReplacement] = useState(null);
+  const [saveProblem, setSaveProblem] = useState(null);
+  // The code of the draft's link once the host has shared it here, which shows the link under the heading.
+  const [shareCode, setShareCode] = useState(null);
+  const { unshare } = useAccount();
+  // The draft on screen now, so a save that comes back after a new draft arrived is not linked to the new one.
+  const shownDraft = useRef(arrival);
+  shownDraft.current = arrival;
   // The second reading an AI-written trivia game gets: how it went, and what it said about which items.
   const [facts, setFacts] = useState(null);
   const [marks, setMarks] = useState({});
@@ -271,6 +281,13 @@ export function Editor({
       showDraftPanel();
     }
   }, [game]);
+  // A game opened from the account panel or a shared link is what the host came for: on a phone, where the draft
+  // sits under the form, the page goes to it. This runs after the page change has put the page at its top.
+  useEffect(() => {
+    if (!takeReveal?.()) return;
+    draftHeading.current?.focus({ preventScroll: true });
+    showDraftPanel();
+  }, []);
   // A draft that could not be written says so beside the button that asked for it, which may be off screen by then.
   useEffect(() => {
     if (error?.target === "game") failure.current?.scrollIntoView({ block: "center", behavior: motionOff() ? "auto" : "smooth" });
@@ -326,7 +343,10 @@ export function Editor({
     setMarks({});
     setArrival((count) => count + 1);
     focusDraft.current = true;
-    update({ game: { ...nextGame, language }, topic: nextTopic, ...(nextTopics ? { topics: nextTopics } : {}) });
+    setSaveProblem(null);
+    setShareCode(null);
+    // A new draft is a new game: saving it adds a game to the host's list instead of changing the one saved before.
+    update({ game: { ...nextGame, language }, saved: undefined, topic: nextTopic, ...(nextTopics ? { topics: nextTopics } : {}) });
     setPicked(0);
     setInstruction("");
     setError(null);
@@ -420,6 +440,12 @@ export function Editor({
   const mark = marks[picked];
   const markLabel = (index) => marks[index] ? ` (${t(marks[index].changed ? "editor.facts.corrected" : "editor.facts.unsure")})` : "";
   const markKind = (index) => marks[index] ? marks[index].changed ? "corrected" : "unsure" : undefined;
+  // A save links the draft to its saved copy, unless a new draft has arrived since Save was pressed: `arrival` is the
+  // draft that was on screen then.
+  const linkSaved = (link) => {
+    if (shownDraft.current !== arrival) return;
+    onUpdate((previous) => previous?.game ? { ...previous, saved: link } : previous);
+  };
 
   return (
     <div className="standard-page" data-party={party ? format : undefined}>
@@ -489,6 +515,20 @@ export function Editor({
             </h2>
             {game && <button className="button draft-play" disabled={!canGo} onClick={go}>{goText}</button>}
           </div>
+          {/* Keeping the game and sending it to friends: both ask for an account the first time. */}
+          {game && <div className="draft-keep">
+            <SaveGameButton format={format} draft={draft} disabled={Boolean(pending)} onProblem={setSaveProblem}
+              onSaved={linkSaved} />
+            <ShareGameButton format={format} draft={draft} disabled={Boolean(pending)} onProblem={setSaveProblem}
+              onSaved={linkSaved} onShared={(code) => { if (shownDraft.current === arrival) setShareCode(code); }} />
+          </div>}
+          {game && saveProblem && <p role="alert" className="error">{t(saveProblem)}</p>}
+          {game && shareCode && draft?.saved && <ShareBox code={shareCode} title={game.title}
+            outdated={draft.saved.stamp !== gameStamp(format, game)} onDone={() => setShareCode(null)}
+            onStop={async () => {
+              await unshare(draft.saved.id);
+              setShareCode(null);
+            }} />}
           {!game && <div className="preview-placeholder" data-busy={pending ? "" : undefined}>
             <GameArt format={format} size={86} />
             <div>

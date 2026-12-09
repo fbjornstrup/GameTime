@@ -1,0 +1,570 @@
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { BookmarkSimple, Check, CircleNotch, Copy, Eye, EyeSlash, LinkSimple, ShareNetwork, Trash, UserCircle, X } from "@phosphor-icons/react";
+import { Segmented } from "./Controls.jsx";
+import { GameArt } from "./GameArt.jsx";
+import { useLanguage } from "./Language.jsx";
+import { accountProblem, draftFromSaved, gameStamp, passwordLength, passwordRules, savedGameEntry, savedGameRow,
+  shareLink, validEmail } from "./account.mjs";
+import { deleteAccount, listGames, loadGame, mayBeSignedIn, onAccountChange, removeGame, shareGame, signIn, signOut, signUp,
+  stopSharing, storeGame } from "./cloud.mjs";
+
+const AccountContext = createContext(null);
+
+// { user, known, games, ... }: who is signed in (null when nobody is), whether that is known yet, their saved
+// games, and the actions on them. An account is optional: everything else in the game works without one.
+export function useAccount() {
+  return useContext(AccountContext);
+}
+
+const person = (user) => user ? { id: user.id, email: user.email ?? "" } : null;
+
+export function AccountProvider({ children }) {
+  // A browser that has never signed in knows at once that nobody is; one that may have a session asks Supabase.
+  const [known, setKnown] = useState(() => !mayBeSignedIn());
+  const [user, setUser] = useState(null);
+  const [games, setGames] = useState(null);
+  const [gamesProblem, setGamesProblem] = useState(null);
+  const [listing, setListing] = useState(0);
+  // The account panel when it is open: { reason } names the text that says why it was opened, if anything did.
+  const [panel, setPanel] = useState(null);
+  const afterSignIn = useRef(null);
+  const connected = useRef(null);
+  const listed = useRef(games);
+  listed.current = games;
+  // Who is signed in, as soon as Supabase says so: an action waiting for a sign-in runs before the next render.
+  const me = useRef(null);
+
+  const connect = useCallback(() => {
+    connected.current ??= onAccountChange((next) => {
+      const now = person(next);
+      me.current = now;
+      setUser((previous) => previous?.id === now?.id && previous?.email === now?.email ? previous : now);
+      setKnown(true);
+    }).catch((issue) => {
+      connected.current = null;
+      setKnown(true);
+      throw issue;
+    });
+    return connected.current;
+  }, []);
+
+  useEffect(() => {
+    if (mayBeSignedIn()) void connect().catch(() => {});
+    return () => {
+      const listening = connected.current;
+      connected.current = null;
+      void listening?.then((stop) => stop(), () => {});
+    };
+  }, [connect]);
+
+  // The saved games are listed when someone signs in, and again when asked to after a failed try.
+  useEffect(() => {
+    setGames(null);
+    setGamesProblem(null);
+    if (!user) return undefined;
+    let ended = false;
+    listGames().then((rows) => {
+      if (!ended) setGames(rows.map(savedGameEntry).filter(Boolean));
+    }, (issue) => {
+      if (!ended) setGamesProblem(accountProblem(issue));
+    });
+    return () => { ended = true; };
+  }, [user?.id, listing]);
+
+  const value = useMemo(() => {
+    // Saves a draft to the signed-in account: over its earlier copy when that is in this account, otherwise as a
+    // new game. Returns the draft's new link to its saved copy.
+    async function saveDraft(format, draft) {
+      const row = savedGameRow(format, draft);
+      if (!row) throw Object.assign(new Error("unsaved"), { code: "unsavable" });
+      const mine = draft.saved && draft.saved.owner === me.current?.id ? draft.saved.id : undefined;
+      const stored = await storeGame(row, mine);
+      const entry = savedGameEntry(stored);
+      // A list still on its way may have been read before this game was saved, so it is read again.
+      if (!listed.current) setListing((count) => count + 1);
+      else if (entry) setGames((list) => list && [entry, ...list.filter(({ id }) => id !== entry.id)]);
+      return { id: stored.id, owner: stored.user_id, stamp: gameStamp(format, row.game) };
+    }
+    function openPanel(reason = null) {
+      setPanel({ reason });
+      // The client is fetched while the panel is read, so signing in does not wait for it.
+      void connect().catch(() => {});
+    }
+    function closePanel() {
+      afterSignIn.current = null;
+      setPanel(null);
+    }
+    return {
+      known, user, games, gamesProblem, panel, openPanel, closePanel,
+      reloadGames: () => setListing((count) => count + 1),
+      // Runs `action` once someone is signed in: at once, or after the panel has signed them in.
+      requireAccount(reason, action) {
+        if (user) return void action();
+        afterSignIn.current = action;
+        openPanel(reason);
+      },
+      // Called by the panel once signing in has worked: a waiting action runs and the panel closes for it.
+      signedIn() {
+        const action = afterSignIn.current;
+        if (!action) return;
+        afterSignIn.current = null;
+        setPanel(null);
+        void action();
+      },
+      saveDraft,
+      // Saves the draft first if the account does not hold it as it stands, then turns its link on. Returns the
+      // link code, and the new link to the saved copy when the draft had to be saved.
+      async shareDraft(format, draft) {
+        const kept = draft.saved?.owner === me.current?.id && draft.saved.stamp === gameStamp(format, draft.game);
+        const link = kept ? null : await saveDraft(format, draft);
+        const id = link?.id ?? draft.saved.id;
+        const code = await shareGame(id);
+        setGames((list) => list && list.map((entry) => entry.id === id ? { ...entry, shared: code } : entry));
+        return { link, code };
+      },
+      async openGame(id) {
+        const opened = draftFromSaved(await loadGame(id));
+        if (!opened) throw Object.assign(new Error("unreadable"), { code: "unreadable" });
+        return opened;
+      },
+      async forgetGame(id) {
+        await removeGame(id);
+        setGames((list) => list && list.filter((entry) => entry.id !== id));
+      },
+      // Turns a saved game's link on (returning its code) or off.
+      async shareSaved(id) {
+        const code = await shareGame(id);
+        setGames((list) => list && list.map((entry) => entry.id === id ? { ...entry, shared: code } : entry));
+        return code;
+      },
+      async unshare(id) {
+        await stopSharing(id);
+        setGames((list) => list && list.map((entry) => entry.id === id ? { ...entry, shared: null } : entry));
+      },
+      signOut,
+      deleteAccount,
+    };
+  }, [connect, known, user, games, gamesProblem, panel]);
+
+  return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
+}
+
+// The header's way in: "Sign in" for a visitor, and the account's initial and "My games" once signed in.
+export function AccountButton() {
+  const { t } = useLanguage();
+  const { user, panel, openPanel } = useAccount();
+  return (
+    <button className="account-toggle" data-signed-in={user ? "" : undefined} aria-haspopup="dialog" aria-expanded={Boolean(panel)}
+      aria-label={user ? t("account.openFor", { email: user.email }) : t("account.signIn")} onClick={() => openPanel()}>
+      {user ? <span className="account-initial" aria-hidden="true">{(user.email[0] ?? "?").toUpperCase()}</span>
+        : <UserCircle size={22} aria-hidden="true" />}
+      <span className="account-toggle-text" aria-hidden="true">{t(user ? "account.myGames" : "account.signIn")}</span>
+    </button>
+  );
+}
+
+function PasswordInput({ id, value, onChange, shown, onShow, autoComplete, describedBy, label }) {
+  const { t } = useLanguage();
+  return (
+    <div className="account-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="password-input">
+        <input id={id} type={shown ? "text" : "password"} value={value} required autoComplete={autoComplete}
+          maxLength={passwordLength.max} aria-describedby={describedBy} spellCheck={false} autoCapitalize="none"
+          onChange={(event) => onChange(event.target.value)} />
+        {onShow && <button type="button" className="password-show" aria-pressed={shown}
+          aria-label={t(shown ? "account.hidePassword" : "account.showPassword")} onClick={onShow}>
+          {shown ? <EyeSlash size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+        </button>}
+      </div>
+    </div>
+  );
+}
+
+// Signing in, and making an account: an email, a password, and the password once more with a few simple rules.
+function SignInForm({ reason, onSignedIn }) {
+  const { t } = useLanguage();
+  const ids = useId();
+  const [mode, setMode] = useState("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [repeat, setRepeat] = useState("");
+  const [shown, setShown] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState(null);
+  const [sentTo, setSentTo] = useState(null);
+  const creating = mode === "signup";
+  const rules = passwordRules(password, repeat);
+  const ready = validEmail(email) && (creating ? rules.every(({ met }) => met) : password.length > 0);
+
+  function switchTo(next) {
+    setMode(next);
+    setProblem(null);
+    setRepeat("");
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      if (creating) {
+        const { signedIn } = await signUp(email, password);
+        if (!signedIn) {
+          setSentTo(email.trim());
+          return;
+        }
+      } else {
+        await signIn(email, password);
+      }
+      onSignedIn();
+    } catch (issue) {
+      setProblem(accountProblem(issue));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (sentTo) {
+    return (
+      <div className="account-sent">
+        <p role="status" className="notice">{t("account.confirmSent", { email: sentTo })}</p>
+        <button type="button" className="button" onClick={() => {
+          setSentTo(null);
+          switchTo("signin");
+        }}>{t("account.signIn")}</button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="account-form" onSubmit={submit} noValidate>
+      {reason && <p className="account-reason">{t(`account.reason.${reason}`)}</p>}
+      <Segmented label={t("account.mode")} value={mode} onChange={switchTo}
+        options={[{ value: "signin", label: t("account.signIn") }, { value: "signup", label: t("account.create") }]} />
+      <div className="account-field">
+        <label htmlFor={`${ids}-email`}>{t("account.email")}</label>
+        <input id={`${ids}-email`} type="email" value={email} required autoComplete="email" inputMode="email"
+          autoCapitalize="none" spellCheck={false} maxLength={254} onChange={(event) => setEmail(event.target.value)} />
+      </div>
+      <PasswordInput id={`${ids}-password`} label={t("account.password")} value={password} onChange={setPassword}
+        shown={shown} onShow={() => setShown((previous) => !previous)}
+        autoComplete={creating ? "new-password" : "current-password"} describedBy={creating ? `${ids}-rules` : undefined} />
+      {creating && <>
+        <PasswordInput id={`${ids}-repeat`} label={t("account.repeat")} value={repeat} onChange={setRepeat} shown={shown}
+          autoComplete="new-password" describedBy={`${ids}-rules`} />
+        <ul className="password-rules" id={`${ids}-rules`}>
+          {rules.map(({ id, met }) => (
+            <li key={id} data-met={met ? "" : undefined}>
+              <span className="rule-mark" aria-hidden="true">{met && <Check size={12} weight="bold" />}</span>
+              <span>{t(`account.rule.${id}`)}</span>
+              <span className="visually-hidden">{t(met ? "account.rule.met" : "account.rule.unmet")}</span>
+            </li>
+          ))}
+        </ul>
+      </>}
+      {problem && <p role="alert" className="error">
+        {t(problem)}
+        {problem === "account.error.exists" && <> <button type="button" className="text-button" onClick={() => switchTo("signin")}>
+          {t("account.toSignIn")}</button></>}
+      </p>}
+      <button type="submit" className="button account-submit" disabled={!ready || busy}>
+        {busy && <CircleNotch size={18} className="loading-icon" aria-hidden="true" />}
+        {t(busy ? creating ? "account.creating" : "account.signingIn" : creating ? "account.create" : "account.signIn")}
+      </button>
+      <p className="field-note account-privacy">{t(creating ? "account.privacy" : "account.optional")}</p>
+    </form>
+  );
+}
+
+// A game's link, ready to send: copy it, hand it to the phone's own share sheet, or turn it off.
+export function ShareBox({ code, title, outdated, onStop, onDone }) {
+  const { t } = useLanguage();
+  const field = useRef(null);
+  const [copied, setCopied] = useState(false);
+  const [stopping, setStopping] = useState(false);
+  const [problem, setProblem] = useState(null);
+  const link = shareLink(code, window.location.origin);
+  const native = typeof navigator.share === "function";
+
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = setTimeout(() => setCopied(false), 2200);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      // Where the browser will not copy, the link is selected so it can be copied by hand.
+      field.current?.select();
+    }
+  }
+
+  return (
+    <div className="share-box" role="group" aria-label={t("share.label")}>
+      <label className="share-link"><span>{t("share.label")}</span>
+        <input ref={field} readOnly value={link} onFocus={(event) => event.target.select()} />
+      </label>
+      <div className="share-actions">
+        <button type="button" className="button" data-copied={copied ? "" : undefined} onClick={() => void copy()}>
+          {copied ? <Check size={18} weight="bold" aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+          <span aria-live="polite">{t(copied ? "share.copied" : "share.copy")}</span>
+        </button>
+        {native && <button type="button" className="button button-outline" onClick={() => {
+          void navigator.share({ title: t("share.message", { title }), url: link }).catch(() => {});
+        }}><ShareNetwork size={18} aria-hidden="true" />{t("share.native")}</button>}
+        <button type="button" className="text-button" disabled={stopping} onClick={async () => {
+          setStopping(true);
+          setProblem(null);
+          try {
+            await onStop();
+          } catch (issue) {
+            setProblem(accountProblem(issue));
+            setStopping(false);
+          }
+        }}>{t("share.stop")}</button>
+        {onDone && <button type="button" className="text-button" onClick={onDone}>{t("share.done")}</button>}
+      </div>
+      <p className="field-note">{t(outdated ? "share.outdated" : "share.note")}</p>
+      {problem && <p role="alert" className="error">{t(problem)}</p>}
+    </div>
+  );
+}
+
+function SavedGame({ entry, unsaved, onOpen }) {
+  const { language, t } = useLanguage();
+  const { forgetGame, openGame, shareSaved, unshare } = useAccount();
+  // "replace" asks before an unsaved draft is replaced, "delete" before the game is deleted, "share" shows its link.
+  const [asking, setAsking] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState(null);
+  const name = t(`format.${entry.format}.name`);
+  const title = entry.title.trim() || name;
+  const date = entry.updated ? new Intl.DateTimeFormat(language, { dateStyle: "medium" }).format(entry.updated) : "";
+
+  async function run(action) {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await action();
+    } catch (issue) {
+      setProblem(issue?.code === "unreadable" ? "account.error.unreadable" : accountProblem(issue));
+      setBusy(false);
+    }
+  }
+  const open = () => run(async () => onOpen(await openGame(entry.id)));
+  const share = () => run(async () => {
+    await shareSaved(entry.id);
+    setBusy(false);
+    setAsking("share");
+  });
+
+  return (
+    <li className="saved-game" data-busy={busy ? "" : undefined}>
+      <GameArt format={entry.format} size={26} />
+      <div className="saved-game-body">
+        <h4 lang={entry.language}>{title}</h4>
+        <p>{date ? t("account.gameMeta", { game: name, date }) : name}
+          {entry.shared && <span className="shared-tag"><LinkSimple size={13} weight="bold" aria-hidden="true" />{t("account.shared")}</span>}</p>
+      </div>
+      {!asking && <div className="saved-game-actions">
+        <button type="button" className="button card-cta" disabled={busy}
+          onClick={() => unsaved ? setAsking("replace") : void open()}>
+          {busy ? <CircleNotch size={16} className="loading-icon" aria-hidden="true" /> : null}{t("account.open")}
+        </button>
+        <button type="button" className="icon-button" disabled={busy} aria-label={t("account.shareGame", { title })}
+          onClick={() => entry.shared ? setAsking("share") : void share()}><LinkSimple size={19} aria-hidden="true" /></button>
+        <button type="button" className="icon-button" disabled={busy} aria-label={t("account.deleteGame", { title })}
+          onClick={() => setAsking("delete")}><Trash size={19} aria-hidden="true" /></button>
+      </div>}
+      {asking === "share" && entry.shared && <div className="saved-game-share">
+        <ShareBox code={entry.shared} title={title} onDone={() => setAsking(null)} onStop={async () => {
+          await unshare(entry.id);
+          setAsking(null);
+        }} />
+      </div>}
+      {(asking === "delete" || asking === "replace") && <div className="saved-game-confirm" role="group" aria-label={title}>
+        <p>{t(asking === "delete" ? "account.deleteGameQuestion" : "account.replaceQuestion", { game: name })}</p>
+        <div className="action-row">
+          <button type="button" className={`button${asking === "delete" ? " button-danger" : ""}`} autoFocus disabled={busy}
+            onClick={() => void (asking === "delete" ? run(() => forgetGame(entry.id)) : open())}>
+            {t(asking === "delete" ? "account.deleteGameYes" : "account.replaceYes")}
+          </button>
+          <button type="button" className="text-button" disabled={busy} onClick={() => setAsking(null)}>{t("account.keep")}</button>
+        </div>
+      </div>}
+      {problem && <p role="alert" className="error">{t(problem)}</p>}
+    </li>
+  );
+}
+
+// The signed-in panel: who is signed in, the games they saved, signing out and deleting the account.
+function Profile({ onOpen, unsavedDraft }) {
+  const { t } = useLanguage();
+  const { user, games, gamesProblem, reloadGames, signOut: leave, deleteAccount: remove } = useAccount();
+  const [ending, setEnding] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState(null);
+
+  async function run(action) {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await action();
+    } catch (issue) {
+      setProblem(accountProblem(issue));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="account-profile">
+      <p className="account-who">{t("account.signedInAs", { email: user.email })}</p>
+      <section className="saved-games" aria-labelledby="saved-games-heading">
+        <h3 id="saved-games-heading">
+          {t("account.savedGames")}{games?.length ? <span className="saved-count">{games.length}</span> : null}
+        </h3>
+        {gamesProblem ? <p role="alert" className="error">{t(gamesProblem)}{" "}
+          <button type="button" className="text-button" onClick={reloadGames}>{t("account.retry")}</button></p>
+          : !games ? <p className="loading-state" role="status"><CircleNotch size={22} className="loading-icon" aria-hidden="true" />
+            <span>{t("account.loadingGames")}</span></p>
+          : !games.length ? <p className="saved-empty">
+            <BookmarkSimple size={22} aria-hidden="true" /><span>{t("account.noGames")}</span></p>
+          : <ul className="saved-list">
+            {games.map((entry) => <SavedGame key={entry.id} entry={entry} unsaved={unsavedDraft(entry.format, entry.id)}
+              onOpen={onOpen} />)}
+          </ul>}
+      </section>
+      {problem && <p role="alert" className="error">{t(problem)}</p>}
+      {!asking ? <div className="account-actions">
+        <button type="button" className="button button-outline" disabled={busy || ending} onClick={() => {
+          setEnding(true);
+          void run(leave).finally(() => setEnding(false));
+        }}>{t(ending ? "account.signingOut" : "account.signOut")}</button>
+        <button type="button" className="text-button account-delete" disabled={busy} onClick={() => setAsking(true)}>
+          {t("account.deleteAccount")}</button>
+      </div> : <div className="draft-confirmation account-delete-confirm">
+        <p role="status">{t("account.deleteQuestion")}</p>
+        <div className="action-row">
+          <button type="button" className="button button-danger" disabled={busy} onClick={() => void run(remove)}>
+            {t(busy ? "account.deleting" : "account.deleteYes")}</button>
+          <button type="button" className="text-button" disabled={busy} onClick={() => setAsking(false)}>{t("account.keepAccount")}</button>
+        </div>
+      </div>}
+    </div>
+  );
+}
+
+// The account panel: a dialog over the page, opened from the header or by the builder's Save button.
+// `unsavedDraft(format, id)` says whether opening a saved game would replace a draft that is not saved.
+export function AccountPanel({ onOpen, unsavedDraft }) {
+  const { t } = useLanguage();
+  const { known, user, panel, closePanel, signedIn } = useAccount();
+  const dialog = useRef(null);
+  const heading = useId();
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (panel && !element.open) element.showModal();
+    if (!panel && element.open) element.close();
+  }, [panel]);
+
+  // A game opened from the panel closes it first, so the page change underneath is seen whole.
+  function open(result) {
+    dialog.current?.close();
+    onOpen(result);
+  }
+
+  return (
+    <dialog ref={dialog} className="account-dialog" aria-labelledby={heading} onClose={closePanel}
+      onClick={(event) => { if (event.target === event.currentTarget) closePanel(); }}>
+      {panel && <div className="account-sheet">
+        <div className="account-top">
+          <h2 id={heading}>{t(user ? "account.title.profile" : "account.title.signIn")}</h2>
+          <button type="button" className="icon-button" aria-label={t("account.close")} onClick={closePanel}>
+            <X size={20} weight="bold" aria-hidden="true" />
+          </button>
+        </div>
+        {user ? <Profile onOpen={open} unsavedDraft={unsavedDraft} />
+          : known ? <SignInForm reason={panel.reason} onSignedIn={signedIn} />
+          : <p className="loading-state" role="status"><CircleNotch size={22} className="loading-icon" aria-hidden="true" />
+            <span>{t("account.checking")}</span></p>}
+      </div>}
+    </dialog>
+  );
+}
+
+// The builder's Save button: saves the draft to the host's games, signing in first if needed, and says when the
+// draft on screen is the one saved. What went wrong is handed to `onProblem`, to be shown under the draft's heading.
+export function SaveGameButton({ format, draft, onSaved, onProblem, disabled }) {
+  const { t } = useLanguage();
+  const { user, requireAccount, saveDraft } = useAccount();
+  const [saving, setSaving] = useState(false);
+  const latest = useRef(draft);
+  latest.current = draft;
+  const stamp = gameStamp(format, draft?.game);
+  // The draft's saved copy counts only when it is in the account signed in now.
+  const mine = Boolean(user) && draft?.saved?.owner === user.id;
+  const saved = mine && Boolean(stamp) && draft.saved.stamp === stamp;
+  const changed = mine && !saved;
+
+  async function store() {
+    setSaving(true);
+    onProblem(null);
+    try {
+      onSaved(await saveDraft(format, latest.current));
+    } catch (issue) {
+      onProblem(issue?.code === "unsavable" ? "account.error.unsavable" : accountProblem(issue));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <button type="button" className="button button-outline save-game" data-saved={saved ? "" : undefined}
+      disabled={disabled || saving || !stamp} onClick={() => { if (!saved) requireAccount("save", store); }}>
+      {saving ? <CircleNotch size={18} className="loading-icon" aria-hidden="true" />
+        : <BookmarkSimple size={18} weight={saved ? "fill" : "regular"} aria-hidden="true" />}
+      <span>{t(saving ? "account.saving" : saved ? "account.saved" : changed ? "account.saveChanges" : "account.save")}</span>
+    </button>
+  );
+}
+
+// The builder's Share button: signs in if needed, saves the draft if the account does not hold it as it stands,
+// and turns on a link to it. The link's code goes to `onShared`, to be shown in a ShareBox under the draft's heading.
+export function ShareGameButton({ format, draft, onSaved, onShared, onProblem, disabled }) {
+  const { t } = useLanguage();
+  const { requireAccount, shareDraft } = useAccount();
+  const [busy, setBusy] = useState(false);
+  const latest = useRef(draft);
+  latest.current = draft;
+
+  async function share() {
+    setBusy(true);
+    onProblem(null);
+    try {
+      const { link, code } = await shareDraft(format, latest.current);
+      if (link) onSaved(link);
+      onShared(code);
+    } catch (issue) {
+      onProblem(issue?.code === "unsavable" ? "account.error.unsavable" : accountProblem(issue));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <button type="button" className="button button-outline share-game" disabled={disabled || busy || !gameStamp(format, draft?.game)}
+      onClick={() => requireAccount("share", share)}>
+      {busy ? <CircleNotch size={18} className="loading-icon" aria-hidden="true" /> : <LinkSimple size={18} aria-hidden="true" />}
+      <span>{t(busy ? "account.sharing" : "account.share")}</span>
+    </button>
+  );
+}

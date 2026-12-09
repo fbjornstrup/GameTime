@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { Lightbulb, SquaresFour, Wine } from "@phosphor-icons/react";
+import { AccountButton } from "./Account.jsx";
 import { GameJourney } from "./GameFeedback.jsx";
 import { LanguageMenu, useLanguage } from "./Language.jsx";
 
@@ -51,7 +52,7 @@ function LibraryTabs({ group, onPick }) {
 }
 
 // The top of every page: the logo, then the library's switch on the home page or the steps of the game being
-// made anywhere else, then the language. `journey` is null on the home page.
+// made anywhere else, then the account and the language. `journey` is null on the home page.
 export function SiteHeader({ group, journey, onHome, onGroup }) {
   const { t } = useLanguage();
   return (
@@ -80,7 +81,10 @@ export function SiteHeader({ group, journey, onHome, onGroup }) {
         </button>
       </div>
       {journey ? <GameJourney {...journey} /> : <LibraryTabs group={group} onPick={onGroup} />}
-      <LanguageMenu />
+      <div className="header-tools">
+        <AccountButton />
+        <LanguageMenu />
+      </div>
     </header>
   );
 }
