@@ -3,7 +3,7 @@ import { BookmarkSimple, Check, CircleNotch, Copy, Eye, EyeSlash, LinkSimple, Sh
 import { Segmented } from "./Controls.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
-import { accountProblem, draftFromSaved, gameStamp, passwordLength, passwordRules, savedGameEntry, savedGameRow,
+import { accountProblem, draftFromSaved, gameStamp, goneGame, passwordLength, passwordRules, savedGameEntry, savedGameRow,
   shareLink, validEmail } from "./account.mjs";
 import { deleteAccount, listGames, loadGame, mayBeSignedIn, onAccountChange, removeGame, shareGame, signIn, signOut, signUp,
   stopSharing, storeGame } from "./cloud.mjs";
@@ -33,6 +33,8 @@ export function AccountProvider({ children }) {
   listed.current = games;
   // Who is signed in, as soon as Supabase says so: an action waiting for a sign-in runs before the next render.
   const me = useRef(null);
+  // The saves on their way, by the draft they save: Save and Share pressed one after the other save one game, not two.
+  const saving = useRef(new Map());
 
   const connect = useCallback(() => {
     connected.current ??= onAccountChange((next) => {
@@ -78,12 +80,23 @@ export function AccountProvider({ children }) {
       const row = savedGameRow(format, draft);
       if (!row) throw Object.assign(new Error("unsaved"), { code: "unsavable" });
       const mine = draft.saved && draft.saved.owner === me.current?.id ? draft.saved.id : undefined;
-      const stored = await storeGame(row, mine);
-      const entry = savedGameEntry(stored);
-      // A list still on its way may have been read before this game was saved, so it is read again.
-      if (!listed.current) setListing((count) => count + 1);
-      else if (entry) setGames((list) => list && [entry, ...list.filter(({ id }) => id !== entry.id)]);
-      return { id: stored.id, owner: stored.user_id, stamp: gameStamp(format, row.game) };
+      const stamp = gameStamp(format, row.game);
+      const key = [me.current?.id, format, mine, stamp].join(" ");
+      if (saving.current.has(key)) return saving.current.get(key);
+      const save = (async () => {
+        const stored = await storeGame(row, mine);
+        const entry = savedGameEntry(stored);
+        // A list still on its way may have been read before this game was saved, so it is read again.
+        if (!listed.current) setListing((count) => count + 1);
+        else if (entry) setGames((list) => list && [entry, ...list.filter(({ id }) => id !== entry.id)]);
+        return { id: stored.id, owner: stored.user_id, stamp };
+      })();
+      saving.current.set(key, save);
+      try {
+        return await save;
+      } finally {
+        saving.current.delete(key);
+      }
     }
     function openPanel(reason = null) {
       setPanel({ reason });
@@ -116,9 +129,17 @@ export function AccountProvider({ children }) {
       // link code, and the new link to the saved copy when the draft had to be saved.
       async shareDraft(format, draft) {
         const kept = draft.saved?.owner === me.current?.id && draft.saved.stamp === gameStamp(format, draft.game);
-        const link = kept ? null : await saveDraft(format, draft);
+        let link = kept ? null : await saveDraft(format, draft);
+        let code;
+        try {
+          code = await shareGame(link?.id ?? draft.saved.id);
+        } catch (issue) {
+          // The saved copy was deleted, here or on another device: the draft is saved again and that copy is shared.
+          if (link || !goneGame(issue)) throw issue;
+          link = await saveDraft(format, draft);
+          code = await shareGame(link.id);
+        }
         const id = link?.id ?? draft.saved.id;
-        const code = await shareGame(id);
         setGames((list) => list && list.map((entry) => entry.id === id ? { ...entry, shared: code } : entry));
         return { link, code };
       },
@@ -193,9 +214,13 @@ function SignInForm({ reason, onSignedIn }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
   const [sentTo, setSentTo] = useState(null);
+  const [left, setLeft] = useState(false);
   const creating = mode === "signup";
   const rules = passwordRules(password, repeat);
   const ready = validEmail(email) && (creating ? rules.every(({ met }) => met) : password.length > 0);
+  // The button stays off for an address that is not one, so the field says so once it has been left or the
+  // password is being typed.
+  const badEmail = email.trim().length > 0 && !validEmail(email) && (left || password.length > 0);
 
   function switchTo(next) {
     setMode(next);
@@ -246,7 +271,10 @@ function SignInForm({ reason, onSignedIn }) {
       <div className="account-field">
         <label htmlFor={`${ids}-email`}>{t("account.email")}</label>
         <input id={`${ids}-email`} type="email" value={email} required autoComplete="email" inputMode="email"
-          autoCapitalize="none" spellCheck={false} maxLength={254} onChange={(event) => setEmail(event.target.value)} />
+          autoCapitalize="none" spellCheck={false} maxLength={254} aria-invalid={badEmail || undefined}
+          aria-describedby={badEmail ? `${ids}-email-note` : undefined}
+          onChange={(event) => setEmail(event.target.value)} onBlur={() => setLeft(true)} />
+        {badEmail && <p id={`${ids}-email-note`} className="field-note field-problem" role="status">{t("account.error.email")}</p>}
       </div>
       <PasswordInput id={`${ids}-password`} label={t("account.password")} value={password} onChange={setPassword}
         shown={shown} onShow={() => setShown((previous) => !previous)}
@@ -501,12 +529,25 @@ export function AccountPanel({ onOpen, unsavedDraft }) {
   );
 }
 
+// A button is switched off while it works, which takes the keyboard's place from it. When it is done and nothing
+// else has the focus, the button has it again, so a keyboard carries on from where it was.
+function useFocusKept(working) {
+  const button = useRef(null);
+  const worked = useRef(false);
+  useEffect(() => {
+    if (worked.current && !working && document.activeElement === document.body) button.current?.focus({ preventScroll: true });
+    worked.current = working;
+  }, [working]);
+  return button;
+}
+
 // The builder's Save button: saves the draft to the host's games, signing in first if needed, and says when the
 // draft on screen is the one saved. What went wrong is handed to `onProblem`, to be shown under the draft's heading.
 export function SaveGameButton({ format, draft, onSaved, onProblem, disabled }) {
   const { t } = useLanguage();
   const { user, requireAccount, saveDraft } = useAccount();
   const [saving, setSaving] = useState(false);
+  const button = useFocusKept(saving);
   const latest = useRef(draft);
   latest.current = draft;
   const stamp = gameStamp(format, draft?.game);
@@ -528,7 +569,7 @@ export function SaveGameButton({ format, draft, onSaved, onProblem, disabled }) 
   }
 
   return (
-    <button type="button" className="button button-outline save-game" data-saved={saved ? "" : undefined}
+    <button ref={button} type="button" className="button button-outline save-game" data-saved={saved ? "" : undefined}
       disabled={disabled || saving || !stamp} onClick={() => { if (!saved) requireAccount("save", store); }}>
       {saving ? <CircleNotch size={18} className="loading-icon" aria-hidden="true" />
         : <BookmarkSimple size={18} weight={saved ? "fill" : "regular"} aria-hidden="true" />}
@@ -543,6 +584,7 @@ export function ShareGameButton({ format, draft, onSaved, onShared, onProblem, d
   const { t } = useLanguage();
   const { requireAccount, shareDraft } = useAccount();
   const [busy, setBusy] = useState(false);
+  const button = useFocusKept(busy);
   const latest = useRef(draft);
   latest.current = draft;
 
@@ -561,7 +603,7 @@ export function ShareGameButton({ format, draft, onSaved, onShared, onProblem, d
   }
 
   return (
-    <button type="button" className="button button-outline share-game" disabled={disabled || busy || !gameStamp(format, draft?.game)}
+    <button ref={button} type="button" className="button button-outline share-game" disabled={disabled || busy || !gameStamp(format, draft?.game)}
       onClick={() => requireAccount("share", share)}>
       {busy ? <CircleNotch size={18} className="loading-icon" aria-hidden="true" /> : <LinkSimple size={18} aria-hidden="true" />}
       <span>{t(busy ? "account.sharing" : "account.share")}</span>

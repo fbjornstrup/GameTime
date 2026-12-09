@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accountProblem, draftFromSaved, draftFromShared, gameStamp, passwordRules, savableFormats, savedGameEntry, savedGameRow,
-  savedLink, shareLink, sharedCodeIn, validEmail, validShareCode } from "../src/account.mjs";
+import { accountProblem, draftFromSaved, draftFromShared, gameStamp, goneGame, passwordRules, savableFormats, savedGameEntry,
+  savedGameRow, savedLink, shareLink, sharedCodeIn, sharedLinkIn, validEmail, validShareCode } from "../src/account.mjs";
 import { samples } from "../src/samples.mjs";
 import { savedDraft } from "../src/storage.mjs";
 
@@ -125,6 +125,21 @@ test("a shared link carries a twelve-character code in the address", () => {
   assert.equal(sharedCodeIn(new URL(link).search), "Ab3_-Ab3_-Ab");
   assert.equal(sharedCodeIn("?lang=da&game=Ab3_-Ab3_-Ab"), "Ab3_-Ab3_-Ab");
   for (const search of ["", "?game=", "?game=short", "?game=<script>alert(1)</script>"]) assert.equal(sharedCodeIn(search), null, search);
+  // A link pasted into a sentence keeps the full stop or bracket that followed it: the code is still read.
+  for (const tail of [".", ",", ")", "!", "”", ").", " "]) assert.equal(sharedCodeIn(`?game=Ab3_-Ab3_-Ab${encodeURIComponent(tail)}`), "Ab3_-Ab3_-Ab", tail);
+  // A link that names a game but lost part of its code says so, instead of opening the library as if nothing was asked.
+  assert.equal(sharedLinkIn(""), null);
+  assert.equal(sharedLinkIn("?lang=da"), null);
+  assert.deepEqual(sharedLinkIn("?game=Ab3_-Ab3_-Ab"), { code: "Ab3_-Ab3_-Ab" });
+  for (const search of ["?game=", "?game=short", "?game=Ab3_-Ab3_-AbX", "?game=<script>alert(1)</script>"]) assert.deepEqual(sharedLinkIn(search), { code: null }, search);
+});
+
+test("the database's refusal of a saved game that is gone is told apart from other refusals", () => {
+  assert.equal(goneGame({ code: "P0002", message: "not_found" }), true);
+  assert.equal(goneGame({ message: "not_found" }), true);
+  for (const issue of [null, undefined, {}, new TypeError("Failed to fetch"), { code: "42501", message: "permission denied" }]) {
+    assert.equal(goneGame(issue), false);
+  }
 });
 
 test("a shared game opens in a friend's builder as a new draft of their own", () => {

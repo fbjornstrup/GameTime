@@ -416,8 +416,17 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   const arrived = useRef(0);
   const place = current ? current.index : "between";
   useEffect(() => { arrived.current = performance.now(); }, [place]);
+  // The same holds on the clue itself. The answer brings the buttons that score it up under the finger that pressed
+  // "Reveal", and a buzz brings the host's own buttons: a second tap there ticked a team nobody chose, or went on
+  // to the next question without points. So those buttons wait a moment too. A buzz never waits for this.
+  const shifted = useRef(0);
+  const stage = current ? `${place} ${current.revealed ? "answer" : "clue"} ${current.buzzedTeam ?? ""}` : place;
+  useEffect(() => { shifted.current = performance.now(); }, [stage]);
   const act = (action) => {
-    if (["open", "buzz", "reveal", "clue", "skip"].includes(action.type) && performance.now() - arrived.current < 400) return;
+    const now = performance.now();
+    if (["open", "buzz", "reveal", "clue", "skip"].includes(action.type) && now - arrived.current < 400) return;
+    if (["reveal", "skip", "mark", "tally", "award", "miss", "reset-buzzers", "settle"].includes(action.type) &&
+        now - shifted.current < 400) return;
     // Every action carries its time: a board played against the clock starts and closes its clocks by it.
     onAction({ now: Date.now(), ...action });
   };
@@ -671,7 +680,9 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
             {session.playerCount && ` · ${t("common.playerCount", { count: session.playerCount })}`}
           </p>
           <div className="stage-head">
-            <h1 tabIndex={-1} data-page-heading lang={written}>{game.title}</h1>
+            {/* On a laptop a long title is written smaller, so it keeps to one line and the board keeps its room. */}
+            <h1 tabIndex={-1} data-page-heading lang={written}
+              style={{ "--letters": [...game.title].reduce((sum, letter) => sum + (letter.codePointAt(0) > 0x2e7f ? 2 : 1), 0) }}>{game.title}</h1>
             {picker !== null && <p key={`${picker}-${completed.length}`} className={`picker-line team-color-${picker}`} role="status">
               <Mascot team={picker} size={22} />
               <span>{t(completed.length ? "play.picks" : "play.picksFirst", { team: teams[picker].name })}</span>

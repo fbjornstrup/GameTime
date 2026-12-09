@@ -29,7 +29,7 @@ const boardFrame = object({ title: text, final: finalClue });
 
 // A Jeopardy board is written in six parts at once: its five categories, and its title with the final clue.
 const boardParts = {
-  category: "Write one category of a Jeopardy game: a short, playful but clear name of at most 22 characters, and five clues ordered from easiest to hardest. Give each clue two ways in, such as what the thing is and something it is known for, so a player who misses one hint can use the other. The first clue is a warm-up nearly the whole table gets. The last is the hardest because its hints are subtler, not because its answer is obscure: the answer is still something most people have heard of. Write only the clue itself, with no point value, number or label in front of it. The input gives the category's topic and, as side, a part of that topic to lean towards if it suits it. The game's other categories cover the topic's other sides, so stay on yours. If the input has notes, they are facts about the host's group handed to this category alone: a group enjoys finding itself on the board, so build one clue on a fact that fits your category, two at most, and leave out one that cannot be made to fit. Without notes, every clue is general knowledge. If the input lists names under taken, pick a different name.",
+  category: "Write one category of a Jeopardy game: a short, playful but clear name of at most 22 characters, and five clues ordered from easiest to hardest. Give each clue two ways in, such as what the thing is and something it is known for, so a player who misses one hint can use the other. The first clue is a warm-up nearly the whole table gets. The last is the hardest because its hints are subtler, not because its answer is obscure: the answer is still something most people have heard of. Write only the clue itself, with no point value, number or label in front of it. The input gives the category's topic and, as side, a part of that topic to lean towards if it suits it. The game's other categories cover the topic's other sides, so stay on yours. If the input has notes, they are facts about the host's group handed to this category alone, and a group enjoys finding itself on the board: build one clue, and only one, on one of them, and give it the second, third or fourth place. That clue asks about the group itself and may step outside the category's topic for a moment; lead into it from the topic when that comes easily, and never bend a fact into a general-knowledge question that only borrows a name. Every other clue, and every clue of a category without notes, is general knowledge. If the input lists names under taken, pick a different name.",
   frame: "Write the title of a Jeopardy game on the input's topics, and its final clue with its own category name of at most 22 characters: a single harder question on one of the topics that deserves a minute's thought. A team should reach it in two steps, for example by working out what is being described and then what that leads to, and its answer is something they have heard of, not a piece of obscure recall. Build it on general knowledge, not on the host's notes.",
 };
 
@@ -85,7 +85,8 @@ const halves = {
     shared: "The other half is written separately at the same time, on the same topic. Use a different kind of connection in each of your rounds; the input's sides suggest kinds that are yours, so that the two halves do not overlap. At most one of your rounds may turn on a word in a title or a name ('songs with a colour in the title'): the table tires of that link quickly. If the input lists otherHalf, those are the other half's connections with their clues: use different connections and none of those clues.",
   },
 };
-const halfNotes = "If the input has notes, they are facts about the host's group handed to this half alone: build one item on each that fits, never two on the same fact. Without notes, every item is general knowledge.";
+// A half builds one item on the group at most, so a game has two: with more, the facts became the theme of the game.
+const halfNotes = "If the input has notes, they are facts about the host's group handed to this half alone: build one item, and only one, on the fact that makes the best item, and leave the other facts out. It is never the first of your items. Every other item, and every item of a half without notes, is general knowledge.";
 const halfSchema = (format, part) => object({
   ...(part === 0 ? { title: text } : {}),
   items: tuple(items[format], halves[format].size + spareItems),
@@ -194,10 +195,28 @@ function itemMarks(format, item) {
   return marks;
 }
 
-// "Matador" and "From the series Matador" are one connection asked twice under two wordings.
+// "Matador" and "From the series Matador" are one connection asked twice under two wordings. So are "Pfand"
+// and "Mehrwegpfand": one word that ends in the other, as a German or Danish compound ends in what it is a kind
+// of. Only the end counts: "India" opens "Indiana" and "Niger" opens "Nigeria".
 function insideAnother(key, others) {
-  return others.some((other) => other !== key && Math.min(other.length, key.length) >= 4 &&
-    (` ${other} `.includes(` ${key} `) || ` ${key} `.includes(` ${other} `)));
+  return others.some((other) => {
+    const [short, long] = key.length < other.length ? [key, other] : [other, key];
+    if (other === key || short.length < 4) return false;
+    return ` ${long} `.includes(` ${short} `) || (short.length >= 5 && !long.includes(" ") && long.endsWith(short));
+  });
+}
+
+// A final clue is given away when its answer stands in a clue of the board, or inside one of its answers: a
+// board asked for an ukiyo-e artist and then made ukiyo-e its final answer. Kana and kanji have no spaces, so
+// there the answer may stand anywhere in the text.
+function givenAway(final, categories) {
+  const key = answerKey(final.answer);
+  const unspaced = /[\u2e80-\uffef]/u.test(key);
+  if ([...key].length < (unspaced ? 2 : 4)) return false;
+  return categories.some(({ items }) => items.some(({ question, answer }) => [question, answer].some((text) => {
+    const words = answerKey(text);
+    return unspaced ? words.includes(key) : ` ${words} `.includes(` ${key} `);
+  })));
 }
 
 // The items a half plays, out of the ones it wrote. An item that repeats what `taken` and `links`
@@ -663,27 +682,35 @@ export async function handleGenerate(request, {
       const parts = (await Promise.all([0, 1, 2, 3, 4, 5].map((part) => write(part)))).map(tidy);
 
       // Which parts to write again: broken ones, a category that reuses a name or an answer of an
-      // earlier one, and a final clue whose answer is already on the board.
+      // earlier one, and a final clue whose answer is already on the board or given away by one of its clues.
       const answers = new Set();
       const names = new Set();
       const again = [];
+      const sound = [];
+      let told;
       parts.forEach((result, part) => {
         const { draft } = result;
         const keys = !usable(result, part) ? [] : part === 5 ? [answerKey(draft.final.answer)]
           : draft.items.map(({ answer }) => answerKey(answer));
         const name = part < 5 && draft?.name?.trim().toLowerCase();
-        if (!keys.length || names.has(name) || new Set(keys).size < keys.length || keys.some((key) => answers.has(key))) {
+        if (keys.length && part === 5 && givenAway(draft.final, sound)) told = draft.final.answer;
+        if (!keys.length || names.has(name) || new Set(keys).size < keys.length || keys.some((key) => answers.has(key)) || told) {
           again.push(part);
           return;
         }
-        if (part < 5) names.add(name);
+        if (part < 5) {
+          names.add(name);
+          sound.push(draft);
+        }
         keys.forEach((key) => answers.add(key));
       });
       const spare = again.length ? timeForAnother(started, budget) : 0;
       if (spare) {
         const kept = parts.flatMap(({ draft }, part) => again.includes(part) || part === 5 ? [] : [draft]);
         const extra = { avoid: kept.flatMap(({ items: clues }) => clues.map(({ answer }) => answer)), taken: kept.map(({ name }) => name) };
-        const second = await Promise.all(again.map((part) => withinTime(write(part, extra), spare)));
+        // A new final clue is also told the answer its board gave away.
+        const second = await Promise.all(again.map((part) => withinTime(
+          write(part, part === 5 && told && !extra.avoid.includes(told) ? { ...extra, avoid: [...extra.avoid, told] } : extra), spare)));
         // A second try replaces the first when it can be used; a repeat alone is no reason to lose a usable part.
         second.forEach((result, index) => {
           if (result && (usable(result, again[index]) || !usable(parts[again[index]], again[index]))) parts[again[index]] = tidy(result, again[index]);

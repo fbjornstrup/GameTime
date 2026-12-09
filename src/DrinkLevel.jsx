@@ -164,10 +164,10 @@ export function RulesInForce({ rules }) {
     <div className="rules-strip" role="status">
       <span className="rules-strip-label">{t("rules.inForce")}</span>
       <ul>
-        {rules.map(({ twist, reader, left }) => {
+        {rules.map(({ twist, reader, from, left }) => {
           const Icon = twistIcons[twist];
           return (
-            <li key={`${twist}-${reader}`}>
+            <li key={`${twist}-${from}`}>
               <Icon size={18} aria-hidden="true" />
               <span>{t(`rules.${twist}`, { reader, count: left })}</span>
               <span className="rule-left" aria-hidden="true">

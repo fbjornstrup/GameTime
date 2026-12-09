@@ -530,6 +530,25 @@ test("a board part that failed or repeats another is written once more", async (
   assert.deepEqual(await newFinal.response.json(), { game: board });
   assert.equal(newFinal.calls.length, 7);
   assert.equal(newFinal.calls[6].input.avoid.length, 25);
+  // A final clue whose answer stands in a clue of the board is given away before the final round: it is
+  // written again and told which answer to leave alone. A word inside a longer word gives nothing away.
+  const word = board.categories[1].items[2].question.match(/\p{L}{6,}/u)[0];
+  const givenAway = structuredClone(board);
+  givenAway.final.answer = `The ${word.toUpperCase()}`;
+  const kept = await play((part) => written(part, givenAway), () => reply({ title: board.title, final: board.final }));
+  assert.deepEqual(await kept.response.json(), { game: board });
+  assert.equal(kept.calls.length, 7);
+  assert.equal(kept.calls[6].part, 5);
+  assert.equal(kept.calls[6].input.avoid.length, 26);
+  assert.equal(kept.calls[6].input.avoid.at(-1), givenAway.final.answer);
+  const inside = structuredClone(board);
+  inside.final.answer = word.slice(1);
+  assert.equal((await play((part) => written(part, inside))).calls.length, 6);
+  // Japanese has no spaces between words: there the answer may stand anywhere in a clue.
+  const japanese = structuredClone(board);
+  japanese.categories[0].items[1].question = "「富嶽三十六景」で知られる浮世絵師は誰？";
+  japanese.final.answer = "浮世絵";
+  assert.equal((await play((part) => written(part, japanese), () => reply({ title: board.title, final: board.final }))).calls.length, 7);
   const sameName = structuredClone(board);
   sameName.categories[4].name = board.categories[1].name.toUpperCase();
   const renamed = await play((part) => written(part, sameName), () => reply(board.categories[4]));
@@ -717,7 +736,16 @@ test("a half leaves out what the other half asks as well, and is written once mo
   sharedClue.items[5].clues[1] = game.items[2].clues[0].toUpperCase();
   const reworded = structuredClone(game);
   reworded.items[5].answer = `From the list of ${game.items[1].answer}`;
-  for (const echo of [sameAnswer, sharedClue, reworded]) {
+  // A compound that ends in the other half's answer is that answer again ("Pfand" and "Mehrwegpfand"); a word
+  // that only starts with it is another answer ("India" and "Indiana").
+  const compound = structuredClone(game);
+  compound.items[5].answer = `Tiefkühl${game.items[0].answer.toLowerCase()}`;
+  const opening = structuredClone(game);
+  opening.items[5].answer = `${game.items[0].answer}iolo`;
+  const untouched = await play((part) => half(opening, part));
+  assert.deepEqual(untouched.calls.map(({ part }) => part), [0, 1]);
+  assert.deepEqual((await untouched.response.json()).game.items, opening.items);
+  for (const echo of [sameAnswer, sharedClue, reworded, compound]) {
     const covered = await play((part) => half(echo, part));
     assert.deepEqual(covered.calls.map(({ part }) => part), [0, 1]);
     assert.deepEqual(await covered.response.json(),

@@ -230,7 +230,16 @@ export function Editor({
   const [saveProblem, setSaveProblem] = useState(null);
   // The code of the draft's link once the host has shared it here, which shows the link under the heading.
   const [shareCode, setShareCode] = useState(null);
-  const { unshare } = useAccount();
+  const { unshare, user, games: savedGames } = useAccount();
+  // A saved copy deleted from "My games" is not this draft's copy any more: the draft can be saved again, as a
+  // new game, and its link is gone with the copy.
+  const savedId = draft?.saved?.owner === user?.id ? draft?.saved?.id : undefined;
+  const copyGone = Boolean(savedId) && Array.isArray(savedGames) && !savedGames.some(({ id }) => id === savedId);
+  useEffect(() => {
+    if (!copyGone) return;
+    setShareCode(null);
+    onUpdate((previous) => previous?.saved?.id === savedId ? { ...previous, saved: undefined } : previous);
+  }, [copyGone, savedId]);
   // The draft on screen now, so a save that comes back after a new draft arrived is not linked to the new one.
   const shownDraft = useRef(arrival);
   shownDraft.current = arrival;
@@ -623,8 +632,12 @@ export function Editor({
             </fieldset>
           )}
           {game && <div className="go-dock draft-go">
-            {!canGo && !pending && !checkingFacts && <p className="dock-note" role="status">
-              {partyRoster?.error ? t(`roster.error.${partyRoster.error}`) : notReady}</p>}
+            {/* On one column this is the only place that says what is missing, so it also leads to it. */}
+            {!canGo && !pending && !checkingFacts && <p className="dock-note unfinished-note" role="status">
+              {partyRoster?.error ? t(`roster.error.${partyRoster.error}`) : notReady}
+              {!partyRoster?.error && unfinished.some((index) => index !== picked) && <button type="button" className="text-button"
+                onClick={() => pick(unfinished.find((index) => index !== picked))}>{t("editor.unfinished.show")}</button>}
+            </p>}
             <button className="button" disabled={!canGo} onClick={go}>{goText}</button>
           </div>}
         </section>

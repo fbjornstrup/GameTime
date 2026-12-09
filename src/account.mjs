@@ -65,6 +65,11 @@ export function accountProblem(issue) {
   return "account.error.generic";
 }
 
+// The database's answer when a saved game is asked for that is no longer there: it was deleted, here or elsewhere.
+export function goneGame(issue) {
+  return issue?.code === "P0002" || /\bnot_found\b/.test(issue?.message ?? "");
+}
+
 // A short fingerprint of a game's content, so the builder can tell whether the draft still matches its saved copy.
 export function gameStamp(format, game) {
   if (!hasGameShape(format, game)) return "";
@@ -121,14 +126,23 @@ export function shareLink(code, origin) {
   return `${origin}/?game=${code}`;
 }
 
-// The code of a shared game in an address's query string, or null.
-export function sharedCodeIn(search) {
+// What an address says about a shared game: nothing (null), the game's code, or `{ code: null }` for a link that
+// names a game but lost part of its code on the way. A link pasted in a chat often picks up the full stop or the
+// bracket that followed it, so those are taken off first.
+export function sharedLinkIn(search) {
   try {
-    const code = new URLSearchParams(search).get("game");
-    return validShareCode(code) ? code : null;
+    const raw = new URLSearchParams(search).get("game");
+    if (raw === null) return null;
+    const code = raw.trim().replace(/[.,;:!?)\]>"'»”’]+$/u, "");
+    return { code: validShareCode(code) ? code : null };
   } catch {
     return null;
   }
+}
+
+// The code of a shared game in an address's query string, or null.
+export function sharedCodeIn(search) {
+  return sharedLinkIn(search)?.code ?? null;
 }
 
 // A shared game as a friend receives it: the draft it becomes in their builder, not linked to anyone's saved copy,

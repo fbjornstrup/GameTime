@@ -1,3 +1,4 @@
+import { isLanguage } from "./i18n/languages.mjs";
 import { noteFacts, planLore } from "./lore.mjs";
 import { defaultDrinkLevel, isDrinkLevel, shuffle } from "./party.mjs";
 
@@ -240,6 +241,9 @@ function chooseNext(session, index, name) {
     if (order[turn] !== order[turn - 1]) continue;
     const swap = order.findIndex((other, at) => at > turn && at - at % size === turn - turn % size && other !== order[turn - 1]);
     if (swap > 0) [order[turn], order[swap]] = [order[swap], order[turn]];
+    // A last cycle of a single turn has nobody to swap with: the turn goes to the friend who has waited longest.
+    else order[turn] = session.players.filter((other) => other !== order[turn - 1])
+      .sort((a, b) => order.lastIndexOf(a, turn - 1) - order.lastIndexOf(b, turn - 1))[0];
   }
   return order;
 }
@@ -273,7 +277,8 @@ export function truthDareAction(session, action) {
   return {
     ...session,
     pickedTurn: turn.index,
-    card: { choice: action.choice, prompt: action.prompt, source: action.source },
+    card: { choice: action.choice, prompt: action.prompt, source: action.source,
+      ...(isLanguage(action.language) ? { language: action.language } : {}) },
     recentPrompts: [...used, action.prompt].slice(-promptHistoryLimit),
   };
 }

@@ -27,6 +27,14 @@ export function withName(text, name, render) {
   return <>{before}{render(name)}{after}</>;
 }
 
+// A large name is a box of its own in its heading, and a line may break after a box: the comma or the stop
+// that follows the name is kept inside it, so it never starts the next line.
+export function nameTail(text) {
+  const [before, rest = ""] = text.split("{name}");
+  const tail = rest.match(/^[,，、.。!！?？:：;；]+/u)?.[0] ?? "";
+  return { before, tail, after: rest.slice(tail.length), mark: tail ? (/[\u3000-\u30ff\uff00-\uffef]/u.test(tail) ? "wide" : "") : undefined };
+}
+
 export function TruthDareSetup({
   draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack,
 }) {
@@ -98,6 +106,7 @@ function TurnIntro({ session, turn, twist, pending, sounds, onLand, onChoose, he
   const locked = truthLocked(session);
   const hotSeat = twist === "hotseat";
   const choices = Object.keys(truthDareChoices);
+  const { before, tail, after, mark } = nameTail(t(hotSeat ? "truthDare.hotSeat" : "truthDare.yourTurn"));
 
   useEffect(() => {
     if (!running) headingRef.current?.focus({ preventScroll: true });
@@ -108,14 +117,15 @@ function TurnIntro({ session, turn, twist, pending, sounds, onLand, onChoose, he
       {session.players.length <= mostNamesShown && <TurnOrder players={session.players} waiting={waiting}
         lit={shown} landed={!running} />}
       <p className="turn-asker" aria-live="polite">
-        {running ? t("truthDare.shuffling") : withName(t("truthDare.asks"), asker, (name) => <strong>{name}</strong>)}
+        {/* In the hot seat everyone asks, so no one friend is named as the one who does. */}
+        {running ? t("truthDare.shuffling") : hotSeat ? null : withName(t("truthDare.asks"), asker, (name) => <strong>{name}</strong>)}
       </p>
       <h1 ref={headingRef} tabIndex={-1} data-page-heading aria-busy={running}>
-        {withName(t(hotSeat ? "truthDare.hotSeat" : "truthDare.yourTurn"), shown, (name) => (
-          <span className="turn-name" key={step}>
-            {name}{!running && <ScoreBurst />}
-          </span>
-        ))}
+        {before}
+        <span className="turn-name" key={step} data-tail={mark}>
+          {shown}{tail && <span className="turn-name-tail">{tail}</span>}{!running && <ScoreBurst />}
+        </span>
+        {after}
       </h1>
       {!running && <div className="turn-body">
         <TurnTwist twist={twist} player={turn.player} asker={asker} />
@@ -170,8 +180,9 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
   async function choose(choice) {
     if (!turn || !landed || request.current) return;
     const used = usedTruthDarePrompts(session);
+    // The prompt remembers the language it was written in, so its words still break correctly after a switch.
     const reveal = (prompt, source) => onAction({
-      type: "reveal", index: turn.index, choice, prompt, source, previousPrompt: card?.prompt,
+      type: "reveal", index: turn.index, choice, prompt, source, language, previousPrompt: card?.prompt,
     });
     // A game started from a sample, before the samples were taken out, keeps playing the ready-made prompts.
     if (session.sample) {
@@ -244,7 +255,8 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
               </p>
               <strong className="card-for-name">{turn.player}</strong>
             </div>
-            <h1 key={card.prompt} className="prompt-reveal" ref={promptHeading} tabIndex={-1} data-page-heading>{card.prompt}</h1>
+            <h1 key={card.prompt} className="prompt-reveal" ref={promptHeading} tabIndex={-1} data-page-heading
+              lang={card.language}>{card.prompt}</h1>
             {twist === "double" && <TurnTwist twist={twist} player={turn.player} asker={asker} compact />}
             {card.source === "fallback" && <p className="field-note">{t("truthDare.fallback")}</p>}
             <div className="party-instruction">

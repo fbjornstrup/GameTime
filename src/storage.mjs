@@ -39,9 +39,10 @@ function wholeNumber(value, least, most) {
   return Number.isInteger(value) && value >= least && value <= most;
 }
 
+// A prompt remembers the language it was written in from this build on; an earlier save has none.
 function truthDareCard(card) {
   return Boolean(card) && typeof card === "object" && Object.hasOwn(truthDareChoices, card.choice) &&
-    typeof card.prompt === "string";
+    typeof card.prompt === "string" && (card.language === undefined || isLanguage(card.language));
 }
 
 // A game saved before the drinking levels has none, and plays at the default.
@@ -89,7 +90,8 @@ function hostSession({ format, game, teams, completed, current, last, penalty, t
   const round = (value) => Boolean(value) && typeof value === "object" && wholeNumber(value.index, 0, lastIndex) &&
     (value.missedTeams === undefined || (Array.isArray(value.missedTeams) && value.missedTeams.every(team))) &&
     (value.buzzedTeam == null || team(value.buzzedTeam)) && bet(value.bet) &&
-    (value.clues === undefined || wholeNumber(value.clues, 1, 3)) &&
+    // A connection round is worth less with every clue shown, so it cannot do without the count.
+    (value.clues === undefined ? format !== "connection" : wholeNumber(value.clues, 1, 3)) &&
     (value.revealed === undefined || typeof value.revealed === "boolean") &&
     (value.startedAt == null || Number.isFinite(value.startedAt)) && ticks(value.right) && clock(value.clock);
   const changes = (value) => value === undefined ||
@@ -97,8 +99,12 @@ function hostSession({ format, game, teams, completed, current, last, penalty, t
   // Who took each tile and who picks next are kept from this build on; an earlier save has neither.
   const taken = claims === undefined || (Boolean(claims) && typeof claims === "object" && !Array.isArray(claims) &&
     Object.entries(claims).every(([index, owner]) => wholeNumber(Number(index), 0, tiles - 1) && (owner === null || team(owner))));
+  // A quiz and a connection game are played in order: the questions answered are the first ones and the one
+  // in play is the next. A save that says otherwise could never be played to its end.
+  const inOrder = format === "board" || (completed.length <= tiles && completed.every((index, place) => index === place) &&
+    (current == null || current.index === completed.length));
   return (penalty === undefined || typeof penalty === "boolean") && (timers === undefined || typeof timers === "boolean") &&
-    taken && (picker === undefined || team(picker)) &&
+    taken && inOrder && (picker === undefined || team(picker)) &&
     (last?.picker === undefined || team(last.picker)) &&
     (betTile == null || wholeNumber(betTile, 0, tiles - 1)) &&
     completed.every((index) => wholeNumber(index, 0, lastIndex)) &&

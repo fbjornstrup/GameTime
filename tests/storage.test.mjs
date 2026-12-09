@@ -345,8 +345,11 @@ test("a round in play with a broken clue count, answer flag or buzzer is not ope
   for (const patch of [{ clues: "two" }, { clues: 0 }, { clues: 4 }, { clues: 1.5 }, { clues: null }, { revealed: "yes" }, { revealed: 1 }]) {
     assert.equal(savedSession({ ...stored(session), current: { ...session.current, ...patch } }), null, JSON.stringify(patch));
   }
-  // A round saved without either field, as an earlier build might have, still opens.
-  assert.ok(savedSession({ ...stored(session), current: { index: 0 } }));
+  // A connection round is worth less with every clue shown: without the count it would be worth "NaN" points.
+  assert.equal(savedSession({ ...stored(session), current: { index: 0 } }), null);
+  // A quiz question does not use either field, so one saved without them still opens.
+  const quiz = hostAction(createSession("quiz", samples.quiz, ["Reds", "Blues"]), { type: "open", index: 0 });
+  assert.ok(savedSession({ ...stored(quiz), current: { index: 0 } }));
 
   let board = createSession("board", samples.board, ["Reds", "Blues"]);
   board = hostAction(board, { type: "open", index: board.betTile === 0 ? 1 : 0 });
@@ -355,4 +358,43 @@ test("a round in play with a broken clue count, answer flag or buzzer is not ope
   for (const patch of [{ buzzedTeam: 2 }, { buzzedTeam: "1" }, { missedTeams: [5] }, { missedTeams: ["0"] }]) {
     assert.equal(savedSession({ ...stored(board), current: { ...board.current, ...patch } }), null, JSON.stringify(patch));
   }
+});
+
+test("a quiz or connection game that was not played in order is not opened", () => {
+  for (const format of ["quiz", "connection"]) {
+    let session = createSession(format, samples[format], ["Reds", "Blues"]);
+    const items = samples[format].items.length;
+    session = hostAction(session, { type: "open", index: 0 });
+    session = hostAction(hostAction(session, { type: "reveal", index: 0 }), { type: "tally", index: 0, next: true });
+    assert.deepEqual(session.completed, [0]);
+    assert.equal(session.current.index, 1);
+    assert.ok(savedSession(stored(session)));
+    // Questions that were skipped over, answered twice or never asked, and a question in play that is not the next one:
+    // nothing could be opened after any of these, and the game would never end.
+    for (const patch of [
+      { completed: [1] }, { completed: [0, 0] }, { completed: [1, 0] },
+      { completed: Array.from({ length: items + 1 }, (_, index) => Math.min(index, items - 1)) },
+      { current: { ...session.current, index: 3 } }, { current: { ...session.current, index: 0 } },
+    ]) assert.equal(savedSession({ ...stored(session), ...patch }), null, `${format} ${JSON.stringify(patch)}`);
+  }
+  // A Jeopardy board is played in any order.
+  let board = createSession("board", samples.board, ["Reds", "Blues"]);
+  board = hostAction(board, { type: "open", index: board.betTile === 7 ? 8 : 7 });
+  board = hostAction(board, { type: "skip", index: board.current.index });
+  assert.equal(board.completed.length, 1);
+  assert.ok(savedSession(stored(board)));
+});
+
+test("a Truth or Dare prompt remembers the language it was written in, and an earlier save has none", () => {
+  let session = createTruthDareSession(["Alex", "Sam", "Priya"], { rounds: 6 }, () => 0.3);
+  session = { ...session, twists: Array(6).fill(null) };
+  const written = truthDareAction(session, { type: "reveal", index: 0, choice: "dare", prompt: "Erfinde ein Maskottchen.", source: "live", language: "de" });
+  assert.equal(written.card.language, "de");
+  assert.ok(savedSession(stored(written)));
+  // A language the game does not speak is left out when the prompt is shown, and refused in a save.
+  const odd = truthDareAction(session, { type: "reveal", index: 0, choice: "dare", prompt: "Invent a mascot.", source: "live", language: "klingon" });
+  assert.equal(odd.card.language, undefined);
+  assert.equal(savedSession({ ...stored(written), card: { ...written.card, language: "klingon" } }), null);
+  const { language, ...earlier } = written.card;
+  assert.ok(savedSession({ ...stored(written), card: earlier }));
 });

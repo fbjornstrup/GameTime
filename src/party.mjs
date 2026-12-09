@@ -58,7 +58,8 @@ export function shuffle(entries, random) {
 // `error` is "" or the reason the list cannot be used: "few", "many", "long" or "duplicate".
 export function readRoster(value, playerCount, playerName = (number) => `Player ${number}`) {
   // Names are separated by commas, semicolons or new lines, including the commas a Japanese keyboard types.
-  const names = value.split(/[,，、;；\n]+/).map((name) => name.trim()).filter(Boolean);
+  // An accented letter can be typed as one character or as a letter and its accent: both are read as the same name.
+  const names = value.normalize("NFC").split(/[,，、;；\n]+/).map((name) => name.trim()).filter(Boolean);
   if (!names.length) return {
     names: Array.from({ length: playerCount }, (_, index) => playerName(index + 1)),
     error: "",
@@ -110,10 +111,10 @@ export function planTwists(count, level, random = Math.random) {
   places.sort((a, b) => a - b);
   let bag = [];
   for (const index of places) {
-    if (!bag.length) bag = shuffle(twists.filter((twist) => twist !== "finish"), random);
-    // A rule for the next three cards is no use at the very end of the deck.
-    const pick = bag.findIndex((twist) => index < count - 2 || !Object.hasOwn(lastingTwists, twist));
-    steps[index] = bag.splice(Math.max(0, pick), 1)[0];
+    // A rule for the next three cards needs three cards after it: near the end of the deck another twist is taken.
+    const fits = (twist) => index < count - (lastingTwists[twist] ?? 0);
+    if (!bag.some(fits)) bag = shuffle(twists.filter((twist) => twist !== "finish"), random);
+    steps[index] = bag.splice(bag.findIndex(fits), 1)[0];
   }
   const late = places.findLast((index) => index >= count * 2 / 3);
   if (level === "last" && late !== undefined) steps[late] = "finish";
@@ -131,9 +132,14 @@ export function partyDrinks(session) {
   const index = session.completed.length;
   const steps = level === "dry" || !Array.isArray(session.steps) ? [] : session.steps;
   const rules = [];
+  // A game planned by an earlier build may have a rule so late that the deck ends first: it never counts more
+  // cards than there are left.
+  const remaining = session.game.items.length - index;
   for (let from = Math.max(0, index - 3); from < index; from++) {
     const length = lastingTwists[steps[from]];
-    if (length && index - from <= length) rules.push({ twist: steps[from], reader: partyReader(session, from), left: from + length - index + 1 });
+    if (length && index - from <= length) {
+      rules.push({ twist: steps[from], reader: partyReader(session, from), from, left: Math.min(from + length - index + 1, remaining) });
+    }
   }
   // A glass is only emptied at the top level, even when the level was lowered after the card was planned.
   const twist = steps[index] === "finish" && level !== "last" ? "cheers" : steps[index] ?? null;
@@ -169,6 +175,11 @@ export function partyAction(session, action, random = Math.random) {
     ];
     // The seam must not put two twists side by side, and a glass is only emptied once a game.
     if (steps[played - 1] && steps[played]) steps[played] = null;
+    // A drinking buddy or a house rule is not handed out again while the last one is still in force.
+    for (let index = played; index < steps.length; index++) {
+      const length = lastingTwists[steps[index]];
+      if (length && steps.slice(Math.max(0, index - length), index).includes(steps[index])) steps[index] = "cheers";
+    }
     const first = steps.indexOf("finish");
     for (let index = first + 1; first >= 0 && index < steps.length; index++) if (steps[index] === "finish") steps[index] = "cheers";
     return { ...session, drinks: action.level, steps };

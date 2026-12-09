@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Coin, Crown, Fire, HandGrabbing, Tooth, Wind } from "@phosphor-icons/react";
 import { Segmented, Stepper } from "./Controls.jsx";
-import { DragonTable, letterWidth } from "./DragonArt.jsx";
+import { DragonTable, letterWidth, longestWord } from "./DragonArt.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Celebration } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
-import { withName } from "./TruthDare.jsx";
+import { nameTail, withName } from "./TruthDare.jsx";
 import { SoundToggle, useShuffleSounds } from "./TurnShuffle.jsx";
 import { mostCorners, nearestTooth, seatSpots, toothSpots } from "./dragon-art.mjs";
 import { createDragonSounds } from "./dragon-sounds.mjs";
@@ -302,6 +302,8 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
   const headingName = bitten ? victim : state.pick ? last.player : state.puller;
   const headingKey = bitten ? "dragon.bittenName" : state.pick ? "dragon.pickHeading" : "dragon.yourTurn";
   const headingText = `${bitten ? `${t("dragon.chomp")} ` : ""}${t(headingKey, { name: headingName })}`;
+  // The comma after the name stays with the name, so it never starts a line of its own.
+  const head = nameTail(t(headingKey));
   // The line under the heading: what the last tooth did and the odds now, or how the round opens.
   const odds = bitten ? "" : state.left <= state.biting ? t("dragon.odds.all")
     : t("dragon.odds", { count: state.biting, left: state.left });
@@ -344,9 +346,13 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
           {fit !== "all" && crowd <= mostNamesShown && <DragonSeats players={session.players}
             current={headingName} direction={state.direction} bites={bites} fit={fit} />}
           <h1 ref={heading} tabIndex={-1} data-page-heading className="chomp-heading" key={headingText}
-            style={{ "--letters": letterWidth(headingText) }}>
+            style={{ "--letters": letterWidth(headingText), "--word": longestWord(headingName) + 1 }}>
             {bitten && `${t("dragon.chomp")} `}
-            {withName(t(headingKey), headingName, (name) => <span className="turn-name">{name}</span>)}
+            {head.before}
+            <span className="turn-name" data-tail={head.mark}>
+              {headingName}{head.tail && <span className="turn-name-tail">{head.tail}</span>}
+            </span>
+            {head.after}
           </h1>
           <div className="chomp-events">
             {bitten ? <>
