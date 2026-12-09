@@ -125,7 +125,7 @@ export default {
     "editor.notes": "入れたい情報や内輪ネタ",
     "editor.notesPlaceholder.party": "うちのグループは、いつもおやつを持ってきすぎる。",
     "editor.notesPlaceholder.trivia": "はるとは沖縄旅行でデザートを5つも頼んだ。",
-    "editor.notesHint": "1行に1つがおすすめ。それぞれ多くても1回だけ使うので、ゲームが単調になりません。",
+    "editor.notesHint": "1行に1つがおすすめ。いくつかを選び、それぞれ多くても1回だけ使うので、ゲームが単調になりません。",
     "editor.creating": "ゲームを作っています…",
     "editor.newDraft": "新しい下書きを作る",
     "editor.createDeck": "デッキを作る",
@@ -376,6 +376,15 @@ export default {
     "truthDare.intro.custom": "みんなのノリと、ちょっとした内輪ネタを教えてね。最初の人はこちらで選びます。",
     "truthDare.setup": "真実か挑戦かの設定",
     "truthDare.rounds": "ラウンド数",
+    "truthDare.roundsHint.even": {
+      "one": "1ラウンドは1人の番です。全員に{count}回ずつ回ります。",
+      "other": "1ラウンドは1人の番です。全員に{count}回ずつ回ります。"
+    },
+    "truthDare.roundsHint.short": {
+      "one": "1ラウンドは1人の番なので、{count}人に番が回りません。ラウンドを増やしましょう。",
+      "other": "1ラウンドは1人の番なので、{count}人に番が回りません。ラウンドを増やしましょう。"
+    },
+    "truthDare.roundsHint.uneven": "1ラウンドは1人の番です。全員に{low}回か{high}回ずつ回ります。",
     "truthDare.lore": "内輪ネタやグループの伝説",
     "truthDare.lorePlaceholder": "旅行に持っていった非常用おやつのスーツケースとか、カラオケで必ず入れるあの曲とか。",
     "truthDare.loreHint": "1行に1つがおすすめ。毎回ではなく、ときどき使います。",
@@ -404,6 +413,7 @@ export default {
     "truthDare.shuffling": "次は誰かな…",
     "truthDare.truthLocked": "真実が2回続いたので、今回は挑戦です。",
     "truthDare.whoNext": "次は誰にする？",
+    "truthDare.whoNextHint": "この周でまだ番が来ていない人だけです。",
     "truthDare.tally.truth": {
       "one": "真実",
       "other": "真実"

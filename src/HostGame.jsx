@@ -344,6 +344,10 @@ function FinalScoring({ session, onAction }) {
   );
 }
 
+// On a phone two ticks stand side by side, which leaves a name about seven letters a line. A longer name gets
+// the whole row instead of being broken into four.
+const longTickName = 9;
+
 // A quiz and a connection game are answered by every team at once, so more than one can be right. The host ticks
 // each team that got it, and one button gives them all their points and brings the next question.
 function RightTeams({ session, onAction }) {
@@ -353,7 +357,7 @@ function RightTeams({ session, onAction }) {
   const points = roundPoints(format, current, game).toLocaleString(language);
   const onward = t(current.index + 1 === itemCount(format, game) ? "play.toResults" : `kind.${formats[format].label}.next`);
   return (
-    <fieldset className="score-actions right-teams">
+    <fieldset className="score-actions right-teams" data-long-names={teams.some(({ name }) => name.length > longTickName) || undefined}>
       <legend>{t("play.whoRight")}</legend>
       <p className="field-note">{t("play.tickHint", { points })}</p>
       <div className="action-row">
@@ -563,7 +567,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
       ) : current ? (
         <section key={current.index} className={`panel question-panel turn-enter${format === "board" ? " jeopardy-question" : ""}`}>
           <div className="question-top">
-            <p className="page-context">
+            <p className="page-context" lang={format === "board" && !onFinal ? written : undefined}>
               {onFinal ? t("final.context", { category: item.category })
                 : format === "board" ? game.categories[Math.floor(current.index / size)].name
                 : t(format === "quiz" ? "play.questionOf" : "common.roundOf", { number: current.index + 1, total: details.count })}

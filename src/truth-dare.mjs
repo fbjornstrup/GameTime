@@ -143,6 +143,12 @@ export function createTruthDareSession(players, {
   };
 }
 
+// What a number of rounds gives each friend. A round is one friend's turn and everyone has one in each
+// cycle, so two friends never differ by more than a turn; `without` counts the friends who would get none.
+export function turnsEach(rounds, friends) {
+  return { low: Math.floor(rounds / friends), high: Math.ceil(rounds / friends), without: Math.max(0, friends - rounds) };
+}
+
 export function truthDareTurn(session) {
   const index = session.completed.length;
   return index < session.turnOrder.length ? { index, player: session.turnOrder[index] } : null;

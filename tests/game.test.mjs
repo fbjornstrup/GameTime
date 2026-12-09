@@ -33,7 +33,7 @@ import { createPartySession, drinkLevels, lastingTwists, partyAction, partyDrink
 import { createTruthDareSession, fallbackTruthDarePrompt, randomTruthDareChoice, truthDareAction, truthDareTurn, usedTruthDarePrompts } from "../src/truth-dare.mjs";
 import {
   nextCandidates, planTruthDareTwists, truthDareAsker, truthDareCandidates, truthDareLore, truthDareSummary, truthDareTwist,
-  truthDareTwists, truthLocked,
+  truthDareTwists, truthLocked, turnsEach,
 } from "../src/truth-dare.mjs";
 import { noteFacts, planLore, shareFacts } from "../src/lore.mjs";
 
@@ -410,6 +410,22 @@ test("Truth or Dare randomizes the group, gives everyone a turn, and avoids back
   assert.equal(session.turnOrder.some((name, index) => name === session.turnOrder[index - 1]), false);
   const large = readRoster("", 24).names;
   assert.equal(new Set(createTruthDareSession(large, {}, () => 0).turnOrder).size, 24);
+});
+
+test("the setup page's count of turns per friend is what a game then gives them", () => {
+  assert.deepEqual(turnsEach(12, 4), { low: 3, high: 3, without: 0 });
+  assert.deepEqual(turnsEach(12, 5), { low: 2, high: 3, without: 0 });
+  assert.deepEqual(turnsEach(3, 5), { low: 0, high: 1, without: 2 });
+  for (const friends of [2, 3, 5, 8, 12, 24]) {
+    const players = readRoster("", friends).names;
+    for (const rounds of [1, 2, 5, 12, 13, 24]) {
+      const session = createTruthDareSession(players, { rounds });
+      const turns = players.map((name) => session.turnOrder.filter((player) => player === name).length);
+      assert.deepEqual(turnsEach(rounds, friends), {
+        low: Math.min(...turns), high: Math.max(...turns), without: turns.filter((count) => count === 0).length,
+      }, `${friends} friends, ${rounds} rounds`);
+    }
+  }
 });
 
 test("Truth or Dare rejects a roster that cannot fill valid turns", () => {

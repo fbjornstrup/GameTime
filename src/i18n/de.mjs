@@ -125,7 +125,7 @@ export default {
     "editor.notes": "Fakten oder Insider",
     "editor.notesPlaceholder.party": "Wir packen immer viel zu viele Snacks ein.",
     "editor.notesPlaceholder.trivia": "Jonas hat in Lissabon fünf Desserts bestellt.",
-    "editor.notesHint": "Am besten eins pro Zeile. Jedes kommt höchstens einmal vor, damit das Spiel abwechslungsreich bleibt.",
+    "editor.notesHint": "Am besten eins pro Zeile. Wir bauen ein paar ein, jedes höchstens einmal, damit das Spiel abwechslungsreich bleibt.",
     "editor.creating": "Spiel wird erstellt…",
     "editor.newDraft": "Neuen Entwurf erstellen",
     "editor.createDeck": "Karten erstellen",
@@ -376,6 +376,15 @@ export default {
     "truthDare.intro.custom": "Verratet uns, wie eure Runde tickt, und ein paar Insider dazu. Wir losen aus, wer anfängt.",
     "truthDare.setup": "Wahrheit oder Pflicht einrichten",
     "truthDare.rounds": "Runden",
+    "truthDare.roundsHint.even": {
+      "one": "Eine Runde ist ein Zug: Alle kommen {count}-mal dran.",
+      "other": "Eine Runde ist ein Zug: Alle kommen {count}-mal dran."
+    },
+    "truthDare.roundsHint.short": {
+      "one": "Eine Runde ist ein Zug, also kommt {count} von euch nicht dran. Stellt eine Runde mehr ein.",
+      "other": "Eine Runde ist ein Zug, also kommen {count} von euch nicht dran. Stellt mehr Runden ein."
+    },
+    "truthDare.roundsHint.uneven": "Eine Runde ist ein Zug: Alle kommen {low}- oder {high}-mal dran.",
     "truthDare.lore": "Insider oder Gruppengeschichten",
     "truthDare.lorePlaceholder": "Der Notfall-Snackkoffer von unserer Reise oder der Karaoke-Song, den wir immer nehmen.",
     "truthDare.loreHint": "Am besten eins pro Zeile. Wir bauen ab und zu eins ein, nie in jede Runde.",
@@ -404,6 +413,7 @@ export default {
     "truthDare.shuffling": "Wen trifft es wohl…",
     "truthDare.truthLocked": "Zweimal Wahrheit hintereinander. Diesmal ist es Pflicht.",
     "truthDare.whoNext": "Du wählst: Wer ist als Nächstes dran?",
+    "truthDare.whoNextHint": "Nur wer in diesem Durchgang noch nicht dran war.",
     "truthDare.tally.truth": {
       "one": "Wahrheit",
       "other": "Wahrheiten"

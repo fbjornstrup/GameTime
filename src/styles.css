@@ -356,6 +356,9 @@ input::placeholder, textarea::placeholder { color: #65758a; opacity: 1; }
 textarea { resize: vertical; }
 .editor-grid, .setup-grid { display: grid; align-items: start; gap: 18px; }
 .editor-grid { grid-template-columns: minmax(235px, 2fr) minmax(0, 3fr); }
+/* Up to 900 px the builder's first panel would be narrower than a phone, which cut "Geography" and "Aperitif"
+   on a tablet held upright: there the two panels stand one under the other, as on a phone. */
+@media (max-width: 900px) { .editor-grid { grid-template-columns: minmax(0, 1fr); } }
 .brief-panel .button, .brief-panel .text-button { margin-top: 5px; }
 .game-create-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .game-create-actions .button { flex: 1 1 auto; }
@@ -688,6 +691,9 @@ textarea { resize: vertical; }
 @media (max-width: 660px) {
   .site-header { min-height: 62px; }
   .editor-grid, .setup-grid { grid-template-columns: minmax(0, 1fr); }
+  /* Two score cards are one row and stay in sight as the page scrolls. Three teams or more are two or three
+     rows, which covered up to half a phone's screen while the host scrolled to the answer: those scroll away. */
+  .play-page .scoreboard:has(> li:nth-child(3)) { position: static; }
   .play-board, .board-column { gap: 5px; }
   .board-column h2, .board-column button { border-radius: 6px; }
 }
@@ -848,6 +854,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .next-pick .field-label { margin: 0; color: var(--ink); font-weight: 650; }
 .next-pick-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 4px 18px; }
 .next-pick-names { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.next-pick .next-pick-note { margin: -4px 0 0; font-size: 14px; text-align: right; }
 .next-pick-names .button { min-width: 88px; overflow-wrap: anywhere; animation: scene-arrive 380ms var(--ease-settle) backwards; }
 /* The end of the game: what the night came to, and the bravest friend. */
 .truth-dare-tally { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 18px; padding: 0; list-style: none; }
@@ -868,7 +875,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .next-pick { justify-items: stretch; width: 100%; }
   .next-pick-names { justify-content: stretch; }
   .next-pick-top { justify-content: space-between; }
-  .next-pick-names .button { flex: 1 1 calc(50% - 4px); }
+  .next-pick .next-pick-note { text-align: left; }
+  .next-pick-names .button { flex: 1 1 calc(50% - 4px); padding-inline: 10px; }
   .truth-dare-tally li { min-width: 0; flex: 1 1 0; padding: 8px 12px 10px; }
 }
 @media (max-width: 460px) {
@@ -896,6 +904,45 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 :lang(ja) :is(h1, h2, h3, legend, p, .button, .text-button) { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
 /* Beside a longer heading, the heading wraps and the button keeps its arrow on one line. */
 :root:not(:lang(en)) .section-top > .button { flex-shrink: 0; white-space: nowrap; }
+
+/* Long words. A word too long for its line used to be cut wherever the line ended, which left a letter or two
+   on the next one ("Wohnungsbesichtigun" over "g", "Quizmeisterinne" over "n"). It is hyphenated at a syllable
+   instead, in the language of the text. Where a browser has no word list for a language it is cut as before. */
+/* Names the host typed, and other short texts in small boxes, at every size. */
+:is(.team-score .team-name, .buzzer-copy strong, .buzzer-callout strong, .team-tick > span:not(.mascot), .standing-name,
+  .final-row > strong, .vote-names .button > span, .next-pick-names .button, .card-for-name, .picker-line, .results h1,
+  .editor-category span, .page-context, .quiz-choices li, .segmented button) {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 9 4 3;
+  -webkit-hyphenate-limit-before: 4;
+  -webkit-hyphenate-limit-after: 3;
+}
+/* Five category names share a phone's width in the builder as on the board, so there a short word may break too. */
+.item-picker .editor-category span { hyphenate-limit-chars: auto; -webkit-hyphenate-limit-before: auto; -webkit-hyphenate-limit-after: auto; }
+/* A question or a card is only hyphenated on a phone, where a line holds fifteen to twenty letters, and only
+   a word long enough to fill most of a line: shorter ones go to the next line whole, as they always did. */
+@media (max-width: 480px) {
+  :is(.question-panel h1, .revealed-answer) {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 14 6 6;
+    -webkit-hyphenate-limit-before: 6;
+    -webkit-hyphenate-limit-after: 6;
+  }
+}
+/* A connection clue stands in a column or on a phone's line at every size. */
+.clue-list li {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 14 6 6;
+  -webkit-hyphenate-limit-before: 6;
+  -webkit-hyphenate-limit-after: 6;
+}
+/* Four answers one under another on an upright phone: side by side a big phone gave each a column 180 px wide. */
+@media (max-width: 560px) and (orientation: portrait) {
+  .quiz-choices { grid-template-columns: 1fr; }
+}
 /* "Konsekvens" is twice as long as "Dare". */
 :lang(da) .truth-dare-choices .button:not(.button-outline) { font-size: clamp(26px, 2.7vw, 37px); }
 
@@ -934,12 +981,19 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .segmented::before { content: ""; position: absolute; z-index: -1; inset-block: 3px; left: 3px; width: calc((100% - 6px) / var(--segments)); border-radius: 30px; background: var(--accent); box-shadow: 0 2px 6px rgb(36 78 135 / .28); transform: translateX(calc(var(--picked) * 100%)); transition: transform 300ms var(--ease-settle); }
 .segmented button { min-width: 0; min-height: 38px; padding: 5px 6px; border: 0; border-radius: 30px; background: transparent; color: var(--ink); font-weight: 650; line-height: 1.15; overflow-wrap: anywhere; transition: color 200ms; }
 .segmented button[aria-checked="true"] { color: var(--on-accent); }
+/* A switch with little room writes smaller, wherever it stands. */
+.segmented-field { container-type: inline-size; }
+@container (max-width: 300px) { .segmented button { padding-inline: 3px; font-size: 14px; } }
 .segmented button:focus-visible { outline-offset: 1px; }
 @media (max-width: 360px) { .segmented button { padding-inline: 3px; font-size: 14px; } }
 .game-settings { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .game-settings > .stepper-field { flex: none; }
-.game-settings > .segmented-field { flex: 1 1 220px; }
+/* Beside the stepper three choices had 80 px each, and "Entspannt" lost its last letter: under 300 px the switch takes a row of its own. */
+.game-settings > .segmented-field { flex: 1 1 300px; }
 .setup-grid > form > .stepper-field { display: inline-grid; margin-right: 24px; vertical-align: top; }
+/* What the number of rounds gives each friend; warm when it leaves somebody without a turn. */
+.rounds-note { margin: -6px 0 16px; font-size: 14px; }
+.rounds-note[data-short] { color: #8a3a2a; font-weight: 650; }
 .setup-grid > form > .button { display: flex; width: fit-content; }
 .draft-panel .segmented { max-width: 260px; }
 
@@ -962,6 +1016,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 @keyframes topic-pop { from { opacity: 0; transform: scale(.4) rotate(-30deg); } }
 @container (max-width: 330px) {
   .topic-grid button { gap: 7px; padding: 8px 9px; font-size: 14px; }
+}
+@container (max-width: 270px) {
+  .topic-grid button { gap: 5px; padding: 8px 6px; font-size: 13px; }
 }
 @container (min-width: 600px) {
   .topic-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -1113,7 +1170,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .clue-list li:not(.clue-waiting) { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 7px; padding-block: 12px; hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; }
 }
 @media (min-width: 431px) and (max-width: 720px) and (orientation: portrait) {
-  .clue-list li:not(.clue-waiting) { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding-block: 10px; hyphens: manual; }
+  .clue-list li:not(.clue-waiting) { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding-block: 10px; hyphenate-limit-chars: 14 6 6; -webkit-hyphenate-limit-before: 6; -webkit-hyphenate-limit-after: 6; }
 }
 .revealed-answer { box-shadow: 0 6px 16px rgb(32 83 60 / .12); animation: answer-arrive 520ms var(--ease-settle); }
 @keyframes answer-arrive { 0% { opacity: 0; transform: translateY(10px) scale(.94); } 60% { opacity: 1; transform: translateY(0) scale(1.025); } 100% { transform: none; } }
@@ -2291,6 +2348,10 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 /* Five or six teams on a small phone: the scores have a row of their own under the tools. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 780px) {
   .play-page > .scoreboard:has(> li:nth-child(5)), .play-page[data-format="board"] > .scoreboard:has(> li:nth-child(5)) { grid-area: 2 / 1 / auto / -1; margin-top: 2px; }
+  /* Three buzzers across left a name four letters a line beside its animal: there the animal stands over the name. */
+  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 6px 8px; }
+  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-key .mascot { padding: 5px; }
+  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-copy strong { font-size: 12px; line-height: 1.15; }
 }
 
 /* A quiz or connection question is answered by every team at once, so the host ticks each team that got it.
@@ -2323,6 +2384,7 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 @media (max-width: 600px) {
   .right-teams > .field-note { font-size: 15px; }
   .right-teams > .action-row > .team-tick { flex: 1 1 40%; }
+  .right-teams[data-long-names] > .action-row > .team-tick { flex-basis: 100%; }
   .right-teams-go { width: 100%; min-height: 52px; }
 }
 
@@ -2377,15 +2439,15 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .party-vote .vote-names .button { position: relative; min-width: 0; }
 .party-vote .vote-names .button > span { min-width: 0; }
 .party-vote .vote-check { position: absolute; top: -8px; right: -5px; border-radius: 50%; background: var(--field); color: var(--party-accent); }
-.party-vote[data-table="some"] .vote-names { --vote-min: 132px; gap: 8px; }
-.party-vote[data-table="many"] .vote-names { --vote-min: 112px; gap: 8px; }
+.party-vote[data-table="some"] .vote-names { --vote-min: 150px; gap: 8px; }
+.party-vote[data-table="many"] .vote-names { --vote-min: 136px; gap: 8px; }
 .party-vote:not([data-table="few"]) .vote-names .button { min-height: 46px; padding: 6px 14px; font-size: clamp(15px, 1.5vw, 19px); }
 .party-vote[data-table="many"] .vote-names .button { padding-inline: 10px; font-size: clamp(14px, 1.3vw, 17px); }
 @media (max-width: 600px) {
   .vote-names { --vote-min: 118px; }
   .party-vote[data-table="some"] .vote-names { --vote-min: 96px; }
-  .party-vote[data-table="many"] .vote-names { --vote-min: 84px; gap: 6px; }
-  .party-vote[data-table="many"] .vote-names .button { padding-inline: 6px; font-size: 14px; }
+  .party-vote[data-table="many"] .vote-names { --vote-min: 84px; gap: 5px; }
+  .party-vote[data-table="many"] .vote-names .button { padding-inline: 2px; font-size: 14px; }
 }
 @media (max-width: 360px) {
   .vote-names { --vote-min: 104px; }

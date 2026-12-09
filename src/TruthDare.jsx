@@ -14,7 +14,7 @@ import { drinkLevel, readRoster, sips } from "./party.mjs";
 import {
   defaultTruthDareRounds, fallbackTruthDarePrompt, maxTruthDareTurns, nextCandidates, randomTruthDareChoice,
   truthDareAsker, truthDareCandidates, truthDareChoices, truthDareFormat, truthDareLore, truthDareSummary, truthDareTurn,
-  truthDareTwist, truthLocked, usedTruthDarePrompts, validTruthDarePrompt,
+  truthDareTwist, truthLocked, turnsEach, usedTruthDarePrompts, validTruthDarePrompt,
 } from "./truth-dare.mjs";
 
 // The turn order is shown as a row of names while it still fits on a phone.
@@ -34,6 +34,7 @@ export function TruthDareSetup({
   const { difficulty = "mixed", notes = "" } = draft ?? {};
   const { names, error } = readRoster(roster, playerCount, (number) => t("roster.player", { number }));
   const rounds = draft?.rounds ?? defaultTruthDareRounds(names.length);
+  const turns = turnsEach(rounds, names.length);
 
   function update(patch) {
     onUpdate((previous) => ({ ...previous, ...patch }));
@@ -53,6 +54,12 @@ export function TruthDareSetup({
           <PartyRoster value={roster} onChange={onRosterChange} error={error} />
           {!roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
           <Stepper label={t("truthDare.rounds")} value={rounds} min={1} max={maxTruthDareTurns} onChange={(value) => update({ rounds: value })} />
+          {/* A round is one friend's turn, so the host sees what the number gives each friend, and who would be left out. */}
+          {!error && <p className="field-note rounds-note" role="status" data-short={turns.without > 0 || undefined}>
+            {turns.without ? t("truthDare.roundsHint.short", { count: turns.without })
+              : turns.low === turns.high ? t("truthDare.roundsHint.even", { count: turns.low })
+                : t("truthDare.roundsHint.uneven", turns)}
+          </p>}
           <DrinkLevel value={drinks} onChange={onDrinksChange} />
           <Segmented label={t("common.vibe")} value={difficulty} onChange={(value) => update({ difficulty: value })}
             options={difficulties.map((value) => ({ value, label: t(`vibe.${value}`) }))} />
@@ -259,6 +266,8 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
                 <p className="field-label">{t("truthDare.whoNext")}</p>
                 <button className="text-button" disabled={Boolean(pending)} onClick={() => void choose(card.choice)}>{t("truthDare.reroll")}</button>
               </div>
+              {/* Not every friend is offered: those who have had this round's turn come back in the next. */}
+              {choosers.length < session.players.length - 1 && <p className="field-note next-pick-note">{t("truthDare.whoNextHint")}</p>}
               <div className="next-pick-names">
                 {choosers.map((name) => <button key={name} className="button button-outline" disabled={Boolean(pending)}
                   onClick={() => next(name)}>{name}</button>)}

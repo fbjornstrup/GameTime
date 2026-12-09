@@ -125,7 +125,7 @@ export default {
     "editor.notes": "Anecdotes ou blagues entre nous",
     "editor.notesPlaceholder.party": "Dans notre bande, on emporte toujours beaucoup trop de choses à grignoter.",
     "editor.notesPlaceholder.trivia": "Thomas a commandé cinq desserts pendant notre voyage à Lisbonne.",
-    "editor.notesHint": "Une par ligne, c’est l’idéal. Chacune sert une fois au plus, pour que le jeu reste varié.",
+    "editor.notesHint": "Une par ligne, c’est l’idéal. On en glisse quelques-unes, une fois chacune au plus, pour que le jeu reste varié.",
     "editor.creating": "Création de ton jeu…",
     "editor.newDraft": "Créer un nouveau brouillon",
     "editor.createDeck": "Créer les cartes",
@@ -376,6 +376,15 @@ export default {
     "truthDare.intro.custom": "Donne-nous l’ambiance de ta bande et quelques-unes de ses histoires. On se charge de désigner qui commence.",
     "truthDare.setup": "Réglages d’Action ou vérité",
     "truthDare.rounds": "Manches",
+    "truthDare.roundsHint.even": {
+      "one": "Une manche, c’est le tour d’un ami : chacun joue {count} fois.",
+      "other": "Une manche, c’est le tour d’un ami : chacun joue {count} fois."
+    },
+    "truthDare.roundsHint.short": {
+      "one": "Une manche, c’est le tour d’un ami : {count} ami ne jouera pas. Ajoutez une manche.",
+      "other": "Une manche, c’est le tour d’un ami : {count} amis ne joueront pas. Ajoutez des manches."
+    },
+    "truthDare.roundsHint.uneven": "Une manche, c’est le tour d’un ami : chacun joue {low} ou {high} fois.",
     "truthDare.lore": "Blagues et histoires de la bande",
     "truthDare.lorePlaceholder": "La valise spéciale grignotage d’urgence de notre voyage, ou la chanson qu’on choisit toujours au karaoké.",
     "truthDare.loreHint": "Une par ligne, c’est l’idéal. On en glisse une de temps en temps, jamais à chaque tour.",
@@ -404,6 +413,7 @@ export default {
     "truthDare.shuffling": "À qui le tour…",
     "truthDare.truthLocked": "Deux vérités de suite. Cette fois, c’est une action.",
     "truthDare.whoNext": "À toi de choisir : qui joue ensuite ?",
+    "truthDare.whoNextHint": "Seulement les amis qui n’ont pas encore joué ce tour-ci.",
     "truthDare.tally.truth": {
       "one": "vérité",
       "other": "vérités"

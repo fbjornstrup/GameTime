@@ -125,7 +125,7 @@ export default {
     "editor.notes": "Fakta eller interne jokes",
     "editor.notesPlaceholder.party": "Vi tager altid alt for mange snacks med.",
     "editor.notesPlaceholder.trivia": "Jonas bestilte fem desserter på vores tur til Lissabon.",
-    "editor.notesHint": "Én pr. linje virker bedst. Hver bruges højst én gang, så spillet forbliver varieret.",
+    "editor.notesHint": "Én pr. linje virker bedst. Vi bruger nogle få, hver højst én gang, så spillet forbliver varieret.",
     "editor.creating": "Laver jeres spil…",
     "editor.newDraft": "Lav et nyt udkast",
     "editor.createDeck": "Lav kortene",
@@ -376,6 +376,15 @@ export default {
     "truthDare.intro.custom": "Fortæl os om stemningen og lidt om jeres fælles historier. Så vælger vi, hvem der starter.",
     "truthDare.setup": "Opsætning af Sandhed eller konsekvens",
     "truthDare.rounds": "Runder",
+    "truthDare.roundsHint.even": {
+      "one": "En runde er én vens tur: alle får {count} tur.",
+      "other": "En runde er én vens tur: alle får {count} ture."
+    },
+    "truthDare.roundsHint.short": {
+      "one": "En runde er én vens tur, så {count} ven får ingen. Tilføj en runde.",
+      "other": "En runde er én vens tur, så {count} venner får ingen. Tilføj flere runder."
+    },
+    "truthDare.roundsHint.uneven": "En runde er én vens tur: alle får {low} eller {high} ture.",
     "truthDare.lore": "Interne jokes eller fælles historier",
     "truthDare.lorePlaceholder": "Nødkufferten med snacks fra vores tur eller den karaokesang, vi altid vælger.",
     "truthDare.loreHint": "Én pr. linje virker bedst. Vi bruger én en gang imellem, aldrig hver tur.",
@@ -404,6 +413,7 @@ export default {
     "truthDare.shuffling": "Hvem bliver det mon…",
     "truthDare.truthLocked": "To sandheder i træk. Denne gang bliver det en konsekvens.",
     "truthDare.whoNext": "Du vælger: Hvem er den næste?",
+    "truthDare.whoNextHint": "Kun de venner, der stadig venter på deres tur i denne omgang.",
     "truthDare.tally.truth": {
       "one": "sandhed",
       "other": "sandheder"
