@@ -106,12 +106,58 @@ function Standings({ teams }) {
   );
 }
 
-function TeamBuzzers({ current, teams, penalty, onAction }) {
+// The seconds left on the clock of a clue played against the clock, or null where there is none. The clock is
+// kept as the time it started, so a reload comes back to the same second.
+function useSecondsLeft(clock) {
+  const [now, setNow] = useState(() => Date.now());
+  const { from, seconds } = clock ?? {};
+  useEffect(() => {
+    if (from == null) return undefined;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 200);
+    return () => clearInterval(timer);
+  }, [from, seconds]);
+  return from == null ? null : Math.max(0, Math.min(seconds, seconds - Math.floor((now - from) / 1000)));
+}
+
+// The clock beside the line that says whose move it is: a ring that empties, warm for the last three seconds.
+// It is a picture of the time; the line itself says when the time is up.
+function BuzzClock({ left, seconds }) {
+  return (
+    <span className="buzz-clock" aria-hidden="true" data-urgent={(left > 0 && left <= 3) || undefined} data-done={!left || undefined}>
+      <svg viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="27" />
+        <circle cx="32" cy="32" r="27" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - (left / seconds) * 100} />
+      </svg>
+      <b key={left}>{left}</b>
+    </span>
+  );
+}
+
+function TeamBuzzers({ current, teams, penalty, onAction, onSecond, onTimeUp }) {
   const { t } = useLanguage();
-  const { index, buzzedTeam, missedTeams = [] } = current;
+  const { index, buzzedTeam, missedTeams = [], clock } = current;
   const winner = teams[buzzedTeam];
   const exhausted = missedTeams.length === teams.length;
   const callout = useRef(null);
+  // Against the clock: time to buzz, then time for the team that buzzed to answer, then time for the others.
+  // When the time to buzz runs out the buzzers close; the host reveals the answer or resets them. The answer
+  // clock only tells the table: whether the answer came in time stays the host's call.
+  const left = useSecondsLeft(exhausted ? null : clock);
+  const timeUp = left === 0;
+  // The last three seconds tick. A clock that is already there after a reload makes no sound.
+  const told = useRef(left);
+  useEffect(() => {
+    if (left === told.current) return;
+    told.current = left;
+    if (left != null) onSecond?.(left);
+  }, [left, onSecond]);
+  useEffect(() => {
+    if (timeUp) onTimeUp?.();
+  }, [timeUp]);
+  const head = winner ? t(timeUp ? "buzzer.answerUp" : "buzzer.first", { team: winner.name })
+    : t(exhausted ? "buzzer.exhausted" : timeUp ? "buzzer.timeUp" : "buzzer.open");
+  const hint = t(winner ? (timeUp ? "buzzer.answerUpHint" : "buzzer.firstHint") : exhausted || timeUp ? "buzzer.exhaustedHint" : "buzzer.openHint");
   // A buzz switches every buzzer off, the pressed one too, which would leave the keyboard with no place on the
   // page. Its place moves to the line that says who buzzed, with the host's buttons right after it.
   useEffect(() => {
@@ -119,6 +165,9 @@ function TeamBuzzers({ current, teams, penalty, onAction }) {
     if (winner && (!focused || focused === document.body || focused.disabled)) callout.current?.focus({ preventScroll: true });
   }, [buzzedTeam]);
 
+  // The number keys follow the buzzers on screen: closed when the time to buzz is up.
+  const closed = useRef(false);
+  closed.current = timeUp && !winner;
   useEffect(() => {
     function buzzKey(event) {
       if (event.repeat || event.isComposing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
@@ -126,7 +175,7 @@ function TeamBuzzers({ current, teams, penalty, onAction }) {
       const team = Number(event.key) - 1;
       if (!/^[1-6]$/.test(event.key) || team >= teams.length) return;
       event.preventDefault();
-      onAction({ type: "buzz", index, team });
+      if (!closed.current) onAction({ type: "buzz", index, team });
     }
     document.addEventListener("keydown", buzzKey);
     return () => document.removeEventListener("keydown", buzzKey);
@@ -134,10 +183,11 @@ function TeamBuzzers({ current, teams, penalty, onAction }) {
 
   return (
     <section className="team-buzzers" aria-label={t("buzzer.label")}>
-      <div className={`buzzer-callout${winner ? " has-winner" : ""}`} role="status" aria-atomic="true" tabIndex={-1} ref={callout}>
+      <div className={`buzzer-callout${winner ? " has-winner" : ""}`} role="status" aria-atomic="true" tabIndex={-1} ref={callout}
+        data-time-up={timeUp || undefined}>
         <Lightning size={26} weight={winner ? "fill" : "regular"} aria-hidden="true" />
-        <p><strong>{winner ? t("buzzer.first", { team: winner.name }) : t(exhausted ? "buzzer.exhausted" : "buzzer.open")}</strong>
-          <span>{t(winner ? "buzzer.firstHint" : exhausted ? "buzzer.exhaustedHint" : "buzzer.openHint")}</span></p>
+        <p><strong>{head}</strong><span>{hint}</span></p>
+        {left != null && <BuzzClock left={left} seconds={clock.seconds} />}
       </div>
       <div className="buzzer-grid" style={{ "--buzzer-columns": Math.min(3, teams.length) }}>
         {teams.map(({ name }, team) => {
@@ -145,7 +195,7 @@ function TeamBuzzers({ current, teams, penalty, onAction }) {
           const missed = missedTeams.includes(team);
           const buzz = () => onAction({ type: "buzz", index, team });
           return <button key={team} className={`buzzer-button team-color-${team}`} data-winner={first || undefined}
-            disabled={Boolean(winner) || missed} aria-label={t("buzzer.buzzFor", { team: name })}
+            disabled={Boolean(winner) || missed || timeUp} aria-label={t("buzzer.buzzFor", { team: name })}
             aria-keyshortcuts={String(team + 1)}
             // A mouse buzzes the moment it is pressed. A finger buzzes when it lifts, because a touch
             // that turns into a scroll must not count; the first finger to lift still wins.
@@ -155,7 +205,7 @@ function TeamBuzzers({ current, teams, penalty, onAction }) {
               <small>{first ? <Lightning size={13} weight="fill" /> : team + 1}</small>
             </span>
             <span className="buzzer-copy"><strong>{name}</strong>
-              <span>{t(`buzzer.state.${first ? "first" : missed ? "tried" : winner ? "locked" : "ready"}`)}</span></span>
+              <span>{t(`buzzer.state.${first ? "first" : missed ? "tried" : winner || timeUp ? "locked" : "ready"}`)}</span></span>
           </button>;
         })}
       </div>
@@ -163,7 +213,7 @@ function TeamBuzzers({ current, teams, penalty, onAction }) {
         {winner && <button className="button button-outline" onClick={() => onAction({ type: "miss", index, team: buzzedTeam })}>
           {penalty ? t("buzzer.wrongPenalty", { points: penalty }) : t("buzzer.wrong")}
         </button>}
-        {(winner || missedTeams.length > 0) && <button className="text-button" onClick={() => onAction({ type: "reset-buzzers", index })}>
+        {(winner || missedTeams.length > 0 || timeUp) && <button className="text-button" onClick={() => onAction({ type: "reset-buzzers", index })}>
           {t(penalty && missedTeams.length ? "buzzer.resetRefund" : "buzzer.reset")}
         </button>}
         <span className="buzzer-key-hint">{t("buzzer.keys", { count: teams.length })}</span>
@@ -294,6 +344,10 @@ function FinalScoring({ session, onAction }) {
   );
 }
 
+// On a phone two ticks stand side by side, which leaves a name about seven letters a line. A longer name gets
+// the whole row instead of being broken into four.
+const longTickName = 9;
+
 // A quiz and a connection game are answered by every team at once, so more than one can be right. The host ticks
 // each team that got it, and one button gives them all their points and brings the next question.
 function RightTeams({ session, onAction }) {
@@ -303,7 +357,7 @@ function RightTeams({ session, onAction }) {
   const points = roundPoints(format, current, game).toLocaleString(language);
   const onward = t(current.index + 1 === itemCount(format, game) ? "play.toResults" : `kind.${formats[format].label}.next`);
   return (
-    <fieldset className="score-actions right-teams">
+    <fieldset className="score-actions right-teams" data-long-names={teams.some(({ name }) => name.length > longTickName) || undefined}>
       <legend>{t("play.whoRight")}</legend>
       <p className="field-note">{t("play.tickHint", { points })}</p>
       <div className="action-row">
@@ -364,7 +418,8 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   useEffect(() => { arrived.current = performance.now(); }, [place]);
   const act = (action) => {
     if (["open", "buzz", "reveal", "clue", "skip"].includes(action.type) && performance.now() - arrived.current < 400) return;
-    onAction(action);
+    // Every action carries its time: a board played against the clock starts and closes its clocks by it.
+    onAction({ now: Date.now(), ...action });
   };
   const details = formats[format];
   const gameName = t(`format.${format}.name`);
@@ -404,10 +459,15 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
     showTogether(shown, shown.nextElementSibling ?? shown);
   }, [current?.revealed]);
   // A clue opens with its buzzers and the host's buttons on screen as well, where the screen has room for them.
-  useEffect(() => {
+  // A buzz adds the host's "Wrong answer" row and a clock that runs out adds "Reset buzzers", which would push
+  // "Reveal" under the screen's edge on a phone, so the clue is brought back on screen then too.
+  const showClue = () => {
     const panel = document.querySelector(".play-page > .question-panel");
-    if (current && panel) showTogether(panel, panel, 8);
-  }, [current?.index]);
+    if (panel) showTogether(panel, panel, 8);
+  };
+  useEffect(() => {
+    if (current) showClue();
+  }, [current?.index, current?.buzzedTeam]);
 
   // Once every tile is played the Final round is the next thing to do, so its card comes on screen by itself:
   // it waits under the board, which is below the screen's edge on a phone and on most laptops.
@@ -440,6 +500,8 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
     }
   }, [session, sounds]);
   const [tick] = useState(() => (left) => sounds.play(left === 0 ? "timeUp" : left <= 10 ? "tick" : ""));
+  // The short clocks of a board against the clock tick for their last three seconds only.
+  const [shortTick] = useState(() => (left) => sounds.play(left === 0 ? "timeUp" : left <= 3 ? "tick" : ""));
 
   function toggleSound() {
     const next = !muted;
@@ -505,7 +567,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
       ) : current ? (
         <section key={current.index} className={`panel question-panel turn-enter${format === "board" ? " jeopardy-question" : ""}`}>
           <div className="question-top">
-            <p className="page-context">
+            <p className="page-context" lang={format === "board" && !onFinal ? written : undefined}>
               {onFinal ? t("final.context", { category: item.category })
                 : format === "board" ? game.categories[Math.floor(current.index / size)].name
                 : t(format === "quiz" ? "play.questionOf" : "common.roundOf", { number: current.index + 1, total: details.count })}
@@ -546,7 +608,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                 ))}
               </ol>}
               {buzzers && !current.revealed && <TeamBuzzers current={current} teams={teams} onAction={act}
-                penalty={session.penalty ? points : 0} />}
+                penalty={session.penalty ? points : 0} onSecond={shortTick} onTimeUp={showClue} />}
               {bettor && !current.revealed && <div className="buzzer-callout has-winner" role="status">
                 <Lightning size={26} weight="fill" aria-hidden="true" />
                 <p><strong>{t("bet.locked", { team: bettor.name, points: points.toLocaleString(language) })}</strong>

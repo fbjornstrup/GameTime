@@ -7,14 +7,14 @@ Make and host a custom party game on one shared screen.
 | **Jeopardy** | Five categories of five clues, team buzzers on the shared screen, one hidden bet, and a final round where every team bets. |
 | **Quickfire Quiz** | Ten multiple-choice questions. |
 | **Guess the Connection** | Eight rounds of three clues; fewer clues, more points. |
-| **Most Likely To** | Two friends face off on each card and the group votes. |
+| **Most Likely To** | Every friend is on each card and the group votes for the one it fits. |
 | **Never Have I Ever** | Take turns reading the cards. |
 | **Truth or Dare** | The game picks the next friend, who picks Truth, Dare, or Surprise me. |
 | **Dragon's Teeth** | Take turns pulling one of the dragon's eleven teeth, upper or lower. Most come out quietly; one bites, and whoever pulled it drinks. Now and then a bite stings a little extra. A turn can always be passed. |
 
 Choose **Create game** to build a round around your topic and your group’s inside jokes. Custom generation uses AI and needs an API key. The builder’s **Surprise me** action can also fill an editable draft from the built-in library when AI is unavailable.
 
-Jeopardy buzzers are on the shared screen: tap a team's button on a phone or tablet, or press number keys 1–6 on a keyboard. The first team gets the floor. If they miss, the host can reopen buzzers for the remaining teams or reset an accidental buzz. Separate phones do not connect as individual buzzers.
+Jeopardy buzzers are on the shared screen: tap a team's button on a phone or tablet, or press number keys 1–6 on a keyboard. The first team gets the floor. If they miss, the host can reopen buzzers for the remaining teams or reset an accidental buzz. Separate phones do not connect as individual buzzers. With "Play against the clock" switched on at team setup, a clue has three clocks: time to buzz, time to answer, and time for the other teams after a wrong answer; the host still decides what is right.
 
 A Jeopardy game is built from up to five topics you pick. One tile hides a bet: the team that picked it bets before seeing the clue, and wins or loses that amount. The game ends with a final round: the category is shown under the board, each team writes down a bet, the clue gets a 60-second countdown, and the host enters the bets and who was right. On the team screen the host can switch on **Wrong answers lose points**. Jeopardy games saved before these rounds existed keep their four-by-four board and play as before.
 

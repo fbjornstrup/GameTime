@@ -17,6 +17,25 @@ export const boardTopics = ["history", "science", "pop-culture", "geography", "s
   "technology", "food"];
 export const maxTopics = 5;
 export const finalSeconds = 60;
+// A board played against the clock has three clocks: time to buzz once the clue has been read, time for the
+// team that buzzed to answer, and a new time to buzz for the others after a wrong answer.
+export const answerSeconds = 10;
+export const rebuzzSeconds = 10;
+// The first clock allows for the clue being read aloud: about fifteen letters a second, or six characters in
+// writing without spaces between its words, and then ten seconds to buzz.
+export function buzzSeconds(clue = "") {
+  const text = String(clue ?? "").trim();
+  const reading = Math.ceil(text.length / (/[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? 6 : 15));
+  return 10 + Math.max(3, Math.min(15, reading));
+}
+// A clock on the round in play: when it started and how long it runs. Without the time there is no clock,
+// and that part of the clue is played untimed.
+const clockFrom = (now, seconds) => Number.isFinite(now) ? { from: now, seconds } : null;
+// Whether the round's clock has run out, at `now`. A round without a clock never runs out.
+export function clockOut(round, now) {
+  const { from, seconds } = round?.clock ?? {};
+  return Number.isFinite(from) && Number.isFinite(seconds) && Number.isFinite(now) && now - from >= seconds * 1000;
+}
 export const difficulties = ["easy", "mixed", "hard"];
 export const playerCounts = Array.from({ length: 23 }, (_, index) => index + 2);
 export const maxTeams = 6;
@@ -205,8 +224,10 @@ export function replaceItem(format, game, index, item) {
   return { ...game, items: game.items.map((entry, position) => position === index ? item : entry) };
 }
 
-// `penalty` is the host's "wrong answers lose points" rule; `betTile` is the tile that hides a bet.
-export function createSession(format, game, teamNames, playerCount = teamNames.length, { penalty = false, betTile = null } = {}) {
+// `penalty` is the host's "wrong answers lose points" rule, `timers` the "play against the clock" one;
+// `betTile` is the tile that hides a bet.
+export function createSession(format, game, teamNames, playerCount = teamNames.length,
+  { penalty = false, timers = false, betTile = null } = {}) {
   return {
     format,
     playerCount,
@@ -215,7 +236,7 @@ export function createSession(format, game, teamNames, playerCount = teamNames.l
     completed: [],
     current: null,
     last: null,
-    ...(format === "board" ? { penalty: penalty === true, betTile } : {}),
+    ...(format === "board" ? { penalty: penalty === true, timers: timers === true, betTile } : {}),
   };
 }
 
@@ -295,6 +316,9 @@ export function hostAction(session, action) {
   const onFinal = Boolean(current) && current.index === final;
   const onBet = Boolean(current) && format === "board" && current.index === session.betTile;
   const isTeam = (team) => Number.isInteger(team) && team >= 0 && team < teams.length;
+  // Against the clock, each part of a clue starts a clock of its own; without the rule there is none.
+  const clock = (seconds) => session.timers === true ? { clock: clockFrom(action.now, seconds) } : {};
+  const buzzTime = () => buzzSeconds(roundItem(format, game, current?.index ?? action.index)?.question);
   const score = (team, points) => teams.map((entry, index) => index === team ? { ...entry, score: entry.score + points } : entry);
   // Closes the round in play, giving `points` (which may be negative) to `team`.
   // On a Jeopardy board the tile remembers who took it, and that team picks the next one.
@@ -324,7 +348,7 @@ export function hostAction(session, action) {
       if (index >= itemCount(format, game) || (format !== "board" && index !== completed.length)) return session;
       const hidesBet = format === "board" && index === session.betTile;
       return { ...session, last: null, current: { index, revealed: false, clues: 1,
-        ...(hidesBet ? { bet: null } : format === "board" ? { buzzedTeam: null, missedTeams: [] } : {}),
+        ...(hidesBet ? { bet: null } : format === "board" ? { buzzedTeam: null, missedTeams: [], ...clock(buzzTime()) } : {}),
       } };
     }
     case "bet":
@@ -337,7 +361,9 @@ export function hostAction(session, action) {
     case "buzz":
       if (format !== "board" || !current || onBet || onFinal || current.revealed || action.index !== current.index ||
           Number.isInteger(current.buzzedTeam) || !isTeam(action.team) || current.missedTeams?.includes(action.team)) return session;
-      return { ...session, current: { ...current, buzzedTeam: action.team, missedTeams: current.missedTeams ?? [] } };
+      // A buzz after the time to buzz has run out does not count. The team that buzzed in time gets its own clock.
+      if (clockOut(current, action.now)) return session;
+      return { ...session, current: { ...current, buzzedTeam: action.team, missedTeams: current.missedTeams ?? [], ...clock(answerSeconds) } };
     case "miss": {
       if (format !== "board" || !current || onFinal || action.index !== current.index) return session;
       if (onBet) {
@@ -346,9 +372,12 @@ export function hostAction(session, action) {
         return finish(current.bet.team, -current.bet.amount);
       }
       if (current.revealed || !Number.isInteger(current.buzzedTeam) || action.team !== current.buzzedTeam) return session;
+      const missed = [...(current.missedTeams ?? []), current.buzzedTeam];
       return { ...session,
         teams: session.penalty ? score(current.buzzedTeam, -roundPoints(format, current, game)) : teams,
-        current: { ...current, buzzedTeam: null, missedTeams: [...(current.missedTeams ?? []), current.buzzedTeam] },
+        // The others get a new, shorter time to buzz: the clue has been read. With nobody left there is no clock.
+        current: { ...current, buzzedTeam: null, missedTeams: missed,
+          ...(missed.length < teams.length ? clock(rebuzzSeconds) : session.timers === true ? { clock: null } : {}) },
       };
     }
     case "reset-buzzers": {
@@ -358,7 +387,7 @@ export function hostAction(session, action) {
       const missed = current.missedTeams ?? [];
       return { ...session,
         teams: teams.map((entry, index) => missed.includes(index) ? { ...entry, score: entry.score + refund } : entry),
-        current: { ...current, buzzedTeam: null, missedTeams: [] },
+        current: { ...current, buzzedTeam: null, missedTeams: [], ...clock(buzzTime()) },
       };
     }
     case "clue":

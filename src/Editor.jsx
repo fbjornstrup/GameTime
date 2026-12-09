@@ -525,7 +525,7 @@ export function Editor({
                 data-size={board ? size : undefined} style={board ? { "--board-size": size } : undefined}>
                 {board ? game.categories.map((category, column) => (
                   <div className="editor-category" key={column}>
-                    <span>{categoryName(column)}</span>
+                    <span lang={game.categories[column].name ? gameLanguage(game) : undefined}>{categoryName(column)}</span>
                     {boardPoints.slice(0, size).map((points, row) => {
                       const index = column * size + row;
                       return <button type="button" key={points} aria-pressed={picked === index} data-fact={markKind(index)}
