@@ -44,6 +44,21 @@ function rememberPlaying(id) {
   } catch { /* Without it a reload opens the library, where the game waits to be resumed. */ }
 }
 
+// The browser's Back button belongs to the game too: a phone's back gesture must not drop the table out of the
+// site. Every page but the library sits on one history entry of its own, marked with the page it shows, so Back
+// arrives on the entry under it and is answered like the page's own way back; a reload or Forward finds the page
+// in the entry again.
+const historyMark = "oneMore";
+function historyPage() {
+  try {
+    const state = window.history.state;
+    return state?.[historyMark] === true ? state : null;
+  } catch { return null; }
+}
+function markHistory(method, page, format) {
+  try { window.history[method]({ [historyMark]: true, page, format }, ""); } catch { /* Back then leaves the site, as before. */ }
+}
+
 // crypto.randomUUID is missing when the host opens the game over plain HTTP on a local network.
 function newSessionId() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
@@ -85,12 +100,20 @@ function Heading({ children, ...props }) {
 }
 
 function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart, onBack }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const teamName = (number) => t("setup.team", { number });
   const defaultNames = Array.from({ length: maxTeams }, (_, index) => teamName(index + 1));
   const [names, setNames] = useState(defaultNames);
+  // A team that still has the name it was given follows a change of language; a name the host typed stays.
+  const given = useRef(defaultNames);
+  useEffect(() => {
+    const before = given.current;
+    given.current = defaultNames;
+    setNames((current) => current.map((name) => before.includes(name) ? defaultNames[before.indexOf(name)] : name));
+  }, [language]);
   const [teamPreference, setTeamPreference] = useState(null);
   const [penalty, setPenalty] = useState(false);
+  const [timers, setTimers] = useState(false);
   const addTeamButton = useRef(null);
   const focusAddTeam = useRef(false);
   const maxTeamCount = Math.min(maxTeams, playerCount);
@@ -98,8 +121,8 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
   const activeNames = names.slice(0, teamCount);
   const teamSizes = splitPlayers(playerCount, teamCount);
   const cleanNames = activeNames.map((name) => name.trim());
-  const ready = cleanNames.every(Boolean) &&
-    new Set(cleanNames.map((name) => name.toLowerCase())).size === cleanNames.length;
+  const named = cleanNames.every(Boolean);
+  const ready = named && new Set(cleanNames.map((name) => name.toLowerCase())).size === cleanNames.length;
 
   useEffect(() => {
     if (!focusAddTeam.current) return;
@@ -136,7 +159,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
       <div className="setup-grid">
         <form className="panel team-form" aria-label={t("setup.form")} onSubmit={(event) => {
           event.preventDefault();
-          if (ready) onStart(cleanNames, { penalty });
+          if (ready) onStart(cleanNames, { penalty, timers });
         }}>
           <div className="setup-player-settings">
             <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />
@@ -149,6 +172,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
               {t("setup.addTeam")}
             </button>
           </div>
+          {teamCount === playerCount && playerCount < maxTeams && <p className="field-note">{t("setup.addTeamHint")}</p>}
           {activeNames.map((name, index) => (
             <div className={`team-row team-color-${index}`} key={index}>
               <label>
@@ -169,8 +193,19 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
             }} />
             <span>{t("setup.penalty")}<small>{t("setup.penaltyHint")}</small></span>
           </label>}
-          {!ready && <p className="field-note">{t("setup.distinct")}</p>}
-          <div className="go-dock"><button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button></div>
+          {/* The three clocks of a board against the clock: to buzz, to answer, and for the others after a miss. */}
+          {format === "board" && <label className="check-row">
+            <input type="checkbox" role="switch" checked={timers} onChange={(event) => {
+              onEdit();
+              setTimers(event.target.checked);
+            }} />
+            <span>{t("setup.timers")}<small>{t("setup.timersHint")}</small></span>
+          </label>}
+          <div className="go-dock">
+            {/* What is missing is said beside the button it holds back. */}
+            {!ready && <p className="dock-note" role="status">{t(named ? "setup.distinct" : "setup.named")}</p>}
+            <button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button>
+          </div>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
           <GameArt format={format} size={86} />
@@ -198,7 +233,13 @@ export function App() {
   const [screen, setPage] = useState(() => {
     const saved = readSession(null);
     // A shared link opens the library, where the shared game waits above the list.
-    return saved && wasPlaying(saved.id) && !shared ? { page: "play", format: saved.format } : { page: "home" };
+    if (shared) return { page: "home" };
+    if (saved && wasPlaying(saved.id)) return { page: "play", format: saved.format };
+    // A reload while a game was being made comes back to its builder, where the draft is waiting.
+    const marked = historyPage();
+    const making = marked && ["edit", "setup"].includes(marked.page) &&
+      (Object.hasOwn(formats, marked.format) || marked.format === dragonFormat);
+    return making ? { page: "edit", format: marked.format } : { page: "home" };
   });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
     [...Object.keys(formats), dragonFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
@@ -257,6 +298,42 @@ export function App() {
     });
     return () => { ended = true; };
   }, [shared]);
+
+  // What the Back button answers to: the page on screen, read when the button is pressed.
+  const shown = useRef(null);
+  shown.current = { page, format, session, setScreen };
+  // Set while the site itself steps back off its own history entry, so that step is not read as the Back button.
+  const steppingBack = useRef(false);
+  useEffect(() => {
+    if (page !== "home") markHistory(historyPage() ? "replaceState" : "pushState", page, format);
+    else if (historyPage() && !steppingBack.current) {
+      // The library was reached by a link on the page: its entry is the one underneath.
+      steppingBack.current = true;
+      window.history.back();
+    }
+    document.title = page === "home" ? t("meta.title") : `${t(`format.${format}.name`)} · One More`;
+  }, [page, format, language]);
+  useEffect(() => {
+    function onPop() {
+      if (steppingBack.current) { steppingBack.current = false; return; }
+      const now = shown.current;
+      const marked = historyPage();
+      if (!marked) {
+        // Back: one step up, the way the page's own link goes. A game is left for the library, where it waits.
+        if (now.page === "setup") now.setScreen({ page: "edit", format: now.format });
+        else if (now.page !== "home") now.setScreen({ page: "home" });
+        return;
+      }
+      // Forward on to a page that was left: the game if it is still there, or the builder with its draft.
+      const known = Object.hasOwn(formats, marked.format) || marked.format === dragonFormat;
+      const active = readSession(now.session);
+      if (marked.page === "play" && active) now.setScreen({ page: "play", format: active.format });
+      else if (marked.page !== "play" && known) now.setScreen({ page: "edit", format: marked.format });
+      else { steppingBack.current = true; window.history.back(); }
+    }
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   useEffect(() => { save(playerKey, playerCount); }, [playerCount]);
   useEffect(() => { save(rosterKey, roster); }, [roster]);
   useEffect(() => { save(drinksKey, drinks); }, [drinks]);
@@ -419,13 +496,19 @@ export function App() {
   return (
     <div className="app-shell" data-page={page}>
       <SiteHeader group={catalogGroup} onHome={home} onGroup={showLibrary}
-        journey={page === "home" ? null : { page, party: party || ownScreens }} />
+        journey={page === "home" ? null : {
+          page, party: party || ownScreens,
+          // On the team page the step already done is the way back to it. In a game the steps only show the way come.
+          onMake: page === "setup" ? () => setScreen({ page: "edit", format }) : undefined,
+        }} />
       {page !== "home" && <Backdrop kind={page !== "play" || !session ? "quiet" : dragon ? "embers"
         : party || ownScreens ? "party" : "trivia"} />}
       <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene">
         {nextSession && <div className="standard-page pending-session">
           <section className="panel" aria-label={t("replace.label")}>
             <p ref={startConfirmation} tabIndex={-1}>{t("replace.question")}</p>
+            {session && <p className="field-note">{t("replace.current", { game: [t(`format.${session.format}.name`),
+              session.game?.title].filter(Boolean).join(" · ") })}</p>}
             <div className="action-row">
               <button className="button" onClick={() => launch(nextSession)}>{t("replace.start")}</button>
               <button className="text-button" onClick={keepCurrentGame}>{t("replace.keep")}</button>
@@ -450,7 +533,7 @@ export function App() {
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
         {page === "setup" && <Setup format={format} game={setupGame}
           onStart={(names, rules) => start(createSession(format, setupGame, names, playerCount,
-            { penalty: rules.penalty, betTile: pickBetTile(setupGame) }))}
+            { penalty: rules.penalty, timers: rules.timers, betTile: pickBetTile(setupGame) }))}
           playerCount={playerCount} onPlayerCountChange={changePlayerCount} onEdit={withdrawStart}
           onBack={() => setScreen({ page: "edit", format })} />}
         {page === "play" && session && party && <PartyGame session={session}
@@ -473,7 +556,7 @@ export function App() {
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}
           onRematch={() => replay((previous) => createSession(previous.format, previous.game,
             previous.teams.map(({ name }) => name), previous.playerCount,
-            { penalty: previous.penalty, betTile: pickBetTile(previous.game) }))}
+            { penalty: previous.penalty, timers: previous.timers, betTile: pickBetTile(previous.game) }))}
           onExit={home} />}
       </main>
       <AccountPanel onOpen={openSaved} unsavedDraft={unsavedDraft} />

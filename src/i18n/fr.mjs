@@ -134,7 +134,7 @@ export default {
     "format.connection.rules": "Laissez les équipes deviner après chaque indice ; chaque indice supplémentaire coûte 100 points. Révélez ensuite la réponse et cochez chaque équipe qui a trouvé.",
     "format.likely.name": "Le plus du genre à",
     "format.likely.tagline": "On tranche au vote.",
-    "format.likely.rules": "Votez entre les deux prénoms affichés sur chaque carte. La personne désignée raconte l’anecdote, et boit si la table boit. Chaque carte peut être passée.",
+    "format.likely.rules": "Tous les prénoms sont sur chaque carte : votez pour la personne à qui elle va le mieux. La personne désignée raconte l’anecdote, et boit si la table boit. Chaque carte peut être passée.",
     "format.never.name": "Je n’ai jamais",
     "format.never.tagline": "Ça sent l’anecdote.",
     "format.never.rules": "Lisez les cartes à tour de rôle. Si vous l’avez déjà fait, vous buvez, ou vous baissez un doigt si c’est une soirée à sec. Si personne ne l’a fait, c’est la personne qui lit qui boit. Racontez l’anecdote si ça vous dit.",
@@ -155,6 +155,7 @@ export default {
     "replace.question": "Remplacer ta partie en cours ?",
     "replace.start": "Nouvelle partie",
     "replace.keep": "Garder ma partie",
+    "replace.current": "En cours : {game}",
     "setup.heading": "On fait les équipes",
     "setup.intro": "Indiquez combien vous êtes, puis donnez un nom à vos équipes.",
     "setup.form": "Composition des équipes",
@@ -169,8 +170,12 @@ export default {
     "setup.remove": "Retirer",
     "setup.removeTeam": "Retirer l’équipe {number}",
     "setup.distinct": "Donnez un nom différent à chaque équipe.",
+    "setup.named": "Donnez un nom à chaque équipe.",
+    "setup.addTeamHint": "Il faut un joueur par équipe. Ajoutez des joueurs pour ajouter une équipe.",
     "setup.penalty": "Les erreurs coûtent des points",
     "setup.penaltyHint": "Une équipe qui buzze et se trompe perd la valeur de la question.",
+    "setup.timers": "Jouer contre la montre",
+    "setup.timersHint": "Un chrono pour buzzer, un pour répondre, puis un nouveau pour les autres après une erreur.",
     "setup.start": "Lancer la partie",
     "roster.label": "Prénoms des amis",
     "roster.placeholder": "Camille, Hugo, Inès",
@@ -193,6 +198,9 @@ export default {
     "editor.topics": "Sujets",
     "editor.topicCount": "{count} sur {max}",
     "editor.topicsHint": "Choisis-en jusqu’à cinq. Les cinq catégories se répartissent entre eux.",
+    "editor.needsTopic.board": "Choisis au moins un thème, ou laisse « Surprends-moi » choisir.",
+    "editor.needsTopic.text": "Écris d’abord un thème, ou laisse « Surprends-moi » choisir.",
+    "editor.topicsFull": "Cinq choisis, le plateau est complet. Touche-en un pour le remplacer.",
     "editor.topicOwn": "Ton propre sujet",
     "editor.topicOwnPlaceholder": "Ex. notre dernier voyage",
     "editor.topicAdd": "Ajouter",
@@ -201,7 +209,7 @@ export default {
     "editor.notes": "Anecdotes ou blagues entre nous",
     "editor.notesPlaceholder.party": "Dans notre bande, on emporte toujours beaucoup trop de choses à grignoter.",
     "editor.notesPlaceholder.trivia": "Thomas a commandé cinq desserts pendant notre voyage à Lisbonne.",
-    "editor.notesHint": "Une par ligne, c’est l’idéal. Chacune sert une fois au plus, pour que le jeu reste varié.",
+    "editor.notesHint": "Une par ligne, c’est l’idéal. On en glisse quelques-unes, une fois chacune au plus, pour que le jeu reste varié.",
     "editor.creating": "Création de ton jeu…",
     "editor.newDraft": "Créer un nouveau brouillon",
     "editor.createDeck": "Créer les cartes",
@@ -240,6 +248,11 @@ export default {
     "editor.rewriting": "Réécriture…",
     "editor.notReady.party": "Ajoute un titre et vérifie que chaque carte a un texte différent.",
     "editor.notReady.trivia": "Remplis tous les champs et veille à ce que les noms de catégories, les indices et les propositions soient tous différents.",
+    "editor.unfinished": {
+      "one": "{count} n’est pas encore terminé, marqué en rouge.",
+      "other": "{count} ne sont pas encore terminés, marqués en rouge."
+    },
+    "editor.unfinished.show": "Voir",
     "editor.notice.ready": "Ton brouillon est prêt à être relu.",
     "editor.notice.shuffled": "Un paquet de cartes bien mélangé est prêt à être relu.",
     "editor.notice.library": "Un jeu de difficulté variée, tiré de notre réserve de questions, est prêt.",
@@ -343,6 +356,9 @@ export default {
     "buzzer.firstHint": "La parole est à vous. Les autres équipes sont bloquées.",
     "buzzer.exhausted": "Tout le monde a tenté sa chance.",
     "buzzer.exhaustedHint": "Révélez la réponse, ou relancez les buzzers pour un nouvel essai.",
+    "buzzer.timeUp": "Temps écoulé. Personne n’a buzzé.",
+    "buzzer.answerUp": "Temps écoulé, {team} !",
+    "buzzer.answerUpHint": "Pas de réponse ? Comptez-la fausse et les autres peuvent buzzer.",
     "buzzer.buzzFor": "Buzzer pour {team}",
     "buzzer.state.first": "Premier buzz",
     "buzzer.state.tried": "Déjà tenté",
@@ -444,6 +460,15 @@ export default {
     "truthDare.intro.custom": "Donne-nous l’ambiance de ta bande et quelques-unes de ses histoires. On se charge de désigner qui commence.",
     "truthDare.setup": "Réglages d’Action ou vérité",
     "truthDare.rounds": "Manches",
+    "truthDare.roundsHint.even": {
+      "one": "Une manche, c’est le tour d’un ami : chacun joue {count} fois.",
+      "other": "Une manche, c’est le tour d’un ami : chacun joue {count} fois."
+    },
+    "truthDare.roundsHint.short": {
+      "one": "Une manche, c’est le tour d’un ami : {count} ami ne jouera pas. Ajoutez une manche.",
+      "other": "Une manche, c’est le tour d’un ami : {count} amis ne joueront pas. Ajoutez des manches."
+    },
+    "truthDare.roundsHint.uneven": "Une manche, c’est le tour d’un ami : chacun joue {low} ou {high} fois.",
     "truthDare.lore": "Blagues et histoires de la bande",
     "truthDare.lorePlaceholder": "La valise spéciale grignotage d’urgence de notre voyage, ou la chanson qu’on choisit toujours au karaoké.",
     "truthDare.loreHint": "Une par ligne, c’est l’idéal. On en glisse une de temps en temps, jamais à chaque tour.",
@@ -472,6 +497,7 @@ export default {
     "truthDare.shuffling": "À qui le tour…",
     "truthDare.truthLocked": "Deux vérités de suite. Cette fois, c’est une action.",
     "truthDare.whoNext": "À toi de choisir : qui joue ensuite ?",
+    "truthDare.whoNextHint": "Seulement les amis qui n’ont pas encore joué ce tour-ci.",
     "truthDare.tally.truth": {
       "one": "vérité",
       "other": "vérités"
@@ -479,6 +505,10 @@ export default {
     "truthDare.tally.dare": {
       "one": "action",
       "other": "actions"
+    },
+    "truthDare.tally.hotseat": {
+      "one": "sellette",
+      "other": "sellettes"
     },
     "truthDare.tally.pass": {
       "one": "passe",
@@ -517,7 +547,7 @@ export default {
     "dragon.forfeit.hint": "Qui se fait mordre fait aussi un petit gage.",
     "dragon.forfeits": "Vos propres gages",
     "dragon.forfeits.placeholder": "Chante le refrain de la dernière chanson que tu as écoutée.",
-    "dragon.forfeits.hint": "Un par ligne. Laissez vide et on apporte les nôtres.",
+    "dragon.forfeits.hint": "Un par ligne. On complète avec les nôtres pour les autres manches.",
     "dragon.start": "Réveiller le dragon →",
     "dragon.preview": "Le dragon, qui attend la gueule ouverte",
     "dragon.rulesHeading": "Une dent mord",

@@ -134,7 +134,7 @@ export default {
     "format.connection.rules": "ヒントが出るたびに、各チームが答えを予想。次のヒントを開くごとに、ポイントが100ずつ減ります。答えを見たら、正解したチームすべてにチェックを。",
     "format.likely.name": "やりそうなのは誰？",
     "format.likely.tagline": "多数決で決着をつけよう。",
-    "format.likely.rules": "カードごとに出る2人のどちらかに、みんなで投票しよう。選ばれた人がエピソードを話す。飲む夜なら、まず飲んでから。どのカードもパスOK。",
+    "format.likely.rules": "どのカードにも全員の名前が出る。いちばん当てはまる人に、みんなで投票しよう。選ばれた人がエピソードを話す。飲む夜なら、まず飲んでから。どのカードもパスOK。",
     "format.never.name": "今まで一度も",
     "format.never.tagline": "その話、くわしく聞かせて。",
     "format.never.rules": "順番にカードを読み上げよう。やったことがある人は飲む。飲まない夜なら指を1本折る。誰もいなければ、読んだ人が飲む。話したくなったら、エピソードも聞かせてね。",
@@ -155,6 +155,7 @@ export default {
     "replace.question": "進行中のゲームをやめて、新しく始めますか？",
     "replace.start": "新しいゲームを始める",
     "replace.keep": "今のゲームを続ける",
+    "replace.current": "進行中：{game}",
     "setup.heading": "チーム分け",
     "setup.intro": "遊ぶ人数を選んで、チームに名前をつけよう。",
     "setup.form": "チームの設定",
@@ -169,8 +170,12 @@ export default {
     "setup.remove": "削除",
     "setup.removeTeam": "チーム{number}を削除",
     "setup.distinct": "チームごとにちがう名前をつけてね。",
+    "setup.named": "すべてのチームに名前をつけてね。",
+    "setup.addTeamHint": "チームには1人以上必要です。人数を増やすとチームを増やせます。",
     "setup.penalty": "不正解は減点",
     "setup.penaltyHint": "早押しして間違えたチームは、その問題のポイントを失います。",
+    "setup.timers": "時間制限つきで遊ぶ",
+    "setup.timersHint": "早押しまで、解答まで、不正解のあとのほかのチームにも、それぞれ制限時間があります。",
     "setup.start": "ゲームを始める",
     "roster.label": "友だちの名前",
     "roster.placeholder": "ゆい、はると、さくら",
@@ -193,6 +198,9 @@ export default {
     "editor.topics": "テーマ",
     "editor.topicCount": "{count}／{max}",
     "editor.topicsHint": "5つまで選べます。5つのカテゴリーを、選んだテーマに振り分けます。",
+    "editor.needsTopic.board": "テーマを1つ以上選ぶか、「おまかせ」に任せてね。",
+    "editor.needsTopic.text": "まずテーマを書くか、「おまかせ」に任せてね。",
+    "editor.topicsFull": "5つ選びました。入れ替えるには、選んだテーマをタップして外してね。",
     "editor.topicOwn": "オリジナルのテーマ",
     "editor.topicOwnPlaceholder": "例：みんなで行った旅行",
     "editor.topicAdd": "追加",
@@ -201,7 +209,7 @@ export default {
     "editor.notes": "入れたい情報や内輪ネタ",
     "editor.notesPlaceholder.party": "うちのグループは、いつもおやつを持ってきすぎる。",
     "editor.notesPlaceholder.trivia": "はるとは沖縄旅行でデザートを5つも頼んだ。",
-    "editor.notesHint": "1行に1つがおすすめ。それぞれ多くても1回だけ使うので、ゲームが単調になりません。",
+    "editor.notesHint": "1行に1つがおすすめ。いくつかを選び、それぞれ多くても1回だけ使うので、ゲームが単調になりません。",
     "editor.creating": "ゲームを作っています…",
     "editor.newDraft": "新しい下書きを作る",
     "editor.createDeck": "デッキを作る",
@@ -240,6 +248,11 @@ export default {
     "editor.rewriting": "書き直しています…",
     "editor.notReady.party": "タイトルを入れて、カードのお題が重ならないようにしてね。",
     "editor.notReady.trivia": "すべての欄を埋めて、カテゴリー名・ヒント・選択肢が重ならないようにしてね。",
+    "editor.unfinished": {
+      "one": "未完成が{count}件あります（赤い印）。",
+      "other": "未完成が{count}件あります（赤い印）。"
+    },
+    "editor.unfinished.show": "見る",
     "editor.notice.ready": "下書きができました。内容を確認してね。",
     "editor.notice.shuffled": "シャッフルしたデッキができました。内容を確認してね。",
     "editor.notice.library": "問題ライブラリから、難易度ミックスのゲームを用意しました。",
@@ -343,6 +356,9 @@ export default {
     "buzzer.firstHint": "解答をどうぞ。ほかのチームは押せません。",
     "buzzer.exhausted": "全チームが解答しました。",
     "buzzer.exhaustedHint": "答えを見るか、リセットしてもう一度挑戦しよう。",
+    "buzzer.timeUp": "タイムアップ。誰も押しませんでした。",
+    "buzzer.answerUp": "{team}、タイムアップ！",
+    "buzzer.answerUpHint": "答えが出ない？不正解にすると、ほかのチームが押せます。",
     "buzzer.buzzFor": "{team}の早押しボタンを押す",
     "buzzer.state.first": "一番乗り",
     "buzzer.state.tried": "解答済み",
@@ -444,6 +460,15 @@ export default {
     "truthDare.intro.custom": "みんなのノリと、ちょっとした内輪ネタを教えてね。最初の人はこちらで選びます。",
     "truthDare.setup": "真実か挑戦かの設定",
     "truthDare.rounds": "ラウンド数",
+    "truthDare.roundsHint.even": {
+      "one": "1ラウンドは1人の番です。全員に{count}回ずつ回ります。",
+      "other": "1ラウンドは1人の番です。全員に{count}回ずつ回ります。"
+    },
+    "truthDare.roundsHint.short": {
+      "one": "1ラウンドは1人の番なので、{count}人に番が回りません。ラウンドを増やしましょう。",
+      "other": "1ラウンドは1人の番なので、{count}人に番が回りません。ラウンドを増やしましょう。"
+    },
+    "truthDare.roundsHint.uneven": "1ラウンドは1人の番です。全員に{low}回か{high}回ずつ回ります。",
     "truthDare.lore": "内輪ネタやグループの伝説",
     "truthDare.lorePlaceholder": "旅行に持っていった非常用おやつのスーツケースとか、カラオケで必ず入れるあの曲とか。",
     "truthDare.loreHint": "1行に1つがおすすめ。毎回ではなく、ときどき使います。",
@@ -472,6 +497,7 @@ export default {
     "truthDare.shuffling": "次は誰かな…",
     "truthDare.truthLocked": "真実が2回続いたので、今回は挑戦です。",
     "truthDare.whoNext": "次は誰にする？",
+    "truthDare.whoNextHint": "この周でまだ番が来ていない人だけです。",
     "truthDare.tally.truth": {
       "one": "真実",
       "other": "真実"
@@ -479,6 +505,10 @@ export default {
     "truthDare.tally.dare": {
       "one": "挑戦",
       "other": "挑戦"
+    },
+    "truthDare.tally.hotseat": {
+      "one": "質問攻め",
+      "other": "質問攻め"
     },
     "truthDare.tally.pass": {
       "one": "パス",
@@ -517,7 +547,7 @@ export default {
     "dragon.forfeit.hint": "かまれた人は、ちょっとした罰ゲームもやります。",
     "dragon.forfeits": "オリジナルの罰ゲーム",
     "dragon.forfeits.placeholder": "最後に聴いた曲のサビを歌う。",
-    "dragon.forfeits.hint": "1行に1つ。空欄なら、こちらで用意します。",
+    "dragon.forfeits.hint": "1行に1つ。足りないぶんは、こちらの罰ゲームを混ぜます。",
     "dragon.start": "ドラゴンを起こす →",
     "dragon.preview": "口を開けて待っているドラゴン",
     "dragon.rulesHeading": "かみつく歯は一本",

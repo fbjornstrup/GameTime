@@ -57,8 +57,8 @@ export function shuffle(entries, random) {
 
 // `error` is "" or the reason the list cannot be used: "few", "many", "long" or "duplicate".
 export function readRoster(value, playerCount, playerName = (number) => `Player ${number}`) {
-  // Names are separated by commas or new lines, including the commas a Japanese keyboard types.
-  const names = value.split(/[,，、\n]+/).map((name) => name.trim()).filter(Boolean);
+  // Names are separated by commas, semicolons or new lines, including the commas a Japanese keyboard types.
+  const names = value.split(/[,，、;；\n]+/).map((name) => name.trim()).filter(Boolean);
   if (!names.length) return {
     names: Array.from({ length: playerCount }, (_, index) => playerName(index + 1)),
     error: "",
@@ -153,11 +153,8 @@ export function partyTurn(session) {
   if (index >= session.game.items.length) return null;
   const { players } = session;
   const reader = players[index % players.length];
-  if (session.format !== "likely") return { index, reader, nominees: [] };
-  const stride = Math.ceil(players.length / session.game.items.length);
-  const first = (index * stride + 1) % players.length;
-  const gap = 1 + Math.floor(index * stride / players.length) % (players.length - 1);
-  return { index, reader, nominees: [players[first], players[(first + gap) % players.length]] };
+  // In Most Likely To the whole table is on every card: a friend asked why only two of four names were offered.
+  return { index, reader, nominees: session.format === "likely" ? [...players] : [] };
 }
 
 export function partyAction(session, action, random = Math.random) {
@@ -182,7 +179,8 @@ export function partyAction(session, action, random = Math.random) {
   const turn = partyTurn(session);
   if (!turn || action.index !== turn.index) return session;
   if (action.type === "pick" && turn.nominees.includes(action.name)) {
-    return { ...session, pick: action.name };
+    // A second tap on the same friend takes the pick back.
+    return { ...session, pick: session.pick === action.name ? null : action.name };
   }
   if (action.type === "next") {
     return { ...session, pick: null, completed: [...session.completed, turn.index] };

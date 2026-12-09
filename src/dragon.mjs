@@ -29,7 +29,15 @@ export function bitingTeeth(temper) {
 export function readForfeits(text) {
   if (typeof text !== "string") return [];
   return [...new Set(text.split(/\r?\n+/).map((line) => line.replace(/^\s*(?:[-*•·]|\d{1,2}[.)])\s*/u, "").trim())
-    .filter((line) => /\p{L}/u.test(line)).map((line) => line.slice(0, maxForfeitLength)))].slice(0, maxForfeits);
+    .filter((line) => /\p{L}/u.test(line)).map(shortForfeit))].slice(0, maxForfeits);
+}
+
+// A forfeit too long for its line ends at a word, with an ellipsis, not in the middle of one.
+function shortForfeit(line) {
+  if (line.length <= maxForfeitLength) return line;
+  const cut = line.slice(0, maxForfeitLength - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > maxForfeitLength / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.!?、。]+$/u, "")}…`;
 }
 
 // One round: which teeth bite, and which hide a trick, chosen from the tricks the host switched on: two
@@ -54,11 +62,25 @@ function planStings(rounds, random) {
   return stings;
 }
 
-// A forfeit for each round's bite, without repeats until the list runs out.
-function planForfeits(list, rounds, random) {
+// A forfeit for each round's bite: the host's own lines and ours, mixed. A friend wrote one line of her own
+// and met it at every bite, so each of the host's lines is used once and ours fill the rounds they do not
+// cover, shuffled together. Nothing comes twice until both lists are used up; a host who writes a line for
+// every round plays with those alone.
+function planForfeits(own, ready, rounds, random) {
+  const ours = ready.filter((line) => !own.includes(line));
   const planned = [];
-  while (list.length && planned.length < rounds) planned.push(...shuffle(list, random));
-  return planned.slice(0, rounds);
+  while ((own.length || ours.length) && planned.length < rounds) {
+    const left = rounds - planned.length;
+    const mine = shuffle(own, random).slice(0, left);
+    planned.push(...shuffle([...mine, ...shuffle(ours, random).slice(0, left - mine.length)], random));
+  }
+  return planned;
+}
+
+// The trick teeth a party can play with. Between two friends the turn has no other way to go, so the
+// tail swish is left out.
+export function playableTricks(friends) {
+  return dragonTricks.filter((trick) => trick !== "swish" || friends > 2);
 }
 
 export function createDragonSession(players, {
@@ -67,7 +89,7 @@ export function createDragonSession(players, {
 } = {}, ready = [], random = Math.random) {
   if (players.length < 2 || players.length > maxDragonPlayers) throw new RangeError("Dragon's Teeth needs 2 to 24 players.");
   if (!Number.isInteger(rounds) || rounds < dragonRounds.min || rounds > dragonRounds.max) throw new RangeError("Play 1 to 12 rounds.");
-  const chosenTricks = dragonTricks.filter((trick) => tricks.includes(trick));
+  const chosenTricks = playableTricks(players.length).filter((trick) => tricks.includes(trick));
   const own = Array.isArray(ownForfeits) ? ownForfeits.filter((line) => typeof line === "string" && line.trim()) : [];
   return {
     format: dragonFormat,
@@ -83,7 +105,7 @@ export function createDragonSession(players, {
     language: isLanguage(language) ? language : defaultLanguage,
     plan: Array.from({ length: rounds }, () => planRound(dragonTeeth, temper, chosenTricks, random)),
     stings: planStings(rounds, random),
-    forfeits: forfeit ? planForfeits(own.length ? own : ready, rounds, random) : null,
+    forfeits: forfeit ? planForfeits(own, ready, rounds, random) : null,
     pulls: [],
     started: 1,
   };
@@ -214,7 +236,10 @@ export function dragonAction(session, action) {
   if (action.type === "pull") {
     if (state.phase !== "pull" || state.pick || !Number.isInteger(action.tooth) || action.tooth < 0 ||
         action.tooth >= session.teeth || state.pulled.includes(action.tooth)) return session;
-    return { ...session, pulls: [...session.pulls, { tooth: action.tooth, player: state.puller }] };
+    const pull = { tooth: action.tooth, player: state.puller };
+    // Between two friends the golden tooth's finder has one friend to pick, so the pick is made for them.
+    const only = session.players.length === 2 && toothKind(session.plan[state.round], action.tooth) === "gold";
+    return { ...session, pulls: [...session.pulls, only ? { ...pull, next: session.players.find((name) => name !== state.puller) } : pull] };
   }
   // Passing is always fine: the turn simply moves on.
   if (action.type === "pass") {
@@ -236,7 +261,8 @@ export function dragonAction(session, action) {
     }
     const lastPull = session.pulls.at(-1);
     if (!lastPull) return session;
-    if (lastPull.next !== undefined) {
+    // A pick the finder made is taken back first; one made for them goes with its tooth.
+    if (lastPull.next !== undefined && session.players.length > 2) {
       const { next, ...pull } = lastPull;
       return { ...session, pulls: [...session.pulls.slice(0, -1), pull] };
     }

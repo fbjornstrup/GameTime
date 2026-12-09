@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   besideFriend, biteSting, canUndo, createDragonSession, dragonAction, dragonFinished, dragonMood, dragonSoundFor,
-  dragonState, dragonStings, dragonSummary, dragonTeeth, lowerTeeth, readForfeits, toothKind, tugLength,
+  dragonState, dragonStings, dragonSummary, dragonTeeth, lowerTeeth, playableTricks, readForfeits, toothKind, tugLength,
 } from "../src/dragon.mjs";
 import {
   dragonShape, eyes, lipCover, mostSeats, narrowestDragon, nearestTooth, nostrils, seatSpots, stepTooth, toothSpots,
@@ -306,10 +306,34 @@ test("the friends sit round the table in turn order: down the left side and back
   assert.equal(seatSpots(mostSeats + 1), null, "a larger party is a row of names");
 });
 
-test("forfeits are the host's own lines, or the ready-made ones, planned one a round", () => {
+test("forfeits mix the host's own lines with the ready-made ones, planned one a round", () => {
   assert.deepEqual(readForfeits("- Sing a line\n\n2. Do a roar\nSing a line\n...\n"), ["Sing a line", "Do a roar"]);
-  const own = createDragonSession(players, { forfeit: true, ownForfeits: ["Dance"], rounds: 3 }, ready, sequence(1));
-  assert.deepEqual(own.forfeits, ["Dance", "Dance", "Dance"]);
+  // A line too long for the table ends at a word, with an ellipsis.
+  const [long] = readForfeits(`Do your best impression of ${"a very sleepy dragon ".repeat(8)}`);
+  assert.ok(long.length <= 120 && long.endsWith("…") && !long.endsWith(" …"), long);
+  assert.ok("a very sleepy dragon".split(" ").some((word) => long.endsWith(`${word}…`)), "no word is cut in two");
+  assert.equal(readForfeits("x".repeat(300))[0].length, 120);
+  // One line of the host's own is one bite's forfeit, not every bite's: ours fill the other rounds.
+  for (let seed = 0; seed < 40; seed++) {
+    const { forfeits } = createDragonSession(players, { forfeit: true, ownForfeits: ["Dance"], rounds: 3 }, ready, sequence(seed));
+    assert.equal(forfeits.length, 3);
+    assert.equal(forfeits.filter((line) => line === "Dance").length, 1, forfeits.join(" | "));
+    assert.equal(new Set(forfeits).size, 3, "nothing twice while the lists last");
+    assert.ok(forfeits.every((line) => line === "Dance" || ready.includes(line)));
+  }
+  // A line for every round and the game is the host's own; with more lines than rounds, none of ours either.
+  const three = ["Dance", "Hum a tune", "Bow to the table"];
+  assert.deepEqual([...createDragonSession(players, { forfeit: true, ownForfeits: three, rounds: 3 }, ready, sequence(2)).forfeits].sort(), [...three].sort());
+  const five = [...three, "Tell a joke", "Do a roar"];
+  const some = createDragonSession(players, { forfeit: true, ownForfeits: five, rounds: 3 }, ready, sequence(3)).forfeits;
+  assert.ok(some.length === 3 && new Set(some).size === 3 && some.every((line) => five.includes(line)), some.join(" | "));
+  // A line of the host's that is also one of ours counts once, and a long game starts over only when all are used.
+  const marathon = createDragonSession(players, { forfeit: true, ownForfeits: ["Dance", ready[0]], rounds: 12 }, ready, sequence(4)).forfeits;
+  const all = new Set(["Dance", ...ready]);
+  assert.equal(marathon.length, 12);
+  assert.equal(new Set(marathon.slice(0, all.size)).size, all.size);
+  assert.ok(marathon.every((line) => all.has(line)));
+  assert.deepEqual(createDragonSession(players, { forfeit: true, ownForfeits: ["Dance"], rounds: 3 }, [], sequence(1)).forfeits, ["Dance", "Dance", "Dance"]);
   const ours = createDragonSession(players, { forfeit: true, rounds: 3 }, ready, sequence(1));
   assert.deepEqual([...ours.forfeits].sort(), [...ready].sort(), "no repeats while the list lasts");
   assert.equal(createDragonSession(players, { rounds: 3 }, ready, sequence(1)).forfeits, null);
@@ -370,4 +394,33 @@ test("a game saved before the upper jaw keeps its six lower teeth", () => {
   assert.equal(dragonMood(dragonState(session)), "restless");
   state = dragonState(act(session, pull(0)));
   assert.equal(state.phase, "bitten");
+});
+
+test("between two friends the golden tooth picks for itself and there is no tail swish", () => {
+  assert.deepEqual(playableTricks(2), ["gold", "fire"]);
+  assert.deepEqual(playableTricks(3), ["gold", "fire", "swish"]);
+  for (let seed = 1; seed < 30; seed++) {
+    const pair = createDragonSession(["Ann", "Bob"], { rounds: 6 }, ready, sequence(seed));
+    assert.ok(pair.plan.every((round) => !("swish" in round.tricks)), "no tail swish for two");
+    assert.ok(!pair.tricks.includes("swish"));
+  }
+  let session = createDragonSession(["Ann", "Bob"], { rounds: 2 }, ready, sequence(3));
+  session = { ...session, plan: session.plan.map(() => ({ bites: [0], tricks: { gold: 1, fire: 2 } })) };
+  const found = act(session, { type: "pull", tooth: 1 });
+  let state = dragonState(found);
+  assert.equal(state.last.kind, "gold");
+  assert.equal(state.pick, false, "nobody is asked to pick the only other friend");
+  assert.equal(state.puller, "Bob");
+  assert.deepEqual(found.pulls, [{ tooth: 1, player: "Ann", next: "Bob" }]);
+  // Undo takes the tooth and its pick back in one step.
+  assert.deepEqual(act(found, { type: "undo" }).pulls, []);
+  // A game saved while two friends were still asked to pick plays on.
+  const asked = { ...session, pulls: [{ tooth: 1, player: "Ann" }] };
+  assert.equal(dragonState(asked).pick, true);
+  assert.equal(dragonState(act(asked, { type: "pick", name: "Bob" })).puller, "Bob");
+  // With three friends the finder still picks, and Undo takes the pick back first.
+  const three = act(known(), { type: "pull", tooth: 1 });
+  assert.equal(dragonState(three).pick, true);
+  const picked = act(three, { type: "pick", name: "Sofie" });
+  assert.equal(dragonState(act(picked, { type: "undo" })).pick, true);
 });

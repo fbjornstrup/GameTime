@@ -187,7 +187,7 @@ test("a saved game keeps the language it was written in, and older saves are Eng
 
 test("a Jeopardy game from before the final round still reloads, in play and as a draft", () => {
   // As an earlier build stored it: four by four, with no penalty rule or bet tile.
-  let { penalty, betTile, ...session } = createSession("board", legacyBoard, ["A", "B"]);
+  let { penalty, timers, betTile, ...session } = createSession("board", legacyBoard, ["A", "B"]);
   for (const action of [{ type: "open", index: 15 }, { type: "buzz", index: 15, team: 1 }, { type: "reveal" }, { type: "award", team: 1 }]) {
     session = hostAction(session, action);
     assert.equal(savedSession(stored(session))?.id, "saved-game", action.type);
@@ -213,6 +213,23 @@ test("a game reloads in the middle of the hidden bet and of the final round", ()
   assert.deepEqual(session.last.changes, [0, 0]);
 });
 
+test("a game against the clock reloads at every one of its three clocks", () => {
+  const start = 1_700_000_000_000;
+  let session = createSession("board", samples.board, ["A", "B"], 2, { timers: true, betTile: 7 });
+  const steps = [
+    { type: "open", index: 1, now: start }, { type: "buzz", index: 1, team: 0, now: start + 3000 },
+    { type: "miss", index: 1, team: 0, now: start + 9000 }, { type: "buzz", index: 1, team: 1, now: start + 12_000 },
+    { type: "miss", index: 1, team: 1, now: start + 15_000 }, { type: "reset-buzzers", index: 1, now: start + 18_000 },
+    { type: "reveal" }, { type: "skip" },
+  ];
+  for (const action of steps) {
+    const next = hostAction(session, action);
+    assert.notEqual(next, session, action.type);
+    session = next;
+    assert.deepEqual(savedSession(stored(session)), stored(session), action.type);
+  }
+});
+
 test("damaged bet, penalty and final-round values are not handed to the play screen", () => {
   const board = stored(createSession("board", samples.board, ["A", "B"], 2, { betTile: 7 }));
   const round = { index: 7, revealed: false, clues: 1 };
@@ -220,6 +237,11 @@ test("damaged bet, penalty and final-round values are not handed to the play scr
     { ...board, betTile: 25 },
     { ...board, betTile: "seven" },
     { ...board, penalty: "yes" },
+    { ...board, timers: 1 },
+    { ...board, current: { ...round, index: 1, clock: { from: "now", seconds: 10 } } },
+    { ...board, current: { ...round, index: 1, clock: { from: 1_700_000_000_000, seconds: 0 } } },
+    { ...board, current: { ...round, index: 1, clock: { from: 1_700_000_000_000, seconds: 9000 } } },
+    { ...board, current: { ...round, index: 1, clock: 10 } },
     { ...board, current: { ...round, bet: { team: 2, amount: 100 } } },
     { ...board, current: { ...round, bet: { team: 0, amount: -5 } } },
     { ...board, current: { ...round, bet: "all in" } },
@@ -314,4 +336,23 @@ test("a dragon game's settings are kept as a draft when they are usable", () => 
   assert.deepEqual(savedDraft("dragon", { teeth: 8, rounds: 4, temper: "grumpy", tricks: ["gold"], forfeit: true, forfeitText: "Roar" }),
     { rounds: 4, temper: "grumpy", tricks: ["gold"], forfeit: true, forfeitText: "Roar" }, "the dragon's teeth are no longer a setting");
   assert.deepEqual(savedDraft("dragon", { teeth: 40, rounds: 20, temper: "?", tricks: ["laser"], forfeit: "yes", forfeitText: 3 }), {});
+});
+
+test("a round in play with a broken clue count, answer flag or buzzer is not opened", () => {
+  let session = createSession("connection", samples.connection, ["Reds", "Blues"]);
+  session = hostAction(session, { type: "open", index: 0 });
+  assert.ok(savedSession(stored(session)));
+  for (const patch of [{ clues: "two" }, { clues: 0 }, { clues: 4 }, { clues: 1.5 }, { clues: null }, { revealed: "yes" }, { revealed: 1 }]) {
+    assert.equal(savedSession({ ...stored(session), current: { ...session.current, ...patch } }), null, JSON.stringify(patch));
+  }
+  // A round saved without either field, as an earlier build might have, still opens.
+  assert.ok(savedSession({ ...stored(session), current: { index: 0 } }));
+
+  let board = createSession("board", samples.board, ["Reds", "Blues"]);
+  board = hostAction(board, { type: "open", index: board.betTile === 0 ? 1 : 0 });
+  board = hostAction(board, { type: "buzz", index: board.current.index, team: 1 });
+  assert.equal(savedSession(stored(board)).current.buzzedTeam, 1);
+  for (const patch of [{ buzzedTeam: 2 }, { buzzedTeam: "1" }, { missedTeams: [5] }, { missedTeams: ["0"] }]) {
+    assert.equal(savedSession({ ...stored(board), current: { ...board.current, ...patch } }), null, JSON.stringify(patch));
+  }
 });

@@ -134,7 +134,7 @@ export default {
     "format.connection.rules": "Lad holdene gætte efter hver ledetråd; hver ekstra ledetråd koster 100 point. Vis så svaret, og sæt hak ved alle hold, der havde det.",
     "format.likely.name": "Mest tilbøjelig til",
     "format.likely.tagline": "Flertallet bestemmer.",
-    "format.likely.rules": "Stem mellem de to navne på hvert kort. Den, flertallet peger på, fortæller historien og drikker, hvis bordet drikker. I kan melde pas på alle kort.",
+    "format.likely.rules": "Alle navne står på hvert kort: stem på den, kortet passer bedst på. Den, flertallet peger på, fortæller historien og drikker, hvis bordet drikker. I kan melde pas på alle kort.",
     "format.never.name": "Jeg har aldrig",
     "format.never.tagline": "Der gemmer sig en historie.",
     "format.never.rules": "Skiftes til at læse kortene højt. Har du prøvet det, drikker du – eller tager en finger ned på en tør aften. Har ingen prøvet det, drikker oplæseren. Fortæl historien, hvis du har lyst.",
@@ -155,6 +155,7 @@ export default {
     "replace.question": "Vil I erstatte det spil, I er i gang med?",
     "replace.start": "Start nyt spil",
     "replace.keep": "Behold nuværende spil",
+    "replace.current": "I gang: {game}",
     "setup.heading": "Lav hold",
     "setup.intro": "Vælg, hvor mange I er, og giv holdene navne.",
     "setup.form": "Holdopsætning",
@@ -169,8 +170,12 @@ export default {
     "setup.remove": "Fjern",
     "setup.removeTeam": "Fjern hold {number}",
     "setup.distinct": "Giv hvert hold sit eget navn.",
+    "setup.named": "Giv alle hold et navn.",
+    "setup.addTeamHint": "Hvert hold skal have en spiller. Tilføj spillere for at få flere hold.",
     "setup.penalty": "Forkerte svar koster point",
     "setup.penaltyHint": "Et hold, der trykker og svarer forkert, mister spørgsmålets point.",
+    "setup.timers": "Spil mod uret",
+    "setup.timersHint": "Tid til at buzze, tid til at svare, og ny tid til de andre efter et forkert svar.",
     "setup.start": "Start spillet",
     "roster.label": "Vennernes navne",
     "roster.placeholder": "Mads, Sofie, Emil",
@@ -193,6 +198,9 @@ export default {
     "editor.topics": "Emner",
     "editor.topicCount": "{count} af {max}",
     "editor.topicsHint": "Vælg op til fem. De fem kategorier fordeles mellem dem.",
+    "editor.needsTopic.board": "Vælg mindst ét emne, eller lad Overrask mig vælge.",
+    "editor.needsTopic.text": "Skriv et emne først, eller lad Overrask mig vælge.",
+    "editor.topicsFull": "Fem valgt, pladen er fuld. Tryk på et for at bytte det ud.",
     "editor.topicOwn": "Jeres eget emne",
     "editor.topicOwnPlaceholder": "Fx vores seneste tur",
     "editor.topicAdd": "Tilføj",
@@ -201,7 +209,7 @@ export default {
     "editor.notes": "Fakta eller interne jokes",
     "editor.notesPlaceholder.party": "Vi tager altid alt for mange snacks med.",
     "editor.notesPlaceholder.trivia": "Jonas bestilte fem desserter på vores tur til Lissabon.",
-    "editor.notesHint": "Én pr. linje virker bedst. Hver bruges højst én gang, så spillet forbliver varieret.",
+    "editor.notesHint": "Én pr. linje virker bedst. Vi bruger nogle få, hver højst én gang, så spillet forbliver varieret.",
     "editor.creating": "Laver jeres spil…",
     "editor.newDraft": "Lav et nyt udkast",
     "editor.createDeck": "Lav kortene",
@@ -240,6 +248,11 @@ export default {
     "editor.rewriting": "Skriver om…",
     "editor.notReady.party": "Tilføj en titel, og sørg for, at alle kort har hver sin tekst.",
     "editor.notReady.trivia": "Udfyld alle felter, og brug forskellige kategorinavne, ledetråde og svarmuligheder.",
+    "editor.unfinished": {
+      "one": "{count} er ikke færdig endnu, markeret med rødt.",
+      "other": "{count} er ikke færdige endnu, markeret med rødt."
+    },
+    "editor.unfinished.show": "Vis mig",
     "editor.notice.ready": "Jeres udkast er klar til gennemsyn.",
     "editor.notice.shuffled": "En blandet bunke festkort er klar til gennemsyn.",
     "editor.notice.library": "Et spil med blandet sværhedsgrad fra vores spørgsmålsbank er klar.",
@@ -343,6 +356,9 @@ export default {
     "buzzer.firstHint": "I har ordet. Alle andre er låst ude.",
     "buzzer.exhausted": "Alle har haft et forsøg.",
     "buzzer.exhaustedHint": "Vis svaret, eller nulstil for at give et forsøg mere.",
+    "buzzer.timeUp": "Tiden er gået. Ingen trykkede.",
+    "buzzer.answerUp": "Tiden er gået, {team}!",
+    "buzzer.answerUpHint": "Intet svar? Markér det som forkert, så må de andre trykke.",
     "buzzer.buzzFor": "Tryk på buzzeren for {team}",
     "buzzer.state.first": "Kom først",
     "buzzer.state.tried": "Har prøvet",
@@ -444,6 +460,15 @@ export default {
     "truthDare.intro.custom": "Fortæl os om stemningen og lidt om jeres fælles historier. Så vælger vi, hvem der starter.",
     "truthDare.setup": "Opsætning af Sandhed eller konsekvens",
     "truthDare.rounds": "Runder",
+    "truthDare.roundsHint.even": {
+      "one": "En runde er én vens tur: alle får {count} tur.",
+      "other": "En runde er én vens tur: alle får {count} ture."
+    },
+    "truthDare.roundsHint.short": {
+      "one": "En runde er én vens tur, så {count} ven får ingen. Tilføj en runde.",
+      "other": "En runde er én vens tur, så {count} venner får ingen. Tilføj flere runder."
+    },
+    "truthDare.roundsHint.uneven": "En runde er én vens tur: alle får {low} eller {high} ture.",
     "truthDare.lore": "Interne jokes eller fælles historier",
     "truthDare.lorePlaceholder": "Nødkufferten med snacks fra vores tur eller den karaokesang, vi altid vælger.",
     "truthDare.loreHint": "Én pr. linje virker bedst. Vi bruger én en gang imellem, aldrig hver tur.",
@@ -472,6 +497,7 @@ export default {
     "truthDare.shuffling": "Hvem bliver det mon…",
     "truthDare.truthLocked": "To sandheder i træk. Denne gang bliver det en konsekvens.",
     "truthDare.whoNext": "Du vælger: Hvem er den næste?",
+    "truthDare.whoNextHint": "Kun de venner, der stadig venter på deres tur i denne omgang.",
     "truthDare.tally.truth": {
       "one": "sandhed",
       "other": "sandheder"
@@ -479,6 +505,10 @@ export default {
     "truthDare.tally.dare": {
       "one": "konsekvens",
       "other": "konsekvenser"
+    },
+    "truthDare.tally.hotseat": {
+      "one": "varm stol",
+      "other": "varme stole"
     },
     "truthDare.tally.pass": {
       "one": "pas",
@@ -517,7 +547,7 @@ export default {
     "dragon.forfeit.hint": "Den, der bliver bidt, skal også lave en lille straf.",
     "dragon.forfeits": "Jeres egne straffe",
     "dragon.forfeits.placeholder": "Syng omkvædet af den sidste sang, du hørte.",
-    "dragon.forfeits.hint": "Én pr. linje. Lad feltet stå tomt, så tager vi vores egne med.",
+    "dragon.forfeits.hint": "Én pr. linje. Vi blander vores egne i til de runder, jeres ikke dækker.",
     "dragon.start": "Væk dragen →",
     "dragon.preview": "Dragen, der venter med åben mund",
     "dragon.rulesHeading": "Én tand bider",

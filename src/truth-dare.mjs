@@ -143,6 +143,12 @@ export function createTruthDareSession(players, {
   };
 }
 
+// What a number of rounds gives each friend. A round is one friend's turn and everyone has one in each
+// cycle, so two friends never differ by more than a turn; `without` counts the friends who would get none.
+export function turnsEach(rounds, friends) {
+  return { low: Math.floor(rounds / friends), high: Math.ceil(rounds / friends), without: Math.max(0, friends - rounds) };
+}
+
 export function truthDareTurn(session) {
   const index = session.completed.length;
   return index < session.turnOrder.length ? { index, player: session.turnOrder[index] } : null;
@@ -201,11 +207,11 @@ export function truthDareLore(session, index = session.completed.length) {
 
 // What the night came to: how many truths, dares and passes, and who took on the most dares.
 export function truthDareSummary(session) {
-  const counts = { truth: 0, dare: 0, pass: 0 };
+  const counts = { truth: 0, dare: 0, hotseat: 0, pass: 0 };
   const dares = new Map();
   session.completed.forEach((card, index) => {
     if (!card) counts.pass++;
-    else if (Object.hasOwn(truthDareChoices, card.choice)) counts[card.choice]++;
+    else if (Object.hasOwn(truthDareChoices, card.choice) || card.choice === "hotseat") counts[card.choice]++;
     if (card?.choice === "dare") dares.set(session.turnOrder[index], (dares.get(session.turnOrder[index]) ?? 0) + 1);
   });
   const ranked = [...dares].sort((a, b) => b[1] - a[1]);
