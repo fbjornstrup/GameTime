@@ -102,10 +102,10 @@ An account is optional: everything above works without one. **Sign in** in the h
 
 The accounts and saved games live in a Supabase project (`one-more`, in the EU). The tables, the row-level security that keeps every account's games to itself, and the two functions behind share links are in `supabase/migrations/`. The browser talks to Supabase directly with the project's publishable key, which is in `src/account.mjs` (it is meant to be public; `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` override it). The Supabase client is only downloaded once someone opens the panel, saves, opens a shared link or comes back signed in. One account holds up to 200 games.
 
-Two settings live in the Supabase dashboard, under **Authentication**:
+Two settings live in the Supabase dashboard, under **Authentication**, and both are set:
 
-- **Confirm email** (Sign In / Providers → Email). While it is on, a new account must click a link in an email first, and Supabase's built-in mail service only sends to the project's own team, so strangers cannot sign up. Turn it off for simple sign-up, or connect a mail service under **Emails → SMTP Settings** and keep it on. The app handles both: with it on, it tells the new account to check their inbox.
-- **URL Configuration**: set the Site URL to `https://onemoreround.site` and add `https://one-more-sand.vercel.app/**` as a redirect URL, so links in emails come back to the site.
+- **Confirm email** (Sign In / Providers → Email) is off, so a new account is signed in at once. Supabase's built-in mail service only sends to the project's own team, so do not turn it back on without first connecting a mail service under **Emails → SMTP Settings**, or strangers cannot sign up. The app handles both: with it on, it tells the new account to check their inbox.
+- **URL Configuration**: the Site URL is `https://onemoreround.site` and `https://one-more-sand.vercel.app/**` is a redirect URL, so links in emails come back to the site.
 
 There is no "forgot password" yet: it needs the mail service above.
 
