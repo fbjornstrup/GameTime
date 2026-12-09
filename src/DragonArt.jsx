@@ -32,6 +32,12 @@ export function letterWidth(text) {
   return Math.round([...text].reduce((sum, letter) => sum + (letter.codePointAt(0) > 0x2e7f ? 2.2 : 1), 0));
 }
 
+// The longest run of letters a line cannot break: on a phone a name of twenty letters or more is written
+// smaller so it fits its line whole. Kana and kanji break anywhere and do not count.
+export function longestWord(text) {
+  return Math.max(0, ...text.split(/[\s\-\u2010\u2e80-\uffef]+/u).map((word) => [...word].length));
+}
+
 // A long name is written smaller so it fits its card: eight letters fit at full size, and a kana or kanji
 // character is nearly as wide as two. A very long name is cut short with an ellipsis instead of shrinking
 // out of sight.

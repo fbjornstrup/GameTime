@@ -441,6 +441,7 @@ textarea { resize: vertical; }
 .setup-player-settings p { flex: 1 1 200px; margin-bottom: 27px; }
 .setup-game { overflow: hidden; padding: 0; }
 .setup-game-copy { padding: clamp(15px, 2vw, 28px); }
+.setup-game-copy h2 { overflow-wrap: anywhere; }
 .setup-game-copy p { margin: 8px 0; color: var(--muted); }
 .team-row { display: flex; align-items: start; gap: 10px; }
 .team-row label { flex: 1; }
@@ -825,6 +826,10 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .is-shuffling .turn-name { animation: name-flick 120ms ease-out; }
 .is-landed .turn-name { animation: name-land 640ms var(--ease-bounce); }
 .is-landed .turn-name::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: .02em; height: .09em; border-radius: 4px; background: var(--gold); transform-origin: left center; animation: name-underline 520ms var(--ease-settle) 120ms backwards; }
+/* The comma after the name is in the name's box, in the heading's own colour, and the gold line stops before it. */
+.turn-name-tail { color: var(--ink); }
+.is-landed .turn-name[data-tail]::after { right: calc(2px + .26em); }
+.is-landed .turn-name[data-tail="wide"]::after { right: calc(2px + .9em); }
 .turn-name .score-burst { top: 45%; right: 50%; --team-color: var(--accent); }
 @keyframes name-flick { from { opacity: .3; transform: translateY(.22em); } }
 @keyframes name-land { 0% { transform: scale(.92); } 55% { transform: scale(1.08) rotate(-1.5deg); } 100% { transform: none; } }
@@ -911,7 +916,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* Names the host typed, and other short texts in small boxes, at every size. */
 :is(.team-score .team-name, .buzzer-copy strong, .buzzer-callout strong, .team-tick > span:not(.mascot), .standing-name,
   .final-row > strong, .vote-names .button > span, .next-pick-names .button, .card-for-name, .picker-line, .results h1,
-  .editor-category span, .page-context, .quiz-choices li, .segmented button) {
+  .editor-category span, .page-context, .quiz-choices li, .segmented button, .saved-game h4, .setup-game-copy h2,
+  .resume-card h3, .dragon-award strong) {
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 9 4 3;
@@ -921,8 +927,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* Five category names share a phone's width in the builder as on the board, so there a short word may break too. */
 .item-picker .editor-category span { hyphenate-limit-chars: auto; -webkit-hyphenate-limit-before: auto; -webkit-hyphenate-limit-after: auto; }
 /* A question or a card is only hyphenated on a phone, where a line holds fifteen to twenty letters, and only
-   a word long enough to fill most of a line: shorter ones go to the next line whole, as they always did. */
-@media (max-width: 480px) {
+   a word long enough to fill most of a line: shorter ones go to the next line whole, as they always did. A phone
+   lying sideways counts: there a clue has half the screen. */
+@media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
   :is(.question-panel h1, .revealed-answer) {
     -webkit-hyphens: auto;
     hyphens: auto;
@@ -931,8 +938,20 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
     -webkit-hyphenate-limit-after: 6;
   }
 }
-/* A connection clue stands in a column or on a phone's line at every size. */
-.clue-list li {
+/* On a tablet or a narrow window a line holds more, and only a word of twenty letters or more is too long for
+   it: such a word was cut where the line ended. */
+@media (min-width: 481px) and (max-width: 1000px) and (min-height: 501px), (min-width: 481px) and (max-width: 1000px) and (orientation: portrait) {
+  :is(.question-panel h1, .revealed-answer) {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 20 8 8;
+    -webkit-hyphenate-limit-before: 8;
+    -webkit-hyphenate-limit-after: 8;
+  }
+}
+/* A connection clue stands in a column or on a phone's line at every size, and so does Dragon's Teeth's heading
+   with a friend's name in it: it is written to fit its line, and only a name too long for a phone's line breaks. */
+.clue-list li, .dragon-play .chomp-heading {
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 14 6 6;
@@ -1611,6 +1630,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .dragon-play .chomp-heading { margin: 0; font: 900 clamp(40px, min(6vw, 9vh), 96px)/1.02 var(--display); font-size: max(30px, min(clamp(40px, min(6vw, 9vh), 96px), 96cqw / var(--letters, 19) / .53)); letter-spacing: -.045em; overflow-wrap: anywhere; text-wrap: balance; }
 .chomp-heading .turn-name { z-index: 0; animation: name-land 640ms var(--ease-bounce); }
 /* The brush stroke under the name is the design's own. */
+.chomp-heading .turn-name[data-tail]::after { right: calc(.22em - 3%); }
+.chomp-heading .turn-name[data-tail="wide"]::after { right: calc(.9em - 3%); }
 .chomp-heading .turn-name::after { content: ""; position: absolute; inset: auto -3% -.07em; z-index: -1; height: .15em; background: url("/art/dragon/underline.png") center / 100% 100% no-repeat; transform-origin: left center; animation: name-underline 520ms var(--ease-settle) 120ms backwards; }
 .chomp-events { display: grid; justify-items: center; gap: 12px; width: 100%; }
 .chomp-note { max-width: 62ch; margin: 0; color: var(--ink); font-size: clamp(16px, 1.55vw, 23px); line-height: 1.35; animation: scene-arrive 420ms var(--ease-settle); }
@@ -1929,7 +1950,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
    tall as the dragon and the cards need. A picture wider than the screen is cropped at its frills. */
 @media (max-width: 700px) {
   .chomp-turn { min-height: 0; padding-inline: 0; }
-  .dragon-play .chomp-heading { font-size: clamp(31px, 8.6vw, 52px); }
+  /* A name of twenty letters or more is written smaller, so it stands on its line whole. */
+  .dragon-play .chomp-heading { font-size: max(21px, min(clamp(31px, 8.6vw, 52px), 96cqw / var(--word, 8) / .58)); }
   .chomp-stage { margin-inline: calc(clamp(16px, 3vw, 42px) * -1); }
   .chomp-turn { padding-inline: clamp(16px, 3vw, 42px); }
   .chomp-table { container-type: inline-size; width: 100%; min-width: 0; aspect-ratio: auto; padding: 52px 0 54px; overflow-x: clip; }
@@ -1957,7 +1979,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* A phone held sideways keeps the wide table; the felt is as tall as the dragon needs, so the page scrolls. */
 @media (orientation: landscape) and (max-height: 500px) {
   .chomp-turn { min-height: 0; }
-  .dragon-play .chomp-heading { font-size: 34px; }
+  .dragon-play .chomp-heading { font-size: max(21px, min(34px, 96cqw / var(--word, 8) / .58)); }
 }
 @media (prefers-reduced-motion: reduce) {
   /* Nothing flies: a pulled tooth is simply gone, the dragon's breath is only told, and a bite is the
@@ -2055,17 +2077,21 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .preview-placeholder[data-busy] .game-art svg { transform-origin: 50% 50%; animation: var(--art-motion) 1900ms var(--ease-calm) infinite; }
 
 /* A change of page is one view transition where the browser has them: the old page fades up and out, the
-   new one rises in, the header stays put and the game's picture moves across from its row. */
+   new one rises in, the header stays put and the game's picture moves across from its row. Only the page that
+   leaves and the picture are in the transition. What is in a transition takes no click or tap until it ends, so
+   the new page and the header are left out of it: the header is simply still there, and the new page is the
+   real one, arriving with an animation of its own while it can already be pressed. */
 @supports (view-transition-name: none) {
+  :root { view-transition-name: none; }
   .page-scene { animation: none; }
-  .site-header { view-transition-name: site-header; }
+  .page-scene[data-leaving] { view-transition-name: page; }
+  .page-scene[data-arrives] { animation: page-enter 620ms var(--ease-calm) 130ms backwards; }
   .game-art[data-morph], .preview-placeholder .game-art, .setup-game .game-art { view-transition-name: game-art; }
   /* Where the picture lands is there already (its row, its panel), so the picture is whole all the way across. */
   .game-card:has(.game-art[data-morph]), .game-card .game-art[data-morph], .editor-grid > .draft-panel, .setup-grid > .setup-game { animation: none; }
 }
 ::view-transition { pointer-events: none; }
-::view-transition-old(root) { animation: page-leave 280ms ease-in both; }
-::view-transition-new(root) { animation: page-enter 620ms var(--ease-calm) 130ms both; }
+::view-transition-old(page) { animation: page-leave 280ms ease-in both; }
 @keyframes page-leave { to { opacity: 0; transform: translateY(-10px); } }
 @keyframes page-enter { from { opacity: 0; transform: translateY(16px); } }
 ::view-transition-group(game-art) { animation-duration: 680ms; animation-timing-function: var(--ease-travel); border-radius: 12px; background: var(--morph-surface, transparent); overflow: clip; }
@@ -2073,14 +2099,18 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 
 /* The header. The logo, then the library's switch on the home page or the steps of the game being made
    everywhere else, then the account and the language. On a phone the switch or the steps take a row of their own. */
-/* The header is a layer of its own (it has a view-transition name), so it is placed above the page: otherwise
-   the language menu that drops out of it is painted under the picture on a phone. */
+/* The header is a layer above the page: otherwise the language menu that drops out of it is painted under the
+   picture on a phone. */
 .site-header { position: relative; z-index: 20; gap: 8px 16px; }
 .site-header > .header-tools { margin-left: auto; }
 
 /* The library's switch: one pill, and a thumb that slides to the group shown. A tab is as wide as its words,
    so the thumb's place comes from the picked tab (`--thumb-x`, `--thumb-wide`, set in `src/Header.jsx`). */
 .library-tabs { position: relative; isolation: isolate; display: flex; flex: none; padding: 4px; border: 1px solid var(--line); border-radius: 30px; background: var(--field); }
+/* The switch and the steps take each other's place in the header, which is not part of a page change: whichever
+   comes fades in. */
+.library-tabs, .game-journey { animation: header-swap 300ms ease-out backwards; }
+@keyframes header-swap { from { opacity: 0; } }
 .library-tabs::before { content: ""; position: absolute; z-index: -1; inset-block: 4px; left: 0; width: var(--thumb-wide, 0px); border-radius: 30px; background: var(--accent); box-shadow: 0 3px 10px rgb(32 57 189 / .28); translate: var(--thumb-x, 0px) 0; }
 .library-tabs[data-ready]::before { transition: translate 460ms var(--ease-settle), width 460ms var(--ease-settle); }
 .library-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 38px; padding: 6px 17px; border: 0; border-radius: 30px; background: none; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.1; white-space: nowrap; transition: color 240ms; }
@@ -2111,8 +2141,15 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 }
 @media (max-width: 950px) and (min-width: 741px) {
   .app-shell[data-page="home"] .site-header { grid-template-columns: 35% auto minmax(0, 1fr); }
+}
+/* The switch is drawn smaller until the header has room for all of it: in English and French it touched the
+   account's button, or pushed it off the page, on a tablet and a small laptop. */
+@media (max-width: 1099px) and (min-width: 741px) {
   .library-tabs button { padding-inline: 12px; font-size: 14px; }
   .library-tabs svg { display: none; }
+}
+@media (max-width: 820px) and (min-width: 741px) {
+  .library-tabs button { padding-inline: 9px; font-size: 13px; }
 }
 @media (min-width: 1000px) {
   /* Anywhere else the steps stand in the middle of the header. */
@@ -2149,9 +2186,12 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .library-tabs button { min-height: 44px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .site-header > :is(.library-tabs, .game-journey) { order: 0; flex: 0 1 auto; margin-left: auto; }
-  .site-header > .header-tools { order: 1; margin-left: 12px; }
-  .site-header { flex-wrap: nowrap; }
+  /* A phone lying sideways has the steps beside the logo, on one row. The library's switch does not fit there
+     beside the account and the language (it pushed them off the screen), so it keeps its own row as on an
+     upright phone. */
+  .app-shell:not([data-page="home"]) .site-header > .game-journey { order: 0; flex: 0 1 auto; margin-left: auto; }
+  .app-shell:not([data-page="home"]) .site-header > .header-tools { order: 1; margin-left: 12px; }
+  .app-shell:not([data-page="home"]) .site-header { flex-wrap: nowrap; }
   .game-journey li:not([aria-current="step"]) > span:last-child, .game-journey li:not([aria-current="step"]) .step-link > span:last-child { display: none; }
   .game-journey li + li { flex: none; }
   .game-journey li + li::before { flex: none; width: 16px; }
@@ -2190,7 +2230,10 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .play-page[data-format="board"] .scoreboard { margin-bottom: 12px; }
   .play-page[data-format="board"] > .round-progress { margin-bottom: 16px; }
   .play-page[data-format="board"] .round-stage h1 { font-size: clamp(32px, 5.4svh, 60px); }
-  .play-page[data-format="board"] .stage-head { margin-bottom: 14px; }
+  /* A long title is written smaller, so it stands on one line with who picks beside it: on two lines it pushed
+     that under it and the last row of tiles off the screen. */
+  .play-page[data-format="board"] .stage-head { container-type: inline-size; margin-bottom: 14px; }
+  .play-page[data-format="board"] .stage-head h1 { font-size: max(22px, min(clamp(32px, 5.4svh, 60px), (100cqw - 270px) / var(--letters, 20) / .54)); }
   .play-board[data-size="5"] { --tile-high: clamp(46px, (100svh - 494px) / 5, 80px); }
   .play-board[data-size="5"] .board-column button { min-height: min(var(--tile-high), clamp(46px, 6.1vw, 80px)); font-size: min(clamp(26px, 4.2vw, 54px), var(--tile-high) * .68); }
   /* A clue, its buzzers and the button that reveals the answer are on screen together as well. */
@@ -2201,6 +2244,14 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .play-page .buzzer-callout { margin-bottom: 12px; }
   .play-page .buzzer-button { min-height: clamp(76px, 11svh, 108px); }
   .play-page .jeopardy-host-actions { padding-top: 14px; }
+}
+/* Four to six teams have their buzzers in one row there: a second row pushed "Reveal" below the screen. Five or
+   six in a row are narrow, so the animal stands over the name, which so has the buzzer's whole width. */
+@media (min-width: 1000px) and (min-height: 560px) and (max-height: 860px) {
+  .play-page .buzzer-grid:has(> :nth-child(4)) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 10px 12px; }
+  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-copy { gap: 1px; }
+  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-copy strong { font-size: clamp(15px, 1.4vw, 18px); line-height: 1.2; }
 }
 @media (min-width: 900px) and (min-height: 560px) and (max-height: 860px) {
   /* A low tile shows the team that took it beside the clue's value instead of above it. */
@@ -2257,6 +2308,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .game-create-actions[data-docked] > .button { min-height: 52px; }
   .draft-go { display: flex; }
   .draft-panel .draft-play { display: none; }
+  /* The docked button says what is missing, so the item's own note would say it twice. */
+  .draft-panel fieldset .unfinished-note { display: none; }
 }
 
 /* A phone lying sideways on the table is how a shared game is played, so a trivia game takes the whole screen
@@ -2352,6 +2405,16 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 6px 8px; }
   .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-key .mascot { padding: 5px; }
   .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-copy strong { font-size: 12px; line-height: 1.15; }
+  /* The row of scores takes its height from the board, whose tiles are as low as a finger allows, and from the
+     host's "Wrong answer", which is written smaller so it keeps to one line: "Reveal" stays on screen. */
+  .play-page:has(> .scoreboard > li:nth-child(5)) .play-board[data-size="5"] .board-column button { min-height: 44px; }
+  .play-page:has(> .scoreboard > li:nth-child(5)) :is(.play-board[data-size], .play-board[data-size] .board-column) { row-gap: 4px; }
+  .play-page:has(> .scoreboard > li:nth-child(5)) .buzzer-host-controls .button { padding: 6px 10px; font-size: 13px; }
+  /* "Reset buzzers" stands under the buzzers, where there is room for it. */
+  .play-page:has(> .scoreboard > li:nth-child(5)) .jeopardy-question .buzzer-host-controls { display: contents; }
+  .play-page:has(> .scoreboard > li:nth-child(5)) .jeopardy-question .buzzer-host-controls > .button { grid-area: 4 / 1; justify-self: start; margin: 0 0 8px; }
+  .play-page:has(> .scoreboard > li:nth-child(5)) .jeopardy-question .buzzer-host-controls > .text-button { grid-area: 5 / 2; align-self: end; justify-self: end; }
+  .play-page:has(> .scoreboard > li:nth-child(5)) .jeopardy-question .buzzer-grid { grid-area: 2 / 2 / span 3; }
 }
 
 /* A quiz or connection question is answered by every team at once, so the host ticks each team that got it.
@@ -2398,7 +2461,7 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 @keyframes account-initial-pop { from { transform: scale(.4); opacity: 0; } }
 @media (hover: hover) { .account-toggle:hover { border-color: var(--accent); } }
 /* Where the header is narrow the pill keeps its picture and the words go: they are still its label. */
-@media (max-width: 1120px) and (min-width: 741px) {
+@media (max-width: 1279px) and (min-width: 741px) {
   .app-shell[data-page="home"] .account-toggle-text { display: none; }
   .app-shell[data-page="home"] .account-toggle { padding: 0; width: 40px; }
 }
@@ -2439,6 +2502,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .account-form .segmented-field > .field-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .account-field { display: grid; gap: 7px; margin-bottom: 14px; }
 .account-field label { display: block; margin: 0; font-weight: 700; }
+/* Why the button below is off: said at the field that is wrong. */
+.account-field .field-problem { margin: 0; color: #8a3a2a; font-size: 15px; font-weight: 650; line-height: 1.35; }
 .password-input { position: relative; }
 .password-input input { padding-right: 52px; }
 .password-show { position: absolute; top: 50%; right: 3px; translate: 0 -50%; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); transition: color 160ms, background-color 160ms; }
@@ -2586,6 +2651,9 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
    name, so the host's "Reveal" stays on screen with them. */
 @media (max-width: 600px) and (orientation: portrait) {
   .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-button { flex-wrap: nowrap; min-height: 84px; padding: 10px 12px; }
+  /* Once a team has buzzed nobody presses a buzzer, and the host's "Wrong answer" row has joined them: the three
+     rows are drawn lower still, or "Reveal" went under the screen's edge. */
+  .play-page .buzzer-grid:has(> :nth-child(5)):has([data-winner]) .buzzer-button { min-height: 58px; padding-block: 6px; }
 }
 
 /* Most Likely To: every friend at the table is on the card, since a friend with four players was offered two

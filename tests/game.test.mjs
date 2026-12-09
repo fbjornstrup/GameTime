@@ -339,6 +339,9 @@ test("the roster trims names, rejects duplicates, and supports anonymous players
   assert.deepEqual(readRoster("ゆい、はると，さくら", 4).names, ["ゆい", "はると", "さくら"]);
   assert.deepEqual(readRoster("Ann; Bob；Cy", 4).names, ["Ann", "Bob", "Cy"]);
   assert.equal(readRoster("Sam, sam", 4).error, "duplicate");
+  // "é" typed as one character and as an "e" with an accent after it is the same name.
+  assert.equal(readRoster("Zo\u00e9, Zoe\u0301", 4).error, "duplicate");
+  assert.deepEqual(readRoster("Zoe\u0301, Ana", 4).names, ["Zo\u00e9", "Ana"]);
   assert.equal(readRoster("Sam", 4).error, "few");
   assert.deepEqual(readRoster("", 2, (number) => `Spiller ${number}`).names, ["Spiller 1", "Spiller 2"]);
   assert.deepEqual(readRoster("", 2).names, ["Player 1", "Player 2"]);
@@ -685,6 +688,42 @@ test("on a pick turn the player chooses who goes next, and everyone still has on
   }
 });
 
+test("a pick never gives a friend two turns in a row, whatever the table and the number of rounds", () => {
+  // The last cycle may hold a single turn, which has nobody to swap places with.
+  const lone = { ...createTruthDareSession(["A", "B", "C"], { rounds: 7 }, () => 0.5),
+    turnOrder: ["A", "B", "C", "B", "C", "A", "C"], twists: [null, null, null, "pick", null, null, null] };
+  let played = lone;
+  for (let index = 0; index < 3; index++) played = playTurn(played, "dare");
+  played = truthDareAction(played, { type: "reveal", index: 3, choice: "dare", prompt: "Pick me.", source: "sample" });
+  assert.deepEqual(truthDareAction(played, { type: "next", index: 3, nextPlayer: "A" }).turnOrder, ["A", "B", "C", "B", "A", "C", "B"]);
+
+  for (let friends = 2; friends <= 8; friends++) {
+    const players = Array.from({ length: friends }, (_, index) => `Friend ${index + 1}`);
+    for (let rounds = 2; rounds <= 24; rounds++) {
+      for (let seed = 1; seed <= 12; seed++) {
+        const random = sequence(seed * 31 + friends * 7 + rounds);
+        let session = createTruthDareSession(players, { rounds }, random);
+        // Every turn that can be a pick is one, with the friend chosen at random.
+        session = { ...session, twists: session.turnOrder.map((_, index) => index > 0 ? "pick" : null) };
+        while (truthDareTurn(session)) {
+          const { index } = truthDareTurn(session);
+          const choices = nextCandidates(session);
+          session = truthDareAction(session, { type: "reveal", index, choice: "dare", prompt: `Dare ${index}.`, source: "sample" });
+          session = truthDareAction(session, { type: "next", index,
+            ...(truthDareTwist(session) === "pick" ? { nextPlayer: choices[Math.floor(random() * choices.length)] } : {}) });
+        }
+        const order = session.turnOrder;
+        assert.equal(order.length, rounds);
+        assert.equal(order.some((name, index) => name === order[index - 1]), false, `${friends} friends, ${rounds} rounds: ${order.join(", ")}`);
+        for (let start = 0; start < rounds; start += friends) {
+          const cycle = order.slice(start, start + friends);
+          assert.equal(new Set(cycle).size, cycle.length, `${friends} friends, ${rounds} rounds: ${order.join(", ")}`);
+        }
+      }
+    }
+  }
+});
+
 test("the end of a game counts the truths, dares and passes, and crowns the bravest", () => {
   let session = { ...createTruthDareSession(["Alex", "Sam"], { rounds: 6 }, () => 0), twists: Array(6).fill(null) };
   const first = session.turnOrder[0];
@@ -925,7 +964,8 @@ test("twists keep to their rules at every level and deck size", () => {
         else assert.ok(used.length >= 1, `no twist at all (${where})`);
         assert.ok(used.filter((step) => step === "finish").length <= (level === "last" ? 1 : 0), `too many emptied glasses (${where})`);
         assert.ok(steps.indexOf("finish") === -1 || steps.indexOf("finish") >= count * 2 / 3, `a glass emptied early (${where})`);
-        assert.ok(steps.slice(-2).every((step) => !Object.hasOwn(lastingTwists, step)), `a lasting rule with no cards left (${where})`);
+        assert.ok(steps.every((step, index) => index + (lastingTwists[step] ?? 0) < count),
+          `a rule for three cards with fewer than three left (${where})`);
         if (count <= 12) assert.equal(new Set(used).size, used.length, `a twist twice in one short game (${where})`);
       }
     }
@@ -952,6 +992,37 @@ test("a card game is dealt its twists once, and a rule stays in force for three 
     [null, ""], [null, ""], [null, ""], ["rule", ""], [null, "rule:Ana:3"], ["cheers", "rule:Ana:2"], [null, "rule:Ana:1"],
     [null, ""], ["buddy", ""], [null, "buddy:Kim:3"], [null, "buddy:Kim:2"], [null, "buddy:Kim:1"],
   ]);
+});
+
+test("a rule in force never counts more cards than the deck has left, and is not handed out twice at once", () => {
+  // A game planned by an earlier build could have a rule on the third card from the end.
+  let session = createPartySession("never", samples.never, ["Ana", "Jo", "Kim"], { drinks: "house" }, chance(3));
+  session = { ...session, steps: [null, null, null, null, null, null, null, null, null, "rule", null, null] };
+  for (let index = 0; index < 10; index++) session = partyAction(session, { type: "next", index });
+  assert.deepEqual(partyDrinks(session).rules.map(({ left }) => left), [2]);
+  session = partyAction(session, { type: "next", index: 10 });
+  assert.deepEqual(partyDrinks(session).rules.map(({ left }) => left), [1]);
+
+  // Changing the level plans the rest of the deck again: the rule still running is never dealt a second time.
+  for (const level of ["aperitif", "house", "last"]) {
+    for (let seed = 1; seed <= 400; seed++) {
+      let game = createPartySession("likely", { ...samples.likely, items: Array.from({ length: 20 }, (_, index) => `Card ${index}`) },
+        ["Ana", "Jo", "Kim", "Lou"], { drinks: "last" }, chance(seed));
+      const at = game.steps.findIndex((step) => Object.hasOwn(lastingTwists, step));
+      if (at < 0) continue;
+      for (let index = 0; index <= at; index++) game = partyAction(game, { type: "next", index });
+      game = partyAction(game, { type: "drinks", level: level === "last" ? "house" : level }, chance(seed + 1000));
+      game = partyAction(game, { type: "drinks", level }, chance(seed + 2000));
+      for (let index = at + 1; index < 20; index++) {
+        const { rules } = partyDrinks(game);
+        const where = `${level}, seed ${seed}, card ${index}: ${game.steps}`;
+        assert.equal(new Set(rules.map(({ twist }) => twist)).size, rules.length, `the same rule twice (${where})`);
+        assert.ok(rules.every(({ left }) => left >= 1 && left <= 20 - index), `a rule outlasts the deck (${where})`);
+        assert.ok(!rules.some(({ twist }) => twist === game.steps[index]), `a rule dealt while it is in force (${where})`);
+        game = partyAction(game, { type: "next", index });
+      }
+    }
+  }
 });
 
 test("the drinking level can change mid-game without touching the cards already played", () => {

@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { AccountPanel } from "./Account.jsx";
-import { draftFromShared, gameStamp, sharedCodeIn } from "./account.mjs";
+import { draftFromShared, gameStamp, sharedLinkIn } from "./account.mjs";
 import { sharedGame } from "./cloud.mjs";
 import { Editor } from "./Editor.jsx";
 import { GameArt } from "./GameArt.jsx";
+import { gameLanguage } from "./i18n/languages.mjs";
 import { SiteHeader } from "./Header.jsx";
 import { Catalog } from "./Home.jsx";
 import { HostGame } from "./HostGame.jsx";
@@ -210,7 +211,7 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
         <aside className="panel setup-game" aria-label={t("common.rules")}>
           <GameArt format={format} size={86} />
           <div className="setup-game-copy">
-            <h2>{game.title}</h2>
+            <h2 lang={gameLanguage(game)}>{game.title}</h2>
             <p>{t(`format.${format}.rules`)}</p>
             {game.final && <p>{t("format.board.rulesExtra")}</p>}
           </div>
@@ -227,8 +228,9 @@ export function App() {
   const [morph, setMorph] = useState(null);
   // A game a friend shared: the code in the address, then the game it names once it has been fetched.
   const [shared, setShared] = useState(() => {
-    const code = sharedCodeIn(window.location.search);
-    return code ? { code, state: "loading" } : null;
+    const link = sharedLinkIn(window.location.search);
+    // A link that lost part of its code cannot be opened: the friend is told so, where the game would have been.
+    return link && { code: link.code, state: link.code ? "loading" : "missing" };
   });
   const [screen, setPage] = useState(() => {
     const saved = readSession(null);
@@ -263,6 +265,39 @@ export function App() {
     return playerCounts.includes(savedCount) ? savedCount : 4;
   });
   const main = useRef(null);
+  // A page reached by a change of page rises in; the page the site opens on is simply there.
+  const [arrives, setArrives] = useState(false);
+  // A double tap never does two things. A new page takes taps from its first moment, and the button that
+  // brought it often has the next one right under it ("Set up teams" and "Start game" are docked in the same
+  // place), so the second tap of a double tap is dropped: a tap in the same spot within 400 ms of the tap that
+  // changed the page. A tap anywhere else counts at once.
+  const lastTap = useRef(null);
+  const pageTap = useRef(null);
+  useEffect(() => {
+    const second = (event) => {
+      const first = pageTap.current;
+      return event.isTrusted && first && performance.now() - first.time < 400 &&
+        Math.hypot(event.clientX - first.x, event.clientY - first.y) < 40;
+    };
+    const press = (event) => {
+      // Not even the focus moves, so a phone's keyboard does not come up over the new page.
+      if (second(event)) event.preventDefault();
+    };
+    const tap = (event) => {
+      if (second(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+      } else if (event.isTrusted) {
+        lastTap.current = { time: performance.now(), x: event.clientX, y: event.clientY };
+      }
+    };
+    document.addEventListener("mousedown", press, true);
+    document.addEventListener("click", tap, true);
+    return () => {
+      document.removeEventListener("mousedown", press, true);
+      document.removeEventListener("click", tap, true);
+    };
+  }, []);
   // False when the browser refused the last save. The game on screen is then the one to trust,
   // not the older one still in storage.
   const stored = useRef(true);
@@ -279,9 +314,14 @@ export function App() {
   const sessionIsFinished = finishedSession(session);
   const finished = page === "play" && sessionIsFinished;
 
-  // Before the browser paints, so a change of page is pictured from its top.
+  // Before the browser paints, so a change of page is pictured from its top. The library the site opens on keeps
+  // the focus where the browser has it, so the first Tab reaches the logo and the header before the list.
+  const focusedFor = useRef(null);
   useLayoutEffect(() => {
-    main.current?.querySelector("[data-page-heading]")?.focus({ preventScroll: true });
+    const shownNow = [page, format, round, finished].join(" ");
+    const opening = focusedFor.current === null || focusedFor.current === shownNow;
+    focusedFor.current = shownNow;
+    if (!opening || page !== "home") main.current?.querySelector("[data-page-heading]")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [page, format, round, finished]);
   useEffect(() => { rememberPlaying(page === "play" ? session?.id : null); }, [page, session?.id]);
@@ -350,7 +390,10 @@ export function App() {
       setPage(next);
       if (group) setCatalogGroup(group);
     };
-    if ((next.page === page && next.format === format) || !document.startViewTransition || motionOff()) {
+    const same = next.page === page && next.format === format;
+    // The tap that is changing the page, if a tap is: a second one in the same spot is not for the new page.
+    if (!same) pageTap.current = lastTap.current && performance.now() - lastTap.current.time < 100 ? lastTap.current : null;
+    if (same || !document.startViewTransition || motionOff()) {
       // A row marked for a page change is let go when the library shows another list, so every row arrives
       // alike, and the new list is read from its top: on a wide window the header stays while the list scrolls.
       if (group && group !== catalogGroup) {
@@ -364,11 +407,20 @@ export function App() {
     flushSync(() => setMorph(next.format ?? format ?? null));
     const picture = () => document.querySelector(".game-art[data-morph], .preview-placeholder .game-art, .setup-game .game-art");
     const from = picture();
+    // Only the page that leaves is a picture in the transition. The new page is the real one from its first
+    // moment and arrives by itself: a page that is part of a transition takes no click or tap until it ends,
+    // which made every page deaf for most of a second.
+    const leaving = main.current;
+    leaving?.setAttribute("data-leaving", "");
     let changed = false;
     const once = () => {
       if (changed) return;
       changed = true;
-      flushSync(change);
+      leaving?.removeAttribute("data-leaving");
+      flushSync(() => {
+        change();
+        setArrives(true);
+      });
       // The picture's colour travels with it only when it has somewhere to land; otherwise it fades with its page.
       const to = from && picture();
       if (to) document.documentElement.style.setProperty("--morph-surface", getComputedStyle(to).backgroundColor);
@@ -503,7 +555,7 @@ export function App() {
         }} />
       {page !== "home" && <Backdrop kind={page !== "play" || !session ? "quiet" : dragon ? "embers"
         : party || ownScreens ? "party" : "trivia"} />}
-      <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene">
+      <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene" data-arrives={arrives ? "" : undefined}>
         {nextSession && <div className="standard-page pending-session">
           <section className="panel" aria-label={t("replace.label")}>
             <p ref={startConfirmation} tabIndex={-1}>{t("replace.question")}</p>
