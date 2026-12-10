@@ -6,6 +6,9 @@
 // A case is format:difficulty:language:topic. A Jeopardy board takes up to five topics, separated by "|".
 // Add "::notes" for facts about the group. The key is read from OPENAI_API_KEY (and OPENAI_MODEL names
 // another model); where a network proxy adds the key by itself, any value will do.
+//
+// --raw also prints every part as the model returned it, in the order it was asked for: with the writer's own
+// estimate of how many players in a hundred get each clue, and what a second try was told.
 import { writeFileSync } from "node:fs";
 import { handleGenerate } from "../server/generate.mjs";
 import { boardSize } from "../src/game.mjs";
@@ -13,6 +16,8 @@ import { boardSize } from "../src/game.mjs";
 const args = process.argv.slice(2);
 const outIndex = args.indexOf("--out");
 const out = outIndex >= 0 ? args.splice(outIndex, 2)[1] : null;
+const rawIndex = args.indexOf("--raw");
+const raw = rawIndex >= 0 && args.splice(rawIndex, 1).length > 0;
 if (!args.length) {
   console.error("Give at least one case, such as board:mixed:en:Geography");
   process.exit(1);
@@ -44,6 +49,47 @@ function print(format, game) {
   return lines.join("\n");
 }
 
+// Passes every request on and notes down what came back.
+function recorder(notes) {
+  return async (url, options) => {
+    const asked = JSON.parse(options.body);
+    const started = Date.now();
+    const response = await fetch(url, options);
+    const entry = { name: asked.text?.format?.name, seconds: Math.round((Date.now() - started) / 1000), status: response.status,
+      input: JSON.parse(asked.input) };
+    notes.push(entry);
+    try {
+      const payload = await response.clone().json();
+      entry.tokens = payload.usage?.output_tokens;
+      entry.reasoning = payload.usage?.output_tokens_details?.reasoning_tokens;
+      entry.state = payload.status;
+      const output = payload.output?.flatMap((part) => part.content ?? []).find((part) => part.type === "output_text")?.text;
+      entry.draft = output && JSON.parse(output);
+    } catch {
+      // What could not be read is printed as it is.
+    }
+    return response;
+  };
+}
+
+function printRaw(notes) {
+  const lines = ["", "  Parts as they were written:"];
+  for (const { name, seconds, status, state, tokens, reasoning, input, draft } of notes) {
+    const told = ["side", "sides", "taken", "tooEasy", "otherHalf"].filter((key) => input[key]?.length)
+      .map((key) => `${key}: ${[input[key]].flat().join(" / ")}`).join(" · ");
+    lines.push("", `  [${name}] ${seconds} s · ${status} ${state ?? ""} · ${tokens ?? "?"} tokens, ${reasoning ?? "?"} of them reasoning${told ? ` · ${told}` : ""}`);
+    if (!draft) continue;
+    if (draft.title) lines.push(`    title: ${draft.title}`);
+    if (draft.name) lines.push(`    name: ${draft.name}`);
+    if (draft.final) lines.push(`    final (${draft.final.category}): ${draft.final.question}  →  ${draft.final.answer}`);
+    for (const item of draft.items ?? draft.results ?? []) {
+      lines.push(`    ${item.knows === undefined ? "" : `knows ${String(item.knows).padStart(3)}  `}${item.question ?? item.clues?.join(" · ") ?? JSON.stringify(item)}  →  ${
+        item.options ? item.options[item.correct] : item.answer}`);
+    }
+  }
+  return lines.join("\n");
+}
+
 async function sample(spec) {
   const [head, notes = ""] = spec.split("::");
   const [format, difficulty = "mixed", language = "en", ...rest] = head.split(":");
@@ -53,16 +99,18 @@ async function sample(spec) {
     ...(format === "board" ? { topics, topic: topics.join(", ") } : { topic }) };
   const started = Date.now();
   let text;
+  const parts = [];
   try {
     const reply = await handleGenerate(request(body), {
       apiKey: process.env.OPENAI_API_KEY || "added-by-the-proxy", model: process.env.OPENAI_MODEL,
+      ...(raw ? { fetcher: recorder(parts) } : {}),
     });
     const result = await reply.json();
     text = reply.ok && result.game ? print(format, result.game) : `FAILED ${reply.status}: ${result.code} · ${result.error}`;
   } catch (issue) {
     text = `FAILED: ${issue?.message ?? issue}`;
   }
-  return `=== ${spec}  (${Math.round((Date.now() - started) / 1000)} s)\n${text}\n`;
+  return `=== ${spec}  (${Math.round((Date.now() - started) / 1000)} s)\n${text}\n${raw ? `${printRaw(parts)}\n` : ""}`;
 }
 
 const report = (await Promise.all(args.map(sample))).join("\n");
