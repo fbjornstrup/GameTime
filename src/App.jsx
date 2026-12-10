@@ -598,7 +598,7 @@ export function App() {
           onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks, language }, content.dragon))} />}
         {page === "edit" && !ownScreens && <Editor key={`${format}-${opened}`} format={format} draft={drafts[format]} onUpdate={updateDraft}
           takeReveal={takeReveal}
-          {...rosterProps} {...(party ? {} : { playerCount: triviaPlayers, maxPlayers: maxTeams })} onBack={home}
+          {...rosterProps} onBack={home}
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
         {page === "setup" && <Setup format={format} game={setupGame}
           onStart={(names, rules) => start(createSession(format, setupGame, names,

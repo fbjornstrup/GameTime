@@ -518,6 +518,12 @@ test("a board part that failed or repeats another is written once more", async (
   assert.deepEqual(again.taken, [0, 1, 3, 4].map((index) => board.categories[index].name));
   assert.equal(again.avoid.length, 20);
   assert.ok(again.avoid.includes(board.categories[0].items[0].answer));
+  // A leading article does not make a new answer, in any of the game's languages.
+  for (const article of ["The", "Die", "La", "L’", "Den"]) {
+    const articled = structuredClone(board);
+    articled.categories[2].items[4].answer = `${article} ${board.categories[0].items[2].answer}`.replace("’ ", "’");
+    assert.equal((await play((part) => written(part, articled), () => reply(board.categories[2]))).calls.length, 7, article);
+  }
   // A second try that is no better is no reason to send the host away: the first one is playable.
   for (const second of [() => reply(repeating.categories[2]), () => reply({ name: "Broken" }), () => new Response("", { status: 500 })]) {
     assert.deepEqual(await (await play((part) => written(part, repeating), second)).response.json(), { game: repeating });
@@ -567,6 +573,141 @@ test("a board part that failed or repeats another is written once more", async (
   assert.equal((await busy.response.json()).code, "busy");
   const broken = await play((part) => part === 5 ? reply({ title: "No final" }) : written(part), () => reply({ title: "Still none" }));
   assert.equal((await broken.response.json()).code, "incomplete-game");
+});
+
+test("a clue's value is a promise about difficulty, and every setting has its own numbers", async () => {
+  const board = async (difficulty) => {
+    const { bodies } = await sent({ ...input, format: "board", difficulty });
+    return { category: partsAsked(bodies, "board_category")[0], frame: partsAsked(bodies, "board_frame")[0] };
+  };
+  // How many players in a hundred get each value, per difficulty: a 500 on Medium is for the keenest at the table.
+  const mixed = await board("mixed");
+  assert.match(mixed.category.instructions, /about 90 should get your 100 clue, 72 the 200, 52 the 300, 34 the 400 and 20 the 500/);
+  assert.match(mixed.category.instructions, /The value is a promise about difficulty/);
+  assert.match(mixed.category.instructions, /Never ask at 400 or 500 for a headline superlative/);
+  // On Medium a hard clue has an answer the table recognises: a name nobody has heard of is a blank, not a 500.
+  assert.match(mixed.category.instructions, /pub-quiz board for a mixed group of friends/);
+  assert.match(mixed.category.instructions, /is not a hard clue but a blank one/);
+  assert.match(mixed.frame.instructions, /about 30 should get it right, which makes it about as hard as the board's 400 and 500 clues/);
+  assert.match(mixed.frame.instructions, /never explains the answer's own name/);
+  const easy = await board("easy");
+  assert.match(easy.category.instructions, /about 97 should get your 100 clue, 92 the 200, 85 the 300, 75 the 400 and 60 the 500/);
+  assert.match(easy.category.instructions, /Every answer is a household name/);
+  assert.match(easy.frame.instructions, /about 65 should get it right/);
+  assert.match(easy.frame.instructions, /Every answer is a household name/);
+  const hard = await board("hard");
+  assert.match(hard.category.instructions, /about 70 should get your 100 clue, 50 the 200, 35 the 300, 20 the 400 and 10 the 500/);
+  assert.match(hard.category.instructions, /for people who quiz for fun and know the topic well/);
+  assert.match(hard.frame.instructions, /about 15 should get it right/);
+  // The guess test: the first famous name that comes to mind is an easy question, whatever its hint.
+  for (const brief of [mixed.category.instructions, mixed.frame.instructions]) {
+    assert.match(brief, /as Everest is for a mountain/);
+    assert.match(brief, /One way in is enough/);
+  }
+  assert.deepEqual(mixed.category.text.format.schema.properties.items.items.required, ["question", "answer"]);
+
+  // A quiz runs from the easiest question to the hardest across its two halves, and rates its questions too.
+  const halvesOf = async (format, difficulty) => {
+    const { bodies } = await sent({ ...input, format, difficulty });
+    return [partsAsked(bodies, `${format}_first_half`)[0], partsAsked(bodies, `${format}_second_half`)[0]];
+  };
+  const [first, second] = await halvesOf("quiz", "mixed");
+  assert.match(first.instructions, /about 90 should know the answer to your first question before they see the choices, falling to about 52 for your last/);
+  assert.match(second.instructions, /about 52 should know the answer to your first question before they see the choices, falling to about 20 for your last/);
+  const [hardFirst, hardSecond] = await halvesOf("quiz", "hard");
+  assert.match(hardFirst.instructions, /about 70 should know .* falling to about 35 for your last/);
+  assert.match(hardSecond.instructions, /about 35 should know .* falling to about 10 for your last/);
+  const [links, harderLinks] = await halvesOf("connection", "mixed");
+  assert.match(links.instructions, /about 90 should name the connection of your first round by its third clue, falling to about 72 for your last/);
+  assert.match(harderLinks.instructions, /about 52 should name the connection of your first round by its third clue, falling to about 34 for your last/);
+  assert.match(links.instructions, /as the name of one musketeer does/);
+  // How well known the answers are is said in words too: an easy quiz ended on a fish only a biologist could name.
+  assert.match(first.instructions, /pub-quiz game for a mixed group of friends/);
+  assert.match(second.instructions, /is not a hard item but a blank one/);
+  assert.match(hardSecond.instructions, /something a keen quizzer has met/);
+  assert.match(links.instructions, /pub-quiz game for a mixed group of friends/);
+  const [easyFirst, easySecond] = await halvesOf("quiz", "easy");
+  assert.match(easyFirst.instructions, /about 97 should know .* falling to about 85 for your last/);
+  assert.match(easySecond.instructions, /every answer is a household name/);
+
+  // One rewritten item is as hard as its place asks: a new 500 is no warm-up.
+  const rewritten = async (format, index, difficulty = "mixed", game = samples[format]) => (await sent(
+    { ...input, format, difficulty, replace: { game, index, instruction: "" } },
+    { draft: format === "board" ? { question: "Which snack pops?", answer: "Popcorn" } : game.items[0] })).body;
+  const top = await rewritten("board", 4);
+  assert.match(top.instructions, /This clue is worth 500 points, and the value is a promise about difficulty: of a hundred adults who enjoy a quiz, about 20 should get it right/);
+  assert.match(top.instructions, /one clue of a Jeopardy category/);
+  assert.deepEqual(top.text.format.schema.required, ["question", "answer"]);
+  assert.match((await rewritten("board", 5)).instructions, /worth 100 points.*about 90 should get it right/);
+  assert.match((await rewritten("board", 12, "hard")).instructions, /worth 300 points.*about 35 should get it right/);
+  assert.match((await rewritten("board", 15, "mixed", legacyBoard)).instructions, /worth 400 points.*about 34 should get it right/);
+  assert.match((await rewritten("board", 25)).instructions, /final clue of a Jeopardy game.*about 30 should get it right/);
+  assert.match((await rewritten("quiz", 0)).instructions, /about 90 of a hundred adults who enjoy a quiz should know its answer before they see the choices/);
+  assert.match((await rewritten("quiz", 9)).instructions, /about 20 of a hundred adults who enjoy a quiz should know its answer/);
+  assert.match((await rewritten("connection", 7)).instructions, /about 34 of a hundred adults who enjoy a quiz should name its connection by the third clue/);
+  assert.deepEqual((await rewritten("quiz", 9)).text.format.schema.required, ["question", "options", "correct"]);
+});
+
+test("a part that is slow is asked for once more beside the first, and whichever is back first is taken", async () => {
+  const board = samples.board;
+  // A request that hangs, as a real one does, until the time is up.
+  const never = ({ signal }) => new Promise((_, reject) => {
+    const waiting = setInterval(() => {}, 1_000);
+    signal.addEventListener("abort", () => { clearInterval(waiting); reject(signal.reason); });
+  });
+  const slow = (value, ms) => new Promise((resolve) => { setTimeout(() => resolve(value), ms); });
+  const part = (body) => body.text.format.name === "board_frame" ? { title: board.title, final: board.final }
+    : board.categories[JSON.parse(body.input).topic.slice(-1)];
+  // Every category has a topic of its own here, so the stand-in knows which one is asked for.
+  const topics = ["Topic 0", "Topic 1", "Topic 2", "Topic 3", "Topic 4"];
+  const play = async (fetcher, timeoutMs = 600) => {
+    const calls = [];
+    const started = Date.now();
+    const response = await handleGenerate(request({ ...input, format: "board", topic: "", topics }), {
+      ...settings, timeoutMs,
+      fetcher: async (_url, requestOptions) => {
+        const body = JSON.parse(requestOptions.body);
+        calls.push(body.text.format.name === "board_frame" ? "frame" : JSON.parse(body.input).topic);
+        return fetcher(body, calls.filter((name) => name === calls.at(-1)).length, requestOptions);
+      },
+    });
+    return { response, calls, took: Date.now() - started };
+  };
+  // The third category never comes back the first time it is asked for: it is asked for again, and the game is whole.
+  const stuck = await play((body, asked, sent) => JSON.parse(body.input).topic === "Topic 2" && asked === 1 ? never(sent) : reply(part(body)));
+  assert.equal(stuck.response.status, 200);
+  assert.deepEqual(await stuck.response.json(), { game: board });
+  assert.equal(stuck.calls.length, 7);
+  assert.equal(stuck.calls.filter((name) => name === "Topic 2").length, 2);
+  assert.ok(stuck.took < 600, "answered inside its time");
+  // A part that is only a little slow wins against its second request, and is not asked for a third time.
+  const late = await play((body, asked, sent) => body.text.format.name === "board_frame" && asked === 1 ? slow(reply(part(body)), 330)
+    : body.text.format.name === "board_frame" ? never(sent) : reply(part(body)));
+  assert.deepEqual(await late.response.json(), { game: board });
+  assert.equal(late.calls.filter((name) => name === "frame").length, 2);
+  // A second request that comes back broken does not beat a first one that is whole.
+  const broken = await play((body, asked) => JSON.parse(body.input).topic === "Topic 4" && asked === 1 ? slow(reply(part(body)), 330)
+    : JSON.parse(body.input).topic === "Topic 4" ? reply({ name: "Broken" }) : reply(part(body)));
+  assert.deepEqual(await broken.response.json(), { game: board });
+  // Parts that are back in good time are asked for once.
+  assert.equal((await play((body) => reply(part(body)))).calls.length, 6);
+  // A part that never comes back at all still ends the request in time, with its reason.
+  const dead = await play((body, _asked, sent) => JSON.parse(body.input).topic === "Topic 1" ? never(sent) : reply(part(body)), 300);
+  assert.equal(dead.response.status, 504);
+  assert.equal((await dead.response.json()).code, "timeout");
+
+  // A half of a quiz is hedged the same way.
+  const quiz = samples.quiz;
+  let seconds = 0;
+  const halves = await handleGenerate(request(input), { ...settings, timeoutMs: 600,
+    fetcher: async (_url, requestOptions) => {
+      const body = JSON.parse(requestOptions.body);
+      const half = body.text.format.name.includes("_first_") ? 0 : 1;
+      if (half === 1 && ++seconds === 1) return never(requestOptions);
+      return reply({ ...(half === 0 ? { title: quiz.title } : {}), items: halfItems("quiz", quiz, half) });
+    } });
+  assert.equal(halves.status, 200);
+  assert.equal(seconds, 2);
 });
 
 test("the final clue can be rewritten on its own, and an older board keeps its sixteen questions", async () => {
@@ -649,6 +790,7 @@ test("the card games are written for adults, and the AI never hands out drinks",
 test("trivia is asked for a way in, familiar answers and tempting wrong choices", async () => {
   const quiz = (await sent({ ...input, format: "quiz" })).bodies[0].instructions;
   assert.match(quiz, /a way in/);
+  assert.match(quiz, /One way in is enough/);
   assert.match(quiz, /never by choosing an answer nobody has heard of/);
   assert.match(quiz, /a confident player would wrongly go for/);
   const connection = (await sent({ ...input, format: "connection" })).bodies[0].instructions;
@@ -860,8 +1002,26 @@ test("a second try that is slow never costs the game it was meant to improve", a
     },
   });
   assert.equal(boardResponse.status, 200);
-  assert.equal(parts, 7);
+  // The slow second try was asked for once more beside the first; neither came back in time.
+  assert.equal(parts, 8);
   assert.equal((await boardResponse.json()).game.categories[3].items[0].answer, board.categories[0].items[0].answer);
+
+  // A second try that is slow gets a twin, and the twin's category is taken when it is back in time.
+  const whole = samples.board;
+  let asked = 0;
+  let firstRound = 0;
+  const rescued = await handleGenerate(request({ ...input, format: "board" }), {
+    ...settings,
+    timeoutMs: 600,
+    fetcher: async (_url, requestOptions) => {
+      const frame = JSON.parse(requestOptions.body).text.format.name === "board_frame";
+      asked += 1;
+      if (asked <= 6) return reply(frame ? { title: board.title, final: board.final } : board.categories[firstRound++ % 5]);
+      return asked === 7 ? slow(reply(whole.categories[3]), 2_000) : reply(whole.categories[3]);
+    },
+  });
+  assert.equal(asked, 8);
+  assert.deepEqual(await rescued.json(), { game: whole });
 });
 
 test("a finished trivia game gets a second reading, a few items per request", async () => {
