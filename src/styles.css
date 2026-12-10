@@ -911,6 +911,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* Japanese headings use a native sans alongside the Latin display face. */
 :lang(ja) { --display: "DM Sans Variable", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif; }
 :lang(ja) :is(h1, h2, h3, legend, p, .button, .text-button) { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
+/* A topic tile never starts a line with a long-vowel mark or a small kana: "ポップカル" over "チャー", not "ー" alone. */
+:lang(ja) .topic-grid button { line-break: strict; }
 /* Beside a longer heading, the heading wraps and the button keeps its arrow on one line. */
 :root:not(:lang(en)) .section-top > .button { flex-shrink: 0; white-space: nowrap; }
 

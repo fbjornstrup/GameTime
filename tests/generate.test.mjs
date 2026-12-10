@@ -518,6 +518,12 @@ test("a board part that failed or repeats another is written once more", async (
   assert.deepEqual(again.taken, [0, 1, 3, 4].map((index) => board.categories[index].name));
   assert.equal(again.avoid.length, 20);
   assert.ok(again.avoid.includes(board.categories[0].items[0].answer));
+  // A leading article does not make a new answer, in any of the game's languages.
+  for (const article of ["The", "Die", "La", "L’", "Den"]) {
+    const articled = structuredClone(board);
+    articled.categories[2].items[4].answer = `${article} ${board.categories[0].items[2].answer}`.replace("’ ", "’");
+    assert.equal((await play((part) => written(part, articled), () => reply(board.categories[2]))).calls.length, 7, article);
+  }
   // A second try that is no better is no reason to send the host away: the first one is playable.
   for (const second of [() => reply(repeating.categories[2]), () => reply({ name: "Broken" }), () => new Response("", { status: 500 })]) {
     assert.deepEqual(await (await play((part) => written(part, repeating), second)).response.json(), { game: repeating });
@@ -996,8 +1002,26 @@ test("a second try that is slow never costs the game it was meant to improve", a
     },
   });
   assert.equal(boardResponse.status, 200);
-  assert.equal(parts, 7);
+  // The slow second try was asked for once more beside the first; neither came back in time.
+  assert.equal(parts, 8);
   assert.equal((await boardResponse.json()).game.categories[3].items[0].answer, board.categories[0].items[0].answer);
+
+  // A second try that is slow gets a twin, and the twin's category is taken when it is back in time.
+  const whole = samples.board;
+  let asked = 0;
+  let firstRound = 0;
+  const rescued = await handleGenerate(request({ ...input, format: "board" }), {
+    ...settings,
+    timeoutMs: 600,
+    fetcher: async (_url, requestOptions) => {
+      const frame = JSON.parse(requestOptions.body).text.format.name === "board_frame";
+      asked += 1;
+      if (asked <= 6) return reply(frame ? { title: board.title, final: board.final } : board.categories[firstRound++ % 5]);
+      return asked === 7 ? slow(reply(whole.categories[3]), 2_000) : reply(whole.categories[3]);
+    },
+  });
+  assert.equal(asked, 8);
+  assert.deepEqual(await rescued.json(), { game: whole });
 });
 
 test("a finished trivia game gets a second reading, a few items per request", async () => {

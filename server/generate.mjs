@@ -227,9 +227,11 @@ function relevance(language, date) {
   ].join(" ");
 }
 
-// Two answers are the same when they differ only in case, spacing, punctuation or a leading article.
+// Two answers are the same when they differ only in case, spacing, punctuation or a leading article, in any
+// of the game's languages: a German board asked for "Die Donau" in one category and "Donau" in another.
+const article = /^(?:the|an?|der|die|das|eine?|les?|la|l|une?|en|et|den|det|de) /u;
 function answerKey(answer) {
-  return String(answer).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/^(?:the|an?) /u, "");
+  return String(answer).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(article, "");
 }
 
 // The answer a question, a round or a final clue is played for.
@@ -801,9 +803,13 @@ export async function handleGenerate(request, {
       if (spare) {
         const kept = parts.flatMap(({ draft }, part) => again.includes(part) || part === 5 ? [] : [draft]);
         const extra = { avoid: kept.flatMap(({ items: clues }) => clues.map(({ answer }) => answer)), taken: kept.map(({ name }) => name) };
-        // A new final clue is also told the answer its board gave away.
-        const second = await Promise.all(again.map((part) => withinTime(
-          write(part, part === 5 && told && !extra.avoid.includes(told) ? { ...extra, avoid: [...extra.avoid, told] } : extra), spare)));
+        // A new final clue is also told the answer its board gave away. A second try that is slow is asked
+        // for once more beside the first, like a slow part: a French board kept "La Bastille" twice because
+        // its one second try thought for the rest of the minute.
+        const second = await Promise.all(again.map((part) => {
+          const more = part === 5 && told && !extra.avoid.includes(told) ? { ...extra, avoid: [...extra.avoid, told] } : extra;
+          return withinTime(hedged(() => write(part, more), Math.max(50, spare * 0.3), (result) => usable(result, part)), spare);
+        }));
         // A second try replaces the first when it can be used; a repeat alone is no reason to lose a usable part.
         second.forEach((result, index) => {
           if (result && (usable(result, again[index]) || !usable(parts[again[index]], again[index]))) parts[again[index]] = tidy(result, again[index]);
