@@ -39,6 +39,13 @@ const targets = {
 };
 // The final clue is bet on and thought about for a minute: the share of players who should get it then.
 const finalShare = { easy: 65, mixed: 30, hard: 15 };
+// How well known the answers of a quiz or a connection game are, per difficulty: an easy quiz ended on a
+// fish only a biologist could name.
+const tone = {
+  easy: "This is an easy, family-friendly game: every answer is a household name, one a twelve-year-old and a grandparent both know. A later item is harder only because it takes a moment's thought, never because its answer is less well known.",
+  mixed: "This is a pub-quiz game for a mixed group of friends: every answer is a name the whole table recognises when it is read out, and the difficulty lies in getting there. An answer most of the table has never heard of is not a hard item but a blank one.",
+  hard: "This is a hard game for people who quiz for fun and know the topic well: an answer may be less familiar than in an easier game, but it is something a keen quizzer has met, never a name only a specialist knows.",
+};
 // What a board of each difficulty is like, value by value, and how well known its answers are.
 const ladder = {
   easy: "This is an easy, family-friendly board. Every answer is a household name, one a twelve-year-old and a grandparent both know, and the clues differ in how much thought they take, not in how well known their answers are. The 100 is a gift. The 300 takes a moment. The 500 is one most of the table still gets after working it out from its hint: it is harder than the 100 only because it takes that thought.",
@@ -52,7 +59,7 @@ const boardParts = {
       "Write one category of a Jeopardy game: a short, playful but clear name of at most 22 characters, and five clues worth 100, 200, 300, 400 and 500 points, in that order.",
       `The value is a promise about difficulty, and a team that picks the 500 wants a clue that deserves it. Of a hundred adults who enjoy a quiz, about ${first} should get your 100 clue, ${second} the 200, ${third} the 300, ${fourth} the 400 and ${fifth} the 500.`,
       ladder[difficulty],
-      "From the 300 up a clue has one route to its answer and no second hint. Never ask at 400 or 500 for a headline superlative such as the tallest, largest, longest or first of its kind, for the capital of a large country, for someone's single best-known work, or for anything from a list children learn at school.",
+      "From the 300 up a clue has one route to its answer and no second hint. Never ask at 400 or 500 for a headline superlative such as the tallest, deepest, largest, longest or first of its kind, however the clue words it, for the capital of a large country, for someone's single best-known work, or for anything from a list children learn at school.",
       "Write only the clue itself, with no point value, number or label in front of it.",
       "The input gives the category's topic and, as side, a part of that topic to lean towards if it suits it. The game's other categories cover the topic's other sides, so stay on yours.",
       "If the input has notes, they are facts about the host's group handed to this category alone, and a group enjoys finding itself on the board: build one clue, and only one, on one of them, and give it the second, third or fourth place. That clue asks about the group itself and may step outside the category's topic for a moment; lead into it from the topic when that comes easily, and never bend a fact into a general-knowledge question that only borrows a name. Every other clue, and every clue of a category without notes, is general knowledge.",
@@ -106,16 +113,16 @@ const halves = {
   quiz: {
     size: 5,
     parts: [
-      (difficulty) => `Write six multiple-choice questions for the first half of a ten-question quiz, and the title of the whole quiz, which never mentions halves or parts. ${spareNote} Yours is the easier half, from the easiest question of the night to the middle ones: of a hundred adults who enjoy a quiz, about ${targets[difficulty][0]} should know the answer to your first question before they see the choices, falling to about ${targets[difficulty][2]} for your last.`,
-      (difficulty) => `Write six multiple-choice questions for the second half of a ten-question quiz. ${spareNote} Yours is the harder half, from the middle questions to the hardest of the night: of a hundred adults who enjoy a quiz, about ${targets[difficulty][2]} should know the answer to your first question before they see the choices, falling to about ${targets[difficulty][4]} for your last. Harder means a less obvious fact, a subtler way in and closer wrong choices, so that telling four familiar things apart is the difficulty. The right choice is still something the table has heard of, never an original name, a forgotten brand or a figure nobody could guess.`,
+      (difficulty) => `Write six multiple-choice questions for the first half of a ten-question quiz, and the title of the whole quiz, which never mentions halves or parts. ${spareNote} Yours is the easier half, from the easiest question of the night to the middle ones: of a hundred adults who enjoy a quiz, about ${targets[difficulty][0]} should know the answer to your first question before they see the choices, falling to about ${targets[difficulty][2]} for your last. ${tone[difficulty]}`,
+      (difficulty) => `Write six multiple-choice questions for the second half of a ten-question quiz. ${spareNote} Yours is the harder half, from the middle questions to the hardest of the night: of a hundred adults who enjoy a quiz, about ${targets[difficulty][2]} should know the answer to your first question before they see the choices, falling to about ${targets[difficulty][4]} for your last. Harder means a less obvious fact, a subtler way in and closer wrong choices, so that telling four familiar things apart is the difficulty. The right choice is still something the table has heard of, never an original name, a forgotten brand or a figure nobody could guess. ${tone[difficulty]}`,
     ],
     shared: "The other half is written separately at the same time, on the same topic. The input's sides name the parts of the topic that are yours: lean towards them where they suit the topic, so that the two halves do not ask the same things. At most two of your questions may be about how something was invented, discovered by accident or named: every quiz writer reaches for those stories first, and so will the other half. If the input lists otherHalf, those are the other half's questions: ask about different things.",
   },
   connection: {
     size: 4,
     parts: [
-      (difficulty) => `Write five rounds for the first half of an eight-round connection game, and the title of the whole game, which never mentions halves or parts. ${spareNote} Yours is the easier half: of a hundred adults who enjoy a quiz, about ${targets[difficulty][0]} should name the connection of your first round by its third clue, falling to about ${targets[difficulty][1]} for your last.`,
-      (difficulty) => `Write five rounds for the second half of an eight-round connection game. ${spareNote} Yours is the harder half: of a hundred adults who enjoy a quiz, about ${targets[difficulty][2]} should name the connection of your first round by its third clue, falling to about ${targets[difficulty][3]} for your last. A harder round links its clues by something less obvious than belonging to one famous set, and its clues are still things the table knows.`,
+      (difficulty) => `Write five rounds for the first half of an eight-round connection game, and the title of the whole game, which never mentions halves or parts. ${spareNote} Yours is the easier half: of a hundred adults who enjoy a quiz, about ${targets[difficulty][0]} should name the connection of your first round by its third clue, falling to about ${targets[difficulty][1]} for your last. ${tone[difficulty]}`,
+      (difficulty) => `Write five rounds for the second half of an eight-round connection game. ${spareNote} Yours is the harder half: of a hundred adults who enjoy a quiz, about ${targets[difficulty][2]} should name the connection of your first round by its third clue, falling to about ${targets[difficulty][3]} for your last. A harder round links its clues by something less obvious than belonging to one famous set, and its clues are still things the table knows. ${tone[difficulty]}`,
     ],
     shared: "The other half is written separately at the same time, on the same topic. Use a different kind of connection in each of your rounds; the input's sides suggest kinds that are yours, so that the two halves do not overlap. At most one of your rounds may turn on a word in a title or a name ('songs with a colour in the title'): the table tires of that link quickly. If the input lists otherHalf, those are the other half's connections with their clues: use different connections and none of those clues.",
   },
@@ -381,23 +388,6 @@ function variedOpenings(items, language) {
   return true;
 }
 
-// The model now and then writes "&amp;" for "&", as if for a web page: a board came back titled "Food &amp;
-// Science". The game shows text as it is, so what the model wrote is read back into plain characters.
-const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " " };
-function plain(value) {
-  if (typeof value === "string") {
-    return value.replace(/&(amp|lt|gt|quot|apos|nbsp|#\d{2,7}|#x[0-9a-f]{2,6});/giu, (whole, name) => {
-      const key = name.toLowerCase();
-      if (key[0] !== "#") return entities[key];
-      const code = key[1] === "x" ? parseInt(key.slice(2), 16) : Number(key.slice(1));
-      return code > 31 && code < 0x110000 && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : whole;
-    });
-  }
-  if (Array.isArray(value)) return value.map(plain);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, plain(entry)]));
-  return value;
-}
-
 // How many players in a hundred should get one item of a game, by its place in it: what a single rewritten
 // item is asked to be.
 function levelOf(format, game, index, difficulty) {
@@ -435,8 +425,31 @@ function provider({ apiKey, model, fetcher, signal }) {
     if (payload.status !== "completed" || !output) {
       return { refusal: error("AI couldn’t finish this game. Try a different topic or try again.", 502, "unfinished") };
     }
-    return { draft: plain(JSON.parse(output)) };
+    return { draft: JSON.parse(output) };
   };
+}
+
+// Now and then the model thinks one part over for most of a minute while the others are back in twenty
+// seconds: a Japanese board failed whole because one category was still being written when the time ran
+// out. A part that is not back after `after` ms is asked for once more beside the first request, and
+// whichever of the two comes back first with something usable is taken.
+async function hedged(run, after, good) {
+  let timer;
+  const slow = Symbol("slow");
+  const first = run();
+  const early = await Promise.race([first, new Promise((resolve) => { timer = setTimeout(resolve, after, slow); })])
+    .finally(() => clearTimeout(timer));
+  if (early !== slow) return early;
+  const both = [first, run()];
+  return new Promise((resolve, reject) => {
+    let left = both.length;
+    let unusable;
+    both.forEach((attempt) => attempt.then((result) => {
+      if (good(result)) return resolve(result);
+      unusable ??= result;
+      if (--left === 0) resolve(unusable);
+    }, reject));
+  });
 }
 
 // The time a request may take, and the signal that ends it: the limit, or the player leaving.
@@ -686,11 +699,11 @@ export async function handleGenerate(request, {
     "If the input gives a stage, it says how far the game has come: an opening turn is light and easy to say yes to, a middle turn is cheekier, and a closing turn is the boldest of the night, still kind.",
     "Give the player a genuinely different question or activity from every previous prompt, especially the last one in the list. Rewording a question or task is not a new idea. The previous prompts are listed only so you do not repeat them: do not carry on their subjects, jokes or names. For example, after a sales pitch, suggest drawing, mime, or a new scenario instead of another pitch.",
     choice === "truth"
-      ? "Ask one question with a little at stake: a harmless confession, a ranking of things or of the people in the room, a 'who here…' the player has to answer, a choice between two awkward options. It is not an icebreaker: 'What is your favourite film?' is too safe, 'Which film do you only pretend to like?' is a truth. Ask for the smallest, the most recent or the near miss, never the worst or most embarrassing thing ever: a question with a light way to answer gets a better story than one that puts the player on trial. Nothing sensitive, humiliating or sexually explicit, and nothing about bodies, health, money or the details of past relationships."
+      ? "Ask one question with a little at stake: a harmless confession, a ranking of things or of the people in the room, a 'who here…' the player has to answer, a choice between two awkward options. It is not an icebreaker: 'What is your favourite film?' is too safe, 'Which film do you only pretend to like?' is a truth. Ask for the smallest, the most recent or the near miss, never the worst or most embarrassing thing ever: a question with a light way to answer gets a better story than one that puts the player on trial. A truth is about something the player really did, thinks or feels. A what-if ('if you had to…') is welcome now and then, never twice running: when the last previous prompt is a what-if, ask about something real. Nothing sensitive, humiliating or sexually explicit, and nothing about bodies, health, money or the details of past relationships."
       : "Write one short performance the whole room gets to enjoy or join in: an impression, a toast, a made-up story, a mime, a pitch, a rule to keep until the player's next turn, or something with another player who is free to say no. Give it a twist of its own: a bare 'sing a song', 'do a dance' or an exercise is filler, not a dare. It is not a stunt: nothing risky or permanent, no touching without a yes, no leaving the room, no posting or contacting anyone outside it, and nothing to eat or drink.",
     "Never tell anyone to drink and never mention sips, shots or penalties: the game decides who drinks.",
     "Keep it to one clear question or task that is quick to read aloud: at most two short sentences, with no second task for the rest of the room tacked on at the end.",
-    "Address the player as 'you' without using names. Return just the requested question or action as the prompt.",
+    "Address the player as 'you' without using names. Return just the requested question or action as the prompt. Words such as harmless, kind and safe are notes to you: never put them in a prompt.",
     variety(choice, 1, random),
     ...(turnNote ? [] : [`If it helps, build the turn around this, and drop it when it does not fit: ${shuffle(sparks, random)[0]}.`]),
     ...languageInstruction(language),
@@ -726,6 +739,9 @@ export async function handleGenerate(request, {
     const started = Date.now();
     const providerSignal = deadline(request, budget);
     const ask = provider({ apiKey, model, fetcher, signal: providerSignal });
+    // When a part of a game written in parts counts as slow: late enough that most parts are back, early
+    // enough that a second request still has time.
+    const slowAfter = Math.max(50, budget * 0.45);
 
     if (format === "board" && !replace) {
       // Written as one request, a board took most of a minute. Its parts are written at the same time
@@ -755,7 +771,8 @@ export async function handleGenerate(request, {
         : validCategory(draft, 5);
       const tidy = (result, part) => part === 5 || !validCategory(result.draft, 5) ? result : { draft: { ...result.draft,
         items: result.draft.items.map((item, row) => ({ ...item, question: withoutValue(item.question, (row + 1) * 100) })) } };
-      const parts = (await Promise.all([0, 1, 2, 3, 4, 5].map((part) => write(part)))).map(tidy);
+      const parts = (await Promise.all([0, 1, 2, 3, 4, 5].map((part) =>
+        hedged(() => write(part), slowAfter, (result) => usable(result, part))))).map(tidy);
 
       // Which parts to write again: broken ones, a category that reuses a name or an answer of an
       // earlier one, and a final clue whose answer is already on the board or given away by one of its clues.
@@ -831,7 +848,7 @@ export async function handleGenerate(request, {
         const links = [];
         return written.map((result, part) => usable(result, part) ? pickHalf(format, part, result.draft.items, size, taken, links) : null);
       };
-      const parts = await Promise.all([0, 1].map((part) => write(part)));
+      const parts = await Promise.all([0, 1].map((part) => hedged(() => write(part), slowAfter, (result) => usable(result, part))));
       let picked = pick(parts);
 
       const again = [0, 1].filter((part) => !picked[part] || picked[part].short);

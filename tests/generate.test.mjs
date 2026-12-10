@@ -615,6 +615,14 @@ test("a clue's value is a promise about difficulty, and every setting has its ow
   assert.match(links.instructions, /about 90 should name the connection of your first round by its third clue, falling to about 72 for your last/);
   assert.match(harderLinks.instructions, /about 52 should name the connection of your first round by its third clue, falling to about 34 for your last/);
   assert.match(links.instructions, /as the name of one musketeer does/);
+  // How well known the answers are is said in words too: an easy quiz ended on a fish only a biologist could name.
+  assert.match(first.instructions, /pub-quiz game for a mixed group of friends/);
+  assert.match(second.instructions, /is not a hard item but a blank one/);
+  assert.match(hardSecond.instructions, /something a keen quizzer has met/);
+  assert.match(links.instructions, /pub-quiz game for a mixed group of friends/);
+  const [easyFirst, easySecond] = await halvesOf("quiz", "easy");
+  assert.match(easyFirst.instructions, /about 97 should know .* falling to about 85 for your last/);
+  assert.match(easySecond.instructions, /every answer is a household name/);
 
   // One rewritten item is as hard as its place asks: a new 500 is no warm-up.
   const rewritten = async (format, index, difficulty = "mixed", game = samples[format]) => (await sent(
@@ -634,29 +642,66 @@ test("a clue's value is a promise about difficulty, and every setting has its ow
   assert.deepEqual((await rewritten("quiz", 9)).text.format.schema.required, ["question", "options", "correct"]);
 });
 
-test("what the model wrote as if for a web page is read back as plain text", async () => {
-  const board = structuredClone(samples.board);
-  board.title = "Food &amp; Science";
-  board.categories[0].name = "Maps &amp; Match Day";
-  board.categories[0].items[0].question = "Which &quot;peak&quot; isn&#39;t &lt;hidden&gt; in R&#x26;D?";
-  board.categories[0].items[0].answer = "Ben &amp; Jerry&apos;s";
-  board.final.category = "Caf&#233;s &amp; bars";
-  const response = await handleGenerate(request({ ...input, format: "board" }), { ...settings, fetcher: boardWriter(board) });
-  const { game } = await response.json();
-  assert.equal(game.title, "Food & Science");
-  assert.equal(game.categories[0].name, "Maps & Match Day");
-  assert.equal(game.categories[0].items[0].question, "Which \"peak\" isn't <hidden> in R&D?");
-  assert.equal(game.categories[0].items[0].answer, "Ben & Jerry's");
-  assert.equal(game.final.category, "Cafés & bars");
-  // An ampersand that stands for itself, and a code that names no character, are left alone.
-  const plainOnes = structuredClone(samples.board);
-  plainOnes.title = "Rock & roll; R&B &#0; &unknown;";
-  const kept = await (await handleGenerate(request({ ...input, format: "board" }), { ...settings, fetcher: boardWriter(plainOnes) })).json();
-  assert.equal(kept.game.title, plainOnes.title);
-  // A card and a Truth or Dare prompt are read the same way.
-  const turn = await handleGenerate(request({ format: "truth-dare", choice: "truth", difficulty: "mixed", notes: "", used: [] }),
-    { ...settings, fetcher: async () => reply({ prompt: "Who here would win at rock, paper &amp; scissors?" }) });
-  assert.equal((await turn.json()).prompt, "Who here would win at rock, paper & scissors?");
+test("a part that is slow is asked for once more beside the first, and whichever is back first is taken", async () => {
+  const board = samples.board;
+  // A request that hangs, as a real one does, until the time is up.
+  const never = ({ signal }) => new Promise((_, reject) => {
+    const waiting = setInterval(() => {}, 1_000);
+    signal.addEventListener("abort", () => { clearInterval(waiting); reject(signal.reason); });
+  });
+  const slow = (value, ms) => new Promise((resolve) => { setTimeout(() => resolve(value), ms); });
+  const part = (body) => body.text.format.name === "board_frame" ? { title: board.title, final: board.final }
+    : board.categories[JSON.parse(body.input).topic.slice(-1)];
+  // Every category has a topic of its own here, so the stand-in knows which one is asked for.
+  const topics = ["Topic 0", "Topic 1", "Topic 2", "Topic 3", "Topic 4"];
+  const play = async (fetcher, timeoutMs = 600) => {
+    const calls = [];
+    const started = Date.now();
+    const response = await handleGenerate(request({ ...input, format: "board", topic: "", topics }), {
+      ...settings, timeoutMs,
+      fetcher: async (_url, requestOptions) => {
+        const body = JSON.parse(requestOptions.body);
+        calls.push(body.text.format.name === "board_frame" ? "frame" : JSON.parse(body.input).topic);
+        return fetcher(body, calls.filter((name) => name === calls.at(-1)).length, requestOptions);
+      },
+    });
+    return { response, calls, took: Date.now() - started };
+  };
+  // The third category never comes back the first time it is asked for: it is asked for again, and the game is whole.
+  const stuck = await play((body, asked, sent) => JSON.parse(body.input).topic === "Topic 2" && asked === 1 ? never(sent) : reply(part(body)));
+  assert.equal(stuck.response.status, 200);
+  assert.deepEqual(await stuck.response.json(), { game: board });
+  assert.equal(stuck.calls.length, 7);
+  assert.equal(stuck.calls.filter((name) => name === "Topic 2").length, 2);
+  assert.ok(stuck.took < 600, "answered inside its time");
+  // A part that is only a little slow wins against its second request, and is not asked for a third time.
+  const late = await play((body, asked, sent) => body.text.format.name === "board_frame" && asked === 1 ? slow(reply(part(body)), 330)
+    : body.text.format.name === "board_frame" ? never(sent) : reply(part(body)));
+  assert.deepEqual(await late.response.json(), { game: board });
+  assert.equal(late.calls.filter((name) => name === "frame").length, 2);
+  // A second request that comes back broken does not beat a first one that is whole.
+  const broken = await play((body, asked) => JSON.parse(body.input).topic === "Topic 4" && asked === 1 ? slow(reply(part(body)), 330)
+    : JSON.parse(body.input).topic === "Topic 4" ? reply({ name: "Broken" }) : reply(part(body)));
+  assert.deepEqual(await broken.response.json(), { game: board });
+  // Parts that are back in good time are asked for once.
+  assert.equal((await play((body) => reply(part(body)))).calls.length, 6);
+  // A part that never comes back at all still ends the request in time, with its reason.
+  const dead = await play((body, _asked, sent) => JSON.parse(body.input).topic === "Topic 1" ? never(sent) : reply(part(body)), 300);
+  assert.equal(dead.response.status, 504);
+  assert.equal((await dead.response.json()).code, "timeout");
+
+  // A half of a quiz is hedged the same way.
+  const quiz = samples.quiz;
+  let seconds = 0;
+  const halves = await handleGenerate(request(input), { ...settings, timeoutMs: 600,
+    fetcher: async (_url, requestOptions) => {
+      const body = JSON.parse(requestOptions.body);
+      const half = body.text.format.name.includes("_first_") ? 0 : 1;
+      if (half === 1 && ++seconds === 1) return never(requestOptions);
+      return reply({ ...(half === 0 ? { title: quiz.title } : {}), items: halfItems("quiz", quiz, half) });
+    } });
+  assert.equal(halves.status, 200);
+  assert.equal(seconds, 2);
 });
 
 test("the final clue can be rewritten on its own, and an older board keeps its sixteen questions", async () => {
