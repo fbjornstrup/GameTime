@@ -10,6 +10,7 @@ import { betLimit, boardPoints, boardSize, canUndo, finalIndex, finalLimit, fina
 import { createGameSounds, soundFor, soundMuteKey } from "./game-sounds.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
+import { longestWord } from "./DragonArt.jsx";
 
 // Each category of a Jeopardy board carries a card suit, on its name and faintly on its tiles.
 const suits = [Spade, Heart, Diamond, Club, Star];
@@ -172,8 +173,9 @@ function TeamBuzzers({ current, teams, penalty, onAction, onSecond, onTimeUp }) 
     function buzzKey(event) {
       if (event.repeat || event.isComposing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
           event.target.closest("input, textarea, select, button, [contenteditable='true']")) return;
+      // Key 1 is the first player's buzzer, and so on up to nine.
       const team = Number(event.key) - 1;
-      if (!/^[1-6]$/.test(event.key) || team >= teams.length) return;
+      if (!/^[1-9]$/.test(event.key) || team >= teams.length) return;
       event.preventDefault();
       if (!closed.current) onAction({ type: "buzz", index, team });
     }
@@ -189,12 +191,15 @@ function TeamBuzzers({ current, teams, penalty, onAction, onSecond, onTimeUp }) 
         <p><strong>{head}</strong><span>{hint}</span></p>
         {left != null && <BuzzClock left={left} seconds={clock.seconds} />}
       </div>
-      <div className="buzzer-grid" style={{ "--buzzer-columns": Math.min(3, teams.length) }}>
+      {/* Up to six buzzers stand three across. Seven to nine are two rows as well, of four or five. */}
+      <div className="buzzer-grid" style={{ "--buzzer-columns": teams.length > 6 ? Math.ceil(teams.length / 2) : Math.min(3, teams.length) }}>
         {teams.map(({ name }, team) => {
           const first = team === buzzedTeam;
           const missed = missedTeams.includes(team);
           const buzz = () => onAction({ type: "buzz", index, team });
+          // Where nine buzzers share a row, a long name is written smaller so it stands on its line whole (`--word`).
           return <button key={team} className={`buzzer-button team-color-${team}`} data-winner={first || undefined}
+            style={{ "--word": Math.max(1, longestWord(name)) }}
             disabled={Boolean(winner) || missed || timeUp} aria-label={t("buzzer.buzzFor", { team: name })}
             aria-keyshortcuts={String(team + 1)}
             // A mouse buzzes the moment it is pressed. A finger buzzes when it lifts, because a touch
@@ -677,7 +682,8 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
         <section className="round-stage">
           <p className="page-context">
             {gameName}
-            {session.playerCount && ` · ${t("common.playerCount", { count: session.playerCount })}`}
+            {/* A game saved while a team could hold several players kept their number, and still says it. */}
+            {` · ${t("common.playerCount", { count: session.playerCount ?? teams.length })}`}
           </p>
           <div className="stage-head">
             {/* On a laptop a long title is written smaller, so it keeps to one line and the board keeps its room. */}

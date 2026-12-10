@@ -38,17 +38,10 @@ export function clockOut(round, now) {
 }
 export const difficulties = ["easy", "mixed", "hard"];
 export const playerCounts = Array.from({ length: 23 }, (_, index) => index + 2);
-export const maxTeams = 6;
-
-export function suggestedTeams(players) {
-  return Math.min(maxTeams, Math.max(2, Math.ceil(players / 4)));
-}
-
-export function splitPlayers(players, teams) {
-  const base = Math.floor(players / teams);
-  const remainder = players % teams;
-  return Array.from({ length: teams }, (_, index) => base + (index < remainder ? 1 : 0));
-}
+// In a trivia game every player is a team of their own: one name, one score, one buzzer. Two play at least,
+// and nine at most, so that each has a number key to buzz with.
+export const minTeams = 2;
+export const maxTeams = 9;
 
 function isText(value, limit) {
   return typeof value === "string" && value.trim().length > 0 && value.length <= limit;
@@ -226,11 +219,9 @@ export function replaceItem(format, game, index, item) {
 
 // `penalty` is the host's "wrong answers lose points" rule, `timers` the "play against the clock" one;
 // `betTile` is the tile that hides a bet.
-export function createSession(format, game, teamNames, playerCount = teamNames.length,
-  { penalty = false, timers = false, betTile = null } = {}) {
+export function createSession(format, game, teamNames, { penalty = false, timers = false, betTile = null } = {}) {
   return {
     format,
-    playerCount,
     game: structuredClone(game),
     teams: teamNames.map((name) => ({ name: name.trim(), score: 0 })),
     completed: [],

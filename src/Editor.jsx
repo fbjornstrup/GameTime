@@ -214,7 +214,7 @@ function TopicPicker({ topics, onChange }) {
 }
 
 export function Editor({
-  format, draft, playerCount, onPlayerCountChange, roster, onRosterChange, drinks, onDrinksChange, onUpdate, onBack, onPlay,
+  format, draft, playerCount, maxPlayers, onPlayerCountChange, roster, onRosterChange, drinks, onDrinksChange, onUpdate, onBack, onPlay,
   takeReveal,
 }) {
   const { language, t, content } = useLanguage();
@@ -477,7 +477,7 @@ export function Editor({
                     required={!party} onChange={(event) => update({ topic: event.target.value })} />
                 </label>}
               <div className="game-settings">
-                {(!party || !roster.trim()) && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
+                {(!party || !roster.trim()) && <PlayerPicker value={playerCount} max={maxPlayers} onChange={onPlayerCountChange} />}
                 <Segmented label={t(party ? "common.vibe" : "editor.difficulty")} value={difficulty}
                   onChange={(value) => update({ difficulty: value })}
                   options={difficulties.map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />

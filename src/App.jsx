@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { X } from "@phosphor-icons/react";
 import { AccountPanel } from "./Account.jsx";
 import { draftFromShared, gameStamp, sharedLinkIn } from "./account.mjs";
 import { sharedGame } from "./cloud.mjs";
@@ -15,7 +16,7 @@ import { Backdrop } from "./Backdrop.jsx";
 import { DragonGame, DragonSetup } from "./Dragon.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
-import { createSession, formats, hostAction, isOver, maxTeams, pickBetTile, playerCounts, splitPlayers, suggestedTeams } from "./game.mjs";
+import { createSession, formats, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts } from "./game.mjs";
 import { createPartySession, drinkLevel, isPartyFormat, partyAction } from "./party.mjs";
 import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
@@ -100,56 +101,67 @@ function Heading({ children, ...props }) {
   return <h1 tabIndex={-1} data-page-heading {...props}>{children}</h1>;
 }
 
-function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart, onBack }) {
+// In a trivia game every player is a team of their own, so the page has one number: the stepper counts the name
+// fields and the name fields are the count. Each takes a field with it or brings one.
+function Setup({ format, game, players, onPlayersChange, onEdit, onStart, onBack }) {
   const { language, t } = useLanguage();
-  const teamName = (number) => t("setup.team", { number });
-  const defaultNames = Array.from({ length: maxTeams }, (_, index) => teamName(index + 1));
+  const playerName = (number) => t("roster.player", { number });
+  const defaultNames = Array.from({ length: maxTeams }, (_, index) => playerName(index + 1));
+  // A name for every place there can be. The first `players` of them are on screen; one the − button took away
+  // waits behind them, so a slip of the thumb costs nobody the name they typed.
   const [names, setNames] = useState(defaultNames);
-  // A team that still has the name it was given follows a change of language; a name the host typed stays.
+  // A player who still has the name they were given follows a change of language; a name the host typed stays.
   const given = useRef(defaultNames);
   useEffect(() => {
     const before = given.current;
     given.current = defaultNames;
     setNames((current) => current.map((name) => before.includes(name) ? defaultNames[before.indexOf(name)] : name));
   }, [language]);
-  const [teamPreference, setTeamPreference] = useState(null);
   const [penalty, setPenalty] = useState(false);
   const [timers, setTimers] = useState(false);
-  const addTeamButton = useRef(null);
-  const focusAddTeam = useRef(false);
-  const maxTeamCount = Math.min(maxTeams, playerCount);
-  const teamCount = Math.min(teamPreference ?? suggestedTeams(playerCount), maxTeamCount);
-  const activeNames = names.slice(0, teamCount);
-  const teamSizes = splitPlayers(playerCount, teamCount);
+  const addButton = useRef(null);
+  const focusAdd = useRef(false);
+  const activeNames = names.slice(0, players);
   const cleanNames = activeNames.map((name) => name.trim());
   const named = cleanNames.every(Boolean);
   const ready = named && new Set(cleanNames.map((name) => name.toLowerCase())).size === cleanNames.length;
+  const full = players === maxTeams;
 
   useEffect(() => {
-    if (!focusAddTeam.current) return;
-    focusAddTeam.current = false;
-    addTeamButton.current?.focus();
-  }, [teamCount]);
+    if (!focusAdd.current) return;
+    focusAdd.current = false;
+    addButton.current?.focus();
+  }, [players]);
 
-  function unusedTeamName(taken) {
-    return defaultNames.find((name) => !taken.some((used) => used.trim().toLowerCase() === name.toLowerCase()));
-  }
+  const same = (name, other) => name.trim().toLowerCase() === other.trim().toLowerCase();
+  // The name a new place is given: its own number, or the first one nobody has.
+  const freeName = (place, taken) => [defaultNames[place], ...defaultNames].find((name) => !taken.some((used) => same(used, name)));
 
-  function addTeam() {
-    onEdit();
-    if (cleanNames.some((name) => name.toLowerCase() === names[teamCount].trim().toLowerCase())) {
-      setNames(names.map((name, index) => index === teamCount ? unusedTeamName(cleanNames) : name));
+  // The stepper and "Add team" both come here: one more player is one more field at the end, one fewer takes
+  // the last field away.
+  function setPlayers(next) {
+    const count = Math.max(minTeams, Math.min(maxTeams, next));
+    if (count === players) return;
+    const list = [...names];
+    for (let place = players; place < count; place++) {
+      // A name the host typed comes back with its field. Anything else gets a name nobody has.
+      const before = list.slice(0, place);
+      const typed = list[place].trim() && !defaultNames.includes(list[place]) && !before.some((used) => same(used, list[place]));
+      if (!typed) list[place] = freeName(place, before);
     }
-    setTeamPreference(teamCount + 1);
+    setNames(list);
+    onPlayersChange(count);
   }
 
-  function removeTeam(index) {
-    onEdit();
-    // The pressed button disappears with the last row, or with every Remove button at two teams.
-    focusAddTeam.current = index === teamCount - 1 || teamCount === 3;
-    const remaining = names.filter((_, position) => position !== index);
-    setNames([...remaining, unusedTeamName(remaining)]);
-    setTeamPreference(teamCount - 1);
+  function removePlayer(index) {
+    if (players <= minTeams) return;
+    // The pressed button goes with the last row, and every remove button goes when two players are left.
+    focusAdd.current = index === players - 1 || players - 1 === minTeams;
+    const rest = names.filter((_, place) => place !== index);
+    // The players after the one who left move up a place, and a name that was only a number moves with its place.
+    const shown = rest.slice(0, players - 1).map((name, place) => defaultNames.includes(name) ? defaultNames[place] : name);
+    setNames([...shown, ...rest.slice(players - 1), defaultNames.at(-1)]);
+    onPlayersChange(players - 1);
   }
 
   return (
@@ -163,28 +175,31 @@ function Setup({ format, game, playerCount, onPlayerCountChange, onEdit, onStart
           if (ready) onStart(cleanNames, { penalty, timers });
         }}>
           <div className="setup-player-settings">
-            <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />
-            <p className="field-note">{t("setup.summary", { players: playerCount, teams: teamCount })}</p>
+            <PlayerPicker value={players} max={maxTeams} onChange={setPlayers} />
+            <p className="field-note" aria-live="polite">{t("common.playerCount", { count: players })}</p>
           </div>
           <div className="section-top">
-            <h2>{t("setup.teamNames")}</h2>
-            <button type="button" className="button button-outline" ref={addTeamButton} onClick={addTeam}
-              disabled={teamCount === maxTeamCount}>
+            <h2>{t("setup.playerNames")}</h2>
+            <button type="button" className="button button-outline" ref={addButton} onClick={() => setPlayers(players + 1)}
+              disabled={full}>
               {t("setup.addTeam")}
             </button>
           </div>
-          {teamCount === playerCount && playerCount < maxTeams && <p className="field-note">{t("setup.addTeamHint")}</p>}
+          {/* A button that cannot be pressed says why. */}
+          {full && <p className="field-note">{t("setup.full", { count: maxTeams })}</p>}
           {activeNames.map((name, index) => (
             <div className={`team-row team-color-${index}`} key={index}>
               <label>
-                <span>{teamName(index + 1)}<small className="team-size">{t("setup.teamSize", { count: teamSizes[index] })}</small></span>
+                <span>{playerName(index + 1)}</span>
                 <input value={name} maxLength={24} required onChange={(event) => {
                   onEdit();
                   setNames(names.map((entry, position) => position === index ? event.target.value : entry));
                 }} />
               </label>
-              {teamCount > 2 && <button type="button" className="text-button"
-                onClick={() => removeTeam(index)} aria-label={t("setup.removeTeam", { number: index + 1 })}>{t("setup.remove")}</button>}
+              {players > minTeams && <button type="button" className="icon-button team-remove" onClick={() => removePlayer(index)}
+                aria-label={t("setup.removePlayer", { number: index + 1 })} title={t("setup.remove")}>
+                <X size={18} weight="bold" aria-hidden="true" />
+              </button>}
             </div>
           ))}
           {format === "board" && <label className="check-row">
@@ -525,6 +540,8 @@ export function App() {
   const withdrawStart = () => setNextSession(null);
   const changeRoster = (value) => { withdrawStart(); setRoster(value); };
   const changePlayerCount = (value) => { withdrawStart(); setPlayerCount(value); };
+  // A trivia game has a player for every number key, so the count the card games may have set higher stops there.
+  const triviaPlayers = Math.max(minTeams, Math.min(maxTeams, playerCount));
 
   function keepCurrentGame() {
     withdrawStart();
@@ -581,12 +598,12 @@ export function App() {
           onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks, language }, content.dragon))} />}
         {page === "edit" && !ownScreens && <Editor key={`${format}-${opened}`} format={format} draft={drafts[format]} onUpdate={updateDraft}
           takeReveal={takeReveal}
-          {...rosterProps} onBack={home}
+          {...rosterProps} {...(party ? {} : { playerCount: triviaPlayers, maxPlayers: maxTeams })} onBack={home}
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
         {page === "setup" && <Setup format={format} game={setupGame}
-          onStart={(names, rules) => start(createSession(format, setupGame, names, playerCount,
+          onStart={(names, rules) => start(createSession(format, setupGame, names,
             { penalty: rules.penalty, timers: rules.timers, betTile: pickBetTile(setupGame) }))}
-          playerCount={playerCount} onPlayerCountChange={changePlayerCount} onEdit={withdrawStart}
+          players={triviaPlayers} onPlayersChange={changePlayerCount} onEdit={withdrawStart}
           onBack={() => setScreen({ page: "edit", format })} />}
         {page === "play" && session && party && <PartyGame session={session}
           onAction={(action) => updateSession((previous) => partyAction(previous, action))}
@@ -607,7 +624,7 @@ export function App() {
         {page === "play" && session && !party && !ownScreens && <HostGame session={session}
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}
           onRematch={() => replay((previous) => createSession(previous.format, previous.game,
-            previous.teams.map(({ name }) => name), previous.playerCount,
+            previous.teams.map(({ name }) => name),
             { penalty: previous.penalty, timers: previous.timers, betTile: pickBetTile(previous.game) }))}
           onExit={home} />}
       </main>
