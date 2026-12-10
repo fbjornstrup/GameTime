@@ -61,7 +61,7 @@ test("unsupported or blocked audio never stops a game", () => {
 
 test("each step of a Jeopardy game has its sound, and a reload or an undo has none", () => {
   const heard = [];
-  let session = { ...createSession("board", samples.board, ["A", "B"], 2, { penalty: true, betTile: 7 }), id: "game" };
+  let session = { ...createSession("board", samples.board, ["A", "B"], { penalty: true, betTile: 7 }), id: "game" };
   const act = (action) => {
     const next = hostAction(session, action);
     heard.push(soundFor(session, next));

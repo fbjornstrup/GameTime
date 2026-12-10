@@ -443,7 +443,7 @@ textarea { resize: vertical; }
 .setup-game-copy { padding: clamp(15px, 2vw, 28px); }
 .setup-game-copy h2 { overflow-wrap: anywhere; }
 .setup-game-copy p { margin: 8px 0; color: var(--muted); }
-.team-row { display: flex; align-items: start; gap: 10px; }
+.team-row { display: flex; align-items: start; gap: 6px; }
 .team-row label { flex: 1; }
 .team-row label > span::before {
   content: "";
@@ -454,8 +454,9 @@ textarea { resize: vertical; }
   border-radius: 50%;
   margin-inline-end: .55em;
 }
-.team-row button { margin-top: 24px; }
-.team-size { float: right; }
+/* The round button that takes a player off the list stands level with the middle of their name field. */
+.team-row .team-remove { margin-top: 34px; color: var(--muted); }
+@media (pointer: coarse) { .team-row .team-remove { margin-top: 32px; } }
 
 .play-page { max-width: 1450px; }
 .play-toolbar, .play-toolbar > div, .action-row {
@@ -498,6 +499,9 @@ textarea { resize: vertical; }
 .team-color-3 { --team-color: #466b91; }
 .team-color-4 { --team-color: #677346; }
 .team-color-5 { --team-color: #686391; }
+.team-color-6 { --team-color: #9a5a4c; }
+.team-color-7 { --team-color: #3f7890; }
+.team-color-8 { --team-color: #5a6270; }
 .round-stage h1 { margin-bottom: 19px; }
 .play-board { display: grid; grid-template-columns: repeat(var(--board-size, 4), minmax(0, 1fr)); gap: 11px; }
 .board-column { display: grid; grid-template-rows: minmax(57px, auto) repeat(var(--board-size, 4), 1fr); gap: 8px; }
@@ -1323,6 +1327,10 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .team-color-3 { --team-color: #a2690f; }
 .team-color-4 { --team-color: #587a2c; }
 .team-color-5 { --team-color: #6657ad; }
+/* The seventh, eighth and ninth player: brick, sea and graphite, the hues the first six left free. */
+.team-color-6 { --team-color: #b8452f; }
+.team-color-7 { --team-color: #0f7f9f; }
+.team-color-8 { --team-color: #515b6b; }
 .mascot { display: inline-grid; flex: none; place-items: center; padding: 6px; border-radius: 50%; background: var(--team-color); color: #fffefa; box-shadow: 0 2px 0 color-mix(in srgb, var(--team-color) 68%, #0c2145); line-height: 0; }
 .button .mascot { padding: 4px; box-shadow: 0 0 0 2px rgb(255 254 250 / .75); }
 .button-outline[aria-pressed="true"] .mascot { box-shadow: 0 0 0 2px #fffefa; }
@@ -2698,3 +2706,96 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .step-link::after { content: ""; position: absolute; inset: -11px; }
 .step-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 14px; }
 @media (hover: hover) { .step-link:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* Seven to nine players. Every player is a team of their own, so a full table is nine score cards and nine
+   buzzers where six used to be the most. The score cards stay one row: each is as wide as its share of the row
+   and arranges itself by that width, the animal beside the name and the score where there is room and over them
+   where there is not. A phone held upright has two rows of them, so every score is in sight without swiping. */
+.play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) {
+  grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; overflow: visible;
+}
+.play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score {
+  container-type: inline-size; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: center;
+  gap: 0 8px; min-height: 0; padding: 6px 0 5px; border-radius: 14px;
+}
+.play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score > .team-mascot,
+.play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score > .team-name,
+.play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score > strong { grid-column: 1 / -1; grid-row: auto; }
+.play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score .team-mascot .mascot { padding: 5px; }
+.play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score .team-mascot .mascot svg { width: 20px; height: 20px; }
+.play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score .team-name {
+  align-self: auto; max-width: calc(100% - 8px); overflow: hidden; font-size: 11px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; hyphens: manual;
+}
+.play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score > strong { align-self: auto; justify-self: center; font-size: clamp(13px, 26cqw, 18px); }
+.play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score > strong span:last-child { display: none; }
+@container (min-width: 128px) {
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score > .team-mascot { grid-column: 1; grid-row: 1 / span 2; margin-left: 10px; }
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score > .team-name { grid-column: 2; justify-self: start; align-self: end; max-width: calc(100% - 8px); font-size: 13px; }
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score > strong { grid-column: 2; justify-self: start; align-self: start; font-size: clamp(19px, 15cqw, 24px); }
+}
+@media (max-width: 660px) {
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) { position: static; grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .play-page:has(> .scoreboard > li:nth-child(7)) > .scoreboard-swipe-hint { display: none; }
+}
+
+/* Their buzzers are two rows on a wide window, of four or five. Where those are narrow, or stand in one row on
+   a low window, the animal stands over the name, which so has the buzzer's whole width, and a name with a long
+   word in it is written smaller (`--word`), down to 11 px, so "Christopher" stands on its line whole. */
+.play-page .buzzer-grid:has(> :nth-child(7)) { --name-size: clamp(14px, 1.4vw, 17px); }
+@media (max-width: 1300px), (min-width: 1000px) and (min-height: 560px) and (max-height: 860px) {
+  .play-page .buzzer-grid:has(> :nth-child(7)) { gap: 10px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-button { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: center; gap: 6px; padding: 10px 12px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy { flex-basis: auto; align-self: stretch; gap: 1px; container-type: inline-size; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy strong { font-size: clamp(11px, 100cqw / var(--word, 8) / .62, var(--name-size)); line-height: 1.2; }
+}
+/* On a phone held upright they are three across and three rows, as tall together as six buzzers are: with two
+   across "Reveal" was a screen further down. The name says who it is; the line under it is left to the colour. */
+@media (max-width: 660px) {
+  .play-page .buzzer-grid:has(> :nth-child(7)) { --name-size: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-button { min-height: 84px; padding: 8px 10px; gap: 5px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy strong { line-height: 1.15; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .play-page .buzzer-grid:has(> :nth-child(7)):has([data-winner]) .buzzer-button { min-height: 66px; padding-block: 5px; gap: 3px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)):has([data-winner]) .buzzer-key .mascot { padding: 5px; }
+}
+@media (max-width: 360px) {
+  .play-page .buzzer-grid:has(> :nth-child(7)) { --name-size: 13px; gap: 6px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-button { padding: 8px 7px; }
+}
+/* On a low wide window (a laptop) they are one row, like four to six: nine in a row are narrow. */
+@media (min-width: 1000px) and (min-height: 560px) and (max-height: 860px) {
+  .play-page .buzzer-grid:has(> :nth-child(7)) { --name-size: clamp(13px, 1.25vw, 17px); gap: 8px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-button { padding: 10px 8px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy > span { font-size: 12px; }
+}
+/* Where nine in a row are too narrow for the line under the name, it is left to the colour, as on a phone. */
+@media (min-width: 1000px) and (max-width: 1240px) and (min-height: 560px) and (max-height: 860px) {
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* A phone lying sideways: the scores have a row of their own at every width, each the animal over the score, and
+   the buzzers are three rows of three beside the clue. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) { grid-area: 2 / 1 / auto / -1; grid-auto-flow: column; grid-template-columns: none; gap: 5px; margin-top: 2px; }
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score { padding: 3px 0 2px; border-radius: 10px; }
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score .team-name { display: none; }
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score > .team-mascot { grid-column: 1 / -1; grid-row: auto; margin-left: 0; }
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score .team-mascot .mascot { padding: 3px; }
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score .team-mascot .mascot svg { width: 16px; height: 16px; }
+  .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score > strong { grid-column: 1 / -1; grid-row: auto; justify-self: center; align-self: auto; font-size: clamp(12px, 22cqw, 15px); }
+  .play-page .jeopardy-question .buzzer-grid:has(> :nth-child(7)) { --name-size: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-button { min-height: clamp(48px, 15svh, 66px); padding: 4px 8px; gap: 3px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-key .mascot { padding: 4px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-key .mascot svg { width: 18px; height: 18px; }
+  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy strong { line-height: 1.15; }
+  /* The row of scores takes its height from the board, whose tiles are as low as a finger allows, and "Reset
+     buzzers" stands under the buzzers, as for five or six players on a small phone: here at every width. */
+  .play-page:has(> .scoreboard > li:nth-child(7)) .play-board[data-size="5"] .board-column button { min-height: clamp(44px, (100svh - 192px) / 5, 58px); }
+  .play-page:has(> .scoreboard > li:nth-child(7)) .play-board[data-size="4"] .board-column button { min-height: clamp(44px, (100svh - 186px) / 4, 70px); }
+  .play-page:has(> .scoreboard > li:nth-child(7)) :is(.play-board[data-size], .play-board[data-size] .board-column) { row-gap: 4px; }
+  .play-page:has(> .scoreboard > li:nth-child(7)) .buzzer-host-controls .button { padding: 6px 10px; font-size: 13px; }
+  .play-page:has(> .scoreboard > li:nth-child(7)) .jeopardy-question .buzzer-host-controls { display: contents; }
+  .play-page:has(> .scoreboard > li:nth-child(7)) .jeopardy-question .buzzer-host-controls > .button { grid-area: 4 / 1; justify-self: start; margin: 0 0 8px; }
+  .play-page:has(> .scoreboard > li:nth-child(7)) .jeopardy-question .buzzer-host-controls > .text-button { grid-area: 5 / 2; align-self: end; justify-self: end; }
+  .play-page:has(> .scoreboard > li:nth-child(7)) .jeopardy-question .buzzer-grid { grid-area: 2 / 2 / span 3; }
+}

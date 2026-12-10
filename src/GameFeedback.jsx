@@ -1,4 +1,4 @@
-import { Bird, Butterfly, Cards, Cat, Check, CircleNotch, Dog, Fish, Play, Rabbit, UsersThree } from "@phosphor-icons/react";
+import { Bird, BugBeetle, Butterfly, Cards, Cat, Check, CircleNotch, Cow, Dog, Fish, Horse, Play, Rabbit, UsersThree } from "@phosphor-icons/react";
 import { useLanguage } from "./Language.jsx";
 
 // The steps of making a game, shown in the header: each a round mark and its name, joined by a line that fills.
@@ -73,8 +73,9 @@ export function Celebration() {
   );
 }
 
-// Every team has an animal: on its score, its buzzer and the tiles it takes.
-export const mascots = [Cat, Bird, Fish, Rabbit, Butterfly, Dog];
+// Every team has an animal: on its score, its buzzer and the tiles it takes. Nine of them, one for each player
+// a game can have.
+export const mascots = [Cat, Bird, Fish, Rabbit, Butterfly, Dog, Horse, Cow, BugBeetle];
 
 export function Mascot({ team, size = 22 }) {
   const Animal = mascots[team % mascots.length];

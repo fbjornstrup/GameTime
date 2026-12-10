@@ -34,15 +34,15 @@ test("the language is the saved one, then the browser's, then English", () => {
 
 test("texts fill in their words, choose a plural, and fall back to English", async () => {
   const t = translator("en");
-  assert.equal(t("setup.summary", { players: 7, teams: 2 }), "7 players across 2 teams");
-  assert.equal(t("setup.teamSize", { count: 1 }), "1 player");
-  assert.equal(t("setup.teamSize", { count: 3 }), "3 players");
-  assert.equal(t("setup.team", {}), "Team {number}");
+  assert.equal(t("play.picks", { team: "Player 7" }), "Player 7 picks the next clue");
+  assert.equal(t("final.secondsLeft", { count: 1 }), "1 second left");
+  assert.equal(t("final.secondsLeft", { count: 3 }), "3 seconds left");
+  assert.equal(t("roster.player", {}), "Player {number}");
   assert.equal(t("not.a.text"), "not.a.text");
   assert.ok(t.has("error.busy") && !t.has("error.unknown"));
 
   await loadLocale("ja");
-  assert.equal(translator("ja")("setup.teamSize", { count: 1 }), translator("ja")("setup.teamSize", { count: 5 }).replace("5", "1"));
+  assert.equal(translator("ja")("final.secondsLeft", { count: 1 }), translator("ja")("final.secondsLeft", { count: 5 }).replace("5", "1"));
   assert.equal(translator("klingon")("setup.start"), "Start game");
 });
 

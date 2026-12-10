@@ -13,7 +13,7 @@ import { createDragonSession, dragonAction, dragonState } from "../src/dragon.mj
 const stored = (session) => JSON.parse(JSON.stringify({ ...session, id: "saved-game" }));
 
 test("games in progress survive a reload in every format", () => {
-  let board = createSession("board", samples.board, ["Reds", "Blues", "Greens"], 7);
+  let board = createSession("board", samples.board, ["Reds", "Blues", "Greens"]);
   for (const action of [
     { type: "open", index: 5 }, { type: "buzz", index: 5, team: 1 }, { type: "miss", index: 5, team: 1 },
     { type: "buzz", index: 5, team: 2 }, { type: "reveal" }, { type: "award", team: 2 },
@@ -88,12 +88,29 @@ test("the teams ticked as right on a quiz question survive a reload, and ticks t
   }
 });
 
+test("a game of nine players is kept, and one with more players than number keys is not opened", () => {
+  const names = (count) => Array.from({ length: count }, (_, index) => `Player ${index + 1}`);
+  for (const format of ["board", "quiz", "connection"]) {
+    let session = hostAction(createSession(format, samples[format], names(9)), { type: "open", index: 0 });
+    if (format === "board") session = hostAction(session, { type: "buzz", index: 0, team: 8 });
+    else session = hostAction(hostAction(session, { type: "reveal" }), { type: "mark", index: 0, team: 8 });
+    const reloaded = savedSession(stored(session));
+    assert.equal(reloaded?.teams.length, 9, format);
+    assert.equal(format === "board" ? reloaded.current.buzzedTeam : rightTeams(reloaded)[0], 8, format);
+    assert.equal(savedSession(stored(createSession(format, samples[format], names(10)))), null, format);
+  }
+});
+
 test("saves from older builds keep working", () => {
   const revealed = { ...stored(createSession("board", samples.board, ["A", "B"])), current: { index: 0, revealed: true, clues: 1 } };
   assert.ok(savedSession(revealed));
 
-  const { id, playerCount, ...withoutNewerFields } = stored(createSession("quiz", samples.quiz, ["A", "B"]));
+  const { id, ...withoutNewerFields } = stored(createSession("quiz", samples.quiz, ["A", "B"]));
   assert.ok(savedSession(withoutNewerFields));
+
+  // A game saved while a team could hold several players kept their number beside its teams, and still opens.
+  const shared = savedSession({ ...stored(createSession("board", samples.board, ["Reds", "Blues"])), playerCount: 9 });
+  assert.equal(shared?.teams.length, 2);
 
   const { rounds, recentPrompts, pickedTurn, drinks, twists, lore, ...earlyTruthDare } = stored(createTruthDareSession(["Alex", "Sam"]));
   assert.ok(savedSession(earlyTruthDare));
@@ -198,7 +215,7 @@ test("a Jeopardy game from before the final round still reloads, in play and as 
 });
 
 test("a game reloads in the middle of the hidden bet and of the final round", () => {
-  let session = createSession("board", samples.board, ["A", "B"], 2, { penalty: true, betTile: 7 });
+  let session = createSession("board", samples.board, ["A", "B"], { penalty: true, betTile: 7 });
   const steps = [
     { type: "open", index: 7 }, { type: "bet", index: 7, team: 1, amount: 300 }, { type: "reveal" },
     { type: "miss", index: 7, team: 1 }, { type: "open", index: 25, now: 1_700_000_000_000 }, { type: "reveal" },
@@ -215,7 +232,7 @@ test("a game reloads in the middle of the hidden bet and of the final round", ()
 
 test("a game against the clock reloads at every one of its three clocks", () => {
   const start = 1_700_000_000_000;
-  let session = createSession("board", samples.board, ["A", "B"], 2, { timers: true, betTile: 7 });
+  let session = createSession("board", samples.board, ["A", "B"], { timers: true, betTile: 7 });
   const steps = [
     { type: "open", index: 1, now: start }, { type: "buzz", index: 1, team: 0, now: start + 3000 },
     { type: "miss", index: 1, team: 0, now: start + 9000 }, { type: "buzz", index: 1, team: 1, now: start + 12_000 },
@@ -231,7 +248,7 @@ test("a game against the clock reloads at every one of its three clocks", () => 
 });
 
 test("damaged bet, penalty and final-round values are not handed to the play screen", () => {
-  const board = stored(createSession("board", samples.board, ["A", "B"], 2, { betTile: 7 }));
+  const board = stored(createSession("board", samples.board, ["A", "B"], { betTile: 7 }));
   const round = { index: 7, revealed: false, clues: 1 };
   for (const broken of [
     { ...board, betTile: 25 },
@@ -261,7 +278,7 @@ test("damaged bet, penalty and final-round values are not handed to the play scr
 });
 
 test("claimed tiles and the picking team survive a reload", () => {
-  let session = createSession("board", samples.board, ["A", "B"], 2, { betTile: 7 });
+  let session = createSession("board", samples.board, ["A", "B"], { betTile: 7 });
   for (const action of [
     { type: "open", index: 3 }, { type: "buzz", index: 3, team: 1 }, { type: "reveal" }, { type: "award", team: 1 },
     { type: "open", index: 4 }, { type: "reveal" }, { type: "skip" },
