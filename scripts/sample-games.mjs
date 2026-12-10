@@ -7,8 +7,10 @@
 // Add "::notes" for facts about the group. The key is read from OPENAI_API_KEY (and OPENAI_MODEL names
 // another model); where a network proxy adds the key by itself, any value will do.
 //
-// --raw also prints every part as the model returned it, in the order it was asked for: with the writer's own
-// estimate of how many players in a hundred get each clue, and what a second try was told.
+// truth-dare:mixed:en plays eight turns of Truth or Dare, each told the prompts before it, as the game does.
+//
+// --raw also prints every part as the model returned it, in the order it was asked for, with how long it took
+// and what a second try was told.
 import { writeFileSync } from "node:fs";
 import { handleGenerate } from "../server/generate.mjs";
 import { boardSize } from "../src/game.mjs";
@@ -75,7 +77,7 @@ function recorder(notes) {
 function printRaw(notes) {
   const lines = ["", "  Parts as they were written:"];
   for (const { name, seconds, status, state, tokens, reasoning, input, draft } of notes) {
-    const told = ["side", "sides", "taken", "tooEasy", "otherHalf"].filter((key) => input[key]?.length)
+    const told = ["side", "sides", "taken", "otherHalf"].filter((key) => input[key]?.length)
       .map((key) => `${key}: ${[input[key]].flat().join(" / ")}`).join(" · ");
     lines.push("", `  [${name}] ${seconds} s · ${status} ${state ?? ""} · ${tokens ?? "?"} tokens, ${reasoning ?? "?"} of them reasoning${told ? ` · ${told}` : ""}`);
     if (!draft) continue;
@@ -90,9 +92,35 @@ function printRaw(notes) {
   return lines.join("\n");
 }
 
+// Eight turns of Truth or Dare: two truths, then a dare, as a table tends to choose.
+async function turns(difficulty, language, notes) {
+  const rounds = 8;
+  const used = [];
+  const lines = [];
+  for (let round = 1; round <= rounds; round++) {
+    const choice = round % 3 === 0 ? "dare" : "truth";
+    const reply = await handleGenerate(request({ format: "truth-dare", choice, difficulty, language, notes, used, round, rounds }), {
+      apiKey: process.env.OPENAI_API_KEY || "added-by-the-proxy", model: process.env.OPENAI_MODEL,
+    });
+    const result = await reply.json();
+    if (!reply.ok || !result.prompt) {
+      lines.push(`  ${round}. ${choice}: FAILED ${reply.status}: ${result.code} · ${result.error}`);
+      continue;
+    }
+    used.push(result.prompt);
+    lines.push(`  ${round}. ${choice}: ${result.prompt}`);
+  }
+  return lines.join("\n");
+}
+
 async function sample(spec) {
   const [head, notes = ""] = spec.split("::");
   const [format, difficulty = "mixed", language = "en", ...rest] = head.split(":");
+  if (format === "truth-dare") {
+    const began = Date.now();
+    const played = await turns(difficulty, language, notes).catch((issue) => `FAILED: ${issue?.message ?? issue}`);
+    return `=== ${spec}  (${Math.round((Date.now() - began) / 1000)} s)\n${played}\n`;
+  }
   const topic = rest.join(":");
   const topics = topic.split("|").map((entry) => entry.trim()).filter(Boolean);
   const body = { format, difficulty, language, notes,
