@@ -719,6 +719,11 @@ textarea { resize: vertical; }
 .standard-page h1, .standard-page h2 { letter-spacing: -.045em; }
 .setup-grid, .editor-grid { gap: 24px; }
 .brief-panel, .team-form, .setup-grid > form { border-top: 4px solid var(--accent); }
+/* "Player names" and "+ Add player" share a row while they fit, the heading on two lines if need be. When even
+   its longest word leaves the button no room, the button takes a row of its own instead of running out of the
+   card, as "+ Neuer Spieler" did beside "Spielernamen" on a 320 px phone. */
+.team-form .section-top { flex-wrap: wrap; gap: 8px 12px; }
+.team-form .section-top > h2 { flex: 1 1 0%; min-width: min-content; }
 .setup-game { background: var(--panel); }
 .setup-game-copy { padding: clamp(18px, 3vw, 28px); }
 .question-panel, .results { border-color: var(--line); min-height: 400px; }
@@ -2135,6 +2140,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .game-journey li { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .step-mark { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border: 1.5px solid var(--line); border-radius: 50%; background: var(--field); transition: background-color 300ms, border-color 300ms, color 300ms; }
 .game-journey li[aria-current="step"] { color: var(--ink); font-weight: 750; }
+/* The step the host is on is never narrower than its name: on a small phone "Spieler eintragen" ran into the
+   line after it, and so did "Personnaliser" on a phone lying sideways. */
+.game-journey li[aria-current="step"] { min-width: max-content; }
 .game-journey li[aria-current="step"] .step-mark { border-color: var(--accent); background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 4px rgb(32 57 189 / .13); animation: result-arrive 700ms var(--ease-calm) 380ms backwards; }
 .game-journey .step-complete { color: #2f6b66; }
 .game-journey .step-complete .step-mark { border-color: #397570; background: #e2f0ec; }
@@ -2205,6 +2213,10 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .game-journey li:not([aria-current="step"]) > span:last-child, .game-journey li:not([aria-current="step"]) .step-link > span:last-child { display: none; }
   .game-journey li + li { flex: none; }
   .game-journey li + li::before { flex: none; width: 16px; }
+  /* The steps share this row with the account and the language, so the account keeps its picture and its words
+     go, as on an upright phone: beside "Se connecter" there was no room left for the step's name. */
+  .app-shell:not([data-page="home"]) .account-toggle-text { display: none; }
+  .app-shell:not([data-page="home"]) :is(.account-toggle, .account-toggle[data-signed-in]) { padding: 0; width: 44px; }
 }
 
 /* A game that was left waits above the list with a live dot, and the whole card is the way back to it. */
