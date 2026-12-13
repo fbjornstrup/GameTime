@@ -13,6 +13,7 @@ import { HostGame } from "./HostGame.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyGame } from "./PartyGame.jsx";
 import { Backdrop } from "./Backdrop.jsx";
+import { BackButton } from "./Controls.jsx";
 import { DragonGame, DragonSetup } from "./Dragon.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
@@ -166,7 +167,6 @@ function Setup({ format, game, players, onPlayersChange, onEdit, onStart, onBack
 
   return (
     <div className="standard-page setup-page">
-      <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
       <Heading>{t("setup.heading")}</Heading>
       <p className="intro">{t("setup.intro")}</p>
       <div className="setup-grid">
@@ -220,6 +220,7 @@ function Setup({ format, game, players, onPlayersChange, onEdit, onStart, onBack
           <div className="go-dock">
             {/* What is missing is said beside the button it holds back. */}
             {!ready && <p className="dock-note" role="status">{t(named ? "setup.distinct" : "setup.named")}</p>}
+            <BackButton label={t("common.back")} onClick={onBack} />
             <button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button>
           </div>
         </form>

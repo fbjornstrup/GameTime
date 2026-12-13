@@ -431,7 +431,7 @@ const ui = {
   "final.apply": "See the final scores",
 
   // Most Likely To and Never Have I Ever
-  "party.previous": "Previous card",
+  "party.previous": "← Previous card",
   "party.cardOf": "Card {number} of {total}",
   "party.reads": "{name} reads",
   "party.vote": "Vote out loud, then tap your group’s pick.",

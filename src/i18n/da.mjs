@@ -395,7 +395,7 @@ export default {
     "final.noBet": "Intet at satse",
     "final.nothing": "Ingen har point at satse, så stillingen er uændret.",
     "final.apply": "Se slutstillingen",
-    "party.previous": "Forrige kort",
+    "party.previous": "← Forrige kort",
     "party.cardOf": "Kort {number} af {total}",
     "party.reads": "{name} læser højt",
     "party.vote": "Stem højt, og tryk så på den, flertallet vælger.",

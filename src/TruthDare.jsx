@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Confetti, Crown, Lightning, LockSimple, Question, Shuffle } from "@phosphor-icons/react";
-import { Segmented, Stepper } from "./Controls.jsx";
+import { BackButton, Segmented, Stepper } from "./Controls.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Celebration, LoadingState, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
 import { GameArt } from "./GameArt.jsx";
@@ -50,7 +50,6 @@ export function TruthDareSetup({
 
   return (
     <div className="standard-page setup-page" data-party={truthDareFormat}>
-      <button className="text-button back-link" onClick={onBack}>{t("common.allGames")}</button>
       <h1 tabIndex={-1} data-page-heading>{t("format.truth-dare.name")}</h1>
       <p className="intro">{t("truthDare.intro.custom")}</p>
       <div className="setup-grid">
@@ -79,6 +78,7 @@ export function TruthDareSetup({
           </label>
           <div className="go-dock">
             {error && <p className="dock-note" role="status">{t(`roster.error.${error}`)}</p>}
+            <BackButton label={t("common.allGames")} onClick={onBack} />
             <button type="submit" className="button" disabled={Boolean(error)}>{t("truthDare.pickFriend")}</button>
           </div>
         </form>

@@ -2064,10 +2064,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 }
 .game-card:active .card-cta:not(:disabled) { transform: translateY(1px) scale(.975); }
 
-/* The making and setup pages arrive in order: the way back, the heading, the intro, then the two panels. */
-.standard-page:not(.play-page, .party-play, .pending-session) > :is(.back-link, h1, .intro) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
-.standard-page:not(.play-page, .party-play, .pending-session) > h1 { animation-delay: 90ms; }
-.standard-page:not(.play-page, .party-play, .pending-session) > .intro { animation-delay: 180ms; }
+/* The making and setup pages arrive in order: the heading, the intro, then the two panels. */
+.standard-page:not(.play-page, .party-play, .pending-session) > :is(h1, .intro) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
+.standard-page:not(.play-page, .party-play, .pending-session) > .intro { animation-delay: 90ms; }
 :is(.editor-grid, .setup-grid) > * { animation: scene-arrive 760ms var(--ease-calm) 260ms backwards; }
 :is(.editor-grid, .setup-grid) > :nth-child(2) { animation-delay: 380ms; }
 /* A draft that has just been written is dealt in: its fields one after another, its questions tile by tile. */
@@ -2310,28 +2309,23 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 
 /* The button that takes a game on to its next step is docked at the foot of its panel and stays at the foot of
    the screen while the panel is filled in, so starting is one tap away however long the page is: the setup
-   pages' start button, the builder's two buttons until there is a draft, and on one column (a phone) the
-   draft's own button, which there replaces the one beside the heading. */
+   pages' start button, the builder's two buttons until there is a draft, and then the draft's own button.
+   The way back stands in the same dock, on its left. */
 .go-dock, .game-create-actions[data-docked] {
   --pad: clamp(16px, 2.4vw, 33px);
   position: sticky; bottom: 0; z-index: 3;
   margin: 18px calc(-1 * var(--pad)) 0; padding: 12px var(--pad) max(14px, env(safe-area-inset-bottom));
   border-radius: 0 0 17px 17px; background: var(--panel); box-shadow: 0 -14px 14px -8px var(--panel);
 }
-.go-dock { display: flex; }
+.go-dock { display: flex; justify-content: space-between; column-gap: 12px; }
 .go-dock:last-child, .game-create-actions[data-docked]:last-child { margin-bottom: calc(-1 * var(--pad)); }
 .go-dock > .button, .game-create-actions[data-docked] > .button { margin-top: 0; }
-.draft-go { display: none; }
 /* A field reached with the keyboard is never left under the dock. */
 html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .draft-panel { scroll-margin-top: 12px; }
 @media (max-width: 740px) {
   .go-dock > .button { flex: 1; min-height: 52px; }
   .game-create-actions[data-docked] > .button { min-height: 52px; }
-  .draft-go { display: flex; }
-  .draft-panel .draft-play { display: none; }
-  /* The docked button says what is missing, so the item's own note would say it twice. */
-  .draft-panel fieldset .unfinished-note { display: none; }
 }
 
 /* A phone lying sideways on the table is how a shared game is played, so a trivia game takes the whole screen
@@ -2651,6 +2645,53 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   }
   .party-card-footer > .card-go > .button { flex: 1 1 auto; min-height: 52px; }
 }
+
+/* Back and forward stand together at the foot of the screen: the way back on the left, the button that goes on
+   on the right, on every page of making a game and on every card of a card game. On a phone the way back is a
+   round arrow, so the button that goes on keeps the width and no translation has to fit beside it; where there
+   is room it carries its name. Beside the two buttons that make a draft it is the round arrow at every size. */
+.button.dock-back {
+  --size: 46px;
+  flex: none; align-self: center; width: var(--size); height: var(--size); min-height: 0; padding: 0;
+  border-radius: 50%; background: var(--field); color: var(--accent);
+}
+.dock-back > svg { transition: transform 180ms var(--ease-settle); }
+.dock-back > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) { .dock-back:hover:not(:disabled) > svg { transform: translateX(-3px); } }
+/* The two buttons that make a draft give the arrow its room, and write a little smaller where the row is
+   narrow, so the three still stand on one row on a 360 px phone and in the narrow first panel of a small
+   laptop window. */
+.game-create-actions[data-docked] { container: makers / inline-size; }
+.game-create-actions[data-docked] > .button:not(.dock-back) { padding-inline: 10px; }
+@container makers (max-width: 300px) {
+  .game-create-actions[data-docked] > .button:not(.dock-back) { padding-inline: 8px; font-size: 15px; }
+}
+@media (max-width: 740px) {
+  :is(.go-dock, .game-create-actions[data-docked]) > .dock-back { --size: 52px; }
+}
+@media (max-width: 374px) {
+  /* On the narrowest phones the button that goes on keeps its words on one line beside the arrow. */
+  .go-dock { column-gap: 8px; }
+  .party-card-footer > .card-go { gap: 8px; }
+  :is(.go-dock, .party-card-footer > .card-go) > .button:not(.dock-back) { padding-inline: 8px; }
+}
+@media (max-width: 740px), (orientation: landscape) and (max-height: 500px) {
+  .party-card-footer > .card-go > .dock-back { --size: 52px; flex: none; }
+}
+/* A dock with room for both names shows them, whatever the window: the players' form on a narrow tablet is no
+   wider than a phone, and there "← Alle Spiele" took a row of its own beside "Namen auslosen →". */
+.go-dock { container: dock / inline-size; }
+@container dock (min-width: 400px) {
+  .go-dock > .dock-back { width: auto; height: auto; min-height: var(--size); padding: 10px 20px; border-radius: 30px; background: transparent; color: var(--cream); }
+  .go-dock > .dock-back > svg { display: none; }
+  .go-dock > .dock-back > span { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+}
+@media (min-width: 741px) and (min-height: 501px) {
+  .card-go > .dock-back { width: auto; height: auto; min-height: 46px; padding: 10px 20px; border-radius: 30px; background: transparent; color: var(--cream); }
+  .card-go > .dock-back > svg { display: none; }
+  .card-go > .dock-back > span { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+}
+@media (prefers-reduced-motion: reduce) { .dock-back > svg { transition: none; } }
 .dock-note--hint { color: var(--muted); font-weight: 500; }
 .game-create-actions:not([data-docked]) > .dock-note { margin-bottom: 2px; }
 /* A draft item that cannot be played yet is marked where the host picks it. */

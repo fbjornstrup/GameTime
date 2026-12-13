@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { BackButton } from "./Controls.jsx";
 import { Confetti, CheckCircle } from "@phosphor-icons/react";
 import { DrinkLevelMenu, DrinkLine, RulesInForce, Twist } from "./DrinkLevel.jsx";
 import { Celebration, RoundProgress } from "./GameFeedback.jsx";
@@ -56,10 +57,7 @@ export function PartyGame({ session, onAction, onDrinksChange, onReplay, onExit 
     <div className="standard-page party-play party-surface" data-party={format}>
       <div className="play-toolbar">
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
-        <div>
-          {completed.length > 0 && <button className="text-button" onClick={() => onAction({ type: "back" })}>{t("party.previous")}</button>}
-          {turn && <DrinkLevelMenu value={drinks.level} onChange={onDrinksChange} />}
-        </div>
+        {turn && <div><DrinkLevelMenu value={drinks.level} onChange={onDrinksChange} /></div>}
       </div>
       {turn && <RulesInForce rules={drinks.rules} />}
       {turn ? (
@@ -90,7 +88,9 @@ export function PartyGame({ session, onAction, onDrinksChange, onReplay, onExit 
           </div>}
           <div className="party-card-footer">
             <p>{t(dry ? "drinks.footer.dry" : "drinks.footer")}</p>
+            {/* Back and on stand together at the foot of the card; the first card has nothing before it. */}
             <div className="card-go">
+              <BackButton label={t("party.previous")} disabled={!completed.length} onClick={() => onAction({ type: "back" })} />
               <button className="button" onClick={() => onAction({ type: "next", index: turn.index })}>
                 {t(turn.index + 1 === game.items.length ? "party.finish" : "party.next")}
               </button>
@@ -108,6 +108,7 @@ export function PartyGame({ session, onAction, onDrinksChange, onReplay, onExit 
           <div className="action-row">
             <button className="button" onClick={onReplay}>{t("common.playAgain")}</button>
             <button className="text-button" onClick={onExit}>{t("common.pickAnother")}</button>
+            <button className="text-button" onClick={() => onAction({ type: "back" })}>{t("party.previous")}</button>
           </div>
         </section>
       )}

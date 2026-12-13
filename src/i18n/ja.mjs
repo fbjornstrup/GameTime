@@ -395,7 +395,7 @@ export default {
     "final.noBet": "賭けるポイントなし",
     "final.nothing": "賭けられる人がいないので、スコアはこのままです。",
     "final.apply": "最終スコアを見る",
-    "party.previous": "前のカード",
+    "party.previous": "← 前のカード",
     "party.cardOf": "カード{number}／全{total}枚",
     "party.reads": "読み手は{name}",
     "party.vote": "「せーの」で投票して、選ばれた人をタップ！",

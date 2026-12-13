@@ -395,7 +395,7 @@ export default {
     "final.noBet": "Rien à miser",
     "final.nothing": "Personne n’a de points à miser : les scores ne bougent pas.",
     "final.apply": "Voir les scores finaux",
-    "party.previous": "Carte précédente",
+    "party.previous": "← Carte précédente",
     "party.cardOf": "Carte {number} sur {total}",
     "party.reads": "{name} lit la carte",
     "party.vote": "Votez à voix haute, puis touchez le prénom choisi par le groupe.",
