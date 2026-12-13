@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Coin, Crown, Fire, HandGrabbing, Tooth, Wind } from "@phosphor-icons/react";
-import { Segmented, Stepper } from "./Controls.jsx";
+import { BackButton, Segmented, Stepper } from "./Controls.jsx";
 import { DragonTable, letterWidth, longestWord } from "./DragonArt.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Celebration } from "./GameFeedback.jsx";
@@ -61,7 +61,6 @@ export function DragonSetup({
 
   return (
     <div className="standard-page setup-page dragon-setup" data-party={dragonFormat}>
-      <button className="text-button back-link" onClick={onBack}>{t("common.allGames")}</button>
       <h1 tabIndex={-1} data-page-heading>{t("format.dragon.name")}</h1>
       <p className="intro">{t("dragon.intro")}</p>
       <div className="setup-grid">
@@ -105,6 +104,7 @@ export function DragonSetup({
           </label>}
           <div className="go-dock">
             {error && <p className="dock-note" role="status">{t(`roster.error.${error}`)}</p>}
+            <BackButton label={t("common.allGames")} onClick={onBack} />
             <button type="submit" className="button" disabled={Boolean(error)}>{t("dragon.start")}</button>
           </div>
         </form>

@@ -395,7 +395,7 @@ export default {
     "final.noBet": "Nichts zu setzen",
     "final.nothing": "Niemand kann etwas setzen – der Punktestand bleibt.",
     "final.apply": "Endstand anzeigen",
-    "party.previous": "Vorherige Karte",
+    "party.previous": "← Vorherige Karte",
     "party.cardOf": "Karte {number} von {total}",
     "party.reads": "{name} liest vor",
     "party.vote": "Stimmt laut ab und tippt dann auf eure Wahl.",

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Minus, Plus } from "@phosphor-icons/react";
+import { ArrowLeft, Minus, Plus } from "@phosphor-icons/react";
 import { useLanguage } from "./Language.jsx";
 
 // A number picked with two buttons: easier to hit with a thumb than a list of twenty.
@@ -51,5 +51,15 @@ export function Segmented({ label, value, options, onChange, hint }) {
       </div>
       {hint && <p className="field-note">{hint}</p>}
     </div>
+  );
+}
+
+// The way back, at the foot of the screen beside the button that goes on: a round arrow on a phone, and its
+// name where there is room. The name is read out either way.
+export function BackButton({ label, ...props }) {
+  return (
+    <button type="button" className="button button-outline dock-back" {...props}>
+      <ArrowLeft size={22} weight="bold" aria-hidden="true" /><span>{label}</span>
+    </button>
   );
 }

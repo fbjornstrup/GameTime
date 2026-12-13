@@ -3,7 +3,7 @@ import { Atom, BookOpen, Check, CircleNotch, Cpu, FilmSlate, ForkKnife, GlobeHem
   Sparkle, X } from "@phosphor-icons/react";
 import { SaveGameButton, ShareBox, ShareGameButton, useAccount } from "./Account.jsx";
 import { gameStamp } from "./account.mjs";
-import { Segmented } from "./Controls.jsx";
+import { BackButton, Segmented } from "./Controls.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
@@ -439,7 +439,9 @@ export function Editor({
   };
   const errorText = error && (error.key ? t(error.key) : error.message);
   const checkingFacts = facts?.state === "checking";
-  // The button that takes the draft on: beside the heading, and on a phone docked at the foot of the screen.
+  // The button that takes the draft on is docked at the foot of its panel, with the way back beside it. Until a
+  // draft is being written, the way back stands with the two buttons that make one.
+  const drafting = Boolean(game) || Boolean(pending);
   const canGo = ready && !pending && !partyRoster?.error && !checkingFacts;
   const go = () => onPlay(game, partyRoster?.names);
   // What holds the draft back: the items still to finish, marked in the picker, or else what a draft needs.
@@ -458,7 +460,6 @@ export function Editor({
 
   return (
     <div className="standard-page" data-party={party ? format : undefined}>
-      <button className="text-button back-link" onClick={onBack}>{t("common.allGames")}</button>
       <h1 tabIndex={-1} data-page-heading>{t(`format.${format}.name`)}</h1>
       <p className="intro">{t(party ? "editor.intro.party" : "editor.intro.trivia")}</p>
       <div className="editor-grid">
@@ -495,6 +496,7 @@ export function Editor({
               <div className="game-create-actions" data-docked={game ? undefined : ""}>
                 {needsTopic && !pending && <p className="dock-note dock-note--hint">
                   {t(board ? "editor.needsTopic.board" : "editor.needsTopic.text")}</p>}
+                {!drafting && <BackButton label={t("common.allGames")} onClick={onBack} />}
                 <button type="submit" className="button" disabled={needsTopic}>
                   {t(pending === "game" ? "editor.creating" : game ? "editor.newDraft"
                     : party ? "editor.createDeck" : "editor.createGame")}
@@ -523,7 +525,6 @@ export function Editor({
             <h2 ref={draftHeading} tabIndex={-1}>
               {t(game ? party ? "editor.reviewDeck" : "editor.reviewGame" : "editor.preview")}
             </h2>
-            {game && <button className="button draft-play" disabled={!canGo} onClick={go}>{goText}</button>}
           </div>
           {/* Keeping the game and sending it to friends: both ask for an account the first time. */}
           {game && <div className="draft-keep">
@@ -625,20 +626,16 @@ export function Editor({
                 </button>
               </div>
               {error?.target === "item" && <p role="alert" className="error">{errorText}</p>}
-              {!ready && <p role="status" className="field-note unfinished-note">
-                {notReady}
-                {unfinished.some((index) => index !== picked) && <button type="button" className="text-button"
-                  onClick={() => pick(unfinished.find((index) => index !== picked))}>{t("editor.unfinished.show")}</button>}
-              </p>}
             </fieldset>
           )}
-          {game && <div className="go-dock draft-go">
-            {/* On one column this is the only place that says what is missing, so it also leads to it. */}
+          {drafting && <div className="go-dock draft-go">
+            {/* This is the one place that says what is missing, so it also leads to it. */}
             {!canGo && !pending && !checkingFacts && <p className="dock-note unfinished-note" role="status">
               {partyRoster?.error ? t(`roster.error.${partyRoster.error}`) : notReady}
               {!partyRoster?.error && unfinished.some((index) => index !== picked) && <button type="button" className="text-button"
                 onClick={() => pick(unfinished.find((index) => index !== picked))}>{t("editor.unfinished.show")}</button>}
             </p>}
+            <BackButton label={t("common.allGames")} onClick={onBack} />
             <button className="button" disabled={!canGo} onClick={go}>{goText}</button>
           </div>}
         </section>
