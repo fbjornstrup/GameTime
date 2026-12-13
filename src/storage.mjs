@@ -86,7 +86,8 @@ function hostSession({ format, game, teams, completed, current, last, penalty, t
   // A board played against the clock keeps the clock of the clue in play; an earlier save has none.
   const clock = (value) => value == null || (typeof value === "object" && Number.isFinite(value.from) && wholeNumber(value.seconds, 1, 120));
   // How many clues are showing and whether the answer is: a save that has them wrong would show a question
-  // worth "NaN" points, so it is not opened.
+  // worth "NaN" points, so it is not opened. A Jeopardy round saved while the game had buzzers may also say who
+  // buzzed and who missed; that is checked as before and then left unused, since the players now take turns.
   const round = (value) => Boolean(value) && typeof value === "object" && wholeNumber(value.index, 0, lastIndex) &&
     (value.missedTeams === undefined || (Array.isArray(value.missedTeams) && value.missedTeams.every(team))) &&
     (value.buzzedTeam == null || team(value.buzzedTeam)) && bet(value.bet) &&

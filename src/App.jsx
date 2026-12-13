@@ -209,7 +209,7 @@ function Setup({ format, game, players, onPlayersChange, onEdit, onStart, onBack
             }} />
             <span>{t("setup.penalty")}<small>{t("setup.penaltyHint")}</small></span>
           </label>}
-          {/* The three clocks of a board against the clock: to buzz, to answer, and for the others after a miss. */}
+          {/* A board against the clock gives the player whose turn it is time to read the clue and answer it. */}
           {format === "board" && <label className="check-row">
             <input type="checkbox" role="switch" checked={timers} onChange={(event) => {
               onEdit();

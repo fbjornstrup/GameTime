@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { sameAnswer, answerKey } from "../src/answers.mjs";
 import { canPlay, formats } from "../src/game.mjs";
 import english from "../src/i18n/en.mjs";
 import { loadLocale, translator } from "../src/i18n/index.mjs";
@@ -98,6 +99,19 @@ for (const { code } of languages) {
     const categoryNames = [...samples.board.categories, ...library.categories].map(({ name }) => name.trim().toLowerCase());
     assert.equal(new Set(categoryNames).size, 9, "category names must differ");
     assert.ok(library.quiz.every(({ correct }) => correct === 0), "library quiz answers come first");
+    // Surprise me puts any of a format's ready-made items together, so no answer may come twice in a pool,
+    // nor stand inside another ("Everest" in "Mount Everest").
+    const pools = {
+      board: [...samples.board.categories, ...library.categories].flatMap(({ items }) => items.map(({ answer }) => answer))
+        .concat([samples.board.final, ...library.finals].map(({ answer }) => answer)),
+      quiz: [...samples.quiz.items, ...library.quiz].map(({ options, correct }) => options[correct]),
+      connection: [...samples.connection.items, ...library.connections].map(({ answer }) => answer),
+    };
+    for (const [pool, answers] of Object.entries(pools)) {
+      const keys = answers.map(answerKey);
+      keys.forEach((key, index) => keys.slice(0, index).forEach((other, earlier) =>
+        assert.ok(!sameAnswer(key, other), `${pool}: "${answers[earlier]}" and "${answers[index]}" are one answer`)));
+    }
 
     for (const format of ["likely", "never"]) {
       const prompts = [...samples[format].items.map(({ prompt }) => prompt), ...library.party[format]];

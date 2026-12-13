@@ -11,7 +11,7 @@ const cues = {
   open: [[523, 0, 0.09, 0.05, "triangle"], [784, 0.07, 0.15, 0.05, "triangle"]],
   // The tile hides a bet.
   bet: [659.25, 830.61, 987.77, 1318.5, 1661.2].map((note, index) => [note, index * 0.07, 0.34, 0.05, "sine"]),
-  // First buzz, or a bet locked in.
+  // A bet locked in.
   buzz: [[880, 0, 0.24, 0.09, "triangle"], [1318.5, 0.02, 0.32, 0.05, "sine"]],
   wrong: [[311.13, 0, 0.2, 0.07, "triangle"], [233.08, 0.16, 0.36, 0.07, "triangle"]],
   reveal: [[587.33, 0, 0.18, 0.05, "sine"], [880, 0.09, 0.32, 0.05, "sine"]],
@@ -127,8 +127,6 @@ export function soundFor(before, after) {
   }
   if (!was || !now) return null;
   if (!was.revealed && now.revealed) return "reveal";
-  if ((now.missedTeams?.length ?? 0) > (was.missedTeams?.length ?? 0)) return "wrong";
-  if (Number.isInteger(now.buzzedTeam) && !Number.isInteger(was.buzzedTeam)) return "buzz";
   if (now.bet && !was.bet) return "buzz";
   if (now.clues > was.clues) return "open";
   if ((now.right?.length ?? 0) > (was.right?.length ?? 0)) return "mark";

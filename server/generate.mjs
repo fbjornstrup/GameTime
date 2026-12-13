@@ -1,5 +1,6 @@
+import { anyRepeat, answerKey, insideAnother, itemAnswer, sameAnswer } from "../src/answers.mjs";
 import { boardSize, canPlay, difficulties, finalIndex, formatItems, formats, gameContent, hasGameShape, itemCount, maxTopics,
-  replaceItem, roundItem, validCategory, validFinal, validItem, validReplacement } from "../src/game.mjs";
+  repeatedItems, replaceItem, roundItem, validCategory, validFinal, validItem, validReplacement } from "../src/game.mjs";
 import { defaultLanguage, isLanguage, languages } from "../src/i18n/languages.mjs";
 import { loreCards, noteFacts, shareFacts } from "../src/lore.mjs";
 import { isPartyFormat, partyExamples, partyPrefixes, partyVibes, shuffle } from "../src/party.mjs";
@@ -227,34 +228,11 @@ function relevance(language, date) {
   ].join(" ");
 }
 
-// Two answers are the same when they differ only in case, spacing, punctuation or a leading article, in any
-// of the game's languages: a German board asked for "Die Donau" in one category and "Donau" in another.
-const article = /^(?:the|an?|der|die|das|eine?|les?|la|l|une?|en|et|den|det|de) /u;
-function answerKey(answer) {
-  return String(answer).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(article, "");
-}
-
-// The answer a question, a round or a final clue is played for.
-function itemAnswer(item) {
-  return (Array.isArray(item?.options) ? item.options[item.correct] : item?.answer) ?? "";
-}
-
 // What must not turn up twice in one game: an answer, and in a connection game a clue as well.
 function itemMarks(format, item) {
   const marks = [`answer ${answerKey(itemAnswer(item))}`];
   if (format === "connection") item.clues.forEach((clue) => marks.push(`clue ${answerKey(clue)}`));
   return marks;
-}
-
-// "Matador" and "From the series Matador" are one connection asked twice under two wordings. So are "Pfand"
-// and "Mehrwegpfand": one word that ends in the other, as a German or Danish compound ends in what it is a kind
-// of. Only the end counts: "India" opens "Indiana" and "Niger" opens "Nigeria".
-function insideAnother(key, others) {
-  return others.some((other) => {
-    const [short, long] = key.length < other.length ? [key, other] : [other, key];
-    if (other === key || short.length < 4) return false;
-    return ` ${long} `.includes(` ${short} `) || (short.length >= 5 && !long.includes(" ") && long.endsWith(short));
-  });
 }
 
 // A final clue is given away when its answer stands in a clue of the board, or inside one of its answers: a
@@ -776,31 +754,41 @@ export async function handleGenerate(request, {
       const parts = (await Promise.all([0, 1, 2, 3, 4, 5].map((part) =>
         hedged(() => write(part), slowAfter, (result) => usable(result, part))))).map(tidy);
 
-      // Which parts to write again: broken ones, a category that reuses a name or an answer of an
-      // earlier one, and a final clue whose answer is already on the board or given away by one of its clues.
-      const answers = new Set();
-      const names = new Set();
-      const again = [];
-      const sound = [];
-      let told;
-      parts.forEach((result, part) => {
-        const { draft } = result;
-        const keys = !usable(result, part) ? [] : part === 5 ? [answerKey(draft.final.answer)]
-          : draft.items.map(({ answer }) => answerKey(answer));
-        const name = part < 5 && draft?.name?.trim().toLowerCase();
-        if (keys.length && part === 5 && givenAway(draft.final, sound)) told = draft.final.answer;
-        if (!keys.length || names.has(name) || new Set(keys).size < keys.length || keys.some((key) => answers.has(key)) || told) {
-          again.push(part);
-          return;
-        }
-        if (part < 5) {
-          names.add(name);
-          sound.push(draft);
-        }
-        keys.forEach((key) => answers.add(key));
-      });
-      const spare = again.length ? timeForAnother(started, budget) : 0;
-      if (spare) {
+      // Which parts to write again: broken ones, a category that reuses a name or an answer of an earlier one
+      // (the same answer, or one inside the other, as "Everest" is inside "Mount Everest"), and a final clue
+      // whose answer is already on the board or given away by one of its clues.
+      const judge = () => {
+        const answers = [];
+        const names = new Set();
+        const again = [];
+        const sound = [];
+        let told;
+        parts.forEach((result, part) => {
+          const { draft } = result;
+          const keys = !usable(result, part) ? [] : part === 5 ? [answerKey(draft.final.answer)]
+            : draft.items.map(({ answer }) => answerKey(answer));
+          const name = part < 5 && draft?.name?.trim().toLowerCase();
+          if (keys.length && part === 5 && givenAway(draft.final, sound)) told = draft.final.answer;
+          if (!keys.length || names.has(name) || anyRepeat(keys) ||
+              keys.some((key) => answers.some((other) => sameAnswer(key, other))) || (part === 5 && told)) {
+            again.push(part);
+            return;
+          }
+          if (part < 5) {
+            names.add(name);
+            sound.push(draft);
+          }
+          answers.push(...keys);
+        });
+        return { again, told };
+      };
+      // A part that repeats is written again, and the board is judged once more, for as long as the time allows:
+      // a host played a board with one answer twice, because a second try that was slow, or that repeated an
+      // answer in its turn, was left as it was. What is still repeated after that the builder swaps clue by clue.
+      for (let round = 0; round < 3; round++) {
+        const { again, told } = judge();
+        const spare = again.length ? timeForAnother(started, budget) : 0;
+        if (!spare) break;
         const kept = parts.flatMap(({ draft }, part) => again.includes(part) || part === 5 ? [] : [draft]);
         const extra = { avoid: kept.flatMap(({ items: clues }) => clues.map(({ answer }) => answer)), taken: kept.map(({ name }) => name) };
         // A new final clue is also told the answer its board gave away. A second try that is slow is asked
@@ -878,6 +866,7 @@ export async function handleGenerate(request, {
 
     // What is left is written in one request: a deck of cards, one replacement, or a Truth or Dare turn.
     let previousDraft;
+    let taken;
     for (let attempt = 0; attempt < 2; attempt++) {
       const { draft, refusal } = await ask({
         instructions: brief,
@@ -886,6 +875,8 @@ export async function handleGenerate(request, {
             ...(avoid?.length && !replace ? { avoid } : {}), replace: rewrite, ...(previousDraft ? {
             previousDraft,
             revision: "Rewrite the entire deck with different opening verbs and genuinely different situations. The previous draft repeated itself. Keep the original topic, notes and vibe.",
+          } : {}), ...(taken ? {
+            revision: `The answer “${taken}” is already used elsewhere in this game. Write the item with a different answer, one that appears nowhere else in the game.`,
           } : {}) },
         name: truthTurn ? `${choice}_prompt` : `${format}_${finalRewrite ? "final" : replace ? "item" : "game"}`,
         schema: truthTurn ? promptCard : finalRewrite ? finalClue : replace ? items[format] : draftSchema(format),
@@ -903,6 +894,18 @@ export async function handleGenerate(request, {
         if (!openingIsFresh || !validReplacement(format, rewrite.game, rewrite.index, draft)) {
           return party ? error("This card couldn’t be used. Try asking for a different card.", 502, "card")
             : error("AI returned an incomplete replacement. Try again.", 502, "incomplete-item");
+        }
+        // A new trivia item never takes an answer the game already has: it is asked for once more, told which
+        // answer is taken, and a second repeat is an error the builder reports, never a game with one answer twice.
+        const repeat = party ? null : repeatedItems(format, replaceItem(format, rewrite.game, rewrite.index, draft))
+          .find(({ index, of }) => index === rewrite.index || of === rewrite.index);
+        if (repeat) {
+          const other = repeat.index === rewrite.index ? repeat.of : repeat.index;
+          if (attempt === 1 || !timeForAnother(started, budget)) {
+            return error("The new item repeats an answer the game already has. Try again.", 502, "repeat");
+          }
+          taken = itemAnswer(roundItem(format, rewrite.game, other));
+          continue;
         }
         // A new trivia item gets the same second reading as a whole game, when there is time left for one.
         if (!party && budget - (Date.now() - started) > 10_000) {

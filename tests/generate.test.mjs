@@ -108,7 +108,7 @@ test("rewriting a party card cannot turn it into a duplicate of another card", a
 });
 
 test("a valid single-item response returns just the requested replacement", async () => {
-  const replacement = { question: "Which planet?", options: ["Mars", "Earth", "Venus", "Jupiter"], correct: 2 };
+  const replacement = { question: "Which planet has the most moons?", options: ["Mars", "Earth", "Saturn", "Mercury"], correct: 2 };
   const response = await handleGenerate(request({
     ...input,
     replace: { game: samples.quiz, index: 2, instruction: "Ask about planets" },
@@ -235,7 +235,7 @@ test("a rewrite accepts a draft with blank fields and sends only the draft's own
   game.items[4] = { clues: ["", "", ""], answer: "" };
   game.items[0].device = "Kept on this device";
   game.owner = "Kept on this device";
-  const replacement = { clues: ["Crust", "Sauce", "Mozzarella"], answer: "Pizza" };
+  const replacement = { clues: ["Crust", "Filling", "Lattice"], answer: "Pies" };
   const response = await handleGenerate(request({
     ...input, format: "connection",
     replace: { game, index: 4, instruction: "Something about food", session: "Kept on this device" },
@@ -575,6 +575,55 @@ test("a board part that failed or repeats another is written once more", async (
   assert.equal((await broken.response.json()).code, "incomplete-game");
 });
 
+test("a board is judged again after every second try, until no answer is used twice", async () => {
+  const board = samples.board;
+  const calls = [];
+  let categories = 0;
+  // The fifth category asks for "Mount Jupiter" where the fourth asks for "Jupiter", and its first new
+  // version asks for it again: the board is judged once more and the category written a third time.
+  const inside = structuredClone(board);
+  inside.categories[4].items[1].answer = `Mount ${board.categories[3].items[1].answer}`;
+  const response = await handleGenerate(request({ ...input, format: "board" }), {
+    ...settings,
+    timeoutMs: 5_000,
+    fetcher: async (_url, requestOptions) => {
+      const body = JSON.parse(requestOptions.body);
+      const part = body.text.format.name === "board_frame" ? 5 : calls.length < 6 ? categories++ : 4;
+      calls.push({ part, input: JSON.parse(body.input) });
+      if (calls.length <= 6) return reply(part === 5 ? { title: board.title, final: board.final } : inside.categories[part]);
+      return reply(calls.length === 7 ? inside.categories[4] : board.categories[4]);
+    },
+  });
+  assert.deepEqual(await response.json(), { game: board });
+  assert.equal(calls.length, 8);
+  assert.ok(calls[7].input.avoid.includes(board.categories[3].items[1].answer));
+});
+
+test("a rewritten item that repeats an answer of its game is asked for once more, and a second repeat is refused", async () => {
+  const game = samples.board;
+  const asked = [];
+  const rewrite = (answers) => handleGenerate(request({ ...input, format: "board", replace: { game, index: 7, instruction: "" } }), {
+    ...settings,
+    timeoutMs: 5_000,
+    fetcher: async (_url, requestOptions) => {
+      asked.push(JSON.parse(JSON.parse(requestOptions.body).input));
+      return reply({ question: "Which new clue is this?", answer: answers[Math.min(asked.length - 1, answers.length - 1)] });
+    },
+  });
+  const fresh = await rewrite([boardAnswer(game, 0, 1), "Something new"]);
+  assert.deepEqual(await fresh.json(), { item: { question: "Which new clue is this?", answer: "Something new" } });
+  assert.match(asked[1].revision, /Home Alone/);
+  asked.length = 0;
+  const stuck = await rewrite([`The ${boardAnswer(game, 4, 0)}`]);
+  assert.equal(stuck.status, 502);
+  assert.equal((await stuck.json()).code, "repeat");
+  assert.equal(asked.length, 2);
+});
+
+function boardAnswer(game, column, row) {
+  return game.categories[column].items[row].answer;
+}
+
 test("a clue's value is a promise about difficulty, and every setting has its own numbers", async () => {
   const board = async (difficulty) => {
     const { bodies } = await sent({ ...input, format: "board", difficulty });
@@ -633,7 +682,7 @@ test("a clue's value is a promise about difficulty, and every setting has its ow
   // One rewritten item is as hard as its place asks: a new 500 is no warm-up.
   const rewritten = async (format, index, difficulty = "mixed", game = samples[format]) => (await sent(
     { ...input, format, difficulty, replace: { game, index, instruction: "" } },
-    { draft: format === "board" ? { question: "Which snack pops?", answer: "Popcorn" } : game.items[0] })).body;
+    { draft: format === "board" ? { question: "Which snack is chips under melted cheese?", answer: "Nachos" } : game.items[0] })).body;
   const top = await rewritten("board", 4);
   assert.match(top.instructions, /This clue is worth 500 points, and the value is a promise about difficulty: of a hundred adults who enjoy a quiz, about 20 should get it right/);
   assert.match(top.instructions, /one clue of a Jeopardy category/);
@@ -720,7 +769,7 @@ test("the final clue can be rewritten on its own, and an older board keeps its s
   assert.match(body.instructions, /final clue of a Jeopardy game/);
   assert.equal((await rewrite(samples.board, 26)).response.status, 400);
 
-  const item = { question: "Which snack pops?", answer: "Popcorn" };
+  const item = { question: "Which snack is chips under melted cheese?", answer: "Nachos" };
   const older = await sent({ ...input, format: "board", replace: { game: legacyBoard, index: 15, instruction: "" } }, { draft: item });
   assert.deepEqual(await older.response.json(), { item });
   assert.deepEqual(older.body.text.format.schema.required, ["question", "answer"]);
@@ -1188,7 +1237,7 @@ test("a rewritten question is read a second time in the same request, when there
   }
 
   // A board clue is checked with its category's name, and the final clue as the final clue.
-  const clue = { question: "Which snack pops?", answer: "Popcorn" };
+  const clue = { question: "Which snack is chips under melted cheese?", answer: "Nachos" };
   const onBoard = await rewrite(result("ok", "", clue), { format: "board", written: clue, replace: { game: samples.board, index: 7, instruction: "" } });
   assert.deepEqual(await onBoard.response.json(), { item: clue, checked: true });
   assert.equal(JSON.parse(onBoard.bodies[1].input).category, samples.board.categories[1].name);
