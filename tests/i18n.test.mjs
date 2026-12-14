@@ -9,6 +9,8 @@ import { partyPrefixes } from "../src/party.mjs";
 import { surpriseGame, surpriseTopic } from "../src/surprise.mjs";
 import { fallbackTruthDarePrompt, validTruthDarePrompt } from "../src/truth-dare.mjs";
 import { createDragonSession, dragonRounds, readForfeits } from "../src/dragon.mjs";
+import { adventDoors, adventNeeds, createAdventSession, maxDoorAnswer, maxDoorText } from "../src/advent.mjs";
+import { savedSession } from "../src/storage.mjs";
 
 const slots = (text) => [...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort();
 const forms = (entry) => typeof entry === "string" ? [entry] : Object.values(entry);
@@ -148,6 +150,34 @@ for (const { code } of languages) {
     assert.deepEqual(readForfeits(content.dragon.join("\n")), content.dragon, "every forfeit is usable and different");
     const dragonGame = createDragonSession(["A", "B"], { forfeit: true, rounds: dragonRounds.max }, content.dragon, sequence(3));
     assert.ok(dragonGame.forfeits.every((line) => content.dragon.includes(line)));
+
+    // The Advent Calendar's doors: as many in every language as in English, enough of each kind, every text
+    // short enough to be saved, no question or answer twice, a closest guess that is a year, and a game for the
+    // whole table that names whoever opened its door. Any calendar planned from them can be saved and opened again.
+    for (const kind of Object.keys(adventNeeds)) {
+      assert.equal(content.advent[kind].length, english.advent[kind].length, `advent ${kind}`);
+      assert.ok(content.advent[kind].length >= adventNeeds[kind], `enough ${kind} doors`);
+    }
+    for (const { question, answer } of [...content.advent.quiz, ...content.advent.finale]) {
+      assert.ok(question.trim() === question && question.length <= maxDoorText, question);
+      assert.ok(answer.trim() === answer && answer && answer.length <= maxDoorAnswer, answer);
+    }
+    const askedQuestions = [...content.advent.quiz, ...content.advent.finale].map(({ question }) => question);
+    assert.equal(new Set(askedQuestions).size, askedQuestions.length, "no Christmas question twice");
+    const answers = content.advent.quiz.map(({ answer }) => answer);
+    answers.forEach((answer, index) => assert.ok(!answers.slice(0, index).some((other) => sameAnswer(other, answer)),
+      `${answer} is an answer twice`));
+    for (const { answer } of content.advent.finale) assert.match(answer, /^1[0-9]{3}年?$/, "a closest guess is a year");
+    for (const text of [...content.advent.task, ...content.advent.everyone]) {
+      assert.ok(text.trim() === text && text.length <= maxDoorText, text);
+    }
+    for (const text of content.advent.everyone) assert.ok(text.includes("{name}") || !/\{/.test(text), text);
+    assert.ok(content.advent.everyone.filter((text) => text.includes("{name}")).length >= adventNeeds.everyone);
+    for (let seed = 1; seed <= 10; seed++) {
+      const calendar = createAdventSession(["A", "B", "C"], { language: code }, content.advent, sequence(seed));
+      assert.equal(calendar.doors.length, adventDoors);
+      assert.ok(savedSession(JSON.parse(JSON.stringify(calendar))), `a calendar in ${code} is saved and opened again`);
+    }
 
     for (let seed = 1; seed <= 25; seed++) {
       for (const format of gameFormats) {

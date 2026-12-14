@@ -26,6 +26,11 @@ const cues = {
 export const dragonCues = Object.keys(cues);
 
 export function createDragonSounds(AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
+  return createSynth(cues, AudioContext);
+}
+
+// Plays a table of cues made of tones and rushes of noise, as above. The Advent Calendar has a table of its own.
+export function createSynth(cues, AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
   let audio;
   let muted = false;
   let noiseBuffer;

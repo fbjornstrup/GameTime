@@ -167,6 +167,7 @@ const ui = {
   "home.resume.live": "Game in progress",
   "home.resume.done": "Finished game",
   "home.group.party": "Play it dry · 18+",
+  "home.christmas": "Christmas special",
   "home.make": "Create game",
   "home.makeGame": "Create game: {game}",
 
@@ -192,6 +193,8 @@ const ui = {
   "setup.penaltyHint": "A wrong answer costs the clue’s value.",
   "setup.timers": "Play against the clock",
   "setup.timersHint": "Time to read the clue, then ten seconds to answer.",
+  "setup.timersHint.quiz": "Time to read the question, then ten seconds for everyone to pick.",
+  "setup.timersHint.connection": "Time to read each clue, then ten seconds to guess.",
   "setup.start": "Start game",
 
   // Friends list
@@ -389,6 +392,12 @@ const ui = {
   "turn.right": "Right · +{points}",
   "turn.wrong": "Wrong",
   "turn.wrongPenalty": "Wrong · −{points}",
+  "turn.everyone": "Everyone, your answers?",
+  "turn.everyoneHint": "Pick a letter, then all say yours together.",
+  "turn.guess": "Everyone, your guess?",
+  "turn.guessHint": "Guess out loud, or wait for the next clue.",
+  "turn.timeUpAll": "Time’s up!",
+  "turn.timeUpClue": "Show the next clue, or reveal the answer.",
   "bet.name": "Hidden bet",
   "bet.heading": "You found the hidden bet!",
   "bet.intro": "Only the player who picked this tile plays. Bet first, then see the clue.",
@@ -522,6 +531,8 @@ const ui = {
   // Dragon's Teeth
   "format.dragon.name": "Dragon’s Teeth",
   "format.dragon.tagline": "Pull a tooth. Hope it’s not the one.",
+  "format.advent.name": "Advent Calendar",
+  "format.advent.tagline": "Christmas special: 24 doors of questions, challenges and surprises.",
   "dragon.intro": "Take turns pulling the dragon’s teeth. Most come out quietly. One bites.",
   "dragon.setup": "Dragon’s Teeth setup",
   "dragon.rounds": "Rounds",
@@ -590,6 +601,81 @@ const ui = {
   "dragon.biteCount": { one: "bite", other: "bites" },
   "dragon.pullCount": { one: "{count} tooth pulled", other: "{count} teeth pulled" },
   "dragon.teethPulled": { one: "{count} tooth pulled tonight", other: "{count} teeth pulled tonight" },
+
+  // The Advent Calendar, the Christmas special among the drinking games.
+  "advent.intro": "Twenty-four doors, opened one after another. Behind each one is a Christmas question, a little challenge, a game for the table, a gift, coal or an elf up to no good.",
+  "advent.setup": "Set up the Advent Calendar",
+  "advent.many": "The calendar takes up to 12 friends.",
+  "advent.start": "Open the calendar →",
+  "advent.preview": "An advent calendar with door 24 in gold",
+  "advent.rulesHeading": "How it works",
+  "advent.rules": "Take turns opening the doors in order, from 1 to 24. Answer right or do the challenge and you hand out sips; get it wrong or pass and you drink them.",
+  "advent.rulesNote": "A gift hands out double and coal drinks double. Door 24 is a guess for everyone, and whoever wins the most doors is the night’s Santa.",
+  "advent.label": "The advent calendar",
+  "advent.find": "{name}, open door {door}!",
+  "advent.findLast": "{name}, open the last door!",
+  "advent.findHint": "Find number {door} in the calendar.",
+  "advent.notThat": "That’s door {number}. Door {door} is still shut.",
+  "advent.door": "Door {number}",
+  "advent.doorDone": "Door {number}, opened",
+  "advent.progress": "Door {number} of {total}",
+  "advent.kind.quiz": "Christmas question",
+  "advent.kind.task": "Challenge",
+  "advent.kind.everyone": "The whole table",
+  "advent.kind.gift": "A gift",
+  "advent.kind.coal": "Coal",
+  "advent.kind.nisse": "Elf’s prank",
+  "advent.kind.finale": "Christmas Eve",
+  "advent.for": "For {name}",
+  "advent.reveal": "Reveal answer",
+  "advent.answer": "Answer",
+  "advent.didRight": "Did {name} get it?",
+  "advent.right": "Right",
+  "advent.wrong": "Wrong",
+  "advent.didTask": "Did {name} do it?",
+  "advent.done": "Done it",
+  "advent.pass": "Pass",
+  "advent.stuck": "Who got stuck?",
+  "advent.nobody": "Nobody",
+  "advent.gift.text": "Ho ho ho! A present for {name}.",
+  "advent.coal.text": "Coal! Santa’s list says {name} has been naughty this year.",
+  "advent.coal.dry": "Coal! {name} confesses their naughtiest moment of the year.",
+  "advent.nisse.toast": "The elf raises a glass to the whole table.",
+  "advent.nisse.toast.dry": "The elf wants a toast: everyone raises a glass and says “Merry Christmas!”",
+  "advent.nisse.buddy": "The elf ties {name} to a friend for this one. Who is it?",
+  "advent.nisse.buddy.dry": "The elf ties {name} to a friend, and together they wish the table a merry Christmas. Who is it?",
+  "advent.nisse.left": "The elf hops over to {next}.",
+  "advent.nisse.left.dry": "The elf hops over to {next}, who gives the table their best “Ho ho ho!”",
+  "advent.finale.hint": "Everyone guesses out loud. The closest guess wins.",
+  "advent.closest": "Who was closest? Tick everyone who was.",
+  "advent.continue": "Next door →",
+  "advent.finish": "See who won →",
+  "advent.drink.quiz": { one: "Right: hand out {count} sip. Wrong: drink it.", other: "Right: hand out {count} sips. Wrong: drink them." },
+  "advent.drink.task": { one: "Do it and hand out {count} sip. Pass and drink it.", other: "Do it and hand out {count} sips. Pass and drink them." },
+  "advent.drink.everyone": { one: "Whoever gets stuck drinks {count} sip.", other: "Whoever gets stuck drinks {count} sips." },
+  "advent.drink.gift": { one: "{name} hands out {count} sip.", other: "{name} hands out {count} sips." },
+  "advent.drink.coal": { one: "{name} drinks {count} sip.", other: "{name} drinks {count} sips." },
+  "advent.drink.toast": { one: "Everyone drinks {count} sip.", other: "Everyone drinks {count} sips." },
+  "advent.drink.buddy": { one: "{name} and the friend picked drink {count} sip each.", other: "{name} and the friend picked drink {count} sips each." },
+  "advent.drink.left": { one: "{next} drinks {count} sip.", other: "{next} drinks {count} sips." },
+  "advent.drink.finale": { one: "The closest guess hands out {count} sip.", other: "The closest guess hands out {count} sips." },
+  "advent.dry.quiz": "Answer right to win the door.",
+  "advent.dry.task": "Do it to win the door, or pass.",
+  "advent.dry.everyone": "No drinks tonight: whoever gets stuck takes a bow.",
+  "advent.dry.gift": "{name} wins this door.",
+  "advent.dry.finale": "The closest guess wins the last door.",
+  "advent.last.give": { one: "{names}: hand out {count} sip.", other: "{names}: hand out {count} sips." },
+  "advent.last.drink": { one: "{names}: drink {count} sip.", other: "{names}: drink {count} sips." },
+  "advent.last.won": "Door {number} goes to {names}.",
+  "advent.everyone": "Everyone",
+  "advent.over": "Merry Christmas!",
+  "advent.santa": "Tonight’s Santa: {name}",
+  "advent.santas": "Tonight’s Santas: {name}",
+  "advent.sooty": "Coal collector: {name}",
+  "advent.tally": "Doors won",
+  "advent.wonCount": { one: "{count} door", other: "{count} doors" },
+  "advent.opened": "All 24 doors open",
+  "advent.undo": "Undo",
 };
 
 // Dragon's Teeth's forfeits for a bite, when the host has not written their own: small performances,
@@ -609,4 +695,125 @@ const dragonForfeits = [
   "Pay every friend at the table a compliment, one sentence each.",
 ];
 
-export default { ui, samples, library, truthDare: readyPrompts, dragon: dragonForfeits };
+// The Advent Calendar's doors: Christmas questions with one short answer, little challenges, games for the
+// whole table ({name} is whoever opened the door) and closest-guess questions for door 24, each a year.
+const advent = {
+  "quiz": [
+    {
+      "question": "Which of Santa’s reindeer has a glowing red nose?",
+      "answer": "Rudolph"
+    },
+    {
+      "question": "In Charles Dickens’s ‘A Christmas Carol’, what is Scrooge’s first name?",
+      "answer": "Ebenezer"
+    },
+    {
+      "question": "Which country has sent London the big Christmas tree for Trafalgar Square every year since 1947?",
+      "answer": "Norway"
+    },
+    {
+      "question": "In ‘Home Alone’, which city is Kevin’s family flying to when they leave him behind?",
+      "answer": "Paris"
+    },
+    {
+      "question": "Which carol was first sung on Christmas Eve 1818 in a village church in Austria?",
+      "answer": "Silent Night"
+    },
+    {
+      "question": "In ‘It’s a Wonderful Life’, what is the angel Clarence trying to earn?",
+      "answer": "His wings"
+    },
+    {
+      "question": "What does ‘my true love’ give on the first day of Christmas in the song?",
+      "answer": "A partridge in a pear tree"
+    },
+    {
+      "question": "In which country do many families eat KFC for Christmas dinner, a habit that began with an advert in the 1970s?",
+      "answer": "Japan"
+    },
+    {
+      "question": "What colour are the berries of mistletoe?",
+      "answer": "White"
+    },
+    {
+      "question": "In which Swedish town has a giant straw Christmas goat been burned down so often that it is a running joke?",
+      "answer": "Gävle"
+    },
+    {
+      "question": "Which red-leaved Christmas plant is named after the first American envoy to Mexico?",
+      "answer": "Poinsettia"
+    },
+    {
+      "question": "In the film ‘Elf’, what is the name of the human raised by elves at the North Pole?",
+      "answer": "Buddy"
+    },
+    {
+      "question": "Saint Nicholas, the bishop behind Santa Claus, lived in what is now which country?",
+      "answer": "Turkey"
+    },
+    {
+      "question": "In ‘Jingle Bells’, how many horses pull the open sleigh?",
+      "answer": "One"
+    },
+    {
+      "question": "In ‘Die Hard’, which tower do thieves take over during a Christmas party?",
+      "answer": "Nakatomi Plaza"
+    },
+    {
+      "question": "Who composed the music for the ballet ‘The Nutcracker’?",
+      "answer": "Tchaikovsky"
+    },
+    {
+      "question": "What is the name of the Grinch’s dog?",
+      "answer": "Max"
+    },
+    {
+      "question": "In the Netherlands, what do children leave in their shoe for Sinterklaas’s horse?",
+      "answer": "A carrot"
+    }
+  ],
+  "task": [
+    "Sing the first line of a Christmas song the way a heavy-metal singer would.",
+    "Name four of Santa’s reindeer in fifteen seconds. The table counts.",
+    "Describe the worst present you have ever been given, in three words.",
+    "Hum a Christmas song. Someone has to guess it within twenty seconds.",
+    "Wish the table a merry Christmas in three different languages.",
+    "Cross the room like a reindeer on fresh ice.",
+    "Show the table how you would unwrap a present you secretly hate.",
+    "Explain in thirty seconds, with a straight face, how Santa fits down a chimney.",
+    "Make up a two-line Christmas rhyme about the friend on your right.",
+    "Give the speech you would make if this table were your office Christmas party."
+  ],
+  "everyone": [
+    "Going round, starting with {name}: name a Christmas film. The first one stuck loses.",
+    "Going round, starting with {name}: name a Christmas song. The first one stuck loses.",
+    "Going round, starting with {name}: name something that hangs on a Christmas tree. The first one stuck loses.",
+    "Going round, starting with {name}: name a Christmas food or sweet. The first one stuck loses.",
+    "On three, everyone points at the friend most likely to fall asleep on the sofa after Christmas dinner. Most fingers loses.",
+    "Going round, starting with {name}: say “merry Christmas” in a language nobody has used yet. The first one stuck loses."
+  ],
+  "finale": [
+    {
+      "question": "In what year was ‘Last Christmas’ by Wham! released?",
+      "answer": "1984"
+    },
+    {
+      "question": "In what year did ‘Home Alone’ come out in the United States?",
+      "answer": "1990"
+    },
+    {
+      "question": "In what year was ‘A Christmas Carol’ by Charles Dickens first published?",
+      "answer": "1843"
+    },
+    {
+      "question": "In what year was ‘All I Want for Christmas Is You’ by Mariah Carey released?",
+      "answer": "1994"
+    },
+    {
+      "question": "In what year was ‘Jingle Bells’ first published?",
+      "answer": "1857"
+    }
+  ]
+};
+
+export default { ui, samples, library, truthDare: readyPrompts, dragon: dragonForfeits, advent };

@@ -149,6 +149,7 @@ export default {
     "home.resume.live": "Partie en cours",
     "home.resume.done": "Partie terminée",
     "home.group.party": "Sans alcool aussi · 18+",
+    "home.christmas": "Spécial Noël",
     "home.make": "Créer un jeu",
     "home.makeGame": "Créer un jeu : {game}",
     "replace.label": "Remplacer la partie en cours",
@@ -170,6 +171,8 @@ export default {
     "setup.penaltyHint": "Une mauvaise réponse coûte la valeur de la question.",
     "setup.timers": "Jouer contre la montre",
     "setup.timersHint": "Le temps de lire la question, puis dix secondes pour répondre.",
+    "setup.timersHint.quiz": "Le temps de lire la question, puis dix secondes pour choisir.",
+    "setup.timersHint.connection": "Le temps de lire chaque indice, puis dix secondes pour deviner.",
     "setup.start": "Lancer la partie",
     "roster.label": "Prénoms des amis",
     "roster.placeholder": "Camille, Hugo, Inès",
@@ -357,6 +360,12 @@ export default {
     "turn.right": "Juste · +{points}",
     "turn.wrong": "Raté",
     "turn.wrongPenalty": "Raté · −{points}",
+    "turn.everyone": "À vous tous, vos réponses ?",
+    "turn.everyoneHint": "Choisissez une lettre, puis dites-la tous ensemble.",
+    "turn.guess": "À vous tous, une idée ?",
+    "turn.guessHint": "Devinez à voix haute, ou attendez l’indice suivant.",
+    "turn.timeUpAll": "Temps écoulé !",
+    "turn.timeUpClue": "Montrez l’indice suivant, ou révélez la réponse.",
     "bet.name": "Pari caché",
     "bet.heading": "Vous avez trouvé le pari caché !",
     "bet.intro": "Seul le joueur qui a choisi cette case joue. Misez d’abord, puis découvrez la question.",
@@ -509,6 +518,8 @@ export default {
     "truthDare.twist.pick.text": "Quand tu as fini, c’est toi qui choisis qui joue ensuite.",
     "format.dragon.name": "Les Dents du dragon",
     "format.dragon.tagline": "Arrache une dent. Pourvu que ce ne soit pas celle-là.",
+    "format.advent.name": "Calendrier de l’Avent",
+    "format.advent.tagline": "Spécial Noël : 24 cases de questions, de défis et de surprises.",
     "dragon.intro": "Arrachez les dents du dragon chacun votre tour. La plupart sortent sans bruit. Une seule mord.",
     "dragon.setup": "Réglages des Dents du dragon",
     "dragon.rounds": "Manches",
@@ -577,6 +588,79 @@ export default {
     "dragon.biteCount": { one: "morsure", other: "morsures" },
     "dragon.pullCount": { one: "{count} dent arrachée", other: "{count} dents arrachées" },
     "dragon.teethPulled": { one: "{count} dent arrachée ce soir", other: "{count} dents arrachées ce soir" },
+    "advent.intro": "Vingt-quatre cases, ouvertes l’une après l’autre. Derrière chacune : une question de Noël, un petit défi, un jeu pour toute la table, un cadeau, du charbon ou un lutin qui prépare une farce.",
+    "advent.setup": "Préparer le calendrier de l’Avent",
+    "advent.many": "Le calendrier accueille 12 personnes au plus.",
+    "advent.start": "Ouvrir le calendrier →",
+    "advent.preview": "Un calendrier de l’Avent, la case 24 en or",
+    "advent.rulesHeading": "Comment jouer",
+    "advent.rules": "Ouvrez les cases à tour de rôle et dans l’ordre, de 1 à 24. Bonne réponse ou défi relevé : tu distribues des gorgées ; mauvaise réponse ou passe : tu les bois.",
+    "advent.rulesNote": "Un cadeau distribue le double, le charbon boit le double. La case 24 est à deviner par tous, et qui gagne le plus de cases est le Père Noël de la soirée.",
+    "advent.label": "Le calendrier de l’Avent",
+    "advent.find": "{name}, ouvre la case {door} !",
+    "advent.findLast": "{name}, ouvre la dernière case !",
+    "advent.findHint": "Trouve le numéro {door} dans le calendrier.",
+    "advent.notThat": "C’est la case {number}. La case {door} est encore fermée.",
+    "advent.door": "Case {number}",
+    "advent.doorDone": "Case {number}, ouverte",
+    "advent.progress": "Case {number} sur {total}",
+    "advent.kind.quiz": "Question de Noël",
+    "advent.kind.task": "Défi",
+    "advent.kind.everyone": "Toute la table",
+    "advent.kind.gift": "Un cadeau",
+    "advent.kind.coal": "Du charbon",
+    "advent.kind.nisse": "Farce du lutin",
+    "advent.kind.finale": "Réveillon",
+    "advent.for": "Pour {name}",
+    "advent.reveal": "Voir la réponse",
+    "advent.answer": "Réponse",
+    "advent.didRight": "Bonne réponse de {name} ?",
+    "advent.right": "Juste",
+    "advent.wrong": "Faux",
+    "advent.didTask": "Défi relevé par {name} ?",
+    "advent.done": "Relevé",
+    "advent.pass": "Passer",
+    "advent.stuck": "Qui a séché ?",
+    "advent.nobody": "Personne",
+    "advent.gift.text": "Oh oh oh ! Un cadeau pour {name}.",
+    "advent.coal.text": "Du charbon ! D’après la liste du Père Noël, {name} n’a pas été sage cette année.",
+    "advent.coal.dry": "Du charbon ! {name} avoue à la table sa plus grosse bêtise de l’année.",
+    "advent.nisse.toast": "Le lutin lève son verre à toute la table.",
+    "advent.nisse.toast.dry": "Le lutin veut un toast : tout le monde lève son verre et dit « Joyeux Noël ! »",
+    "advent.nisse.buddy": "Le lutin lie {name} à quelqu’un pour cette fois. Qui ?",
+    "advent.nisse.buddy.dry": "Le lutin lie {name} à quelqu’un, et ensemble ils souhaitent un joyeux Noël à la table. Qui ?",
+    "advent.nisse.left": "Le lutin saute chez {next}.",
+    "advent.nisse.left.dry": "Le lutin saute chez {next}, qui offre à la table son plus beau « Oh oh oh ! »",
+    "advent.finale.hint": "Tout le monde devine à voix haute. La réponse la plus proche gagne.",
+    "advent.closest": "Qui était le plus proche ? Coche tous ceux qui l’étaient.",
+    "advent.continue": "Case suivante →",
+    "advent.finish": "Voir qui a gagné →",
+    "advent.drink.quiz": { one: "Juste : distribue {count} gorgée. Faux : bois-la.", other: "Juste : distribue {count} gorgées. Faux : bois-les." },
+    "advent.drink.task": { one: "Fais-le et distribue {count} gorgée. Si tu passes, c’est toi qui la bois.", other: "Fais-le et distribue {count} gorgées. Si tu passes, c’est toi qui les bois." },
+    "advent.drink.everyone": { one: "Qui sèche en premier boit {count} gorgée.", other: "Qui sèche en premier boit {count} gorgées." },
+    "advent.drink.gift": { one: "{name} distribue {count} gorgée.", other: "{name} distribue {count} gorgées." },
+    "advent.drink.coal": { one: "{name} boit {count} gorgée.", other: "{name} boit {count} gorgées." },
+    "advent.drink.toast": { one: "Tout le monde boit {count} gorgée.", other: "Tout le monde boit {count} gorgées." },
+    "advent.drink.buddy": { one: "{name} et la personne choisie boivent {count} gorgée chacun.", other: "{name} et la personne choisie boivent {count} gorgées chacun." },
+    "advent.drink.left": { one: "{next} boit {count} gorgée.", other: "{next} boit {count} gorgées." },
+    "advent.drink.finale": { one: "La réponse la plus proche distribue {count} gorgée.", other: "La réponse la plus proche distribue {count} gorgées." },
+    "advent.dry.quiz": "Bonne réponse, et la case est à toi.",
+    "advent.dry.task": "Relève-le pour gagner la case, ou passe.",
+    "advent.dry.everyone": "Pas d’alcool ce soir : qui sèche fait une révérence.",
+    "advent.dry.gift": "{name} gagne cette case.",
+    "advent.dry.finale": "La réponse la plus proche gagne la dernière case.",
+    "advent.last.give": { one: "{names} : {count} gorgée à distribuer.", other: "{names} : {count} gorgées à distribuer." },
+    "advent.last.drink": { one: "{names} : {count} gorgée à boire.", other: "{names} : {count} gorgées à boire." },
+    "advent.last.won": "La case {number} revient à {names}.",
+    "advent.everyone": "Tout le monde",
+    "advent.over": "Joyeux Noël !",
+    "advent.santa": "Père Noël de la soirée : {name}",
+    "advent.santas": "Pères Noël de la soirée : {name}",
+    "advent.sooty": "Le plus de charbon : {name}",
+    "advent.tally": "Cases gagnées",
+    "advent.wonCount": { one: "{count} case", other: "{count} cases" },
+    "advent.opened": "Les 24 cases sont ouvertes",
+    "advent.undo": "Annuler",
   },
   "samples": {
     "board": {
@@ -1388,5 +1472,123 @@ export default {
     "Fais un discours de trente secondes pour recevoir le prix du meilleur casse-croûte.",
     "Échange ta place avec la personne de ton choix.",
     "Fais un compliment à chaque personne autour de la table, une phrase chacune."
-  ]
+  ],
+  "advent": {
+    "quiz": [
+      {
+        "question": "Quel renne du Père Noël a un nez rouge qui brille ?",
+        "answer": "Rudolphe"
+      },
+      {
+        "question": "Quel gâteau en forme de tronc d’arbre termine le repas de Noël en France ?",
+        "answer": "La bûche de Noël"
+      },
+      {
+        "question": "Dans quelle région la tradition veut-elle treize desserts à Noël ?",
+        "answer": "La Provence"
+      },
+      {
+        "question": "Comment s’appelle le grand repas du soir de Noël ?",
+        "answer": "Le réveillon"
+      },
+      {
+        "question": "Quel chanteur a rendu célèbre ‘Petit Papa Noël’ ?",
+        "answer": "Tino Rossi"
+      },
+      {
+        "question": "Quel pays offre chaque année à Londres le grand sapin de Trafalgar Square ?",
+        "answer": "La Norvège"
+      },
+      {
+        "question": "Dans ‘Maman, j’ai raté l’avion !’, vers quelle ville s’envole la famille de Kevin ?",
+        "answer": "Paris"
+      },
+      {
+        "question": "Quel saint, fêté le 6 décembre, apporte des cadeaux aux enfants en Lorraine et en Alsace ?",
+        "answer": "Saint Nicolas"
+      },
+      {
+        "question": "Dans quel pays beaucoup de familles mangent-elles du poulet KFC à Noël ?",
+        "answer": "Le Japon"
+      },
+      {
+        "question": "De quelle couleur sont les baies du gui ?",
+        "answer": "Blanches"
+      },
+      {
+        "question": "Dans quelle ville suédoise une chèvre de Noël géante en paille est-elle souvent incendiée ?",
+        "answer": "Gävle"
+      },
+      {
+        "question": "Comment s’appellent les petites figurines d’argile qu’on place dans la crèche, dans le Midi ?",
+        "answer": "Les santons"
+      },
+      {
+        "question": "L’évêque qui a inspiré le Père Noël vivait dans quel pays actuel ?",
+        "answer": "La Turquie"
+      },
+      {
+        "question": "Qui a composé la musique du ballet ‘Casse-Noisette’ ?",
+        "answer": "Tchaïkovski"
+      },
+      {
+        "question": "Dans ‘Le Père Noël est une ordure’, où travaillent Pierre et Thérèse le soir de Noël ?",
+        "answer": "À SOS Détresse Amitié"
+      },
+      {
+        "question": "Dans ‘Elfe’, comment s’appelle l’humain élevé par les lutins du pôle Nord ?",
+        "answer": "Buddy"
+      },
+      {
+        "question": "Combien de chevaux tirent le traîneau dans la chanson originale ‘Jingle Bells’ ?",
+        "answer": "Un seul"
+      },
+      {
+        "question": "Quel chant de Noël a été chanté pour la première fois en Autriche en 1818 ?",
+        "answer": "Douce nuit"
+      }
+    ],
+    "task": [
+      "Chante le premier vers d’une chanson de Noël comme un chanteur de heavy metal.",
+      "Cite quatre rennes du Père Noël en quinze secondes. La table compte.",
+      "Décris le pire cadeau qu’on t’ait jamais offert, en trois mots.",
+      "Fredonne une chanson de Noël. Quelqu’un doit la trouver en vingt secondes.",
+      "Souhaite un joyeux Noël à la table dans trois langues différentes.",
+      "Traverse la pièce comme un renne sur une patinoire.",
+      "Montre à la table comment tu déballes un cadeau que tu détestes en secret.",
+      "Explique en trente secondes, sans rire, comment le Père Noël passe par la cheminée.",
+      "Invente une rime de Noël en deux vers sur la personne à ta droite.",
+      "Fais le discours que tu ferais si cette table était le repas de Noël de ton bureau."
+    ],
+    "everyone": [
+      "Chacun son tour, en commençant par {name} : citez un film de Noël. Le premier qui sèche a perdu.",
+      "Chacun son tour, en commençant par {name} : citez une chanson de Noël. Le premier qui sèche a perdu.",
+      "Chacun son tour, en commençant par {name} : citez quelque chose qu’on accroche au sapin. Le premier qui sèche a perdu.",
+      "Chacun son tour, en commençant par {name} : citez un plat ou une douceur de Noël. Le premier qui sèche a perdu.",
+      "À trois, tout le monde montre la personne la plus susceptible de s’endormir sur le canapé après le repas de Noël. Le plus de doigts a perdu.",
+      "Chacun son tour, en commençant par {name} : dites « joyeux Noël » dans une langue pas encore utilisée. Le premier qui sèche a perdu."
+    ],
+    "finale": [
+      {
+        "question": "En quelle année est sorti ‘Last Christmas’ de Wham! ?",
+        "answer": "1984"
+      },
+      {
+        "question": "En quelle année ‘Maman, j’ai raté l’avion !’ est-il sorti aux États-Unis ?",
+        "answer": "1990"
+      },
+      {
+        "question": "En quelle année est sorti le film ‘Le Père Noël est une ordure’ ?",
+        "answer": "1982"
+      },
+      {
+        "question": "En quelle année Tino Rossi a-t-il chanté ‘Petit Papa Noël’ pour la première fois ?",
+        "answer": "1946"
+      },
+      {
+        "question": "En quelle année est sorti ‘All I Want for Christmas Is You’ de Mariah Carey ?",
+        "answer": "1994"
+      }
+    ]
+  }
 };

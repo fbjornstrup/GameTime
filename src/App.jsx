@@ -14,6 +14,7 @@ import { useLanguage } from "./Language.jsx";
 import { PartyGame } from "./PartyGame.jsx";
 import { Backdrop } from "./Backdrop.jsx";
 import { BackButton } from "./Controls.jsx";
+import { AdventGame, AdventSetup } from "./Advent.jsx";
 import { DragonGame, DragonSetup } from "./Dragon.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
@@ -22,6 +23,7 @@ import { createPartySession, drinkLevel, isPartyFormat, partyAction } from "./pa
 import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
 import { createDragonSession, dragonAction, dragonFinished, dragonFormat } from "./dragon.mjs";
+import { adventAction, adventFinished, adventFormat, createAdventSession } from "./advent.mjs";
 import { motionOff } from "./motion.mjs";
 
 const sessionKey = "roundcraft.session.1";
@@ -29,6 +31,9 @@ const playerKey = "roundcraft.players.1";
 const rosterKey = "roundcraft.party-roster.1";
 const drinksKey = "roundcraft.drinks.1";
 const draftKey = (format) => `roundcraft.draft.1.${format}`;
+
+// The drinking games with screens of their own and no builder: a reload or Forward finds their setup page.
+const ownFormats = [dragonFormat, adventFormat];
 
 function readSession(fallback) {
   return savedSession(readSaved(sessionKey, fallback));
@@ -70,6 +75,7 @@ function newSessionId() {
 function finishedSession(session) {
   if (!session) return false;
   if (session.format === dragonFormat) return dragonFinished(session);
+  if (session.format === adventFormat) return adventFinished(session);
   if (session.turnOrder) return session.completed.length === session.turnOrder.length;
   return isPartyFormat(session.format) ? session.completed.length === formats[session.format].count : isOver(session);
 }
@@ -209,14 +215,15 @@ function Setup({ format, game, players, onPlayersChange, onEdit, onStart, onBack
             }} />
             <span>{t("setup.penalty")}<small>{t("setup.penaltyHint")}</small></span>
           </label>}
-          {/* A board against the clock gives the player whose turn it is time to read the clue and answer it. */}
-          {format === "board" && <label className="check-row">
+          {/* Against the clock a board gives the player whose turn it is time to read the clue and answer it, and a
+              quiz or a connection game gives everyone time to answer each question or clue. */}
+          <label className="check-row">
             <input type="checkbox" role="switch" checked={timers} onChange={(event) => {
               onEdit();
               setTimers(event.target.checked);
             }} />
-            <span>{t("setup.timers")}<small>{t("setup.timersHint")}</small></span>
-          </label>}
+            <span>{t("setup.timers")}<small>{t(format === "board" ? "setup.timersHint" : `setup.timersHint.${format}`)}</small></span>
+          </label>
           <div className="go-dock">
             {/* What is missing is said beside the button it holds back. */}
             {!ready && <p className="dock-note" role="status">{t(named ? "setup.distinct" : "setup.named")}</p>}
@@ -256,7 +263,7 @@ export function App() {
     // A reload while a game was being made comes back to its builder, where the draft is waiting.
     const marked = historyPage();
     const making = marked && ["edit", "setup"].includes(marked.page) &&
-      (Object.hasOwn(formats, marked.format) || marked.format === dragonFormat);
+      (Object.hasOwn(formats, marked.format) || ownFormats.includes(marked.format));
     return making ? { page: "edit", format: marked.format } : { page: "home" };
   });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
@@ -323,10 +330,11 @@ export function App() {
   const party = isPartyFormat(format);
   const truthDare = format === truthDareFormat;
   const dragon = format === dragonFormat;
+  const advent = format === adventFormat;
   // The drinking games without a deck: each has its own setup and play screens.
-  const ownScreens = truthDare || dragon;
-  // Dragon's Teeth keeps its place between rounds, so a phone stays on the dragon; it moves the focus itself.
-  const round = page === "play" && session && !dragon ? (party || truthDare ? session.completed.length : session.current?.index) : null;
+  const ownScreens = truthDare || dragon || advent;
+  // Dragon's Teeth and the Advent Calendar move the focus and the page themselves between rounds and doors.
+  const round = page === "play" && session && !dragon && !advent ? (party || truthDare ? session.completed.length : session.current?.index) : null;
   const sessionIsFinished = finishedSession(session);
   const finished = page === "play" && sessionIsFinished;
 
@@ -381,7 +389,7 @@ export function App() {
         return;
       }
       // Forward on to a page that was left: the game if it is still there, or the builder with its draft.
-      const known = Object.hasOwn(formats, marked.format) || marked.format === dragonFormat;
+      const known = Object.hasOwn(formats, marked.format) || ownFormats.includes(marked.format);
       const active = readSession(now.session);
       if (marked.page === "play" && active) now.setScreen({ page: "play", format: active.format });
       else if (marked.page !== "play" && known) now.setScreen({ page: "edit", format: marked.format });
@@ -571,7 +579,7 @@ export function App() {
           // On the team page the step already done is the way back to it. In a game the steps only show the way come.
           onMake: page === "setup" ? () => setScreen({ page: "edit", format }) : undefined,
         }} />
-      {page !== "home" && <Backdrop kind={page !== "play" || !session ? "quiet" : dragon ? "embers"
+      {page !== "home" && <Backdrop kind={advent ? "snow" : page !== "play" || !session ? "quiet" : dragon ? "embers"
         : party || ownScreens ? "party" : "trivia"} />}
       <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene" data-arrives={arrives ? "" : undefined}>
         {nextSession && <div className="standard-page pending-session">
@@ -597,6 +605,8 @@ export function App() {
         {page === "edit" && dragon && <DragonSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks, language }, content.dragon))} />}
+        {page === "edit" && advent && <AdventSetup {...rosterProps} onBack={home}
+          onStart={(names) => start(createAdventSession(names, { drinks, language }, content.advent))} />}
         {page === "edit" && !ownScreens && <Editor key={`${format}-${opened}`} format={format} draft={drafts[format]} onUpdate={updateDraft}
           takeReveal={takeReveal}
           {...rosterProps} onBack={home}
@@ -621,6 +631,12 @@ export function App() {
           onAction={(action) => updateSession((previous) => dragonAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(dragonAction)}
           onReplay={() => replay((previous) => createDragonSession(previous.players, { ...previous, language }, content.dragon))}
+          onExit={home} />}
+        {page === "play" && session && advent && <AdventGame session={session}
+          onAction={(action) => updateSession((previous) => adventAction(previous, action))}
+          onDrinksChange={changeDrinksInPlay(adventAction)}
+          onReplay={() => replay((previous) => createAdventSession(previous.players, { drinks: drinkLevel(previous), language },
+            content.advent))}
           onExit={home} />}
         {page === "play" && session && !party && !ownScreens && <HostGame session={session}
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}

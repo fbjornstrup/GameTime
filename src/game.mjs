@@ -18,17 +18,14 @@ export const boardTopics = ["history", "science", "pop-culture", "geography", "s
   "technology", "food"];
 export const maxTopics = 5;
 export const finalSeconds = 60;
-// A board played against the clock gives the player whose turn it is time to answer: time for the clue to be
-// read aloud, about fifteen letters a second, or six characters in writing without spaces between its words,
-// and then ten seconds.
+// A game played against the clock gives time to answer: time for the clue to be read aloud, about fifteen
+// letters a second, or six characters in writing without spaces between its words, and then ten seconds. On a
+// board that is for the player whose turn it is, in a quiz and a connection game for everyone at once.
 export function answerSeconds(clue = "") {
   const text = String(clue ?? "").trim();
   const reading = Math.ceil(text.length / (/[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? 6 : 15));
   return 10 + Math.max(3, Math.min(15, reading));
 }
-// A clock on the round in play: when it started and how long it runs. Without the time there is no clock,
-// and that part of the clue is played untimed.
-const clockFrom = (now, seconds) => Number.isFinite(now) ? { from: now, seconds } : null;
 // Whether the round's clock has run out, at `now`. A round without a clock never runs out.
 export function clockOut(round, now) {
   const { from, seconds } = round?.clock ?? {};
@@ -243,7 +240,7 @@ export function createSession(format, game, teamNames, { penalty = false, timers
     completed: [],
     current: null,
     last: null,
-    ...(format === "board" ? { penalty: penalty === true, timers: timers === true, betTile } : {}),
+    ...(format === "board" ? { penalty: penalty === true, timers: timers === true, betTile } : { timers: timers === true }),
   };
 }
 
@@ -318,10 +315,26 @@ export function rightTeams({ current, teams }) {
 }
 
 // `next` on a scoring action asks for the following question at once, where the questions come in order.
-function openFollowing(scored, index) {
+// What is read aloud before the table answers: a board's clue, a quiz question with its four choices, or the
+// connection clue just shown (`clues` counts those showing).
+function readAloud(format, item, clues = 1) {
+  if (format === "quiz") return [item?.question, ...(item?.options ?? [])].join(" ");
+  if (format === "connection") return item?.clues?.[clues - 1] ?? "";
+  return item?.question ?? "";
+}
+
+// Against the clock a part of a clue starts a clock of its own, kept as when it started and how long it runs.
+// Without the rule, or without the time, there is none and that part is played untimed.
+function timed(session, now, format, item, clues) {
+  return session.timers === true && Number.isFinite(now)
+    ? { clock: { from: now, seconds: answerSeconds(readAloud(format, item, clues)) } } : {};
+}
+
+function openFollowing(scored, index, now) {
   const { format, game } = scored;
   return format !== "board" && index + 1 < itemCount(format, game)
-    ? { ...scored, current: { index: index + 1, revealed: false, clues: 1 } } : scored;
+    ? { ...scored, current: { index: index + 1, revealed: false, clues: 1,
+      ...timed(scored, now, format, roundItem(format, game, index + 1)) } } : scored;
 }
 
 export function hostAction(session, action) {
@@ -330,8 +343,6 @@ export function hostAction(session, action) {
   const onFinal = Boolean(current) && current.index === final;
   const onBet = Boolean(current) && format === "board" && current.index === session.betTile;
   const isTeam = (team) => Number.isInteger(team) && team >= 0 && team < teams.length;
-  // Against the clock, each part of a clue starts a clock of its own; without the rule there is none.
-  const clock = (seconds) => session.timers === true ? { clock: clockFrom(action.now, seconds) } : {};
   const score = (team, points) => teams.map((entry, index) => index === team ? { ...entry, score: entry.score + points } : entry);
   // Closes the round in play, giving `points` (which may be negative) to `team`.
   // On a Jeopardy board the tile remembers who took it, and the turn goes on to the next player.
@@ -361,7 +372,7 @@ export function hostAction(session, action) {
       if (index >= itemCount(format, game) || (format !== "board" && index !== completed.length)) return session;
       const hidesBet = format === "board" && index === session.betTile;
       return { ...session, last: null, current: { index, revealed: false, clues: 1,
-        ...(hidesBet ? { bet: null } : format === "board" ? clock(answerSeconds(roundItem(format, game, index)?.question)) : {}),
+        ...(hidesBet ? { bet: null } : timed(session, action.now, format, roundItem(format, game, index))),
       } };
     }
     case "bet": {
@@ -383,7 +394,9 @@ export function hostAction(session, action) {
     }
     case "clue":
       if (format !== "connection" || !current || current.revealed || current.clues === 3) return session;
-      return { ...session, current: { ...current, clues: current.clues + 1 } };
+      // Against the clock every new clue gives the table its own time to guess.
+      return { ...session, current: { ...current, clues: current.clues + 1,
+        ...timed(session, action.now, format, roundItem(format, game, current.index), current.clues + 1) } };
     case "reveal":
       if (!current || current.revealed || (onBet && !current.bet)) return session;
       return { ...session, current: { ...current, revealed: true } };
@@ -399,7 +412,7 @@ export function hostAction(session, action) {
       // On a board only the player whose turn it is can score.
       if (action.type === "award" && format === "board" && (onBet ? team !== current.bet?.team : team !== pickingTeam(session))) return session;
       const scored = finish(team, onBet ? current.bet?.amount ?? 0 : roundPoints(format, current, game));
-      return action.next === true ? openFollowing(scored, current.index) : scored;
+      return action.next === true ? openFollowing(scored, current.index, action.now) : scored;
     }
     case "mark": {
       // A quiz and a connection game are answered by every team at once, so several can be right: once the answer
@@ -422,7 +435,7 @@ export function hostAction(session, action) {
         current: null,
         last: { round: current, team: null, points: 0, changes },
       };
-      return action.next === true ? openFollowing(scored, current.index) : scored;
+      return action.next === true ? openFollowing(scored, current.index, action.now) : scored;
     }
     case "settle": {
       // The final clue: every team's bet is added or taken away at once, which ends the game.
