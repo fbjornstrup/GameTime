@@ -73,7 +73,7 @@ export function Celebration() {
   );
 }
 
-// Every team has an animal: on its score, its buzzer and the tiles it takes. Nine of them, one for each player
+// Every player has an animal: on its score, its turn and the tiles it takes. Nine of them, one for each player
 // a game can have.
 export const mascots = [Cat, Bird, Fish, Rabbit, Butterfly, Dog, Horse, Cow, BugBeetle];
 

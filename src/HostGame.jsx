@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowCounterClockwise, CheckCircle, Club, Coins, CornersIn, CornersOut, Crown, Diamond, Heart, Lightning, Spade, SpeakerHigh,
+  ArrowCounterClockwise, CheckCircle, Club, Coins, CornersIn, CornersOut, Crown, Diamond, Heart, Spade, SpeakerHigh,
   SpeakerSlash, Star, Trophy,
 } from "@phosphor-icons/react";
 import { Celebration, Mascot, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
-import { betLimit, boardPoints, boardSize, canUndo, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount, pickingTeam,
-  rightTeams, roundItem, roundPoints, tileClaim, winners } from "./game.mjs";
+import { answeringTeam, betLimit, boardPoints, boardSize, canUndo, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount,
+  pickingTeam, rightTeams, roundItem, roundPoints, tileClaim, winners } from "./game.mjs";
 import { createGameSounds, soundFor, soundMuteKey } from "./game-sounds.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
-import { longestWord } from "./DragonArt.jsx";
 
 // Each category of a Jeopardy board carries a card suit, on its name and faintly on its tiles.
 const suits = [Spade, Heart, Diamond, Club, Star];
@@ -121,11 +120,11 @@ function useSecondsLeft(clock) {
   return from == null ? null : Math.max(0, Math.min(seconds, seconds - Math.floor((now - from) / 1000)));
 }
 
-// The clock beside the line that says whose move it is: a ring that empties, warm for the last three seconds.
-// It is a picture of the time; the line itself says when the time is up.
-function BuzzClock({ left, seconds }) {
+// The clock at the end of the line that says whose turn it is: a ring that empties, warm for the last three
+// seconds. It is a picture of the time; the line itself says when the time is up.
+function TurnClock({ left, seconds }) {
   return (
-    <span className="buzz-clock" aria-hidden="true" data-urgent={(left > 0 && left <= 3) || undefined} data-done={!left || undefined}>
+    <span className="turn-clock" aria-hidden="true" data-urgent={(left > 0 && left <= 3) || undefined} data-done={!left || undefined}>
       <svg viewBox="0 0 64 64">
         <circle cx="32" cy="32" r="27" />
         <circle cx="32" cy="32" r="27" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - (left / seconds) * 100} />
@@ -135,16 +134,12 @@ function BuzzClock({ left, seconds }) {
   );
 }
 
-function TeamBuzzers({ current, teams, penalty, onAction, onSecond, onTimeUp }) {
+// Whose turn it is on a clue, in that player's colour: there are no buzzers, the player who picked the tile
+// answers it. Against the clock a ring shows the time to answer; when it runs out the line says so, and whether
+// the answer came in time stays the host's call.
+function TurnCallout({ team, name, title, hint, clock, onSecond }) {
   const { t } = useLanguage();
-  const { index, buzzedTeam, missedTeams = [], clock } = current;
-  const winner = teams[buzzedTeam];
-  const exhausted = missedTeams.length === teams.length;
-  const callout = useRef(null);
-  // Against the clock: time to buzz, then time for the team that buzzed to answer, then time for the others.
-  // When the time to buzz runs out the buzzers close; the host reveals the answer or resets them. The answer
-  // clock only tells the table: whether the answer came in time stays the host's call.
-  const left = useSecondsLeft(exhausted ? null : clock);
+  const left = useSecondsLeft(clock);
   const timeUp = left === 0;
   // The last three seconds tick. A clock that is already there after a reload makes no sound.
   const told = useRef(left);
@@ -153,77 +148,12 @@ function TeamBuzzers({ current, teams, penalty, onAction, onSecond, onTimeUp }) 
     told.current = left;
     if (left != null) onSecond?.(left);
   }, [left, onSecond]);
-  useEffect(() => {
-    if (timeUp) onTimeUp?.();
-  }, [timeUp]);
-  const head = winner ? t(timeUp ? "buzzer.answerUp" : "buzzer.first", { team: winner.name })
-    : t(exhausted ? "buzzer.exhausted" : timeUp ? "buzzer.timeUp" : "buzzer.open");
-  const hint = t(winner ? (timeUp ? "buzzer.answerUpHint" : "buzzer.firstHint") : exhausted || timeUp ? "buzzer.exhaustedHint" : "buzzer.openHint");
-  // A buzz switches every buzzer off, the pressed one too, which would leave the keyboard with no place on the
-  // page. Its place moves to the line that says who buzzed, with the host's buttons right after it.
-  useEffect(() => {
-    const focused = document.activeElement;
-    if (winner && (!focused || focused === document.body || focused.disabled)) callout.current?.focus({ preventScroll: true });
-  }, [buzzedTeam]);
-
-  // The number keys follow the buzzers on screen: closed when the time to buzz is up.
-  const closed = useRef(false);
-  closed.current = timeUp && !winner;
-  useEffect(() => {
-    function buzzKey(event) {
-      if (event.repeat || event.isComposing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
-          event.target.closest("input, textarea, select, button, [contenteditable='true']")) return;
-      // Key 1 is the first player's buzzer, and so on up to nine.
-      const team = Number(event.key) - 1;
-      if (!/^[1-9]$/.test(event.key) || team >= teams.length) return;
-      event.preventDefault();
-      if (!closed.current) onAction({ type: "buzz", index, team });
-    }
-    document.addEventListener("keydown", buzzKey);
-    return () => document.removeEventListener("keydown", buzzKey);
-  }, [index, teams.length, onAction]);
-
   return (
-    <section className="team-buzzers" aria-label={t("buzzer.label")}>
-      <div className={`buzzer-callout${winner ? " has-winner" : ""}`} role="status" aria-atomic="true" tabIndex={-1} ref={callout}
-        data-time-up={timeUp || undefined}>
-        <Lightning size={26} weight={winner ? "fill" : "regular"} aria-hidden="true" />
-        <p><strong>{head}</strong><span>{hint}</span></p>
-        {left != null && <BuzzClock left={left} seconds={clock.seconds} />}
-      </div>
-      {/* Up to six buzzers stand three across. Seven to nine are two rows as well, of four or five. */}
-      <div className="buzzer-grid" style={{ "--buzzer-columns": teams.length > 6 ? Math.ceil(teams.length / 2) : Math.min(3, teams.length) }}>
-        {teams.map(({ name }, team) => {
-          const first = team === buzzedTeam;
-          const missed = missedTeams.includes(team);
-          const buzz = () => onAction({ type: "buzz", index, team });
-          // Where nine buzzers share a row, a long name is written smaller so it stands on its line whole (`--word`).
-          return <button key={team} className={`buzzer-button team-color-${team}`} data-winner={first || undefined}
-            style={{ "--word": Math.max(1, longestWord(name)) }}
-            disabled={Boolean(winner) || missed || timeUp} aria-label={t("buzzer.buzzFor", { team: name })}
-            aria-keyshortcuts={String(team + 1)}
-            // A mouse buzzes the moment it is pressed. A finger buzzes when it lifts, because a touch
-            // that turns into a scroll must not count; the first finger to lift still wins.
-            onPointerDown={(event) => { if (event.button === 0 && event.pointerType !== "touch") buzz(); }} onClick={buzz}>
-            <span className="buzzer-key" aria-hidden="true">
-              <Mascot team={team} size={26} />
-              <small>{first ? <Lightning size={13} weight="fill" /> : team + 1}</small>
-            </span>
-            <span className="buzzer-copy"><strong>{name}</strong>
-              <span>{t(`buzzer.state.${first ? "first" : missed ? "tried" : winner || timeUp ? "locked" : "ready"}`)}</span></span>
-          </button>;
-        })}
-      </div>
-      <div className="buzzer-host-controls">
-        {winner && <button className="button button-outline" onClick={() => onAction({ type: "miss", index, team: buzzedTeam })}>
-          {penalty ? t("buzzer.wrongPenalty", { points: penalty }) : t("buzzer.wrong")}
-        </button>}
-        {(winner || missedTeams.length > 0 || timeUp) && <button className="text-button" onClick={() => onAction({ type: "reset-buzzers", index })}>
-          {t(penalty && missedTeams.length ? "buzzer.resetRefund" : "buzzer.reset")}
-        </button>}
-        <span className="buzzer-key-hint">{t("buzzer.keys", { count: teams.length })}</span>
-      </div>
-    </section>
+    <div className={`turn-callout team-color-${team}`} role="status" aria-atomic="true" data-time-up={timeUp || undefined}>
+      <Mascot team={team} size={26} />
+      <p><strong>{timeUp ? t("turn.timeUp", { team: name }) : title}</strong><span>{timeUp ? t("turn.timeUpHint") : hint}</span></p>
+      {left != null && <TurnClock left={left} seconds={clock.seconds} />}
+    </div>
   );
 }
 
@@ -253,30 +183,21 @@ function BetInput({ value, max, label, onChange }) {
   );
 }
 
-// The hidden bet: the host taps the team that picked the tile, and that team bets before seeing the clue.
+// The hidden bet: the player whose turn it is picked the tile, and bets before seeing the clue.
 function BetSetup({ session, onAction }) {
   const { language, t } = useLanguage();
   const { current, teams, game } = session;
-  const [team, setTeam] = useState(null);
-  const [amount, setAmount] = useState(() => roundPoints("board", current, game));
-  const limit = team === null ? 0 : betLimit(session, team);
+  const team = pickingTeam(session);
+  const limit = betLimit(session, team);
+  const [amount, setAmount] = useState(() => Math.min(roundPoints("board", current, game), limit));
   return (
-    <fieldset className="score-actions bet-setup">
-      <legend>{t("bet.team")}</legend>
-      <div className="action-row">
-        {teams.map(({ name }, index) => <button key={name} type="button" className="button button-outline"
-          aria-pressed={team === index} onClick={() => {
-            setTeam(index);
-            setAmount((value) => Math.min(value, betLimit(session, index)));
-          }}><Mascot team={index} size={18} />{name}</button>)}
-      </div>
-      {team !== null && <>
-        <p className="field-note">{t("bet.limit", { points: limit.toLocaleString(language) })}</p>
-        <BetInput value={amount} max={limit} label={t("bet.amount", { team: teams[team].name })} onChange={setAmount} />
-        <button type="button" className="button" onClick={() => onAction({ type: "bet", index: current.index, team, amount })}>
-          {t("bet.lock", { points: amount.toLocaleString(language) })}
-        </button>
-      </>}
+    <fieldset className={`score-actions bet-setup team-color-${team}`}>
+      <legend><Mascot team={team} size={18} />{t("bet.amount", { team: teams[team].name })}</legend>
+      <p className="field-note">{t("bet.limit", { points: limit.toLocaleString(language) })}</p>
+      <BetInput value={amount} max={limit} label={t("bet.amount", { team: teams[team].name })} onChange={setAmount} />
+      <button type="button" className="button" onClick={() => onAction({ type: "bet", index: current.index, team, amount })}>
+        {t("bet.lock", { points: amount.toLocaleString(language) })}
+      </button>
     </fieldset>
   );
 }
@@ -382,6 +303,7 @@ function RightTeams({ session, onAction }) {
   );
 }
 
+// A bet locked in is felt as a buzz.
 const haptics = { buzz: 30, mark: 12, wrong: [30, 60, 30], right: 18, win: [40, 60, 40, 60, 140] };
 
 // Where an element lies on the page once it has settled: a card that is still turning over as it arrives is
@@ -416,21 +338,21 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   const answer = useRef(null);
   const { format, game, current, completed, teams, last } = session;
   // The second tap of a double tap lands on whatever has just arrived under the finger: a tile on the board that
-  // came back, a buzzer or "Reveal" on the clue that opened. So what has just arrived waits a moment before it
-  // answers; nobody reads a clue that fast.
+  // came back, or "Reveal" on the clue that opened. So what has just arrived waits a moment before it answers;
+  // nobody reads a clue that fast.
   const arrived = useRef(0);
   const place = current ? current.index : "between";
   useEffect(() => { arrived.current = performance.now(); }, [place]);
   // The same holds on the clue itself. The answer brings the buttons that score it up under the finger that pressed
-  // "Reveal", and a buzz brings the host's own buttons: a second tap there ticked a team nobody chose, or went on
-  // to the next question without points. So those buttons wait a moment too. A buzz never waits for this.
+  // "Reveal": a second tap there marked an answer nobody judged, or went on to the next question without points.
+  // So those buttons wait a moment too.
   const shifted = useRef(0);
-  const stage = current ? `${place} ${current.revealed ? "answer" : "clue"} ${current.buzzedTeam ?? ""}` : place;
+  const stage = current ? `${place} ${current.revealed ? "answer" : "clue"} ${current.bet ? "bet" : ""}` : place;
   useEffect(() => { shifted.current = performance.now(); }, [stage]);
   const act = (action) => {
     const now = performance.now();
-    if (["open", "buzz", "reveal", "clue", "skip"].includes(action.type) && now - arrived.current < 400) return;
-    if (["reveal", "skip", "mark", "tally", "award", "miss", "reset-buzzers", "settle"].includes(action.type) &&
+    if (["open", "reveal", "clue", "skip"].includes(action.type) && now - arrived.current < 400) return;
+    if (["reveal", "skip", "mark", "tally", "award", "miss", "settle"].includes(action.type) &&
         now - shifted.current < 400) return;
     // Every action carries its time: a board played against the clock starts and closes its clocks by it.
     onAction({ now: Date.now(), ...action });
@@ -446,18 +368,19 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   const finished = isOver(session);
   const leaders = finished ? winners(session) : [];
   const item = current ? roundItem(format, game, current.index) : null;
-  // Two Jeopardy rounds are played without buzzers: the tile that hides a bet, and the final clue.
+  // On a Jeopardy clue the player whose turn it is answers. The tile that hides a bet is played by the player who
+  // picked it, once the bet is in, and the final clue by everyone.
   const onFinal = Boolean(current) && current.index === final;
   const onBet = Boolean(current) && format === "board" && current.index === session.betTile;
   const bettor = onBet && current.bet ? teams[current.bet.team] : null;
-  const buzzers = format === "board" && !onBet && !onFinal;
+  const turn = format === "board" && current && !onFinal && (!onBet || bettor) ? answeringTeam(session) : null;
   // A quiz and a connection game are played in order, so scoring one question brings the next at once.
   const inOrder = format !== "board";
   const points = !current ? 0 : onBet ? current.bet?.amount ?? 0 : roundPoints(format, current, game);
   const boardPlayed = completed.filter((index) => index < tiles).length === tiles;
   const picker = format === "board" && !boardPlayed ? pickingTeam(session) : null;
-  const scoringTeams = teams.map((team, index) => ({ ...team, index })).filter(({ index }) =>
-    format !== "board" || !current || !Object.hasOwn(current, "buzzedTeam") || index === current.buzzedTeam);
+  // The score card that is ringed: the player who picks next on the board, and the one answering on a clue.
+  const ringed = format !== "board" || onFinal ? null : current ? onBet && !bettor ? pickingTeam(session) : turn : picker;
 
   useEffect(() => {
     const update = () => setFullscreen(Boolean(document.fullscreenElement));
@@ -472,16 +395,11 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
     shown.focus({ preventScroll: true });
     showTogether(shown, shown.nextElementSibling ?? shown);
   }, [current?.revealed]);
-  // A clue opens with its buzzers and the host's buttons on screen as well, where the screen has room for them.
-  // A buzz adds the host's "Wrong answer" row and a clock that runs out adds "Reset buzzers", which would push
-  // "Reveal" under the screen's edge on a phone, so the clue is brought back on screen then too.
-  const showClue = () => {
-    const panel = document.querySelector(".play-page > .question-panel");
-    if (panel) showTogether(panel, panel, 8);
-  };
+  // A clue opens with whose turn it is and the host's buttons on screen as well, where the screen has room for them.
   useEffect(() => {
-    if (current) showClue();
-  }, [current?.index, current?.buzzedTeam]);
+    const panel = current && document.querySelector(".play-page > .question-panel");
+    if (panel) showTogether(panel, panel, 8);
+  }, [current?.index, Boolean(current?.bet)]);
 
   // Once every tile is played the Final round is the next thing to do, so its card comes on screen by itself:
   // it waits under the board, which is below the screen's edge on a phone and on most laptops.
@@ -508,13 +426,13 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
     heard.current = session;
     if (!cue) return;
     sounds.play(cue);
-    // A phone that can buzz lets the table feel a buzz, a miss and the win. The speaker button silences that too.
+    // A phone that can buzz lets the table feel a bet locked in, a miss and the win. The speaker button silences that too.
     if (!muted && haptics[cue]) {
       try { navigator.vibrate?.(haptics[cue]); } catch { /* Not every device can buzz. */ }
     }
   }, [session, sounds]);
   const [tick] = useState(() => (left) => sounds.play(left === 0 ? "timeUp" : left <= 10 ? "tick" : ""));
-  // The short clocks of a board against the clock tick for their last three seconds only.
+  // The clock to answer on a board against the clock ticks for its last three seconds only.
   const [shortTick] = useState(() => (left) => sounds.play(left === 0 ? "timeUp" : left <= 3 ? "tick" : ""));
 
   function toggleSound() {
@@ -556,7 +474,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
       </div>
       {fullscreenError && <p role="status" className="field-note">{t("play.fullscreenError")}</p>}
       {!finished && <>
-        <Scoreboard teams={teams} picking={!current ? picker : null} />
+        <Scoreboard teams={teams} picking={ringed} />
         {format === "board" && teams.length > 2 && <p className="scoreboard-swipe-hint">{t("play.swipe")}</p>}
         <RoundProgress value={completed.length} total={rounds}
           label={t("play.progress", { done: completed.length, total: rounds })} />
@@ -621,13 +539,11 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                   <li key={`waiting-${index}`} className="clue-waiting" aria-hidden="true">{current.clues + index + 1}</li>
                 ))}
               </ol>}
-              {buzzers && !current.revealed && <TeamBuzzers current={current} teams={teams} onAction={act}
-                penalty={session.penalty ? points : 0} onSecond={shortTick} onTimeUp={showClue} />}
-              {bettor && !current.revealed && <div className="buzzer-callout has-winner" role="status">
-                <Lightning size={26} weight="fill" aria-hidden="true" />
-                <p><strong>{t("bet.locked", { team: bettor.name, points: points.toLocaleString(language) })}</strong>
-                  <span>{t("bet.lockedHint")}</span></p>
-              </div>}
+              {turn !== null && !current.revealed && (bettor
+                ? <TurnCallout team={turn} name={bettor.name} title={t("bet.locked", { team: bettor.name, points: points.toLocaleString(language) })}
+                  hint={t("bet.lockedHint")} />
+                : <TurnCallout team={turn} name={teams[turn].name} title={t("turn.answer", { team: teams[turn].name })}
+                  hint={t("turn.hint")} clock={current.clock} onSecond={shortTick} />)}
               {onFinal && !current.revealed && <Countdown startedAt={current.startedAt} onSecond={tick} />}
               {current.revealed ? (
                 <>
@@ -635,27 +551,17 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                     <span lang={language}>{t(format === "connection" ? "play.connection" : "play.answer")}</span>
                     {format === "quiz" ? item.options[item.correct] : item.answer}
                   </p>
-                  {onFinal ? <FinalScoring session={session} onAction={act} /> : bettor ? (
-                    <fieldset className="score-actions">
-                      <legend>{t("bet.result", { team: bettor.name })}</legend>
+                  {onFinal ? <FinalScoring session={session} onAction={act} /> : inOrder ? <RightTeams session={session} onAction={act} /> : (
+                    // Only the player whose turn it was can score: right wins the points, and wrong wins nothing, or
+                    // costs the clue's value under the penalty rule and always costs a bet. Then it is the next one's turn.
+                    <fieldset className={`score-actions turn-result team-color-${turn}`}>
+                      <legend><Mascot team={turn} size={18} />{t("turn.result", { team: teams[turn].name })}</legend>
                       <div className="action-row">
-                        <button className="button" onClick={() => act({ type: "award", team: current.bet.team })}>
-                          {t("bet.right", { points: points.toLocaleString(language) })}
+                        <button className="button" onClick={() => act({ type: "award", team: turn })}>
+                          {t("turn.right", { points: points.toLocaleString(language) })}
                         </button>
-                        <button className="button button-outline"
-                          onClick={() => act({ type: "miss", index: current.index, team: current.bet.team })}>
-                          {t("bet.wrong", { points: points.toLocaleString(language) })}
-                        </button>
-                      </div>
-                    </fieldset>
-                  ) : inOrder ? <RightTeams session={session} onAction={act} /> : (
-                    <fieldset className="score-actions">
-                      <legend>{scoringTeams.length ? t("play.award", { points }) : t("play.noPointsQuestion")}</legend>
-                      <div className="action-row">
-                        {scoringTeams.map(({ name, index }) => <button key={name} className="button"
-                          onClick={() => act({ type: "award", team: index })}><Mascot team={index} size={18} />{name}</button>)}
-                        <button className={scoringTeams.length ? "text-button" : "button"} onClick={() => act({ type: "skip" })}>
-                          {t(scoringTeams.length ? "play.noPoints" : "play.backToBoard")}
+                        <button className="button button-outline" onClick={() => act({ type: "miss", index: current.index, team: turn })}>
+                          {bettor || session.penalty ? t("turn.wrongPenalty", { points: points.toLocaleString(language) }) : t("turn.wrong")}
                         </button>
                       </div>
                     </fieldset>
@@ -663,9 +569,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                 </>
               ) : (
                 <div className={`action-row${format === "board" ? " jeopardy-host-actions" : ""}`}>
-                  <button className="button" onClick={() => act({ type: "reveal" })}>
-                    {t(buzzers && !Number.isInteger(current.buzzedTeam) ? "play.revealClose" : "play.reveal")}
-                  </button>
+                  <button className="button" onClick={() => act({ type: "reveal" })}>{t("play.reveal")}</button>
                   {format === "connection" && current.clues < 3 &&
                     <button className="button button-outline" onClick={() => act({ type: "clue" })}>{t("play.nextClue")}</button>}
                   {bettor && <button className="text-button"

@@ -3,6 +3,7 @@ import { Atom, BookOpen, Check, CircleNotch, Cpu, FilmSlate, ForkKnife, GlobeHem
   Sparkle, X } from "@phosphor-icons/react";
 import { SaveGameButton, ShareBox, ShareGameButton, useAccount } from "./Account.jsx";
 import { gameStamp } from "./account.mjs";
+import { itemAnswer } from "./answers.mjs";
 import { BackButton, Segmented } from "./Controls.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
@@ -11,7 +12,7 @@ import { DrinkLevel } from "./DrinkLevel.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex, formats, formatItems, maxTopics,
-  replaceItem, roundItem, unfinishedItems, validReplacement } from "./game.mjs";
+  repeatedItems, replaceItem, roundItem, unfinishedItems, validReplacement } from "./game.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
 import { isPartyFormat, partyPrefixes, readRoster, shuffle } from "./party.mjs";
@@ -247,6 +248,9 @@ export function Editor({
   const [facts, setFacts] = useState(null);
   const [marks, setMarks] = useState({});
   const checking = useRef(null);
+  // The new items being written for answers a draft uses twice.
+  const swapping = useRef(null);
+  const [swaps, setSwaps] = useState(0);
   const request = useRef(null);
   const draftHeading = useRef(null);
   const draftPanel = useRef(null);
@@ -268,12 +272,16 @@ export function Editor({
   const pickedItem = game ? roundItem(format, game, picked) : null;
   const ready = canPlay(format, game);
   const unfinished = game && !ready ? unfinishedItems(format, game) : [];
+  // An answer a game uses twice keeps it off the table: the later item is marked in red until it is changed.
+  const repeats = game && !party ? repeatedItems(format, game) : [];
+  const repeated = repeats.map(({ index }) => index);
   const needsTopic = board ? !topics.length : !party && !topic.trim();
   const categoryName = (column) => game.categories[column].name || t("editor.category", { number: column + 1 });
 
   useEffect(() => () => {
     request.current?.abort();
     checking.current?.abort();
+    swapping.current?.abort();
   }, []);
   // Where the draft sits under the form (a phone), it is brought to the top of the screen when writing starts
   // and when the draft arrives, so the host watches the game being written instead of a greyed-out button.
@@ -312,6 +320,50 @@ export function Editor({
     setFacts(outcome);
   }
 
+  function stopSwaps() {
+    swapping.current?.abort();
+    swapping.current = null;
+    setSwaps(0);
+  }
+
+  // A draft the AI wrote with one answer twice gets a new item for each later one, written by itself: a host
+  // played a board with the same answer twice. A new item is only put in where the old one is still as it was
+  // sent and the new one repeats nothing; what is left stays red for the host.
+  async function swapRepeats(sent, writtenIn, settings) {
+    const found = repeatedItems(format, sent);
+    if (!found.length) return;
+    swapping.current?.abort();
+    const controller = new AbortController();
+    swapping.current = controller;
+    setSwaps(found.length);
+    await Promise.all(found.map(async ({ index, of }) => {
+      const taken = itemAnswer(roundItem(format, sent, of));
+      try {
+        const { response, data } = await askServer({ ...settings, language: writtenIn, replace: { game: sent, index,
+          instruction: `The answer “${taken}” is already used in this game. Write one with a different answer.` } }, controller.signal);
+        if (controller.signal.aborted || !response.ok || !data?.item) return;
+        let applied = false;
+        onUpdate((previous) => {
+          const current = previous?.game;
+          if (!current || itemKey(roundItem(format, current, index)) !== itemKey(roundItem(format, sent, index))
+            || !validReplacement(format, current, index, data.item)) return previous;
+          const next = replaceItem(format, current, index, data.item);
+          if (repeatedItems(format, next).some((entry) => entry.index === index || entry.of === index)) return previous;
+          applied = true;
+          return { ...previous, game: next };
+        });
+        if (applied) setMarks((marks) => ({ ...marks, [index]: data.note
+          ? { note: data.note, changed: !data.doubt }
+          : { note: t("editor.repeat.swapped", { answer: taken }), changed: true, repeat: true } }));
+      } catch {
+        // A swap that fails leaves the item red, for the host to change.
+      } finally {
+        if (!controller.signal.aborted) setSwaps((count) => Math.max(0, count - 1));
+      }
+    }));
+    if (swapping.current === controller) swapping.current = null;
+  }
+
   // Asks for a second reading of a game the AI has just written, and applies what it corrects.
   // The host can read and edit meanwhile: an item they have changed since is left as they wrote it.
   async function checkFacts(sent, writtenIn, hostNotes) {
@@ -337,7 +389,7 @@ export function Editor({
         return { ...previous, game: current };
       });
       const found = Object.values(next);
-      setMarks(next);
+      setMarks((marks) => ({ ...marks, ...next }));
       setFacts({ state: "done", fixed: found.filter(({ changed }) => changed).length,
         unsure: found.filter(({ changed }) => !changed).length, partial: data.checked < data.total });
     } catch {
@@ -349,6 +401,7 @@ export function Editor({
 
   function showDraft(nextGame, message, nextTopic = topic, nextTopics) {
     stopCheck();
+    stopSwaps();
     setMarks({});
     setArrival((count) => count + 1);
     focusDraft.current = true;
@@ -408,7 +461,11 @@ export function Editor({
       } else {
         if (!canPlay(format, data.game)) throw problem("editor.error.draft");
         showDraft(data.game, "editor.notice.ready", requestTopic, requestTopics);
-        if (!party) void checkFacts(data.game, language, surprise ? "" : notes);
+        if (!party) {
+          void checkFacts(data.game, language, surprise ? "" : notes);
+          void swapRepeats(data.game, language, { format, topic: requestTopic, notes: surprise ? "" : notes, difficulty,
+            ...(board ? { topics: requestTopics.map(topicLabel) } : {}) });
+        }
       }
     } catch (issue) {
       if (controller.signal.aborted) return;
@@ -442,14 +499,23 @@ export function Editor({
   // The button that takes the draft on is docked at the foot of its panel, with the way back beside it. Until a
   // draft is being written, the way back stands with the two buttons that make one.
   const drafting = Boolean(game) || Boolean(pending);
-  const canGo = ready && !pending && !partyRoster?.error && !checkingFacts;
+  const canGo = ready && !repeats.length && !pending && !partyRoster?.error && !checkingFacts;
   const go = () => onPlay(game, partyRoster?.names);
   // What holds the draft back: the items still to finish, marked in the picker, or else what a draft needs.
   const notReady = unfinished.length ? t("editor.unfinished", { count: unfinished.length })
+    : ready && repeats.length ? t(swaps ? "editor.repeats.fixing" : "editor.repeats", { count: repeats.length })
     : t(party ? "editor.notReady.party" : "editor.notReady.trivia");
+  // Where "Show me" leads: the first item still to finish, or else the first answer used twice.
+  const marked = unfinished.length ? unfinished : ready ? repeated : [];
   const goText = t(party ? "editor.playDeck" : "editor.toTeams");
   const mark = marks[picked];
-  const markLabel = (index) => marks[index] ? ` (${t(marks[index].changed ? "editor.facts.corrected" : "editor.facts.unsure")})` : "";
+  const markTitle = (entry) => t(entry.repeat ? "editor.repeat.title" : entry.changed ? "editor.facts.corrected" : "editor.facts.unsure");
+  const markLabel = (index) => marks[index] ? ` (${markTitle(marks[index])})` : "";
+  // The item the picked one repeats, named as the picker names it.
+  const repeatOf = repeats.find(({ index }) => index === picked)?.of;
+  const placeName = (index) => index === final ? t("final.name") : board
+    ? t("editor.tile", { category: categoryName(Math.floor(index / size)), points: boardPoints[index % size] })
+    : t(`${kind}.numbered`, { number: index + 1 });
   const markKind = (index) => marks[index] ? marks[index].changed ? "corrected" : "unsure" : undefined;
   // A save links the draft to its saved copy, unless a new draft has arrived since Save was pressed: `arrival` is the
   // draft that was on screen then.
@@ -580,18 +646,18 @@ export function Editor({
                     {boardPoints.slice(0, size).map((points, row) => {
                       const index = column * size + row;
                       return <button type="button" key={points} aria-pressed={picked === index} data-fact={markKind(index)}
-                        data-missing={unfinished.includes(index) || undefined}
+                        data-missing={unfinished.includes(index) || repeated.includes(index) || undefined}
                         aria-label={t("editor.tile", { category: categoryName(column), points }) + markLabel(index)}
                         onClick={() => pick(index)}>{points}</button>;
                     })}
                   </div>
                 )) : items.map((_, index) => (
                   <button type="button" key={index} aria-pressed={picked === index} data-fact={markKind(index)}
-                    data-missing={unfinished.includes(index) || undefined}
+                    data-missing={unfinished.includes(index) || repeated.includes(index) || undefined}
                     aria-label={t(`${kind}.numbered`, { number: index + 1 }) + markLabel(index)} onClick={() => pick(index)}>{index + 1}</button>
                 ))}
                 {final !== null && <button type="button" className="final-tile" aria-pressed={picked === final}
-                  data-fact={markKind(final)} data-missing={unfinished.includes(final) || undefined} aria-label={marks[final] ? t("final.name") + markLabel(final) : undefined}
+                  data-fact={markKind(final)} data-missing={unfinished.includes(final) || repeated.includes(final) || undefined} aria-label={marks[final] ? t("final.name") + markLabel(final) : undefined}
                   onClick={() => pick(final)}>{t("final.name")}</button>}
               </div>
               {board && picked !== final && <label><span>{t("editor.categoryName")}</span>
@@ -602,9 +668,13 @@ export function Editor({
                       ? { ...category, name: event.target.value } : category),
                   } })} />
               </label>}
+              {repeatOf !== undefined && <p className="fact-note" data-fact="repeat" role="status">
+                <strong>{t("editor.repeat.same", { place: placeName(repeatOf) })}</strong>
+                <button className="text-button" type="button" onClick={() => pick(repeatOf)}>{t("editor.repeat.show")}</button>
+              </p>}
               {mark && <p className="fact-note" data-fact={markKind(picked)}>
-                <strong>{t(mark.changed ? "editor.facts.corrected" : "editor.facts.unsure")}</strong>
-                {mark.note && <span lang={gameLanguage(game)}>{mark.note}</span>}
+                <strong>{markTitle(mark)}</strong>
+                {mark.note && <span lang={mark.repeat ? undefined : gameLanguage(game)}>{mark.note}</span>}
                 {mark.original && <button className="text-button" type="button" onClick={() => {
                   update({ game: replaceItem(format, game, picked, mark.original) });
                   setMarks(({ [picked]: old, ...others }) => others);
@@ -632,8 +702,8 @@ export function Editor({
             {/* This is the one place that says what is missing, so it also leads to it. */}
             {!canGo && !pending && !checkingFacts && <p className="dock-note unfinished-note" role="status">
               {partyRoster?.error ? t(`roster.error.${partyRoster.error}`) : notReady}
-              {!partyRoster?.error && unfinished.some((index) => index !== picked) && <button type="button" className="text-button"
-                onClick={() => pick(unfinished.find((index) => index !== picked))}>{t("editor.unfinished.show")}</button>}
+              {!partyRoster?.error && marked.some((index) => index !== picked) && <button type="button" className="text-button"
+                onClick={() => pick(marked.find((index) => index !== picked))}>{t("editor.unfinished.show")}</button>}
             </p>}
             <BackButton label={t("common.allGames")} onClick={onBack} />
             <button className="button" disabled={!canGo} onClick={go}>{goText}</button>

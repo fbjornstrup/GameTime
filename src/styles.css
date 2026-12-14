@@ -420,6 +420,8 @@ textarea { resize: vertical; }
 .facts-status--failed { background: #f7efdc; color: #6a4a0b; }
 .fact-note { display: grid; gap: 2px; margin: 0 0 14px; padding: 9px 12px; border-left: 3px solid #2f8a63; border-radius: 0 7px 7px 0; background: #eaf3ee; color: #20533c; }
 .fact-note[data-fact="unsure"] { border-left-color: #c98512; background: #f7efdc; color: #6a4a0b; }
+/* An answer the game already uses: red like an unfinished item, since it keeps the game off the table. */
+.fact-note[data-fact="repeat"] { border-left-color: #b4472f; background: #f8e7e2; color: #7a2a18; }
 .fact-note strong { font-weight: 750; }
 .fact-note .text-button { justify-self: start; color: inherit; }
 @media (hover: hover) { .item-picker button:hover:not([aria-pressed="true"], :disabled) { background: #dce6f3; } }
@@ -538,31 +540,17 @@ textarea { resize: vertical; }
   max-width: 33ch;
 }
 .question-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.team-buzzers { margin: 30px 0 24px; padding-top: 24px; border-top: 1px solid var(--line); }
 .scoreboard-swipe-hint { display: none; }
-.buzzer-callout { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; color: var(--accent); }
-.buzzer-callout > svg { flex-shrink: 0; }
-.buzzer-callout p { display: grid; gap: 3px; min-width: 0; }
-.buzzer-callout strong { font-size: clamp(18px, 2vw, 23px); line-height: 1.3; overflow-wrap: anywhere; }
-.buzzer-callout p > span { color: var(--muted); font-size: 14px; }
-.buzzer-grid { display: grid; grid-template-columns: repeat(var(--buzzer-columns), minmax(0, 1fr)); gap: 12px; }
-.buzzer-button { display: flex; align-items: center; gap: 12px; min-height: 108px; padding: 18px; border: 2px solid #becfe3; border-radius: 14px; background: #e6edf7; color: var(--ink); text-align: left; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; transition: background-color 180ms, border-color 180ms, transform 180ms; }
-.buzzer-key { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border: 1px solid #9bb5d5; border-radius: 50%; font-size: 20px; font-weight: 750; }
-.buzzer-copy { display: grid; gap: 4px; min-width: 0; }
-.buzzer-copy strong { font-size: clamp(16px, 1.8vw, 22px); line-height: 1.25; overflow-wrap: anywhere; }
-.buzzer-copy > span { font-size: 13px; }
-.buzzer-button:disabled { opacity: .5; }
-.buzzer-button[data-winner] { background: var(--ink); border-color: var(--ink); color: var(--on-accent); opacity: 1; animation: buzzer-lock-in 350ms ease-out; }
-.buzzer-button[data-winner] .buzzer-key { border-color: #9bb5d5; background: #315f9c; }
-.buzzer-host-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 16px; }
-.buzzer-host-controls .button { white-space: normal; }
-.buzzer-host-controls .text-button { min-height: 44px; padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; }
-.buzzer-key-hint { color: var(--muted); font-size: 13px; }
+/* A Jeopardy clue says whose turn it is, on a card in that player's colour with their animal; against the clock
+   the ring stands at its end, so the clock adds no height to a clue. */
+.turn-callout { display: flex; align-items: center; gap: 12px; width: fit-content; min-width: min(100%, 440px); max-width: 100%; margin: 26px 0 20px; padding: 12px 14px; border: 2px solid color-mix(in srgb, var(--team-color, var(--accent)) 40%, #fffefa); border-radius: 18px; background: color-mix(in srgb, var(--team-color, var(--accent)) 9%, #fffefa); color: var(--ink); }
+.turn-callout > .mascot { flex-shrink: 0; }
+.turn-callout p { display: grid; gap: 3px; min-width: 0; }
+.turn-callout strong { font-size: clamp(18px, 2vw, 23px); line-height: 1.3; overflow-wrap: break-word; }
+.turn-callout p > span { color: var(--muted); font-size: 14px; }
 .jeopardy-host-actions { padding-top: 18px; border-top: 1px solid var(--line); }
-@keyframes buzzer-lock-in { from { transform: scale(.97); } to { transform: scale(1); } }
-@media (hover: hover) {
-  .buzzer-button:hover:not(:disabled) { background: #cdddf0; border-color: var(--accent); }
-}
+/* Who answers is named over the buttons that score the answer, and over the hidden bet. */
+:is(.turn-result, .bet-setup) > legend { display: flex; align-items: center; gap: 8px; }
 @media (max-width: 900px) {
   .play-page[data-format="board"] .scoreboard {
     position: static;
@@ -583,20 +571,20 @@ textarea { resize: vertical; }
   .scoreboard-swipe-hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 15px; }
 }
 @media (max-width: 660px) {
-  .buzzer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .buzzer-button { flex-wrap: wrap; align-content: center; gap: 8px; min-height: 112px; padding: 13px; }
-  .buzzer-key { width: 32px; height: 32px; font-size: 17px; }
-  .buzzer-copy { flex-basis: 100%; }
-  .buzzer-key-hint { display: none; }
-  .team-buzzers { margin-top: 22px; padding-top: 20px; }
-  .buzzer-host-controls { gap: 8px 14px; }
-  .buzzer-host-controls .button { width: 100%; font-size: 14px; }
   .jeopardy-host-actions .button { flex: 1; font-size: 14px; }
   .jeopardy-question h1 { font-size: clamp(29px, 7.5vw, 42px); }
+  .turn-callout { margin: 20px 0 16px; }
 }
-@media (max-width: 360px) {
-  .buzzer-button { padding: 10px; }
-  .buzzer-copy strong { font-size: 14px; }
+/* On an upright phone the line's title stands between the animal and the clock, and the hint under both has the
+   card's width: beside them a German or Japanese hint was a word or two a line at 320 px. */
+@media (max-width: 480px) {
+  .turn-callout { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 4px; width: 100%; min-width: 0; padding: 10px 12px; }
+  .turn-callout p { display: contents; }
+  .turn-callout > .mascot { grid-area: 1 / 1; }
+  .turn-callout strong { grid-area: 1 / 2; font-size: 18px; }
+  .turn-callout p > span { grid-area: 2 / 2 / auto / -1; }
+  .turn-clock { grid-area: 1 / 3; width: 44px; height: 44px; margin-left: 0; }
+  .turn-clock b { font-size: 19px; }
 }
 .point-count { font: 800 clamp(20px, 3vw, 31px)/1 var(--display); color: var(--accent); white-space: nowrap; }
 .quiz-choices, .clue-list {
@@ -925,7 +913,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
    on the next one ("Wohnungsbesichtigun" over "g", "Quizmeisterinne" over "n"). It is hyphenated at a syllable
    instead, in the language of the text. Where a browser has no word list for a language it is cut as before. */
 /* Names the host typed, and other short texts in small boxes, at every size. */
-:is(.team-score .team-name, .buzzer-copy strong, .buzzer-callout strong, .team-tick > span:not(.mascot), .standing-name,
+:is(.team-score .team-name, .turn-callout strong, .team-tick > span:not(.mascot), .standing-name,
   .final-row > strong, .vote-names .button > span, .next-pick-names .button, .card-for-name, .picker-line, .results h1,
   .editor-category span, .page-context, .quiz-choices li, .segmented button, .saved-game h4, .setup-game-copy h2,
   .resume-card h3, .dragon-award strong) {
@@ -1171,12 +1159,12 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* A clue opens like a card turned over, and its parts follow one after another. */
 .play-page .question-panel.turn-enter { animation: clue-open 520ms var(--ease-settle); transform-origin: 50% 30%; }
 @keyframes clue-open { from { opacity: 0; transform: perspective(900px) rotateX(-10deg) translateY(22px) scale(.95); } }
-.play-page .turn-enter > :is(.question-top, h1, .clue-list, .team-buzzers, .action-row, .countdown, .bet-intro, .bet-setup),
+.play-page .turn-enter > :is(.question-top, h1, .clue-list, .turn-callout, .action-row, .countdown, .bet-intro, .bet-setup),
 .party-surface .turn-enter > :is(.party-prefix, h1, .party-vote, .party-instruction, .party-card-footer) { animation: scene-arrive 460ms var(--ease-settle) backwards; }
 .turn-enter > :is(.question-top, .party-prefix) { animation-delay: 90ms; }
 .turn-enter > h1 { animation-delay: 150ms; }
 .turn-enter > :is(.clue-list, .countdown, .bet-intro, .party-vote, .party-instruction) { animation-delay: 230ms; }
-.turn-enter > :is(.team-buzzers, .bet-setup) { animation-delay: 300ms; }
+.turn-enter > :is(.turn-callout, .bet-setup) { animation-delay: 300ms; }
 .turn-enter > :is(.action-row, .party-card-footer) { animation-delay: 360ms; }
 .point-count { display: inline-block; padding: 5px 14px; border-radius: 30px; background: #e1eaf6; }
 .quiz-choices li { position: relative; animation: scene-arrive 380ms var(--ease-settle) backwards; animation-delay: calc(var(--order) * 70ms + 260ms); transition: opacity 300ms, background-color 300ms, border-color 300ms; }
@@ -1205,18 +1193,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .revealed-answer { box-shadow: 0 6px 16px rgb(32 83 60 / .12); animation: answer-arrive 520ms var(--ease-settle); }
 @keyframes answer-arrive { 0% { opacity: 0; transform: translateY(10px) scale(.94); } 60% { opacity: 1; transform: translateY(0) scale(1.025); } 100% { transform: none; } }
 
-/* Buzzers: the bolt beats while they are open, and the first buzz sends out a ring. */
-.buzzer-callout:not(.has-winner) > svg { animation: bolt-beat 1500ms ease-in-out infinite; }
-@keyframes bolt-beat { 50% { transform: scale(1.18); opacity: .6; } }
-.buzzer-callout.has-winner > svg { animation: result-arrive 520ms var(--ease-settle); }
-.buzzer-button { position: relative; box-shadow: 0 4px 0 #becfe3; }
-.buzzer-button:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #becfe3; }
-.buzzer-button:disabled { box-shadow: none; }
-.buzzer-button[data-winner] { box-shadow: 0 4px 0 #0c2145, 0 14px 26px rgb(21 47 88 / .22); animation: buzzer-lock-in 350ms ease-out, buzz-ring 900ms ease-out 2; }
-@keyframes buzz-ring {
-  from { box-shadow: 0 4px 0 #0c2145, 0 14px 26px rgb(21 47 88 / .22), 0 0 0 0 rgb(36 78 135 / .55); }
-  to { box-shadow: 0 4px 0 #0c2145, 0 14px 26px rgb(21 47 88 / .22), 0 0 0 20px rgb(36 78 135 / 0); }
-}
+/* The animal of the player whose turn it is hops in with the clue. */
+.turn-callout > .mascot { animation: mascot-hop 760ms var(--ease-bounce) 380ms backwards; }
 
 /* The hidden bet announces itself with a seal that catches the light. */
 .bet-seal { position: relative; display: grid; place-items: center; width: 74px; height: 74px; margin: 14px 0 2px; overflow: hidden; border-radius: 50%; background: var(--ink); color: var(--on-accent); box-shadow: 0 0 0 5px #dce6f3, 0 12px 24px rgb(21 47 88 / .2); animation: result-arrive 700ms var(--ease-settle) 120ms backwards; }
@@ -1238,20 +1216,20 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* A board played against the clock: the clock of the moment stands at the end of the line that says whose move
    it is, so it adds no height to a clue. It empties like the Final round's ring and turns warm for its last
    three seconds; when the time is up the line itself says so. */
-.buzz-clock { position: relative; flex: none; display: grid; place-items: center; width: 52px; height: 52px; margin-left: auto; }
-.buzz-clock svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.buzz-clock circle { fill: none; stroke: #dce4ee; stroke-width: 6; }
-.buzz-clock circle + circle { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 300ms; }
-.buzz-clock b { font: 800 22px/1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; animation: stepper-tick 260ms var(--ease-settle); }
-.buzz-clock[data-urgent] circle + circle { stroke: #b4572f; }
-.buzz-clock[data-urgent] b { color: #9a4421; }
-.buzz-clock[data-urgent] { animation: ring-beat 1s ease-in-out infinite; }
-.buzz-clock[data-done] b { color: var(--muted); }
-.buzzer-callout[data-time-up] { color: #9a4421; }
-.buzzer-callout[data-time-up] > svg { animation: none; }
+.turn-clock { position: relative; flex: none; display: grid; place-items: center; width: 52px; height: 52px; margin-left: auto; }
+.turn-clock svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.turn-clock circle { fill: none; stroke: #dce4ee; stroke-width: 6; }
+.turn-clock circle + circle { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 300ms; }
+.turn-clock b { font: 800 22px/1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; animation: stepper-tick 260ms var(--ease-settle); }
+.turn-clock[data-urgent] circle + circle { stroke: #b4572f; }
+.turn-clock[data-urgent] b { color: #9a4421; }
+.turn-clock[data-urgent] { animation: ring-beat 1s ease-in-out infinite; }
+/* Once the time is up the line says so, and the empty ring makes room for it. */
+.turn-clock[data-done] { display: none; }
+.turn-callout[data-time-up] strong { color: #9a4421; }
 @media (prefers-reduced-motion: reduce) {
-  .buzz-clock, .buzz-clock b { animation: none; }
-  .buzz-clock circle + circle { transition: none; }
+  .turn-clock, .turn-clock b, .turn-callout > .mascot { animation: none; }
+  .turn-clock circle + circle { transition: none; }
 }
 
 /* The end of a game: paper falls once, and every team takes its place. */
@@ -1325,8 +1303,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .check-row input[role="switch"]:checked::before { transform: translateX(18px); }
 .setup-grid > form .segmented { max-width: 430px; }
 
-/* A livelier table. Tiles are blue cards laid by hand with a suit for each category, every team has an animal
-   that sits on its score, its buzzer and the tiles it takes, and the board says who picks next. */
+/* A livelier table. Tiles are blue cards laid by hand with a suit for each category, every player has an animal
+   that sits on its score, its turn and the tiles it takes, and the board says who picks next. */
 :root { --ease-bounce: cubic-bezier(.34, 1.56, .64, 1); --gold: #ffce61; --gold-deep: #ba841f; }
 .team-color-0 { --team-color: #2f64ad; }
 .team-color-1 { --team-color: #1d7f72; }
@@ -1430,22 +1408,10 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .final-teaser[data-ready] .final-star { animation: star-turn 2600ms var(--ease-settle) infinite; }
 @keyframes star-turn { 0%, 55% { transform: none; } 78% { transform: rotate(144deg) scale(1.25); } 100% { transform: rotate(144deg); } }
 
-/* On a clue: the value is a gold token, and the buzzers wear the teams' colours. */
+/* On a clue: the value is a gold token. */
 .point-count { border: 1px solid #dcb155; background: linear-gradient(#fae6ae, #f2c35f); color: #56380a; box-shadow: 0 3px 0 var(--gold-deep); }
 .turn-enter .point-count { animation: token-flip 700ms var(--ease-bounce) 200ms backwards; }
 @keyframes token-flip { from { opacity: 0; transform: rotateX(-180deg) scale(.6); } }
-.buzzer-button { border-color: color-mix(in srgb, var(--team-color) 38%, #fffefa); border-radius: 18px; background: color-mix(in srgb, var(--team-color) 9%, #fffefa); box-shadow: 0 5px 0 color-mix(in srgb, var(--team-color) 42%, #fffefa); }
-.buzzer-button:not(:disabled):active { box-shadow: 0 1px 0 color-mix(in srgb, var(--team-color) 42%, #fffefa); }
-.buzzer-key { position: relative; width: auto; height: auto; border: 0; }
-.buzzer-key .mascot { padding: 9px; }
-.buzzer-key small { position: absolute; right: -7px; bottom: -6px; display: grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px; border: 1px solid var(--line); border-radius: 21px; background: var(--field); color: var(--ink); font: 750 12px/1 "DM Sans Variable", sans-serif; }
-.buzzer-button[data-winner] { border-color: var(--team-color); background: var(--team-color); box-shadow: 0 5px 0 color-mix(in srgb, var(--team-color) 60%, #0c2145), 0 14px 26px rgb(21 47 88 / .22); }
-.buzzer-button[data-winner] .buzzer-key { border: 0; background: none; }
-.buzzer-button[data-winner] .mascot { background: #fffefa; color: var(--team-color); box-shadow: none; animation: mascot-hop 760ms var(--ease-bounce); }
-.buzzer-button[data-winner] .buzzer-key small { border-color: transparent; background: var(--gold); color: #56380a; }
-@media (hover: hover) {
-  .buzzer-button:hover:not(:disabled) { border-color: var(--team-color); background: color-mix(in srgb, var(--team-color) 17%, #fffefa); }
-}
 .final-row > strong { display: flex; align-items: center; gap: 8px; }
 .standing-name .mascot svg { color: inherit; }
 
@@ -1473,8 +1439,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .team-mascot .mascot svg { width: 20px; height: 20px; }
   .team-score { border-radius: 14px; }
   .picker-line { font-size: 15px; }
-  .buzzer-key .mascot { padding: 7px; }
-  .buzzer-key .mascot svg { width: 22px; height: 22px; }
   .final-teaser { padding: 14px; }
   .play-page .question-panel { border-radius: 16px; }
 }
@@ -1618,9 +1582,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .final-teaser { margin-top: 6px; padding-top: 9px; }
   .question-panel, .results { min-height: 0; padding: 16px 20px; }
   .question-panel h1 { font-size: clamp(24px, 4vw, 34px); margin: 8px 0 14px; }
-  .team-buzzers { margin: 16px 0 14px; padding-top: 14px; }
-  .buzzer-button { min-height: 70px; padding: 10px 14px; flex-wrap: nowrap; }
-  .buzzer-copy { flex-basis: auto; }
   .party-card-meta { margin-bottom: 14px; }
   .party-card-footer { margin-top: 16px; padding-top: 12px; }
   .turn-order { margin: -4px 0 10px; }
@@ -2023,7 +1984,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 @keyframes picture-settle { from { opacity: 0; transform: scale(1.09); } 35% { opacity: 1; } }
 .hero-glow { animation: lamp-glow 7000ms ease-in-out 800ms infinite alternate backwards; }
 @keyframes lamp-glow { from { opacity: .2; scale: .9; } to { opacity: 1; scale: 1.08; } }
-/* Its own name: `buzz-ring` is the ring round a winning buzzer in a game, and the later of two rules of one name wins. */
+/* Its own name: the later of two keyframes of one name wins everywhere (a winning buzzer once lost its ring that way). */
 .hero-buzz { animation: hero-ring 7200ms cubic-bezier(.2, .7, .3, 1) 2400ms infinite; }
 .hero-buzz + .hero-buzz { animation-delay: 2740ms; }
 @keyframes hero-ring { 0% { opacity: 0; scale: .5; } 6% { opacity: .95; } 34%, 100% { opacity: 0; scale: 2.6; } }
@@ -2257,22 +2218,12 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .play-page[data-format="board"] .stage-head h1 { font-size: max(22px, min(clamp(32px, 5.4svh, 60px), (100cqw - 270px) / var(--letters, 20) / .54)); }
   .play-board[data-size="5"] { --tile-high: clamp(46px, (100svh - 494px) / 5, 80px); }
   .play-board[data-size="5"] .board-column button { min-height: min(var(--tile-high), clamp(46px, 6.1vw, 80px)); font-size: min(clamp(26px, 4.2vw, 54px), var(--tile-high) * .68); }
-  /* A clue, its buzzers and the button that reveals the answer are on screen together as well. */
+  /* A clue, whose turn it is and the button that reveals the answer are on screen together as well. */
   .play-page > .round-progress { margin-bottom: 14px; }
   .play-page .question-panel { min-height: 0; padding: clamp(22px, 4svh, 51px) clamp(28px, 3.5vw, 51px); }
   .play-page .question-panel h1 { font-size: clamp(32px, 6.2svh, 76px); }
-  .play-page .team-buzzers { margin: clamp(14px, 2.5svh, 30px) 0 clamp(12px, 2.2svh, 24px); padding-top: clamp(14px, 2.4svh, 24px); }
-  .play-page .buzzer-callout { margin-bottom: 12px; }
-  .play-page .buzzer-button { min-height: clamp(76px, 11svh, 108px); }
+  .play-page .turn-callout { margin: clamp(14px, 2.5svh, 26px) 0 clamp(12px, 2.2svh, 20px); }
   .play-page .jeopardy-host-actions { padding-top: 14px; }
-}
-/* Four to six teams have their buzzers in one row there: a second row pushed "Reveal" below the screen. Five or
-   six in a row are narrow, so the animal stands over the name, which so has the buzzer's whole width. */
-@media (min-width: 1000px) and (min-height: 560px) and (max-height: 860px) {
-  .play-page .buzzer-grid:has(> :nth-child(4)) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 10px 12px; }
-  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-copy { gap: 1px; }
-  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-copy strong { font-size: clamp(15px, 1.4vw, 18px); line-height: 1.2; }
 }
 @media (min-width: 900px) and (min-height: 560px) and (max-height: 860px) {
   /* A low tile shows the team that took it beside the clue's value instead of above it. */
@@ -2305,6 +2256,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .party-card-footer > .action-row > .button { flex: 1 1 auto; min-height: 52px; }
   .play-page .question-panel > .action-row > .button { flex: 1 1 auto; min-height: 52px; }
   .play-page .score-actions .action-row > .button { flex: 1 1 40%; min-height: 52px; }
+  /* Right and Wrong keep their points on their line: side by side while both fit, one under the other where not. */
+  .play-page .turn-result .action-row > .button { flex: 1 1 auto; white-space: nowrap; }
 }
 
 /* The button that takes a game on to its next step is docked at the foot of its panel and stays at the foot of
@@ -2330,7 +2283,7 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 
 /* A phone lying sideways on the table is how a shared game is played, so a trivia game takes the whole screen
    there: the site's header steps aside, the way out, the scores and the tools share one row, and the board or
-   the clue has the rest, with every tile, or the clue and every buzzer, on screen at once. The team that picks
+   the clue has the rest, with every tile, or the clue and the host's buttons, on screen at once. The player who picks
    is ringed on its score card, which stands in for the line under the title. */
 @media (orientation: landscape) and (max-height: 500px) {
   .app-shell[data-page="play"] > .site-header { display: none; }
@@ -2385,52 +2338,26 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
     .play-board[data-size] { grid-template-rows: 30px repeat(var(--board-size, 4), 1fr); }
   }
 
-  /* A clue: the question, who buzzed and the host's buttons on the left, the buzzers on the right. */
+  /* A clue: the question, whose turn it is and the host's buttons, one under another. */
   .play-page > .question-panel { margin-top: 6px; padding: 12px 18px 14px; }
   .play-page .question-panel h1 { margin: 6px 0 10px; font-size: clamp(22px, 6.4svh, 30px); }
   .play-page .point-count { padding: 3px 12px; font-size: 18px; }
-  .play-page .jeopardy-question:has(> .team-buzzers) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; gap: 0 20px; }
-  .play-page .jeopardy-question:has(> .team-buzzers) > .question-top { grid-area: 1 / 1 / auto / -1; }
-  .play-page .jeopardy-question:has(> .team-buzzers) > h1 { grid-area: 2 / 1; margin-bottom: 8px; }
-  .play-page .jeopardy-question > .team-buzzers { display: contents; }
-  .play-page .jeopardy-question .buzzer-callout { grid-area: 3 / 1; gap: 8px; margin: 0 0 8px; }
-  .play-page .jeopardy-question .buzzer-host-controls { grid-area: 4 / 1; gap: 4px 14px; margin: 0 0 8px; }
-  .play-page .jeopardy-question:has(> .team-buzzers) > .action-row { grid-area: 5 / 1; align-self: end; padding-top: 0; border-top: 0; }
-  .play-page .jeopardy-question .buzzer-grid { grid-area: 2 / 2 / span 4; align-self: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .play-page .buzzer-callout > svg { width: 20px; height: 20px; }
-  .play-page .buzz-clock { width: 38px; height: 38px; }
-  .play-page .buzz-clock b { font-size: 16px; }
-  .play-page .buzzer-callout strong { font-size: 15px; }
-  .play-page .buzzer-callout p > span, .play-page .buzzer-key-hint { display: none; }
-  .play-page .buzzer-host-controls .button { width: auto; min-height: 44px; padding: 6px 16px; font-size: 14px; }
-  .play-page .buzzer-button { min-height: clamp(56px, 20svh, 84px); padding: 6px 10px; gap: 8px; }
-  .play-page .buzzer-copy strong { font-size: 14px; }
-  .play-page .buzzer-copy > span { font-size: 12px; }
-  /* Five or six teams buzz from three across, by animal and name. */
-  .play-page .jeopardy-question:has(.buzzer-grid > :nth-child(5)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
-  .play-page .jeopardy-question .buzzer-grid:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-copy > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-copy strong { font-size: 13px; }
+  .play-page .jeopardy-question .turn-callout { gap: 8px; margin: 0 0 8px; padding: 6px 10px; border-radius: 14px; }
+  .play-page .turn-callout > .mascot { padding: 5px; }
+  .play-page .turn-callout > .mascot svg { width: 20px; height: 20px; }
+  .play-page .turn-clock { width: 38px; height: 38px; }
+  .play-page .turn-clock b { font-size: 16px; }
+  .play-page .turn-callout strong { font-size: 15px; }
+  .play-page .turn-callout p > span { display: none; }
   .play-page .quiz-choices { margin-bottom: 12px; }
   .play-page .results .result-illustration { width: 34px; height: 34px; }
 }
 /* Five or six teams on a small phone: the scores have a row of their own under the tools. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 780px) {
   .play-page > .scoreboard:has(> li:nth-child(5)), .play-page[data-format="board"] > .scoreboard:has(> li:nth-child(5)) { grid-area: 2 / 1 / auto / -1; margin-top: 2px; }
-  /* Three buzzers across left a name four letters a line beside its animal: there the animal stands over the name. */
-  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 6px 8px; }
-  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-key .mascot { padding: 5px; }
-  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-copy strong { font-size: 12px; line-height: 1.15; }
-  /* The row of scores takes its height from the board, whose tiles are as low as a finger allows, and from the
-     host's "Wrong answer", which is written smaller so it keeps to one line: "Reveal" stays on screen. */
+  /* The row of scores takes its height from the board, whose tiles are as low as a finger allows. */
   .play-page:has(> .scoreboard > li:nth-child(5)) .play-board[data-size="5"] .board-column button { min-height: 44px; }
   .play-page:has(> .scoreboard > li:nth-child(5)) :is(.play-board[data-size], .play-board[data-size] .board-column) { row-gap: 4px; }
-  .play-page:has(> .scoreboard > li:nth-child(5)) .buzzer-host-controls .button { padding: 6px 10px; font-size: 13px; }
-  /* "Reset buzzers" stands under the buzzers, where there is room for it. */
-  .play-page:has(> .scoreboard > li:nth-child(5)) .jeopardy-question .buzzer-host-controls { display: contents; }
-  .play-page:has(> .scoreboard > li:nth-child(5)) .jeopardy-question .buzzer-host-controls > .button { grid-area: 4 / 1; justify-self: start; margin: 0 0 8px; }
-  .play-page:has(> .scoreboard > li:nth-child(5)) .jeopardy-question .buzzer-host-controls > .text-button { grid-area: 5 / 2; align-self: end; justify-self: end; }
-  .play-page:has(> .scoreboard > li:nth-child(5)) .jeopardy-question .buzzer-grid { grid-area: 2 / 2 / span 3; }
 }
 
 /* A quiz or connection question is answered by every team at once, so the host ticks each team that got it.
@@ -2710,14 +2637,6 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 @media (prefers-reduced-motion: reduce) { .card-for { animation: none; } }
 .party-card-meta > span { min-width: 0; overflow-wrap: anywhere; }
 .truth-dare-tally li[data-kind="hotseat"] { animation-delay: 140ms; }
-/* Five or six teams are three rows of buzzers on a phone held upright: lower ones, with the animal beside the
-   name, so the host's "Reveal" stays on screen with them. */
-@media (max-width: 600px) and (orientation: portrait) {
-  .play-page .buzzer-grid:has(> :nth-child(5)) .buzzer-button { flex-wrap: nowrap; min-height: 84px; padding: 10px 12px; }
-  /* Once a team has buzzed nobody presses a buzzer, and the host's "Wrong answer" row has joined them: the three
-     rows are drawn lower still, or "Reveal" went under the screen's edge. */
-  .play-page .buzzer-grid:has(> :nth-child(5)):has([data-winner]) .buzzer-button { min-height: 58px; padding-block: 6px; }
-}
 
 /* Most Likely To: every friend at the table is on the card, since a friend with four players was offered two
    of them. Up to four are large buttons; a bigger table has chips, smaller again from nine friends on, and all
@@ -2762,8 +2681,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .step-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 14px; }
 @media (hover: hover) { .step-link:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; } }
 
-/* Seven to nine players. Every player is a team of their own, so a full table is nine score cards and nine
-   buzzers where six used to be the most. The score cards stay one row: each is as wide as its share of the row
+/* Seven to nine players. Every player is a team of their own, so a full table is nine score cards where six used
+   to be the most. The score cards stay one row: each is as wide as its share of the row
    and arranges itself by that width, the animal beside the name and the score where there is room and over them
    where there is not. A phone held upright has two rows of them, so every score is in sight without swiping. */
 .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) {
@@ -2794,42 +2713,7 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .play-page:has(> .scoreboard > li:nth-child(7)) > .scoreboard-swipe-hint { display: none; }
 }
 
-/* Their buzzers are two rows on a wide window, of four or five. Where those are narrow, or stand in one row on
-   a low window, the animal stands over the name, which so has the buzzer's whole width, and a name with a long
-   word in it is written smaller (`--word`), down to 11 px, so "Christopher" stands on its line whole. */
-.play-page .buzzer-grid:has(> :nth-child(7)) { --name-size: clamp(14px, 1.4vw, 17px); }
-@media (max-width: 1300px), (min-width: 1000px) and (min-height: 560px) and (max-height: 860px) {
-  .play-page .buzzer-grid:has(> :nth-child(7)) { gap: 10px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-button { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: center; gap: 6px; padding: 10px 12px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy { flex-basis: auto; align-self: stretch; gap: 1px; container-type: inline-size; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy strong { font-size: clamp(11px, 100cqw / var(--word, 8) / .62, var(--name-size)); line-height: 1.2; }
-}
-/* On a phone held upright they are three across and three rows, as tall together as six buzzers are: with two
-   across "Reveal" was a screen further down. The name says who it is; the line under it is left to the colour. */
-@media (max-width: 660px) {
-  .play-page .buzzer-grid:has(> :nth-child(7)) { --name-size: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-button { min-height: 84px; padding: 8px 10px; gap: 5px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy strong { line-height: 1.15; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .play-page .buzzer-grid:has(> :nth-child(7)):has([data-winner]) .buzzer-button { min-height: 66px; padding-block: 5px; gap: 3px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)):has([data-winner]) .buzzer-key .mascot { padding: 5px; }
-}
-@media (max-width: 360px) {
-  .play-page .buzzer-grid:has(> :nth-child(7)) { --name-size: 13px; gap: 6px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-button { padding: 8px 7px; }
-}
-/* On a low wide window (a laptop) they are one row, like four to six: nine in a row are narrow. */
-@media (min-width: 1000px) and (min-height: 560px) and (max-height: 860px) {
-  .play-page .buzzer-grid:has(> :nth-child(7)) { --name-size: clamp(13px, 1.25vw, 17px); gap: 8px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-button { padding: 10px 8px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy > span { font-size: 12px; }
-}
-/* Where nine in a row are too narrow for the line under the name, it is left to the colour, as on a phone. */
-@media (min-width: 1000px) and (max-width: 1240px) and (min-height: 560px) and (max-height: 860px) {
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-/* A phone lying sideways: the scores have a row of their own at every width, each the animal over the score, and
-   the buzzers are three rows of three beside the clue. */
+/* A phone lying sideways: the scores have a row of their own at every width, each the animal over the score. */
 @media (orientation: landscape) and (max-height: 500px) {
   .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) { grid-area: 2 / 1 / auto / -1; grid-auto-flow: column; grid-template-columns: none; gap: 5px; margin-top: 2px; }
   .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score { padding: 3px 0 2px; border-radius: 10px; }
@@ -2838,19 +2722,9 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score .team-mascot .mascot { padding: 3px; }
   .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score .team-mascot .mascot svg { width: 16px; height: 16px; }
   .play-page[data-format] > ul.scoreboard:has(> li:nth-child(7)) li.team-score > strong { grid-column: 1 / -1; grid-row: auto; justify-self: center; align-self: auto; font-size: clamp(12px, 22cqw, 15px); }
-  .play-page .jeopardy-question .buzzer-grid:has(> :nth-child(7)) { --name-size: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-button { min-height: clamp(48px, 15svh, 66px); padding: 4px 8px; gap: 3px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-key .mascot { padding: 4px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-key .mascot svg { width: 18px; height: 18px; }
-  .play-page .buzzer-grid:has(> :nth-child(7)) .buzzer-copy strong { line-height: 1.15; }
-  /* The row of scores takes its height from the board, whose tiles are as low as a finger allows, and "Reset
-     buzzers" stands under the buzzers, as for five or six players on a small phone: here at every width. */
+  /* The row of scores takes its height from the board, whose tiles are as low as a finger allows, as for five or
+     six players on a small phone: here at every width. */
   .play-page:has(> .scoreboard > li:nth-child(7)) .play-board[data-size="5"] .board-column button { min-height: clamp(44px, (100svh - 192px) / 5, 58px); }
   .play-page:has(> .scoreboard > li:nth-child(7)) .play-board[data-size="4"] .board-column button { min-height: clamp(44px, (100svh - 186px) / 4, 70px); }
   .play-page:has(> .scoreboard > li:nth-child(7)) :is(.play-board[data-size], .play-board[data-size] .board-column) { row-gap: 4px; }
-  .play-page:has(> .scoreboard > li:nth-child(7)) .buzzer-host-controls .button { padding: 6px 10px; font-size: 13px; }
-  .play-page:has(> .scoreboard > li:nth-child(7)) .jeopardy-question .buzzer-host-controls { display: contents; }
-  .play-page:has(> .scoreboard > li:nth-child(7)) .jeopardy-question .buzzer-host-controls > .button { grid-area: 4 / 1; justify-self: start; margin: 0 0 8px; }
-  .play-page:has(> .scoreboard > li:nth-child(7)) .jeopardy-question .buzzer-host-controls > .text-button { grid-area: 5 / 2; align-self: end; justify-self: end; }
-  .play-page:has(> .scoreboard > li:nth-child(7)) .jeopardy-question .buzzer-grid { grid-area: 2 / 2 / span 3; }
 }

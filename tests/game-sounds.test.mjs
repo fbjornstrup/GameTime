@@ -68,18 +68,19 @@ test("each step of a Jeopardy game has its sound, and a reload or an undo has no
     session = next;
   };
   for (const action of [
-    { type: "open", index: 0 }, { type: "buzz", index: 0, team: 0 }, { type: "miss", index: 0, team: 0 },
-    { type: "reset-buzzers", index: 0 }, { type: "buzz", index: 0, team: 1 }, { type: "reveal" }, { type: "award", team: 1 },
-    { type: "undo" }, { type: "award", team: 1 },
-    { type: "open", index: 1 }, { type: "reveal" }, { type: "skip" },
+    { type: "open", index: 0 }, { type: "reveal" }, { type: "award", team: 0 },
+    { type: "undo" }, { type: "award", team: 0 },
+    { type: "open", index: 1 }, { type: "reveal" }, { type: "miss", index: 1, team: 1 },
+    { type: "open", index: 2 }, { type: "skip" },
     { type: "open", index: 7 }, { type: "bet", index: 7, team: 1, amount: 100 }, { type: "reveal" }, { type: "miss", index: 7, team: 1 },
     { type: "open", index: 25, now: 1 }, { type: "skip" }, { type: "open", index: 25, now: 2 }, { type: "reveal" },
     { type: "settle", results: [{ bet: 0, right: false }, { bet: 0, right: true }] },
   ]) act(action);
   assert.deepEqual(heard, [
-    "open", "buzz", "wrong", null, "buzz", "reveal", "right",
+    "open", "reveal", "right",
     null, "right",
-    "open", "reveal", "pass",
+    "open", "reveal", "wrong",
+    "open", "pass",
     "bet", "buzz", "reveal", "wrong",
     "open", null, "open", "reveal",
     "win",

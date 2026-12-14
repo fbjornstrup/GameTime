@@ -1,3 +1,4 @@
+import { answerKey, itemAnswer, sameAnswer } from "./answers.mjs";
 import { isPartyFormat, partyFormats } from "./party.mjs";
 import { truthDareFormat, truthDareInfo } from "./truth-dare.mjs";
 
@@ -17,13 +18,10 @@ export const boardTopics = ["history", "science", "pop-culture", "geography", "s
   "technology", "food"];
 export const maxTopics = 5;
 export const finalSeconds = 60;
-// A board played against the clock has three clocks: time to buzz once the clue has been read, time for the
-// team that buzzed to answer, and a new time to buzz for the others after a wrong answer.
-export const answerSeconds = 10;
-export const rebuzzSeconds = 10;
-// The first clock allows for the clue being read aloud: about fifteen letters a second, or six characters in
-// writing without spaces between its words, and then ten seconds to buzz.
-export function buzzSeconds(clue = "") {
+// A board played against the clock gives the player whose turn it is time to answer: time for the clue to be
+// read aloud, about fifteen letters a second, or six characters in writing without spaces between its words,
+// and then ten seconds.
+export function answerSeconds(clue = "") {
   const text = String(clue ?? "").trim();
   const reading = Math.ceil(text.length / (/[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? 6 : 15));
   return 10 + Math.max(3, Math.min(15, reading));
@@ -38,8 +36,7 @@ export function clockOut(round, now) {
 }
 export const difficulties = ["easy", "mixed", "hard"];
 export const playerCounts = Array.from({ length: 23 }, (_, index) => index + 2);
-// In a trivia game every player is a team of their own: one name, one score, one buzzer. Two play at least,
-// and nine at most, so that each has a number key to buzz with.
+// In a trivia game every player is a team of their own: one name and one score. Two play at least, and nine at most.
 export const minTeams = 2;
 export const maxTeams = 9;
 
@@ -169,6 +166,25 @@ export function hasGameShape(format, game) {
     game.items.every((item) => hasItemShape(format, item));
 }
 
+// The items of a trivia game whose answer an earlier item already has, each with the item it repeats (`of`), by
+// their place in the game with the final clue last. A game never plays one answer twice, so the builder marks
+// these and swaps them for new ones. Blank answers are left to `unfinishedItems`.
+export function repeatedItems(format, game) {
+  if (!["board", "quiz", "connection"].includes(format) || !hasGameShape(format, game)) return [];
+  const final = finalIndex(format, game);
+  const count = itemCount(format, game) + (final === null ? 0 : 1);
+  const seen = [];
+  const found = [];
+  for (let index = 0; index < count; index++) {
+    const key = answerKey(itemAnswer(roundItem(format, game, index)));
+    if (!key) continue;
+    const earlier = seen.find((other) => sameAnswer(key, other.key));
+    if (earlier) found.push({ index, of: earlier.index });
+    else seen.push({ key, index });
+  }
+  return found;
+}
+
 // Copies only the fields a game is made of. Call after hasGameShape.
 export function gameContent(format, game) {
   const item = (entry) => isPartyFormat(format) ? { prompt: entry.prompt }
@@ -262,11 +278,18 @@ export function isOver({ format, game, completed }) {
   return final === null ? completed.length === itemCount(format, game) : completed.includes(final);
 }
 
-// On a Jeopardy board the team that took the last tile picks the next one; the first team starts.
-// A game saved before this was kept has no picker and starts again from the first team.
+// On a Jeopardy board the players take turns: the first player starts, and after every tile the next one picks.
+// The player whose turn it is answers the clue they picked; there are no buzzers.
+// A game saved before this was kept has no picker and starts again from the first player.
 export function pickingTeam(session) {
   const { picker, teams } = session;
   return Number.isInteger(picker) && picker >= 0 && picker < teams.length ? picker : 0;
+}
+
+// Who answers the tile in play: the player whose turn it is, which on the hidden bet is the player who bet.
+export function answeringTeam(session) {
+  const bet = session.current?.bet;
+  return Number.isInteger(bet?.team) ? bet.team : pickingTeam(session);
 }
 
 // Who took a played tile: a team's number, null when nobody did, undefined when the game did not keep it.
@@ -309,10 +332,9 @@ export function hostAction(session, action) {
   const isTeam = (team) => Number.isInteger(team) && team >= 0 && team < teams.length;
   // Against the clock, each part of a clue starts a clock of its own; without the rule there is none.
   const clock = (seconds) => session.timers === true ? { clock: clockFrom(action.now, seconds) } : {};
-  const buzzTime = () => buzzSeconds(roundItem(format, game, current?.index ?? action.index)?.question);
   const score = (team, points) => teams.map((entry, index) => index === team ? { ...entry, score: entry.score + points } : entry);
   // Closes the round in play, giving `points` (which may be negative) to `team`.
-  // On a Jeopardy board the tile remembers who took it, and that team picks the next one.
+  // On a Jeopardy board the tile remembers who took it, and the turn goes on to the next player.
   const finish = (team, points) => {
     const won = team !== null && points > 0;
     return {
@@ -323,7 +345,7 @@ export function hostAction(session, action) {
       last: { round: current, team, points, ...(format === "board" ? { picker: pickingTeam(session) } : {}) },
       ...(format === "board" ? {
         claims: { ...session.claims, [current.index]: won ? team : null },
-        picker: won ? team : pickingTeam(session),
+        picker: (pickingTeam(session) + 1) % teams.length,
       } : {}),
     };
   };
@@ -339,47 +361,25 @@ export function hostAction(session, action) {
       if (index >= itemCount(format, game) || (format !== "board" && index !== completed.length)) return session;
       const hidesBet = format === "board" && index === session.betTile;
       return { ...session, last: null, current: { index, revealed: false, clues: 1,
-        ...(hidesBet ? { bet: null } : format === "board" ? { buzzedTeam: null, missedTeams: [], ...clock(buzzTime()) } : {}),
+        ...(hidesBet ? { bet: null } : format === "board" ? clock(answerSeconds(roundItem(format, game, index)?.question)) : {}),
       } };
     }
-    case "bet":
-      // Before the clue is shown, the team that picked the hidden tile sets its bet. A null team takes it back.
+    case "bet": {
+      // Before the clue is shown, the player whose turn it is sets a bet on the hidden tile. A null team takes it back.
       if (!onBet || current.revealed || action.index !== current.index) return session;
       if (action.team === null) return { ...session, current: { ...current, bet: null } };
-      if (!isTeam(action.team) || !Number.isInteger(action.amount) || action.amount < 0 ||
+      if (action.team !== pickingTeam(session) || !Number.isInteger(action.amount) || action.amount < 0 ||
           action.amount > betLimit(session, action.team)) return session;
       return { ...session, current: { ...current, bet: { team: action.team, amount: action.amount } } };
-    case "buzz":
-      if (format !== "board" || !current || onBet || onFinal || current.revealed || action.index !== current.index ||
-          Number.isInteger(current.buzzedTeam) || !isTeam(action.team) || current.missedTeams?.includes(action.team)) return session;
-      // A buzz after the time to buzz has run out does not count. The team that buzzed in time gets its own clock.
-      if (clockOut(current, action.now)) return session;
-      return { ...session, current: { ...current, buzzedTeam: action.team, missedTeams: current.missedTeams ?? [], ...clock(answerSeconds) } };
-    case "miss": {
-      if (format !== "board" || !current || onFinal || action.index !== current.index) return session;
-      if (onBet) {
-        // A wrong answer on the hidden bet costs the bet and closes the round.
-        if (!current.revealed || !current.bet || action.team !== current.bet.team) return session;
-        return finish(current.bet.team, -current.bet.amount);
-      }
-      if (current.revealed || !Number.isInteger(current.buzzedTeam) || action.team !== current.buzzedTeam) return session;
-      const missed = [...(current.missedTeams ?? []), current.buzzedTeam];
-      return { ...session,
-        teams: session.penalty ? score(current.buzzedTeam, -roundPoints(format, current, game)) : teams,
-        // The others get a new, shorter time to buzz: the clue has been read. With nobody left there is no clock.
-        current: { ...current, buzzedTeam: null, missedTeams: missed,
-          ...(missed.length < teams.length ? clock(rebuzzSeconds) : session.timers === true ? { clock: null } : {}) },
-      };
     }
-    case "reset-buzzers": {
-      if (format !== "board" || !current || onBet || onFinal || current.revealed || action.index !== current.index) return session;
-      // Under the penalty rule every team that missed has paid the clue's value; a reset hands it back.
-      const refund = session.penalty ? roundPoints(format, current, game) : 0;
-      const missed = current.missedTeams ?? [];
-      return { ...session,
-        teams: teams.map((entry, index) => missed.includes(index) ? { ...entry, score: entry.score + refund } : entry),
-        current: { ...current, buzzedTeam: null, missedTeams: [], ...clock(buzzTime()) },
-      };
+    case "miss": {
+      // Once the answer is shown, the host says whether the player whose turn it was had it. A wrong answer
+      // scores nothing, or costs the clue's value under the penalty rule, and costs the bet on the hidden tile.
+      // The others get no second go: the turn passes on.
+      if (format !== "board" || !current?.revealed || onFinal || action.index !== current.index) return session;
+      if (onBet) return current.bet && action.team === current.bet.team ? finish(current.bet.team, -current.bet.amount) : session;
+      if (action.team !== pickingTeam(session)) return session;
+      return finish(action.team, session.penalty ? -roundPoints(format, current, game) : 0);
     }
     case "clue":
       if (format !== "connection" || !current || current.revealed || current.clues === 3) return session;
@@ -396,9 +396,8 @@ export function hostAction(session, action) {
       }
       const team = action.type === "award" ? action.team : null;
       if (action.type === "award" && (!current.revealed || !isTeam(team))) return session;
-      if (action.type === "award" && onBet && team !== current.bet?.team) return session;
-      if (action.type === "award" && format === "board" &&
-          Object.hasOwn(current, "buzzedTeam") && team !== current.buzzedTeam) return session;
+      // On a board only the player whose turn it is can score.
+      if (action.type === "award" && format === "board" && (onBet ? team !== current.bet?.team : team !== pickingTeam(session))) return session;
       const scored = finish(team, onBet ? current.bet?.amount ?? 0 : roundPoints(format, current, game));
       return action.next === true ? openFollowing(scored, current.index) : scored;
     }
