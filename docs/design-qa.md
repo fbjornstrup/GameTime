@@ -687,3 +687,45 @@ Checks. A script built a board with four players (two with long names) and both 
 Left as it is. In an English or Japanese screen a German compound typed as a player's name can still break with a letter on the next line in its score card, because a name is hyphenated in the language of the screen (as recorded before).
 
 Evidence: `qa/turns-clue-en-390.jpg`, `qa/turns-answer-da-390.jpg`, `qa/turns-time-up-de-320.jpg`, `qa/turns-answer-de-320.jpg`, `qa/turns-bet-en-390.jpg`, `qa/turns-bet-locked-fr-390.jpg`, `qa/turns-answer-fr-1440.jpg`, `qa/turns-clue-de-sideways-568.jpg`, `qa/repeats-swapped-en-390.jpg` and `qa/repeats-left-en-1440.jpg`.
+
+## The clock in the other quizzes, and the Advent Calendar
+
+final result: passed
+
+The host asked for what had changed in Jeopardy to be brought to the other quizzes where it makes sense, and only there, then for a Christmas special ("be fun, creative"), and then for the Christmas special to be a drinking game.
+
+What was brought to the other quizzes, and what was not. Quickfire Quiz and Guess the Connection already never have the same answer twice: the same rule and the same swap in the builder cover them. They never had buzzers. The turns, "Wrong answers lose points" and the hidden bet stay Jeopardy's own. In those games everyone answers at once, so there is no one player whose turn it is. A penalty would hit every player who guessed, and a bet needs one player to make it. What they gained is "Play against the clock": the same switch on the same page, off by default. A question's clock is the time to read it and its four choices aloud, then ten seconds for everyone to pick. In a connection game each clue starts the clock again, with the time to read that clue. The clock stands on a line under the question that speaks to the whole table, "Everyone, your answers?" or "Everyone, your guess?", with a mark of three people where Jeopardy has the player's animal. The line leaves once the answer is shown. When the time is up the line says so, and between two clues it says to show the next clue or reveal the answer. As in Jeopardy, the clock never scores or moves on by itself.
+
+The Advent Calendar. A Christmas drinking game for two to twelve friends.
+
+The calendar:
+- It is in the library only from the first of November to Twelfth Night, first among the drinking games, with a "Christmas special" badge and a gift that hops.
+- Twenty-four ivory doors hang in a jumbled order on a night-blue calendar under a gold star and a string of lights. Door 24 is gold with a star.
+- The friends open the doors in order, 1 to 24, one each in turn. Finding the number is half the fun: a wrong door shakes and the line under the heading says which door it was. The door in turn starts to glow after a few seconds.
+
+Behind the doors:
+- The twenty-three doors before Christmas Eve hold Christmas questions, challenges, games for the whole table, gifts, lumps of coal and elf's pranks.
+- Door 24 is Christmas Eve: a year for everyone to guess, and the host ticks whoever was closest.
+
+Who drinks, by the drinking level as in the other drinking games:
+- A right answer or a challenge done hands out sips; a wrong answer or a pass drinks them.
+- A gift hands out double and coal drinks double.
+- A prank is a toast, a drinking buddy or sips for the friend after.
+- On a dry night coal is a confession of the year's naughtiest moment and a prank is a toast or a "Ho ho ho!".
+
+The end of the night:
+- The night ends with "Merry Christmas!" and names tonight's Santa, who won the most doors.
+- It names the coal collector when one friend found both lumps.
+- It shows a bar of doors won for each friend.
+
+Each language has doors of its own, written for that country's Christmas: risalamande and the first julemærke in Danish, Stollen and the Christkind in German, the bûche and the thirteen desserts in French, Christmas cake and Tatsuro Yamashita in Japanese. Snow falls behind the game's pages.
+
+What the checks found. On a laptop the calendar's heading came out at the size of a page title, four lines beside the calendar, because the general heading rule won. It now has a size of its own. On a phone lying sideways the docked Right and Wrong covered the answer once it was shown: the answer now scrolls into view above them. On a laptop the calendar's footer floated in the middle of its column, and now stands under the calendar. On a phone lying sideways the doors lay over each other. Each door kept its shape while it grew to a finger's height, so it got wider than its place in the row, and on a 568 × 320 phone the last one ran out of the calendar. There a door is now as wide as its place and a finger high, and below 660 px a row has six doors, not eight. In the same narrow column the line about what the last door left the table with ran a word or two a line beside its drops and the door's badge. Now the drops keep one line and the words take the next. In German and Japanese a prank's dry-night line named the next friend twice; it names them once.
+
+Checks. The quiz and the connection game were opened with the clock on in five languages at 320 × 568, 390 × 844, 1440 × 900 and sideways at 667 × 375, with the clock running, the time up and the answer shown: 140 states, nothing out of its box and no sideways scroll. The Advent Calendar was put in fourteen states in five languages, with six friends (two with long names) and the longest text of each kind behind its doors: the setup page, the calendar, a question and its answer, a challenge, a game for the table, a gift, coal on a normal and a dry night, the three pranks, Christmas Eve and the results. Each was shown at 320 × 568, 360 × 640, 390 × 844, 768 × 1024, 1280 × 720, 1440 × 900 and sideways at 667 × 375 and 568 × 320: 560 states. A script measured every button and text in each state. It found nothing out of its box or off the screen, no doors lying over each other, every button a finger's size and no page scrolling sideways, once the places above were put right. After the fixes the sideways sizes, the phones, a tablet and a laptop were measured again in all five languages. A Danish game was played by tapping, on a phone and a laptop: a wrong door, the doors in order, a double tap on "Rigtigt", six doors settled, Undo and a reload with a door open. The unit tests (193), the build and the build tests (5) pass.
+
+Left as it is:
+- Each language has eighteen questions for nine question doors, so a second calendar in the same season meets some of the same questions.
+- The doors are ready-made, not written by the AI, so a calendar opens at once and plays without a network.
+
+Evidence: `qa/advent-library-en-1440.jpg`, `qa/advent-setup-da-390.jpg`, `qa/advent-calendar-en-1440.jpg`, `qa/advent-calendar-de-390.jpg`, `qa/advent-answer-fr-390.jpg`, `qa/advent-everyone-ja-390.jpg`, `qa/advent-prank-da-320.jpg`, `qa/advent-finale-en-1440.jpg`, `qa/advent-calendar-en-sideways-667.jpg`, `qa/advent-results-da-1440.jpg`, `qa/clock-quiz-en-390.jpg` and `qa/clock-connection-time-up-de-320.jpg`.
