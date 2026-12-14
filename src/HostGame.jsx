@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowCounterClockwise, CheckCircle, Club, Coins, CornersIn, CornersOut, Crown, Diamond, Heart, Spade, SpeakerHigh,
-  SpeakerSlash, Star, Trophy,
+  SpeakerSlash, Star, Trophy, UsersThree,
 } from "@phosphor-icons/react";
 import { Celebration, Mascot, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
@@ -135,9 +135,9 @@ function TurnClock({ left, seconds }) {
 }
 
 // Whose turn it is on a clue, in that player's colour: there are no buzzers, the player who picked the tile
-// answers it. Against the clock a ring shows the time to answer; when it runs out the line says so, and whether
-// the answer came in time stays the host's call.
-function TurnCallout({ team, name, title, hint, clock, onSecond }) {
+// answers it. In a quiz or a connection game against the clock the line is for everyone (no team). A ring shows
+// the time to answer; when it runs out the line says so, and whether the answer came in time stays the host's call.
+function TurnCallout({ team = null, name, title, hint, timeUpHint, clock, onSecond }) {
   const { t } = useLanguage();
   const left = useSecondsLeft(clock);
   const timeUp = left === 0;
@@ -149,9 +149,12 @@ function TurnCallout({ team, name, title, hint, clock, onSecond }) {
     if (left != null) onSecond?.(left);
   }, [left, onSecond]);
   return (
-    <div className={`turn-callout team-color-${team}`} role="status" aria-atomic="true" data-time-up={timeUp || undefined}>
-      <Mascot team={team} size={26} />
-      <p><strong>{timeUp ? t("turn.timeUp", { team: name }) : title}</strong><span>{timeUp ? t("turn.timeUpHint") : hint}</span></p>
+    <div className={`turn-callout${team === null ? " turn-everyone" : ` team-color-${team}`}`} role="status" aria-atomic="true"
+      data-time-up={timeUp || undefined}>
+      {team === null ? <span className="turn-everyone-mark" aria-hidden="true"><UsersThree size={22} weight="bold" /></span>
+        : <Mascot team={team} size={26} />}
+      <p><strong>{!timeUp ? title : team === null ? t("turn.timeUpAll") : t("turn.timeUp", { team: name })}</strong>
+        <span>{timeUp ? timeUpHint ?? t("turn.timeUpHint") : hint}</span></p>
       {left != null && <TurnClock left={left} seconds={clock.seconds} />}
     </div>
   );
@@ -544,6 +547,13 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                   hint={t("bet.lockedHint")} />
                 : <TurnCallout team={turn} name={teams[turn].name} title={t("turn.answer", { team: teams[turn].name })}
                   hint={t("turn.hint")} clock={current.clock} onSecond={shortTick} />)}
+              {/* A quiz or a connection game against the clock: everyone answers, and every new clue has its own time. */}
+              {format !== "board" && current.clock && !current.revealed &&
+                <TurnCallout key={`${current.index}-${current.clues}`}
+                  title={t(format === "quiz" ? "turn.everyone" : "turn.guess")}
+                  hint={t(format === "quiz" ? "turn.everyoneHint" : "turn.guessHint")}
+                  timeUpHint={format === "connection" && current.clues < 3 ? t("turn.timeUpClue") : undefined}
+                  clock={current.clock} onSecond={shortTick} />}
               {onFinal && !current.revealed && <Countdown startedAt={current.startedAt} onSecond={tick} />}
               {current.revealed ? (
                 <>

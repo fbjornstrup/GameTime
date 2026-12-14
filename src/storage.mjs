@@ -1,4 +1,7 @@
 import {
+  adventDoors, adventFormat, adventState, doorKinds, maxAdventPlayers, maxDoorAnswer, maxDoorText, nisseTricks,
+} from "./advent.mjs";
+import {
   dragonFormat, dragonRounds, dragonState, dragonStings, dragonTeeth, dragonTempers, dragonTricks, lowerTeeth,
   maxForfeitLength, maxForfeits,
 } from "./dragon.mjs";
@@ -83,7 +86,7 @@ function hostSession({ format, game, teams, completed, current, last, penalty, t
   // The teams ticked as right on a quiz question are kept from this build on; an earlier save has none.
   const ticks = (value) => value === undefined || (Array.isArray(value) && new Set(value).size === value.length &&
     value.every((entry) => wholeNumber(entry, 0, teams.length - 1)));
-  // A board played against the clock keeps the clock of the clue in play; an earlier save has none.
+  // A game played against the clock keeps the clock of the clue in play; an earlier save has none.
   const clock = (value) => value == null || (typeof value === "object" && Number.isFinite(value.from) && wholeNumber(value.seconds, 1, 120));
   // How many clues are showing and whether the answer is: a save that has them wrong would show a question
   // worth "NaN" points, so it is not opened. A Jeopardy round saved while the game had buzzers may also say who
@@ -153,8 +156,32 @@ function dragonSession(value) {
   return usable && dragonState(value) !== null;
 }
 
+// A door of the Advent Calendar holds what is behind it: a question and its answer, a text, or a nisse's prank.
+function adventDoor(door, index) {
+  if (!door || typeof door !== "object" || !doorKinds.includes(door.kind)) return false;
+  if ((door.kind === "finale") !== (index === adventDoors - 1)) return false;
+  const text = (value, most) => typeof value === "string" && value.trim() !== "" && value.length <= most;
+  if (door.kind === "quiz" || door.kind === "finale") return text(door.question, maxDoorText) && text(door.answer, maxDoorAnswer);
+  if (door.kind === "task" || door.kind === "everyone") return text(door.text, maxDoorText);
+  if (door.kind === "nisse") return nisseTricks.includes(door.trick);
+  return true;
+}
+
+function adventSession(value) {
+  const { players, drinks, doors, layout, log, open, revealed } = value;
+  const usable = names(players, 2) && players.length <= maxAdventPlayers && new Set(players).size === players.length &&
+    isDrinkLevel(drinks) && isLanguage(value.language) &&
+    Array.isArray(doors) && doors.length === adventDoors && doors.every(adventDoor) &&
+    Array.isArray(layout) && layout.length === adventDoors && new Set(layout).size === adventDoors &&
+    layout.every((door) => wholeNumber(door, 0, adventDoors - 1)) &&
+    Array.isArray(log) && log.length <= adventDoors && typeof open === "boolean" && typeof revealed === "boolean";
+  // The doors that are done are played through once more: an entry that does not fit its door is refused there.
+  return usable && adventState(value) !== null;
+}
+
 export function savedSession(value) {
   if (value?.format === dragonFormat) return dragonSession(value) ? value : null;
+  if (value?.format === adventFormat) return adventSession(value) ? value : null;
   if (!value || typeof value !== "object" || !Object.hasOwn(formats, value.format) ||
       !Array.isArray(value.completed)) return null;
   const usable = value.format === truthDareFormat ? truthDareSession(value)

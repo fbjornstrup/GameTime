@@ -857,9 +857,43 @@ test("against the clock the player whose turn it is has time to read the clue, t
   assert.equal(untimed.timers, false);
   assert.equal("clock" in untimed.current, false);
   // A timed game whose screen sent no time plays that clue untimed.
-  assert.equal(hostAction(timed(), { type: "open", index: 1 }).current.clock, null);
-  // A quiz has no clock, whatever it was started with.
-  assert.equal("timers" in createSession("quiz", samples.quiz, ["A", "B"], { timers: true }), false);
+  assert.equal("clock" in hostAction(timed(), { type: "open", index: 1 }).current, false);
+});
+
+test("a quiz and a connection game against the clock give everyone time for every question and every clue", () => {
+  const start = 1_700_000_000_000;
+  // A quiz question is read with its four choices, and scoring it opens the next one with a clock of its own.
+  let quiz = createSession("quiz", samples.quiz, ["A", "B"], { timers: true });
+  assert.equal(quiz.timers, true);
+  assert.equal("penalty" in quiz, false);
+  quiz = hostAction(quiz, { type: "open", index: 0, now: start });
+  const read = (item) => answerSeconds([item.question, ...item.options].join(" "));
+  assert.deepEqual(quiz.current.clock, { from: start, seconds: read(samples.quiz.items[0]) });
+  quiz = hostAction(quiz, { type: "reveal", now: start + 90_000 });
+  quiz = hostAction(quiz, { type: "mark", index: 0, team: 1 });
+  quiz = hostAction(quiz, { type: "tally", next: true, now: start + 100_000 });
+  assert.deepEqual(quiz.teams.map(({ score }) => score), [0, 100], "the clock never scores anything by itself");
+  assert.deepEqual(quiz.current.clock, { from: start + 100_000, seconds: read(samples.quiz.items[1]) });
+  // Skipping one opens the next with its own clock too.
+  quiz = hostAction(quiz, { type: "skip", next: true, now: start + 120_000 });
+  assert.equal(quiz.current.index, 2);
+  assert.equal(quiz.current.clock.from, start + 120_000);
+
+  // A connection round gives time for every clue as it is shown.
+  let connection = createSession("connection", samples.connection, ["A", "B"], { timers: true });
+  connection = hostAction(connection, { type: "open", index: 0, now: start });
+  const clues = samples.connection.items[0].clues;
+  assert.deepEqual(connection.current.clock, { from: start, seconds: answerSeconds(clues[0]) });
+  connection = hostAction(connection, { type: "clue", now: start + 30_000 });
+  assert.deepEqual(connection.current.clock, { from: start + 30_000, seconds: answerSeconds(clues[1]) });
+  assert.equal(clockOut(connection.current, start + 29_000), false, "a new clue starts a new clock");
+
+  // Without the rule neither game has a clock, and an earlier save without the field plays untimed.
+  const untimed = hostAction(createSession("quiz", samples.quiz, ["A", "B"]), { type: "open", index: 0, now: start });
+  assert.equal(untimed.timers, false);
+  assert.equal("clock" in untimed.current, false);
+  const { timers, ...earlier } = createSession("connection", samples.connection, ["A", "B"], { timers: true });
+  assert.equal("clock" in hostAction(earlier, { type: "open", index: 0, now: start }).current, false);
 });
 
 test("one tile below the top row hides a bet, played by the player whose turn it is", () => {

@@ -1,18 +1,22 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowRight, LinkSimple, X } from "@phosphor-icons/react";
+import { ArrowRight, LinkSimple, Snowflake, X } from "@phosphor-icons/react";
 import { letterWidth } from "./DragonArt.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
+import { adventFormat, christmasSeason } from "./advent.mjs";
 import { dragonFormat } from "./dragon.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
 import { truthDareFormat } from "./truth-dare.mjs";
 
-// The library lists the trivia games first and the drinking games after them, each under its own label.
-const catalogGroups = [
-  { id: "trivia", formats: ["board", "quiz", "connection"] },
-  { id: "party", formats: [truthDareFormat, "likely", "never", dragonFormat] },
-];
+// The library lists the trivia games first and the drinking games after them, each under its own label. From
+// November to Twelfth Night the Advent Calendar, the Christmas special, leads the drinking games.
+function catalogGroups(date = new Date()) {
+  return [
+    { id: "trivia", formats: ["board", "quiz", "connection"] },
+    { id: "party", formats: [...(christmasSeason(date) ? [adventFormat] : []), truthDareFormat, "likely", "never", dragonFormat] },
+  ];
+}
 
 // A heading's words one by one, so they can arrive one after another. A language written without spaces
 // arrives as one piece.
@@ -197,7 +201,8 @@ export function Catalog({ onCreate, group, morph, resume, onResume, shared, onOp
   const { t } = useLanguage();
   const [returning] = useState(welcomed);
   useEffect(() => { welcomed = true; }, []);
-  const groups = catalogGroups.filter(({ id }) => group === "all" || id === group);
+  const [season] = useState(() => catalogGroups());
+  const groups = season.filter(({ id }) => group === "all" || id === group);
   const visible = groups.flatMap(({ formats }) => formats);
   const nudged = useNudge(visible);
   return (
@@ -225,6 +230,9 @@ export function Catalog({ onCreate, group, morph, resume, onResume, shared, onOp
                   data-nudge={nudged === format ? "" : undefined} onClick={() => onCreate(format)}>
                   <GameArt format={format} morph={morph === format} />
                   <div className="game-card-body">
+                    {format === adventFormat && <p className="season-badge">
+                      <Snowflake size={15} weight="bold" aria-hidden="true" />{t("home.christmas")}
+                    </p>}
                     <h4>{name}</h4>
                     <p>{t(`format.${format}.tagline`)}</p>
                   </div>

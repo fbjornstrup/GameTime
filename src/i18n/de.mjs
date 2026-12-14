@@ -149,6 +149,7 @@ export default {
     "home.resume.live": "Laufendes Spiel",
     "home.resume.done": "Beendetes Spiel",
     "home.group.party": "Auch ohne Alkohol · ab 18",
+    "home.christmas": "Weihnachtsspecial",
     "home.make": "Spiel erstellen",
     "home.makeGame": "Spiel erstellen: {game}",
     "replace.label": "Laufendes Spiel ersetzen",
@@ -170,6 +171,8 @@ export default {
     "setup.penaltyHint": "Eine falsche Antwort kostet den Punktwert der Frage.",
     "setup.timers": "Auf Zeit spielen",
     "setup.timersHint": "Zeit, die Frage zu lesen, dann zehn Sekunden zum Antworten.",
+    "setup.timersHint.quiz": "Zeit, die Frage zu lesen, dann zehn Sekunden zum Wählen.",
+    "setup.timersHint.connection": "Zeit, jeden Hinweis zu lesen, dann zehn Sekunden zum Raten.",
     "setup.start": "Spiel starten",
     "roster.label": "Eure Namen",
     "roster.placeholder": "Lena, Jonas, Elif",
@@ -357,6 +360,12 @@ export default {
     "turn.right": "Richtig · +{points}",
     "turn.wrong": "Falsch",
     "turn.wrongPenalty": "Falsch · −{points}",
+    "turn.everyone": "Alle zusammen: eure Antworten?",
+    "turn.everyoneHint": "Wählt einen Buchstaben und sagt ihn alle zugleich.",
+    "turn.guess": "Alle zusammen: euer Tipp?",
+    "turn.guessHint": "Ratet laut oder wartet auf den nächsten Hinweis.",
+    "turn.timeUpAll": "Die Zeit ist um!",
+    "turn.timeUpClue": "Zeigt den nächsten Hinweis oder deckt die Antwort auf.",
     "bet.name": "Risikofeld",
     "bet.heading": "Ihr habt das Risikofeld gefunden!",
     "bet.intro": "Hier spielt nur, wer das Feld gewählt hat. Erst setzen, dann kommt die Frage.",
@@ -509,6 +518,8 @@ export default {
     "truthDare.twist.pick.text": "Wenn du fertig bist, bestimmst du, wer als Nächstes dran ist.",
     "format.dragon.name": "Drachenzähne",
     "format.dragon.tagline": "Zieh einen Zahn. Hoffentlich nicht den falschen.",
+    "format.advent.name": "Adventskalender",
+    "format.advent.tagline": "Weihnachtsspecial: 24 Türchen voller Fragen, Aufgaben und Überraschungen.",
     "dragon.intro": "Zieht abwechselnd die Zähne des Drachen. Die meisten kommen leise raus. Einer beißt.",
     "dragon.setup": "Drachenzähne einrichten",
     "dragon.rounds": "Runden",
@@ -577,6 +588,79 @@ export default {
     "dragon.biteCount": { one: "Biss", other: "Bisse" },
     "dragon.pullCount": { one: "{count} Zahn gezogen", other: "{count} Zähne gezogen" },
     "dragon.teethPulled": { one: "{count} Zahn heute gezogen", other: "{count} Zähne heute gezogen" },
+    "advent.intro": "Vierundzwanzig Türchen, eins nach dem anderen. Hinter jedem steckt eine Weihnachtsfrage, eine kleine Aufgabe, ein Spiel für den ganzen Tisch, ein Geschenk, Kohle oder ein Wichtel, der Unfug im Sinn hat.",
+    "advent.setup": "Adventskalender einrichten",
+    "advent.many": "Der Kalender reicht für höchstens 12 Leute.",
+    "advent.start": "Kalender öffnen →",
+    "advent.preview": "Ein Adventskalender mit Türchen 24 in Gold",
+    "advent.rulesHeading": "So wird gespielt",
+    "advent.rules": "Öffnet die Türchen reihum und der Reihe nach, von 1 bis 24. Wer richtig antwortet oder die Aufgabe schafft, verteilt Schlucke; wer danebenliegt oder passt, trinkt sie selbst.",
+    "advent.rulesNote": "Ein Geschenk verteilt doppelt, Kohle trinkt doppelt. Türchen 24 ist eine Schätzfrage für alle, und wer die meisten Türchen gewinnt, ist heute der Weihnachtsmann.",
+    "advent.label": "Der Adventskalender",
+    "advent.find": "{name}, öffne Türchen {door}!",
+    "advent.findLast": "{name}, öffne das letzte Türchen!",
+    "advent.findHint": "Such die Nummer {door} im Kalender.",
+    "advent.notThat": "Das ist Türchen {number}. Türchen {door} ist noch zu.",
+    "advent.door": "Türchen {number}",
+    "advent.doorDone": "Türchen {number}, geöffnet",
+    "advent.progress": "Türchen {number} von {total}",
+    "advent.kind.quiz": "Weihnachtsfrage",
+    "advent.kind.task": "Aufgabe",
+    "advent.kind.everyone": "Der ganze Tisch",
+    "advent.kind.gift": "Ein Geschenk",
+    "advent.kind.coal": "Kohle",
+    "advent.kind.nisse": "Wichtelstreich",
+    "advent.kind.finale": "Heiligabend",
+    "advent.for": "Für {name}",
+    "advent.reveal": "Antwort zeigen",
+    "advent.answer": "Antwort",
+    "advent.didRight": "Lag {name} richtig?",
+    "advent.right": "Richtig",
+    "advent.wrong": "Falsch",
+    "advent.didTask": "Hat {name} es geschafft?",
+    "advent.done": "Geschafft",
+    "advent.pass": "Passen",
+    "advent.stuck": "Wer kam nicht weiter?",
+    "advent.nobody": "Niemand",
+    "advent.gift.text": "Ho ho ho! Ein Geschenk für {name}.",
+    "advent.coal.text": "Kohle! Laut der Liste des Weihnachtsmanns war {name} dieses Jahr unartig.",
+    "advent.coal.dry": "Kohle! {name} beichtet dem Tisch den frechsten Streich des Jahres.",
+    "advent.nisse.toast": "Der Wichtel hebt das Glas auf den ganzen Tisch.",
+    "advent.nisse.toast.dry": "Der Wichtel will einen Toast: Alle heben das Glas und rufen „Frohe Weihnachten!“",
+    "advent.nisse.buddy": "Der Wichtel bindet {name} diesmal an jemanden. An wen?",
+    "advent.nisse.buddy.dry": "Der Wichtel bindet {name} an jemanden, und zusammen wünschen sie dem Tisch frohe Weihnachten. An wen?",
+    "advent.nisse.left": "Der Wichtel hüpft weiter zu {next}.",
+    "advent.nisse.left.dry": "Der Wichtel hüpft weiter zu {next}: Jetzt bitte das beste „Ho ho ho!“ für den ganzen Tisch.",
+    "advent.finale.hint": "Alle schätzen laut. Wer am nächsten dran ist, gewinnt.",
+    "advent.closest": "Wer war am nächsten dran? Hak alle an, die es waren.",
+    "advent.continue": "Nächstes Türchen →",
+    "advent.finish": "Wer hat gewonnen? →",
+    "advent.drink.quiz": { one: "Richtig: Verteile {count} Schluck. Falsch: Trink ihn selbst.", other: "Richtig: Verteile {count} Schlucke. Falsch: Trink sie selbst." },
+    "advent.drink.task": { one: "Mach es und verteile {count} Schluck. Wer passt, trinkt ihn selbst.", other: "Mach es und verteile {count} Schlucke. Wer passt, trinkt sie selbst." },
+    "advent.drink.everyone": { one: "Wer zuerst nicht weiterkommt, trinkt {count} Schluck.", other: "Wer zuerst nicht weiterkommt, trinkt {count} Schlucke." },
+    "advent.drink.gift": { one: "{name} verteilt {count} Schluck.", other: "{name} verteilt {count} Schlucke." },
+    "advent.drink.coal": { one: "{name} trinkt {count} Schluck.", other: "{name} trinkt {count} Schlucke." },
+    "advent.drink.toast": { one: "Alle trinken {count} Schluck.", other: "Alle trinken {count} Schlucke." },
+    "advent.drink.buddy": { one: "{name} und die gewählte Person trinken je {count} Schluck.", other: "{name} und die gewählte Person trinken je {count} Schlucke." },
+    "advent.drink.left": { one: "{next} trinkt {count} Schluck.", other: "{next} trinkt {count} Schlucke." },
+    "advent.drink.finale": { one: "Die beste Schätzung verteilt {count} Schluck.", other: "Die beste Schätzung verteilt {count} Schlucke." },
+    "advent.dry.quiz": "Richtig antworten und das Türchen gewinnen.",
+    "advent.dry.task": "Schaffen und das Türchen gewinnen, oder passen.",
+    "advent.dry.everyone": "Keine Drinks heute: Wer nicht weiterkommt, verbeugt sich.",
+    "advent.dry.gift": "{name} gewinnt dieses Türchen.",
+    "advent.dry.finale": "Die beste Schätzung gewinnt das letzte Türchen.",
+    "advent.last.give": { one: "{names}: {count} Schluck verteilen.", other: "{names}: {count} Schlucke verteilen." },
+    "advent.last.drink": { one: "{names}: {count} Schluck trinken.", other: "{names}: {count} Schlucke trinken." },
+    "advent.last.won": "Türchen {number} geht an {names}.",
+    "advent.everyone": "Alle",
+    "advent.over": "Frohe Weihnachten!",
+    "advent.santa": "Weihnachtsmann des Abends: {name}",
+    "advent.santas": "Weihnachtsmänner des Abends: {name}",
+    "advent.sooty": "Kohlensammler: {name}",
+    "advent.tally": "Gewonnene Türchen",
+    "advent.wonCount": { one: "{count} Türchen", other: "{count} Türchen" },
+    "advent.opened": "Alle 24 Türchen sind offen",
+    "advent.undo": "Rückgängig",
   },
   "samples": {
     "board": {
@@ -1388,5 +1472,123 @@ export default {
     "Halte eine Dankesrede von dreißig Sekunden für den Preis als leckerster Snack des Abends.",
     "Tausch den Platz mit einer Person deiner Wahl.",
     "Mach allen am Tisch ein Kompliment, einen Satz pro Person."
-  ]
+  ],
+  "advent": {
+    "quiz": [
+      {
+        "question": "Welches Rentier des Weihnachtsmanns hat eine leuchtend rote Nase?",
+        "answer": "Rudolph"
+      },
+      {
+        "question": "Aus welcher Stadt stammt der berühmte Christstollen mit eigenem Stollenfest?",
+        "answer": "Dresden"
+      },
+      {
+        "question": "Wer erfand den ersten Adventskranz, für ein Hamburger Kinderheim?",
+        "answer": "Johann Hinrich Wichern"
+      },
+      {
+        "question": "In welchem Land wurde ‘Stille Nacht’ zum ersten Mal gesungen?",
+        "answer": "Österreich"
+      },
+      {
+        "question": "Wer bringt in Süddeutschland und Österreich traditionell die Geschenke an Heiligabend?",
+        "answer": "Das Christkind"
+      },
+      {
+        "question": "Wie heißt der finstere Begleiter des Nikolaus, der in den Alpen unartige Kinder erschreckt?",
+        "answer": "Krampus"
+      },
+      {
+        "question": "Welches Land schenkt London jedes Jahr den großen Weihnachtsbaum für den Trafalgar Square?",
+        "answer": "Norwegen"
+      },
+      {
+        "question": "In welche Stadt fliegt Kevins Familie in ‘Kevin – Allein zu Haus’?",
+        "answer": "Paris"
+      },
+      {
+        "question": "Wie viele Haselnüsse bekommt Aschenbrödel im tschechischen Weihnachtsklassiker?",
+        "answer": "Drei"
+      },
+      {
+        "question": "In welchem Land essen viele Familien zu Weihnachten Brathähnchen von KFC?",
+        "answer": "Japan"
+      },
+      {
+        "question": "Welche Farbe haben die Beeren der Mistel?",
+        "answer": "Weiß"
+      },
+      {
+        "question": "Aus welchem Gebirge stammen die berühmten hölzernen Nussknacker und Räuchermännchen?",
+        "answer": "Erzgebirge"
+      },
+      {
+        "question": "Der heilige Nikolaus, Vorbild des Weihnachtsmanns, lebte im Gebiet welches heutigen Landes?",
+        "answer": "Türkei"
+      },
+      {
+        "question": "Aus welcher Stadt kommen die berühmtesten Lebkuchen Deutschlands?",
+        "answer": "Nürnberg"
+      },
+      {
+        "question": "Wer komponierte die Musik zum Ballett ‘Der Nussknacker’?",
+        "answer": "Tschaikowski"
+      },
+      {
+        "question": "In welcher schwedischen Stadt wird ein riesiger Weihnachtsbock aus Stroh immer wieder angezündet?",
+        "answer": "Gävle"
+      },
+      {
+        "question": "Am Abend vor welchem Tag stellen Kinder ihre Stiefel für den Nikolaus vor die Tür?",
+        "answer": "6. Dezember"
+      },
+      {
+        "question": "Wie viele Pferde ziehen den Schlitten in ‘Jingle Bells’?",
+        "answer": "Eins"
+      }
+    ],
+    "task": [
+      "Sing die erste Zeile eines Weihnachtslieds, wie ein Heavy-Metal-Sänger es tun würde.",
+      "Nenne in fünfzehn Sekunden vier Rentiere des Weihnachtsmanns. Der Tisch zählt mit.",
+      "Beschreibe das schlimmste Geschenk, das du je bekommen hast, in drei Wörtern.",
+      "Summe ein Weihnachtslied. Jemand muss es in zwanzig Sekunden erraten.",
+      "Wünsch dem Tisch frohe Weihnachten in drei verschiedenen Sprachen.",
+      "Geh quer durchs Zimmer wie ein Rentier auf frischem Glatteis.",
+      "Zeig dem Tisch, wie du ein Geschenk auspackst, das du insgeheim furchtbar findest.",
+      "Erkläre in dreißig Sekunden und mit ernster Miene, wie der Weihnachtsmann durch den Schornstein passt.",
+      "Dichte einen Weihnachtsreim aus zwei Zeilen über die Person rechts von dir.",
+      "Halte die Rede, die du halten würdest, wenn dieser Tisch eure Weihnachtsfeier im Büro wäre."
+    ],
+    "everyone": [
+      "Reihum, angefangen bei {name}: Nennt einen Weihnachtsfilm. Wer zuerst nicht weiterweiß, verliert.",
+      "Reihum, angefangen bei {name}: Nennt ein Weihnachtslied. Wer zuerst nicht weiterweiß, verliert.",
+      "Reihum, angefangen bei {name}: Nennt etwas, das am Weihnachtsbaum hängt. Wer zuerst nicht weiterweiß, verliert.",
+      "Reihum, angefangen bei {name}: Nennt etwas, das an Weihnachten auf den Tisch kommt. Wer zuerst nicht weiterweiß, verliert.",
+      "Auf drei zeigen alle auf die Person, die nach dem Weihnachtsessen am ehesten auf dem Sofa einschläft. Die meisten Finger verlieren.",
+      "Reihum, angefangen bei {name}: Sagt „Frohe Weihnachten“ in einer Sprache, die noch niemand benutzt hat. Wer zuerst nicht weiterweiß, verliert."
+    ],
+    "finale": [
+      {
+        "question": "In welchem Jahr erschien ‘Last Christmas’ von Wham!?",
+        "answer": "1984"
+      },
+      {
+        "question": "In welchem Jahr kam ‘Drei Haselnüsse für Aschenbrödel’ heraus?",
+        "answer": "1973"
+      },
+      {
+        "question": "In welchem Jahr hing der erste Adventskranz?",
+        "answer": "1839"
+      },
+      {
+        "question": "In welchem Jahr erschien ‘All I Want for Christmas Is You’ von Mariah Carey?",
+        "answer": "1994"
+      },
+      {
+        "question": "In welchem Jahr wurde ‘Stille Nacht’ zum ersten Mal gesungen?",
+        "answer": "1818"
+      }
+    ]
+  }
 };
