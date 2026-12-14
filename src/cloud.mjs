@@ -110,3 +110,40 @@ export async function deleteAccount() {
   check(await client.rpc("delete_my_account"));
   await client.auth.signOut({ scope: "local" });
 }
+
+// Whether the signed-in account may open the admin panel.
+export async function isAdmin() {
+  const client = await cloud();
+  return check(await client.rpc("is_admin")) === true;
+}
+
+// Makes the signed-in account an admin with the one-time code from an invite link. False for a code that has
+// been used or has run out.
+export async function claimAdmin(code) {
+  const client = await cloud();
+  return check(await client.rpc("claim_admin", { code })) === true;
+}
+
+// The admin panel's numbers for the last `days` days, counted in the time zone given.
+export async function siteOverview(days, zone) {
+  const client = await cloud();
+  return check(await client.rpc("site_overview", { days, zone }));
+}
+
+const feedbackColumns = "id, created_at, kind, message, contact, context, done_at";
+
+// The messages visitors sent, newest first. Only an admin gets any.
+export async function listFeedback() {
+  const client = await cloud();
+  return check(await client.from("feedback").select(feedbackColumns).order("created_at", { ascending: false }).limit(300));
+}
+
+export async function markFeedback(id, done) {
+  const client = await cloud();
+  check(await client.from("feedback").update({ done_at: done ? new Date().toISOString() : null }).eq("id", id));
+}
+
+export async function removeFeedback(id) {
+  const client = await cloud();
+  check(await client.from("feedback").delete().eq("id", id));
+}

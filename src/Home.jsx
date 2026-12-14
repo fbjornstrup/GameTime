@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowRight, LinkSimple, Snowflake, X } from "@phosphor-icons/react";
 import { letterWidth } from "./DragonArt.jsx";
 import { GameArt } from "./GameArt.jsx";
+import { FeedbackFoot } from "./Feedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { adventFormat, christmasSeason } from "./advent.mjs";
 import { dragonFormat } from "./dragon.mjs";
@@ -197,7 +198,7 @@ function SharedCard({ shared, onOpen, onDismiss }) {
 
 // `morph` is the game whose picture a page change carries across: the one just picked, or the one come back from.
 // `resume` is the game on this device that was left, if any; `shared` a game a friend's link brought.
-export function Catalog({ onCreate, group, morph, resume, onResume, shared, onOpenShared, onDismissShared }) {
+export function Catalog({ onCreate, group, morph, resume, onResume, shared, onOpenShared, onDismissShared, onFeedback }) {
   const { t } = useLanguage();
   const [returning] = useState(welcomed);
   useEffect(() => { welcomed = true; }, []);
@@ -243,6 +244,7 @@ export function Catalog({ onCreate, group, morph, resume, onResume, shared, onOp
               })}
             </section>
           ))}
+          <FeedbackFoot onOpen={onFeedback} />
         </div>
       </section>
     </div>

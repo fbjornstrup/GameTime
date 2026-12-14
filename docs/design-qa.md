@@ -772,3 +772,35 @@ Left as it is:
 - The screenshots of the trivia games from earlier passes show the former background and are otherwise current.
 
 Evidence: `qa/lamplight-before-en-1440.jpg`, `qa/lamplight-board-en-1440.jpg`, `qa/lamplight-board-en-1920.jpg`, `qa/lamplight-clue-en-1920.jpg`, `qa/lamplight-board-en-390.jpg`, `qa/lamplight-clue-en-390.jpg`, `qa/lamplight-board-en-sideways-667.jpg`, `qa/lamplight-final-en-1440.jpg`, `qa/lamplight-results-en-390.jpg`, `qa/lamplight-flare-en-1440.jpg`, `qa/lamplight-quiz-en-1440.jpg` and `qa/lamplight-still-en-1440.jpg` (reduced motion).
+
+## Feedback, and an admin panel with the site's numbers
+
+final result: passed in the browser with a stand-in for the database, and the database's own rules passed on a local Postgres. Not yet tried against the real project: the migration waits to be applied there.
+
+The host asked for a place where people can give feedback and report bugs, nicely made and tucked away behind an icon, and for an admin panel with an overview of the people who visit, to improve the site from. PostHog was named as an idea and the choice left to us.
+
+Feedback:
+- Where there is a mouse and the window is wide, a small round speech bubble sits in the corner of the library and says "Feedback" under the mouse.
+- On a phone or a tablet the first bubble lay on a game's "Create game", so there the way in is one quiet line at the end of the list. The account panel ends on the same line.
+- The form is a panel like the account's: Bug, Idea or Other on a switch (the question and its hint follow), the message, and an email address for whoever wants an answer. One line says what is sent along so a bug can be found.
+- A sent message ends on a green tick and a thank-you, with "Send another". A message half written is kept when the form is closed.
+- A flood, a missing connection and an address that cannot be one each say so in the form.
+
+Counting: anonymous by design, in the project's own database. No cookie, nothing stored on the device, no account, and the day's number for a visitor cannot be traced to anyone or joined to the next day's. Programs, development builds, browsers that ask not to be tracked and the host's own device are left out.
+
+The admin panel, for an account made an admin by a one-time link:
+- Overview: four numbers with their change against the days before, visits per day as one line (read with the mouse or the arrow keys, or as a table), how far visits get, each game's numbers, where visits come from, devices, languages, countries, how games were written and why the AI refused, what else happened, and errors in visitors' browsers. For 7, 30 or 90 days.
+- Feedback: the inbox, Open and Done, with what was written, where it came from, a button that writes back, "Mark as done" and Delete.
+- One blue on ivory throughout; green and red only on a change, always with an arrow and a sign.
+
+What the checks found. The floating bubble covered half of "Create game" on a phone at whatever row was at the foot of the screen: it is a line at the end of the list there. The games' table cut "Geöffnet", "Gestartet" and "Beendet" in two on a German phone: under 470 px each game is its name with its numbers under it. The days' table wrote "Besuche" on three lines and "訪問" one character a line: it keeps its width and scrolls in its box with the day held in place. "How far visits get" stood beside the much longer games table with half its card empty: the cards are paired by length. The panel for an account that is no admin was a full sheet with one line in it: it is as small as its line. A long German word in a visitor's message was cut without a hyphen: a message carries the language its sender had the site in. The page was counted twice while developing: the same page twice in a row is one view.
+
+Checks. In the browser, with the database's answers supplied by the test: the library, the form, the sent state, the profile, the overview, the days' table, the inbox open and done, and the refused panel, in all five languages at 320 × 568, 360 × 640, 390 × 844, 430 × 932, 768 × 1024, 1024 × 768, 1280 × 720, 1440 × 900, 1920 × 1080 and sideways at 568 × 320 and 844 × 390: 495 screens with no sideways scroll, nothing outside its panel, no error and, on touch screens, nothing a finger presses under 44 px. Thirty-five interaction checks pass: the form's refusals and its keyboard, focus going back to the bubble, the event sent after a message, `?admin` signed out, a good and a wrong invite code, the code leaving the address, the chart on the arrow keys, another period, and marking, deleting and reopening messages. On a local Postgres with a Supabase project's roles: a visitor can add events and a message and read nothing; what does not fit is dropped without an error; the limits hold (300 events a visitor a day, five messages an hour); an account that is no admin gets no numbers and no messages; an invite works once and a used, late or wrong one never; an admin can mark and delete but not rewrite a message; a new day deletes the old secret; deleting an account takes its admin row along. The unit tests (16 new), the build and the build tests pass.
+
+Left as it is:
+- Under a mouse the bubble's name comes out over the end of the row behind it for as long as the mouse is there.
+- A very long email address in the inbox ends in an ellipsis on its button; the button still writes to the whole address.
+- The chart's blue is the site's own (`#2039bd`), a touch darker than a chart palette would pick; it is one line, so nothing has to be told apart.
+- Countries come from a header the database's host adds to a request; if it does not arrive, the card says "Nothing yet".
+
+Evidence: `qa/feedback-bubble-en-1440.jpg`, `qa/feedback-foot-en-390.jpg`, `qa/feedback-foot-de-320.jpg`, `qa/feedback-form-en-1440.jpg`, `qa/feedback-form-fr-390.jpg`, `qa/feedback-form-ja-sideways-667.jpg`, `qa/feedback-sent-en-390.jpg`, `qa/admin-profile-en-1440.jpg`, `qa/admin-overview-en-1440.jpg`, `qa/admin-chart-en-1440.jpg`, `qa/admin-cards-en-1440.jpg`, `qa/admin-more-en-1440.jpg`, `qa/admin-empty-en-1440.jpg`, `qa/admin-denied-en-1440.jpg`, `qa/admin-inbox-en-1440.jpg`, `qa/admin-inbox-en-390.jpg`, `qa/admin-overview-en-390.jpg`, `qa/admin-overview-da-768.jpg`, `qa/admin-games-de-320.jpg`, `qa/admin-table-ja-390.jpg` and `qa/admin-still-en-1440.jpg` (reduced motion). The numbers and messages in them are made up for the test.
