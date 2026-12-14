@@ -15,25 +15,31 @@ import { PartyGame } from "./PartyGame.jsx";
 import { Backdrop } from "./Backdrop.jsx";
 import { BackButton } from "./Controls.jsx";
 import { AdventGame, AdventSetup } from "./Advent.jsx";
+import { AuctionGame, AuctionSetup } from "./Auction.jsx";
 import { DragonGame, DragonSetup } from "./Dragon.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
 import { createSession, formats, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts } from "./game.mjs";
 import { createPartySession, drinkLevel, isPartyFormat, partyAction } from "./party.mjs";
-import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSession } from "./storage.mjs";
+import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSeenLots, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
 import { createDragonSession, dragonAction, dragonFinished, dragonFormat } from "./dragon.mjs";
 import { adventAction, adventFinished, adventFormat, createAdventSession } from "./advent.mjs";
+import {
+  auctionAction, auctionFinished, auctionFormat, createAuctionSession, seenLots, unsoldOwnLots,
+} from "./auction.mjs";
 import { motionOff } from "./motion.mjs";
 
 const sessionKey = "roundcraft.session.1";
 const playerKey = "roundcraft.players.1";
 const rosterKey = "roundcraft.party-roster.1";
 const drinksKey = "roundcraft.drinks.1";
+// The ready-made lots this device has seen sold in Under the Hammer, so the next sale brings others.
+const seenLotsKey = "roundcraft.lots-seen.1";
 const draftKey = (format) => `roundcraft.draft.1.${format}`;
 
 // The drinking games with screens of their own and no builder: a reload or Forward finds their setup page.
-const ownFormats = [dragonFormat, adventFormat];
+const ownFormats = [dragonFormat, adventFormat, auctionFormat];
 
 function readSession(fallback) {
   return savedSession(readSaved(sessionKey, fallback));
@@ -76,6 +82,7 @@ function finishedSession(session) {
   if (!session) return false;
   if (session.format === dragonFormat) return dragonFinished(session);
   if (session.format === adventFormat) return adventFinished(session);
+  if (session.format === auctionFormat) return auctionFinished(session);
   if (session.turnOrder) return session.completed.length === session.turnOrder.length;
   return isPartyFormat(session.format) ? session.completed.length === formats[session.format].count : isOver(session);
 }
@@ -267,7 +274,7 @@ export function App() {
     return making ? { page: "edit", format: marked.format } : { page: "home" };
   });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
-    [...Object.keys(formats), dragonFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
+    [...Object.keys(formats), dragonFormat, auctionFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
   ));
   const [session, setSession] = useState(() => readSession(null));
   const [nextSession, setNextSession] = useState(null);
@@ -331,10 +338,12 @@ export function App() {
   const truthDare = format === truthDareFormat;
   const dragon = format === dragonFormat;
   const advent = format === adventFormat;
+  const auction = format === auctionFormat;
   // The drinking games without a deck: each has its own setup and play screens.
-  const ownScreens = truthDare || dragon || advent;
-  // Dragon's Teeth and the Advent Calendar move the focus and the page themselves between rounds and doors.
-  const round = page === "play" && session && !dragon && !advent ? (party || truthDare ? session.completed.length : session.current?.index) : null;
+  const ownScreens = truthDare || dragon || advent || auction;
+  // Dragon's Teeth, the Advent Calendar and Under the Hammer move the focus and the page themselves between
+  // rounds, doors and lots.
+  const round = page === "play" && session && !dragon && !advent && !auction ? (party || truthDare ? session.completed.length : session.current?.index) : null;
   const sessionIsFinished = finishedSession(session);
   const finished = page === "play" && sessionIsFinished;
 
@@ -565,6 +574,13 @@ export function App() {
     roster, onRosterChange: changeRoster, playerCount, onPlayerCountChange: changePlayerCount,
     drinks, onDrinksChange: changeDrinks,
   };
+  // A sale takes the ready-made lots this device has not seen sold yet, and remembers the ones it sells.
+  function auctionSession(names, settings) {
+    const seen = savedSeenLots(readSaved(seenLotsKey, []));
+    const next = createAuctionSession(names, { ...settings, language, avoid: seen }, content.auction);
+    save(seenLotsKey, seenLots(seen, next));
+    return next;
+  }
   // A level changed during a game applies to that game at once and is what the next game starts with.
   const changeDrinksInPlay = (action) => (level) => {
     setDrinks(level);
@@ -607,6 +623,9 @@ export function App() {
           onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks, language }, content.dragon))} />}
         {page === "edit" && advent && <AdventSetup {...rosterProps} onBack={home}
           onStart={(names) => start(createAdventSession(names, { drinks, language }, content.advent))} />}
+        {page === "edit" && auction && <AuctionSetup draft={drafts[format]}
+          {...rosterProps} onUpdate={updateDraft} onBack={home}
+          onStart={(names, settings) => start(auctionSession(names, { ...settings, drinks }))} />}
         {page === "edit" && !ownScreens && <Editor key={`${format}-${opened}`} format={format} draft={drafts[format]} onUpdate={updateDraft}
           takeReveal={takeReveal}
           {...rosterProps} onBack={home}
@@ -637,6 +656,12 @@ export function App() {
           onDrinksChange={changeDrinksInPlay(adventAction)}
           onReplay={() => replay((previous) => createAdventSession(previous.players, { drinks: drinkLevel(previous), language },
             content.advent))}
+          onExit={home} />}
+        {page === "play" && session && auction && <AuctionGame session={session}
+          onAction={(action) => updateSession((previous) => auctionAction(previous, action))}
+          onDrinksChange={changeDrinksInPlay(auctionAction)}
+          // The next sale of the evening: the host's lots that are still unsold, and others of ours.
+          onReplay={() => replay((previous) => auctionSession(previous.players, { ...previous, ownLots: unsoldOwnLots(previous) }))}
           onExit={home} />}
         {page === "play" && session && !party && !ownScreens && <HostGame session={session}
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}

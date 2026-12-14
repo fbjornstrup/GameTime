@@ -10,6 +10,7 @@ import { surpriseGame, surpriseTopic } from "../src/surprise.mjs";
 import { fallbackTruthDarePrompt, validTruthDarePrompt } from "../src/truth-dare.mjs";
 import { createDragonSession, dragonRounds, readForfeits } from "../src/dragon.mjs";
 import { adventDoors, adventNeeds, createAdventSession, maxDoorAnswer, maxDoorText } from "../src/advent.mjs";
+import { auctionRounds, createAuctionSession, lotKey, lotKinds, validLot } from "../src/auction.mjs";
 import { savedSession } from "../src/storage.mjs";
 
 const slots = (text) => [...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort();
@@ -178,6 +179,27 @@ for (const { code } of languages) {
       const calendar = createAdventSession(["A", "B", "C"], { language: code }, content.advent, sequence(seed));
       assert.equal(calendar.doors.length, adventDoors);
       assert.ok(savedSession(JSON.parse(JSON.stringify(calendar))), `a calendar in ${code} is saved and opened again`);
+    }
+
+    // Under the Hammer's lots: the same lots in the same order as English, so a price is checked once and a lot
+    // sold in one language counts as seen in another; every text usable and different, and any sale planned
+    // from them can be saved and opened again.
+    assert.equal(content.auction.length, english.auction.length, "auction lots");
+    content.auction.forEach((lot, index) => {
+      const { kind, price, currency } = english.auction[index];
+      assert.deepEqual([lot.kind, lot.price, lot.currency], [kind, price, currency], `lot ${index + 1} is the English one`);
+      assert.ok(validLot(lot) && lot.text.trim() === lot.text, lot.text);
+      assert.ok(!/["“”„«»]/.test(lot.text), `${lot.text}: titles stand in the file's own quotes`);
+    });
+    assert.equal(new Set(content.auction.map(({ text }) => text)).size, content.auction.length, "no lot twice");
+    assert.equal(new Set(content.auction.map(lotKey)).size, content.auction.length, "no price twice");
+    for (const kind of lotKinds) {
+      assert.ok(content.auction.filter((lot) => lot.kind === kind).length >= auctionRounds.max, `enough ${kind} lots for a full sale`);
+    }
+    for (let seed = 1; seed <= 10; seed++) {
+      const sale = createAuctionSession(["A", "B", "C"], { rounds: auctionRounds.max, language: code }, content.auction, sequence(seed));
+      assert.equal(sale.lots.length, auctionRounds.max);
+      assert.ok(savedSession(JSON.parse(JSON.stringify(sale))), `a sale in ${code} is saved and opened again`);
     }
 
     for (let seed = 1; seed <= 25; seed++) {
