@@ -2700,8 +2700,9 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .advent-friends { margin: 0; }
 .advent-won { display: inline-flex; align-items: center; gap: 2px; color: var(--gold-deep); font-size: 12px; font-weight: 800; }
 .turn-order li[data-state="lit"] .advent-won { color: var(--gold); }
-.advent-recap { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 16px 6px 6px; border: 1px solid #e7cf9c; border-radius: 30px; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; animation: result-arrive 560ms var(--ease-bounce) backwards; }
-.advent-recap .drink-line { margin: 0; color: #56380a; font-size: clamp(15px, 1.4vw, 18px); }
+.advent-recap { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 16px 6px 6px; border: 1px solid #e7cf9c; border-radius: 24px; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; animation: result-arrive 560ms var(--ease-bounce) backwards; }
+/* In a narrow column the drops keep one line and the words take the next, never a word a line beside them. */
+.advent-recap .drink-line { flex-wrap: wrap; row-gap: 2px; margin: 0; color: #56380a; font-size: clamp(15px, 1.4vw, 18px); }
 .advent-recap-door { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 5px 10px 5px 8px; border-radius: 20px; background: #0d1f7a; color: var(--gold); font: 800 14px/1 var(--display); }
 .advent-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0; color: var(--muted); font-size: 14px; }
 
