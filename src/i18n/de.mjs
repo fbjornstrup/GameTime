@@ -519,7 +519,7 @@ export default {
     "format.dragon.name": "Drachenzähne",
     "format.dragon.tagline": "Zieh einen Zahn. Hoffentlich nicht den falschen.",
     "format.advent.name": "Adventskalender",
-    "format.advent.tagline": "Weihnachtsspecial: 24 Türchen voller Fragen, Aufgaben und Überraschungen.",
+    "format.advent.tagline": "24 Türchen voller Fragen, Aufgaben und Überraschungen.",
     "dragon.intro": "Zieht abwechselnd die Zähne des Drachen. Die meisten kommen leise raus. Einer beißt.",
     "dragon.setup": "Drachenzähne einrichten",
     "dragon.rounds": "Runden",

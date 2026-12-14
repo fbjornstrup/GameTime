@@ -532,7 +532,7 @@ const ui = {
   "format.dragon.name": "Dragon’s Teeth",
   "format.dragon.tagline": "Pull a tooth. Hope it’s not the one.",
   "format.advent.name": "Advent Calendar",
-  "format.advent.tagline": "Christmas special: 24 doors of questions, challenges and surprises.",
+  "format.advent.tagline": "24 doors of questions, challenges and surprises.",
   "dragon.intro": "Take turns pulling the dragon’s teeth. Most come out quietly. One bites.",
   "dragon.setup": "Dragon’s Teeth setup",
   "dragon.rounds": "Rounds",

@@ -729,3 +729,15 @@ Left as it is:
 - The doors are ready-made, not written by the AI, so a calendar opens at once and plays without a network.
 
 Evidence: `qa/advent-library-en-1440.jpg`, `qa/advent-setup-da-390.jpg`, `qa/advent-calendar-en-1440.jpg`, `qa/advent-calendar-de-390.jpg`, `qa/advent-answer-fr-390.jpg`, `qa/advent-everyone-ja-390.jpg`, `qa/advent-prank-da-320.jpg`, `qa/advent-finale-en-1440.jpg`, `qa/advent-calendar-en-sideways-667.jpg`, `qa/advent-results-da-1440.jpg`, `qa/clock-quiz-en-390.jpg` and `qa/clock-connection-time-up-de-320.jpg`.
+
+## English first, and the Advent Calendar's line
+
+final result: passed
+
+The host asked for the whole app to start in English. Until now a first visit followed the browser's language, so a Danish phone opened the site in Danish. Now a first visit is in English whatever the browser's language. A language picked in the globe menu is still saved and kept on the next visit, so anyone who chose a language keeps it.
+
+On the live site the Advent Calendar's row said "Christmas special" twice: once on its badge and again at the start of its line. The line now starts with the doors ("24 doors of questions, challenges and surprises."), in all five languages.
+
+Checks. Browsers set to Danish, German and Japanese opened the library in English with nothing saved, and in Danish once Danish was picked; no errors. The unit tests, the build and the build tests pass.
+
+Evidence: `qa/advent-library-en-1440.jpg` and `qa/advent-calendar-en-sideways-667.jpg` (taken again, the second with the recap line wrapped under its drops).

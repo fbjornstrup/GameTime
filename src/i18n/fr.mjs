@@ -519,7 +519,7 @@ export default {
     "format.dragon.name": "Les Dents du dragon",
     "format.dragon.tagline": "Arrache une dent. Pourvu que ce ne soit pas celle-là.",
     "format.advent.name": "Calendrier de l’Avent",
-    "format.advent.tagline": "Spécial Noël : 24 cases de questions, de défis et de surprises.",
+    "format.advent.tagline": "24 cases de questions, de défis et de surprises.",
     "dragon.intro": "Arrachez les dents du dragon chacun votre tour. La plupart sortent sans bruit. Une seule mord.",
     "dragon.setup": "Réglages des Dents du dragon",
     "dragon.rounds": "Manches",
