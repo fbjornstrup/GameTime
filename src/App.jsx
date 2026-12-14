@@ -580,7 +580,7 @@ export function App() {
           onMake: page === "setup" ? () => setScreen({ page: "edit", format }) : undefined,
         }} />
       {page !== "home" && <Backdrop kind={advent ? "snow" : page !== "play" || !session ? "quiet" : dragon ? "embers"
-        : party || ownScreens ? "party" : "trivia"} />}
+        : party || ownScreens ? "party" : "trivia"} session={session} />}
       <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene" data-arrives={arrives ? "" : undefined}>
         {nextSession && <div className="standard-page pending-session">
           <section className="panel" aria-label={t("replace.label")}>

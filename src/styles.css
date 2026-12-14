@@ -1122,6 +1122,43 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .backdrop-card { width: calc(66px * var(--size)); }
   .backdrop-card:nth-of-type(n + 7) { display: none; }
 }
+
+/* Behind a trivia game: the lamp of the library's picture. The host found the page behind a Jeopardy board
+   boring and all too blue, so the ground there is warm: lamplight from above that breathes and falls in a fan
+   of rays, swaying as slowly as a lamp on its cord, pools of gold, coral and a little blue that drift, and the
+   board's own suits and cards afloat at the edges, with a glint now and then. The Final round and the results
+   turn the room gold, and a right answer makes the lamp flare for a moment. */
+.backdrop-lamplight { position: absolute; inset: 0; background: linear-gradient(180deg, #fdf1d6 0%, #fbf5e9 42%, #fcefdb 100%); animation: lamplight-arrive 1200ms var(--ease-calm) backwards; }
+@keyframes lamplight-arrive { from { opacity: 0; } }
+.backdrop[data-kind="trivia"] .backdrop-pool--blue { background: radial-gradient(closest-side, rgb(255 176 142 / .38), rgb(255 176 142 / 0)); animation-duration: 31s; }
+.backdrop[data-kind="trivia"] .backdrop-pool--warm { background: radial-gradient(closest-side, rgb(255 204 104 / .46), rgb(255 204 104 / 0)); animation-duration: 37s; }
+/* The blue pool lies low on the left, clear of the lamp: over the yellow light it turned grey. */
+.backdrop[data-kind="trivia"] .backdrop-pool--pale { top: auto; right: auto; bottom: -14vmax; left: -12vmax; background: radial-gradient(closest-side, rgb(146 166 240 / .32), rgb(146 166 240 / 0)); animation: pool-drift-d 27s ease-in-out infinite alternate; }
+@keyframes pool-drift-d { to { transform: translate(9vmax, -8vmax) scale(1.12); } }
+.backdrop-lamp { position: absolute; top: -36vmax; left: 50%; width: 104vmax; aspect-ratio: 1.45; margin-left: -52vmax; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 224 130 / .6), rgb(255 224 130 / .2) 56%, rgb(255 224 130 / 0)); animation: lamp-breathe 7s ease-in-out infinite alternate; }
+@keyframes lamp-breathe { from { opacity: .62; transform: scale(.93); } to { opacity: 1; transform: scale(1.06); } }
+.backdrop-gold { position: absolute; inset: 0; background: radial-gradient(130% 85% at 50% 0%, rgb(255 206 97 / .58), rgb(255 206 97 / .16) 58%, rgb(255 206 97 / 0)), radial-gradient(90% 60% at 50% 100%, rgb(255 190 80 / .34), rgb(255 190 80 / 0)); opacity: 0; transition: opacity 1400ms var(--ease-calm); }
+.backdrop[data-scene="final"] .backdrop-gold { opacity: 1; }
+.backdrop[data-scene="over"] .backdrop-gold { opacity: .66; }
+.backdrop [data-tone="gold"] { --tone: #e8a92c; }
+.backdrop [data-tone="coral"] { --tone: #ea7658; }
+.backdrop [data-tone="blue"] { --tone: #6d83e4; }
+.backdrop[data-kind="trivia"] .backdrop-card { display: grid; place-items: center; border: 1.5px solid color-mix(in srgb, var(--tone) 44%, #fffefa); background: rgb(255 254 248 / .74); box-shadow: 0 10px 22px rgb(120 84 20 / .09); color: var(--tone); }
+.backdrop-card svg { width: 38%; height: auto; opacity: .72; }
+.backdrop-piece { position: absolute; display: grid; color: var(--tone); opacity: .52; rotate: var(--turn); animation: piece-float ease-in-out infinite alternate; }
+@keyframes piece-float { from { transform: translate3d(0, 0, 0) rotate(0deg); } to { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--spin)); } }
+.backdrop-glint { position: absolute; background: #f0b63c; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); opacity: 0; animation: glint-twinkle 8s ease-in-out infinite; }
+@keyframes glint-twinkle { 0%, 44%, 100% { opacity: 0; scale: .3; rotate: -25deg; } 20% { opacity: .9; scale: 1; rotate: 0deg; } }
+.backdrop-rays { position: absolute; top: -12vmax; left: 50%; }
+.backdrop-rays i { position: absolute; top: 0; left: -6.5vmax; width: 13vmax; height: 116vmax; transform-origin: 50% 0; rotate: var(--turn); background: linear-gradient(rgb(255 210 104 / .5), rgb(255 210 104 / .2) 42%, rgb(255 210 104 / 0) 88%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); opacity: calc(var(--light) * .54); animation: ray-sway 15s ease-in-out infinite alternate; }
+@keyframes ray-sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.backdrop-flare { position: absolute; inset: 0; transform-origin: 50% 0; background: radial-gradient(125% 82% at 50% 0%, rgb(255 214 96 / .8), rgb(255 214 96 / .26) 55%, rgb(255 214 96 / 0) 80%); opacity: 0; animation: lamp-flare 1800ms var(--ease-calm) forwards; }
+@keyframes lamp-flare { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; transform: scale(1.1); } }
+@media (max-width: 1699px) { .backdrop[data-kind="trivia"] [data-show="wide"] { display: none; } }
+@media (max-width: 899px) { .backdrop[data-kind="trivia"] [data-show] { display: none; } }
+@media (max-width: 740px) { .backdrop-piece { scale: .82; } }
+/* An upright phone is too narrow for the two outermost rays to reach it. */
+@media (max-width: 740px) and (orientation: portrait) { .backdrop-rays i:is(:first-child, :last-child) { display: none; } }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* A game in play. The scoreboard floats over the scenery as it sticks to the top. */
@@ -1542,6 +1579,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* With motion reduced the scenery stands still, and what an animation would have brought in is simply there. */
 @media (prefers-reduced-motion: reduce) {
   .backdrop-bubble { bottom: var(--rest); opacity: .7; }
+  .backdrop-glint { opacity: .65; }
+  .backdrop-flare { display: none; }
   .score-delta, .celebration, .score-burst { display: none; }
   .board-column button:hover:not(:disabled), .board-column button:not(:disabled):active { rotate: var(--tilt, 0deg); translate: none; scale: none; }
 }

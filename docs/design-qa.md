@@ -741,3 +741,34 @@ On the live site the Advent Calendar's row said "Christmas special" twice: once 
 Checks. Browsers set to Danish, German and Japanese opened the library in English with nothing saved, and in Danish once Danish was picked; no errors. The unit tests, the build and the build tests pass.
 
 Evidence: `qa/advent-library-en-1440.jpg` and `qa/advent-calendar-en-sideways-667.jpg` (taken again, the second with the recap line wrapped under its drops).
+
+## Lamplight behind the trivia games
+
+final result: passed
+
+The host found the background of the Jeopardy game boring and all too blue, and asked for movement in the back or a nicer background, with the players' experience in mind. Behind the board there was a wash of pale blue with card outlines so faint they could hardly be seen, so the screen was blue tiles on blue-tinted ivory and nothing moved that anyone noticed.
+
+Now a trivia game is played under the lamp of the library's picture:
+- The ground is warm, and light falls from above the screen: a glow that breathes and a fan of rays that sways as slowly as a lamp on its cord.
+- Pools of gold, coral and a little blue drift behind it all.
+- Ivory cards with the board's suits float at the screen's edges, with a few loose suits and a glint now and then.
+- The tiles stay French blue. On a warm page they stand out, where before they sank into a blue wash.
+
+The room follows the game:
+- The Final round turns it gold, and so do the results.
+- A right answer makes the lamp flare for a moment. A wrong answer, a reload and an undo bring no flare.
+- The scene comes up as one when a game starts.
+
+The quiz and the connection game have the same scene, since they share the play page. The other pages keep the quiet scenery they had.
+
+For the players: nothing moves under a line somebody reads. A clue, the score cards and the tiles are solid, and the pieces keep to the screen's edges; on a phone or an upright tablet, which has no edges to spare, the cards and suits at mid-height are left out. The text that stands on the page itself (the title, "7 of 26 played", the links) keeps a contrast of at least 5.6 to 1 on the strongest gold. Everything moves by transform or opacity alone, so an idle board asked for no layout in five seconds. With reduced motion the scene stands still and there is no flare.
+
+What the checks found. A flare in the scoring player's own colour was tried first: teal over the yellow light came out a muddy green, so the flare is gold for everyone. The blue pool lay over the lamp and turned grey there; it now lies low on the left. The first flare rose from the foot of the screen, where the board hid it; it now comes from the lamp. On an upright tablet the cards at mid-height peeked out from behind the tiles as smudges, so they wait for 900 px.
+
+Checks. The board, a clue, an answer, the hidden bet, the Final round with its answer, and the results, with three and nine players, and the quiz and the connection game at their start, on a question and on an answer: 17 states at 320 × 568, 360 × 640, 390 × 844, 768 × 1024, 1280 × 720, 1440 × 900, 1920 × 1080, 2560 × 1440 and sideways at 667 × 375 and 568 × 320. In all 170 there was no sideways scroll and no error, and no point on the screen was answered by the scenery. The unit tests, the build and the build tests pass.
+
+Left as it is:
+- On a laptop a full board covers most of the screen, so the scene shows above the board, in the gaps between the tiles and at the edges; a wide monitor shows all of it.
+- The screenshots of the trivia games from earlier passes show the former background and are otherwise current.
+
+Evidence: `qa/lamplight-before-en-1440.jpg`, `qa/lamplight-board-en-1440.jpg`, `qa/lamplight-board-en-1920.jpg`, `qa/lamplight-clue-en-1920.jpg`, `qa/lamplight-board-en-390.jpg`, `qa/lamplight-clue-en-390.jpg`, `qa/lamplight-board-en-sideways-667.jpg`, `qa/lamplight-final-en-1440.jpg`, `qa/lamplight-results-en-390.jpg`, `qa/lamplight-flare-en-1440.jpg`, `qa/lamplight-quiz-en-1440.jpg` and `qa/lamplight-still-en-1440.jpg` (reduced motion).
