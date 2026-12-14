@@ -37,7 +37,7 @@ Every card says in one line who drinks. In Never Have I Ever and Most Likely To 
 
 The game speaks English, Danish, German, French and Japanese. The globe button in the header switches the screens, the built-in question library, and the language the AI writes in.
 
-- The first visit uses the browser's language when it is one of the five, otherwise English. The choice is remembered on that device.
+- The first visit is always in English, whatever the browser's language. A language picked in the menu is remembered on that device.
 - A game keeps the language it was written in. Switching language while a draft or a game is open changes the screens around it, not the questions already written.
 - The translations were written by AI, read against the English by a second reviewer and then by a different AI model, and checked for structure by the tests. They have not been proofread by native speakers. Each language's wording is in one file, so it is easy to correct.
 

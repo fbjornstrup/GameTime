@@ -25,12 +25,13 @@ function sequence(seed) {
   };
 }
 
-test("the language is the saved one, then the browser's, then English", () => {
-  assert.equal(chooseLanguage("ja", ["de-DE"]), "ja");
-  assert.equal(chooseLanguage(null, ["sv-SE", "da-DK", "en-US"]), "da");
-  assert.equal(chooseLanguage("klingon", ["fr"]), "fr");
-  assert.equal(chooseLanguage(undefined, ["pt-BR"]), "en");
-  assert.equal(chooseLanguage(["de"], []), "en");
+test("the language is the saved one, otherwise English", () => {
+  assert.equal(chooseLanguage("ja"), "ja");
+  assert.equal(chooseLanguage("da"), "da");
+  assert.equal(chooseLanguage(null), "en");
+  assert.equal(chooseLanguage("klingon"), "en");
+  assert.equal(chooseLanguage(undefined), "en");
+  assert.equal(chooseLanguage(["de"]), "en");
   assert.ok(isLanguage("de") && !isLanguage("DE") && !isLanguage(undefined));
   assert.deepEqual(languages.map(({ code }) => code), ["en", "da", "de", "fr", "ja"]);
 });

@@ -519,7 +519,7 @@ export default {
     "format.dragon.name": "Dragens tænder",
     "format.dragon.tagline": "Træk en tand. Håb, det ikke er den.",
     "format.advent.name": "Julekalender",
-    "format.advent.tagline": "Julespecial: 24 låger med spørgsmål, udfordringer og overraskelser.",
+    "format.advent.tagline": "24 låger med spørgsmål, udfordringer og overraskelser.",
     "dragon.intro": "Skiftes til at trække dragens tænder. De fleste kommer stille ud. Én bider.",
     "dragon.setup": "Opsætning af Dragens tænder",
     "dragon.rounds": "Runder",

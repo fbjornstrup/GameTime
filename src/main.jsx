@@ -9,7 +9,7 @@ import { readSaved } from "./storage.mjs";
 import "@fontsource-variable/dm-sans";
 import "./styles.css";
 
-const language = chooseLanguage(readSaved(languageKey, null), navigator.languages ?? [navigator.language]);
+const language = chooseLanguage(readSaved(languageKey, null));
 
 // Fetch the chosen language before the first paint; if that fails, start in English.
 loadLocale(language).then(() => language, () => defaultLanguage).then((initial) => {

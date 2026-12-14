@@ -21,12 +21,8 @@ export function gameLanguage(game) {
   return isLanguage(game?.language) ? game.language : defaultLanguage;
 }
 
-// A saved choice wins. Otherwise use the first of the browser's languages the game speaks.
-export function chooseLanguage(saved, preferred = []) {
-  if (isLanguage(saved)) return saved;
-  for (const tag of preferred) {
-    const code = String(tag).toLowerCase().split("-")[0];
-    if (isLanguage(code)) return code;
-  }
-  return defaultLanguage;
+// A saved choice wins. Otherwise the game starts in English, whatever the browser's language:
+// the host asked for the whole app to start in English.
+export function chooseLanguage(saved) {
+  return isLanguage(saved) ? saved : defaultLanguage;
 }

@@ -519,7 +519,7 @@ export default {
     "format.dragon.name": "ドラゴンの歯",
     "format.dragon.tagline": "歯を一本抜こう。当たりじゃありませんように。",
     "format.advent.name": "アドベントカレンダー",
-    "format.advent.tagline": "クリスマス特別版：クイズにお題にサプライズ、24の扉。",
+    "format.advent.tagline": "クイズにお題にサプライズ、24の扉。",
     "dragon.intro": "順番にドラゴンの歯を抜いていこう。ほとんどは静かに抜ける。でも一本だけかみつく。",
     "dragon.setup": "ドラゴンの歯の設定",
     "dragon.rounds": "ラウンド数",
