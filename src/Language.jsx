@@ -3,6 +3,7 @@ import { Check, Globe } from "@phosphor-icons/react";
 import { loadLocale, locale, translator } from "./i18n/index.mjs";
 import { languages } from "./i18n/languages.mjs";
 import { save } from "./storage.mjs";
+import { track } from "./track.mjs";
 
 export const languageKey = "roundcraft.language.1";
 
@@ -28,6 +29,7 @@ export function LanguageProvider({ initial, children }) {
       }
       if (wanted.current !== next) return;
       save(languageKey, next);
+      if (next !== language) track("language", { detail: { to: next } });
       setCurrent(next);
     }
     return { language, setLanguage, t: translator(language), content: locale(language) };

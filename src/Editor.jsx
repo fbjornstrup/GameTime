@@ -18,6 +18,7 @@ import { motionOff } from "./motion.mjs";
 import { isPartyFormat, partyPrefixes, readRoster, shuffle } from "./party.mjs";
 import { ranOut, within } from "./request.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
+import { track } from "./track.mjs";
 
 const letters = ["A", "B", "C", "D"];
 // A picture for each ready-made Jeopardy topic.
@@ -461,6 +462,7 @@ export function Editor({
       } else {
         if (!canPlay(format, data.game)) throw problem("editor.error.draft");
         showDraft(data.game, "editor.notice.ready", requestTopic, requestTopics);
+        track("draft", { format, detail: { source: surprise ? "surprise" : "ai", difficulty } });
         if (!party) {
           void checkFacts(data.game, language, surprise ? "" : notes);
           void swapRepeats(data.game, language, { format, topic: requestTopic, notes: surprise ? "" : notes, difficulty,
@@ -471,14 +473,14 @@ export function Editor({
       if (controller.signal.aborted) return;
       if (surprise) {
         showDraft(surpriseGame(format, Math.random, content), party ? "editor.notice.shuffled" : "editor.notice.library");
+        // A ready-made game stood in for the one the AI could not write.
+        track("draft", { format, detail: { source: "library" } });
         return;
       }
-      setError({
-        target: replace ? "item" : "game",
-        key: ranOut(issue) ? "error.timeout"
-          : issue instanceof SyntaxError || issue instanceof TypeError ? "editor.error.offline" : issue.key,
-        message: issue.message,
-      });
+      const key = ranOut(issue) ? "error.timeout"
+        : issue instanceof SyntaxError || issue instanceof TypeError ? "editor.error.offline" : issue.key;
+      if (!replace) track("draft_failed", { format, detail: { code: key ?? "unknown" } });
+      setError({ target: replace ? "item" : "game", key, message: issue.message });
     } finally {
       request.current = null;
       if (!controller.signal.aborted) setPending("");

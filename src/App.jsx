@@ -1,8 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { X } from "@phosphor-icons/react";
-import { AccountPanel } from "./Account.jsx";
+import { AccountPanel, useAccount } from "./Account.jsx";
 import { draftFromShared, gameStamp, sharedLinkIn } from "./account.mjs";
+import { FeedbackButton, FeedbackPanel } from "./Feedback.jsx";
+import { adminLinkIn } from "./insights.mjs";
+import { track, trackView } from "./track.mjs";
 import { sharedGame } from "./cloud.mjs";
 import { Editor } from "./Editor.jsx";
 import { GameArt } from "./GameArt.jsx";
@@ -29,6 +32,9 @@ import {
   auctionAction, auctionFinished, auctionFormat, createAuctionSession, seenLots, unsoldOwnLots,
 } from "./auction.mjs";
 import { motionOff } from "./motion.mjs";
+
+// The admin panel is for the people who run the site, so its code is only fetched when one of them opens it.
+const AdminPanel = lazy(() => import("./Admin.jsx"));
 
 const sessionKey = "roundcraft.session.1";
 const playerKey = "roundcraft.players.1";
@@ -294,6 +300,12 @@ export function App() {
     const savedCount = readSaved(playerKey, 4);
     return playerCounts.includes(savedCount) ? savedCount : 4;
   });
+  const account = useAccount();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  // The admin panel when it is open: `notice` names what to say at its top, if anything.
+  const [adminPanel, setAdminPanel] = useState(null);
+  // An address that asks for the admin panel (`?admin`), with the one-time code of an invite if it carries one.
+  const [adminLink, setAdminLink] = useState(() => adminLinkIn(window.location.search));
   const main = useRef(null);
   // A page reached by a change of page rises in; the page the site opens on is simply there.
   const [arrives, setArrives] = useState(false);
@@ -358,6 +370,34 @@ export function App() {
     window.scrollTo(0, 0);
   }, [page, format, round, finished]);
   useEffect(() => { rememberPlaying(page === "play" ? session?.id : null); }, [page, session?.id]);
+  // What is counted: the page on screen, and a game that reaches its end while it is being played. A finished
+  // game that is only looked at again is not a game finished.
+  useEffect(() => { trackView(finished ? "done" : page, format); }, [page, format, finished]);
+  const played = useRef(null);
+  // The game started on this visit and when, so a game that is finished can say how long it took.
+  const launched = useRef(null);
+  useEffect(() => {
+    const before = played.current;
+    played.current = session ? { id: session.id, finished: sessionIsFinished } : null;
+    if (page !== "play" || !session || !sessionIsFinished || before?.id !== session.id || before.finished) return;
+    const minutes = launched.current?.id === session.id ? Math.round((Date.now() - launched.current.at) / 60000) : undefined;
+    track("finish", { format: session.format, detail: { minutes } });
+  }, [page, session?.id, sessionIsFinished]);
+  // An address with `?admin` opens the admin panel, after signing in if nobody is; with an invite's code it first
+  // makes the account an admin. The address is tidied at once, so the code is not left in the bar or the history.
+  useEffect(() => {
+    if (!adminLink || !account.known) return;
+    const { code } = adminLink;
+    setAdminLink(null);
+    const address = new URL(window.location.href);
+    address.searchParams.delete("admin");
+    try { history.replaceState(history.state, "", address.pathname + address.search + address.hash); } catch { /* Kept as it is. */ }
+    account.requireAccount("admin", async () => {
+      if (!code) return void setAdminPanel({ notice: null });
+      const made = await account.claimAdmin(code).catch(() => false);
+      setAdminPanel({ notice: made ? "admin.claimed" : "admin.claimFailed" });
+    });
+  }, [adminLink, account.known]);
   useEffect(() => {
     if (shared?.state !== "loading") return undefined;
     const { code } = shared;
@@ -502,6 +542,7 @@ export function App() {
 
   function openShared() {
     const { format: sharedFormat, draft } = shared;
+    track("shared_open", { format: sharedFormat });
     dismissShared();
     openSaved({ format: sharedFormat, draft });
   }
@@ -519,8 +560,11 @@ export function App() {
 
   const latestSession = () => stored.current ? readSession(session) : session;
 
-  function launch(next) {
-    persistSession({ ...next, id: newSessionId() });
+  function launch(next, again = false) {
+    const id = newSessionId();
+    launched.current = { id, at: Date.now() };
+    track("start", { format: next.format, detail: { players: (next.teams ?? next.players)?.length, again } });
+    persistSession({ ...next, id });
     setScreen({ page: "play", format: next.format });
   }
 
@@ -550,7 +594,7 @@ export function App() {
 
   function replay(create) {
     const active = currentSession();
-    if (finishedSession(active)) launch(create(active));
+    if (finishedSession(active)) launch(create(active), true);
     else if (active) setSession(active);
   }
 
@@ -596,7 +640,7 @@ export function App() {
           onMake: page === "setup" ? () => setScreen({ page: "edit", format }) : undefined,
         }} />
       {page !== "home" && <Backdrop kind={advent ? "snow" : page !== "play" || !session ? "quiet" : dragon ? "embers"
-        : party || ownScreens ? "party" : "trivia"} />}
+        : party || ownScreens ? "party" : "trivia"} session={session} />}
       <main ref={main} key={`${page}-${format ?? "catalog"}`} className="page-scene" data-arrives={arrives ? "" : undefined}>
         {nextSession && <div className="standard-page pending-session">
           <section className="panel" aria-label={t("replace.label")}>
@@ -614,6 +658,7 @@ export function App() {
           onOpenShared={openShared} onDismissShared={dismissShared}
           resume={session && { format: session.format, game: session.game, finished: sessionIsFinished }}
           onResume={() => setScreen({ page: "play", format: session.format })}
+          onFeedback={() => setFeedbackOpen(true)}
           onCreate={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
         {page === "edit" && truthDare && <TruthDareSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
@@ -670,7 +715,14 @@ export function App() {
             { penalty: previous.penalty, timers: previous.timers, betTile: pickBetTile(previous.game) }))}
           onExit={home} />}
       </main>
-      <AccountPanel onOpen={openSaved} unsavedDraft={unsavedDraft} />
+      {/* The way to the feedback form: a speech bubble in the corner of the library, where it is in nobody's way. */}
+      {page === "home" && <FeedbackButton open={feedbackOpen} onOpen={() => setFeedbackOpen(true)} />}
+      <AccountPanel onOpen={openSaved} unsavedDraft={unsavedDraft} onFeedback={() => setFeedbackOpen(true)}
+        onAdmin={() => setAdminPanel({ notice: null })} />
+      <FeedbackPanel open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
+      {adminPanel && <Suspense fallback={null}>
+        <AdminPanel open notice={adminPanel.notice} onClose={() => setAdminPanel(null)} />
+      </Suspense>}
     </div>
   );
 }

@@ -827,3 +827,66 @@ Left as it is:
 - The stories rest on what could be looked up when they were written; a price or a story that changes later is not followed.
 
 Evidence: `qa/auction-pad-en-390.jpg`, `qa/auction-ready-en-390.jpg`, `qa/auction-sold-en-390.jpg`, `qa/auction-line-da-390.jpg`, `qa/auction-setup-da-390.jpg`, `qa/auction-setup-en-1440.jpg`, `qa/auction-bids-en-1440.jpg`, `qa/auction-sold-en-1440.jpg`, `qa/auction-bids-de-320.jpg`, `qa/auction-bids-ja-sideways-667.jpg` and the other `qa/auction-*.jpg` pictures listed in the section above.
+
+## Lamplight behind the trivia games
+
+final result: passed
+
+The host found the background of the Jeopardy game boring and all too blue, and asked for movement in the back or a nicer background, with the players' experience in mind. Behind the board there was a wash of pale blue with card outlines so faint they could hardly be seen, so the screen was blue tiles on blue-tinted ivory and nothing moved that anyone noticed.
+
+Now a trivia game is played under the lamp of the library's picture:
+- The ground is warm, and light falls from above the screen: a glow that breathes and a fan of rays that sways as slowly as a lamp on its cord.
+- Pools of gold, coral and a little blue drift behind it all.
+- Ivory cards with the board's suits float at the screen's edges, with a few loose suits and a glint now and then.
+- The tiles stay French blue. On a warm page they stand out, where before they sank into a blue wash.
+
+The room follows the game:
+- The Final round turns it gold, and so do the results.
+- A right answer makes the lamp flare for a moment. A wrong answer, a reload and an undo bring no flare.
+- The scene comes up as one when a game starts.
+
+The quiz and the connection game have the same scene, since they share the play page. The other pages keep the quiet scenery they had.
+
+For the players: nothing moves under a line somebody reads. A clue, the score cards and the tiles are solid, and the pieces keep to the screen's edges; on a phone or an upright tablet, which has no edges to spare, the cards and suits at mid-height are left out. The text that stands on the page itself (the title, "7 of 26 played", the links) keeps a contrast of at least 5.6 to 1 on the strongest gold. Everything moves by transform or opacity alone, so an idle board asked for no layout in five seconds. With reduced motion the scene stands still and there is no flare.
+
+What the checks found. A flare in the scoring player's own colour was tried first: teal over the yellow light came out a muddy green, so the flare is gold for everyone. The blue pool lay over the lamp and turned grey there; it now lies low on the left. The first flare rose from the foot of the screen, where the board hid it; it now comes from the lamp. On an upright tablet the cards at mid-height peeked out from behind the tiles as smudges, so they wait for 900 px.
+
+Checks. The board, a clue, an answer, the hidden bet, the Final round with its answer, and the results, with three and nine players, and the quiz and the connection game at their start, on a question and on an answer: 17 states at 320 × 568, 360 × 640, 390 × 844, 768 × 1024, 1280 × 720, 1440 × 900, 1920 × 1080, 2560 × 1440 and sideways at 667 × 375 and 568 × 320. In all 170 there was no sideways scroll and no error, and no point on the screen was answered by the scenery. The unit tests, the build and the build tests pass.
+
+Left as it is:
+- On a laptop a full board covers most of the screen, so the scene shows above the board, in the gaps between the tiles and at the edges; a wide monitor shows all of it.
+- The screenshots of the trivia games from earlier passes show the former background and are otherwise current.
+
+Evidence: `qa/lamplight-before-en-1440.jpg`, `qa/lamplight-board-en-1440.jpg`, `qa/lamplight-board-en-1920.jpg`, `qa/lamplight-clue-en-1920.jpg`, `qa/lamplight-board-en-390.jpg`, `qa/lamplight-clue-en-390.jpg`, `qa/lamplight-board-en-sideways-667.jpg`, `qa/lamplight-final-en-1440.jpg`, `qa/lamplight-results-en-390.jpg`, `qa/lamplight-flare-en-1440.jpg`, `qa/lamplight-quiz-en-1440.jpg` and `qa/lamplight-still-en-1440.jpg` (reduced motion).
+
+## Feedback, and an admin panel with the site's numbers
+
+final result: passed in the browser with a stand-in for the database, and the database's own rules passed on a local Postgres. The migration is applied to the project, and there the same rules passed again: real requests with the publishable key counted a visit and a page and stored a message, a one-letter message was refused, and without an admin's sign-in the numbers, the events and the inbox were all refused. Then the form itself in a real browser with counting on: the visit, the page and the message arrived with the page, language, window and browser they came from, and the thank-you came up. The test rows were deleted afterwards. Still to see with one's own eyes: the panel filled by a real signed-in admin on the live site. Under the Hammer came in from `main` while this waited: it is counted like the other games (a second migration, applied, and a real event for it arrived with the game's name) and has its row in the panel.
+
+The host asked for a place where people can give feedback and report bugs, nicely made and tucked away behind an icon, and for an admin panel with an overview of the people who visit, to improve the site from. PostHog was named as an idea and the choice left to us.
+
+Feedback:
+- Where there is a mouse and the window is wide, a small round speech bubble sits in the corner of the library and says "Feedback" under the mouse.
+- On a phone or a tablet the first bubble lay on a game's "Create game", so there the way in is one quiet line at the end of the list. The account panel ends on the same line.
+- The form is a panel like the account's: Bug, Idea or Other on a switch (the question and its hint follow), the message, and an email address for whoever wants an answer. One line says what is sent along so a bug can be found.
+- A sent message ends on a green tick and a thank-you, with "Send another". A message half written is kept when the form is closed.
+- A flood, a missing connection and an address that cannot be one each say so in the form.
+
+Counting: anonymous by design, in the project's own database. No cookie, nothing stored on the device, no account, and the day's number for a visitor cannot be traced to anyone or joined to the next day's. Programs, development builds, browsers that ask not to be tracked and the host's own device are left out.
+
+The admin panel, for an account made an admin by a one-time link:
+- Overview: four numbers with their change against the days before, visits per day as one line (read with the mouse or the arrow keys, or as a table), how far visits get, each game's numbers, where visits come from, devices, languages, countries, how games were written and why the AI refused, what else happened, and errors in visitors' browsers. For 7, 30 or 90 days.
+- Feedback: the inbox, Open and Done, with what was written, where it came from, a button that writes back, "Mark as done" and Delete.
+- One blue on ivory throughout; green and red only on a change, always with an arrow and a sign.
+
+What the checks found. The floating bubble covered half of "Create game" on a phone at whatever row was at the foot of the screen: it is a line at the end of the list there. The games' table cut "Geöffnet", "Gestartet" and "Beendet" in two on a German phone: under 470 px each game is its name with its numbers under it. The days' table wrote "Besuche" on three lines and "訪問" one character a line: it keeps its width and scrolls in its box with the day held in place. "How far visits get" stood beside the much longer games table with half its card empty: the cards are paired by length. The panel for an account that is no admin was a full sheet with one line in it: it is as small as its line. A long German word in a visitor's message was cut without a hyphen: a message carries the language its sender had the site in. The page was counted twice while developing: the same page twice in a row is one view.
+
+Checks. In the browser, with the database's answers supplied by the test: the library, the form, the sent state, the profile, the overview, the days' table, the inbox open and done, and the refused panel, in all five languages at 320 × 568, 360 × 640, 390 × 844, 430 × 932, 768 × 1024, 1024 × 768, 1280 × 720, 1440 × 900, 1920 × 1080 and sideways at 568 × 320 and 844 × 390: 495 screens with no sideways scroll, nothing outside its panel, no error and, on touch screens, nothing a finger presses under 44 px. Thirty-five interaction checks pass: the form's refusals and its keyboard, focus going back to the bubble, the event sent after a message, `?admin` signed out, a good and a wrong invite code, the code leaving the address, the chart on the arrow keys, another period, and marking, deleting and reopening messages. On a local Postgres with a Supabase project's roles: a visitor can add events and a message and read nothing; what does not fit is dropped without an error; the limits hold (300 events a visitor a day, five messages an hour); an account that is no admin gets no numbers and no messages; an invite works once and a used, late or wrong one never; an admin can mark and delete but not rewrite a message; a new day deletes the old secret; deleting an account takes its admin row along. The unit tests (16 new), the build and the build tests pass.
+
+Left as it is:
+- Under a mouse the bubble's name comes out over the end of the row behind it for as long as the mouse is there.
+- A very long email address in the inbox ends in an ellipsis on its button; the button still writes to the whole address.
+- The chart's blue is the site's own (`#2039bd`), a touch darker than a chart palette would pick; it is one line, so nothing has to be told apart.
+- Countries come from a header the database's host adds to a request; if it does not arrive, the card says "Nothing yet".
+
+Evidence: `qa/feedback-bubble-en-1440.jpg`, `qa/feedback-foot-en-390.jpg`, `qa/feedback-foot-de-320.jpg`, `qa/feedback-form-en-1440.jpg`, `qa/feedback-form-fr-390.jpg`, `qa/feedback-form-ja-sideways-667.jpg`, `qa/feedback-sent-en-390.jpg`, `qa/admin-profile-en-1440.jpg`, `qa/admin-overview-en-1440.jpg`, `qa/admin-chart-en-1440.jpg`, `qa/admin-cards-en-1440.jpg`, `qa/admin-more-en-1440.jpg`, `qa/admin-empty-en-1440.jpg`, `qa/admin-denied-en-1440.jpg`, `qa/admin-inbox-en-1440.jpg`, `qa/admin-inbox-en-390.jpg`, `qa/admin-overview-en-390.jpg`, `qa/admin-overview-da-768.jpg`, `qa/admin-games-de-320.jpg`, `qa/admin-table-ja-390.jpg` and `qa/admin-still-en-1440.jpg` (reduced motion). The numbers and messages in them are made up for the test.

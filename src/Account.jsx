@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
-import { BookmarkSimple, Check, CircleNotch, Copy, Eye, EyeSlash, LinkSimple, ShareNetwork, Trash, UserCircle, X } from "@phosphor-icons/react";
+import { BookmarkSimple, ChartLineUp, ChatCircleDots, Check, CircleNotch, Copy, Eye, EyeSlash, LinkSimple, ShareNetwork, Trash, UserCircle, X } from "@phosphor-icons/react";
 import { Segmented } from "./Controls.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
 import { accountProblem, draftFromSaved, gameStamp, goneGame, passwordLength, passwordRules, savedGameEntry, savedGameRow,
   shareLink, validEmail } from "./account.mjs";
-import { deleteAccount, listGames, loadGame, mayBeSignedIn, onAccountChange, removeGame, shareGame, signIn, signOut, signUp,
-  stopSharing, storeGame } from "./cloud.mjs";
+import { claimAdmin, deleteAccount, isAdmin, listGames, loadGame, mayBeSignedIn, onAccountChange, removeGame, shareGame, signIn,
+  signOut, signUp, stopSharing, storeGame } from "./cloud.mjs";
+import { track } from "./track.mjs";
 
 const AccountContext = createContext(null);
 
@@ -25,6 +26,8 @@ export function AccountProvider({ children }) {
   const [games, setGames] = useState(null);
   const [gamesProblem, setGamesProblem] = useState(null);
   const [listing, setListing] = useState(0);
+  // Whether the account signed in may open the admin panel: asked once for each account, and false until answered.
+  const [admin, setAdmin] = useState(false);
   // The account panel when it is open: { reason } names the text that says why it was opened, if anything did.
   const [panel, setPanel] = useState(null);
   const afterSignIn = useRef(null);
@@ -73,6 +76,14 @@ export function AccountProvider({ children }) {
     return () => { ended = true; };
   }, [user?.id, listing]);
 
+  useEffect(() => {
+    setAdmin(false);
+    if (!user) return undefined;
+    let ended = false;
+    isAdmin().then((yes) => { if (!ended) setAdmin(yes); }, () => {});
+    return () => { ended = true; };
+  }, [user?.id]);
+
   const value = useMemo(() => {
     // Saves a draft to the signed-in account: over its earlier copy when that is in this account, otherwise as a
     // new game. Returns the draft's new link to its saved copy.
@@ -86,6 +97,7 @@ export function AccountProvider({ children }) {
       const save = (async () => {
         const stored = await storeGame(row, mine);
         const entry = savedGameEntry(stored);
+        track("save", { format });
         // A list still on its way may have been read before this game was saved, so it is read again.
         if (!listed.current) setListing((count) => count + 1);
         else if (entry) setGames((list) => list && [entry, ...list.filter(({ id }) => id !== entry.id)]);
@@ -108,7 +120,13 @@ export function AccountProvider({ children }) {
       setPanel(null);
     }
     return {
-      known, user, games, gamesProblem, panel, openPanel, closePanel,
+      known, user, games, gamesProblem, panel, openPanel, closePanel, admin,
+      // Makes the account signed in an admin with the code from an invite link. False for a code that is spent.
+      async claimAdmin(code) {
+        const made = await claimAdmin(code);
+        if (made) setAdmin(true);
+        return made;
+      },
       reloadGames: () => setListing((count) => count + 1),
       // Runs `action` once someone is signed in: at once, or after the panel has signed them in.
       requireAccount(reason, action) {
@@ -141,6 +159,7 @@ export function AccountProvider({ children }) {
         }
         const id = link?.id ?? draft.saved.id;
         setGames((list) => list && list.map((entry) => entry.id === id ? { ...entry, shared: code } : entry));
+        track("share", { format });
         return { link, code };
       },
       async openGame(id) {
@@ -155,6 +174,7 @@ export function AccountProvider({ children }) {
       // Turns a saved game's link on (returning its code) or off.
       async shareSaved(id) {
         const code = await shareGame(id);
+        track("share", { format: listed.current?.find((entry) => entry.id === id)?.format });
         setGames((list) => list && list.map((entry) => entry.id === id ? { ...entry, shared: code } : entry));
         return code;
       },
@@ -165,7 +185,7 @@ export function AccountProvider({ children }) {
       signOut,
       deleteAccount,
     };
-  }, [connect, known, user, games, gamesProblem, panel]);
+  }, [connect, known, user, games, gamesProblem, panel, admin]);
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }
@@ -236,6 +256,7 @@ function SignInForm({ reason, onSignedIn }) {
     try {
       if (creating) {
         const { signedIn } = await signUp(email, password);
+        track("signup");
         if (!signedIn) {
           setSentTo(email.trim());
           return;
@@ -431,9 +452,9 @@ function SavedGame({ entry, unsaved, onOpen }) {
 }
 
 // The signed-in panel: who is signed in, the games they saved, signing out and deleting the account.
-function Profile({ onOpen, unsavedDraft }) {
+function Profile({ onOpen, onAdmin, unsavedDraft }) {
   const { t } = useLanguage();
-  const { user, games, gamesProblem, reloadGames, signOut: leave, deleteAccount: remove } = useAccount();
+  const { user, admin, games, gamesProblem, reloadGames, signOut: leave, deleteAccount: remove } = useAccount();
   const [ending, setEnding] = useState(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -454,6 +475,10 @@ function Profile({ onOpen, unsavedDraft }) {
   return (
     <div className="account-profile">
       <p className="account-who">{t("account.signedInAs", { email: user.email })}</p>
+      {/* Only the people who run the site have this: the numbers and what visitors wrote. */}
+      {admin && <button type="button" className="button button-outline admin-open" onClick={onAdmin}>
+        <ChartLineUp size={19} weight="bold" aria-hidden="true" />{t("admin.open")}
+      </button>}
       <section className="saved-games" aria-labelledby="saved-games-heading">
         <h3 id="saved-games-heading">
           {t("account.savedGames")}{games?.length ? <span className="saved-count">{games.length}</span> : null}
@@ -491,7 +516,8 @@ function Profile({ onOpen, unsavedDraft }) {
 
 // The account panel: a dialog over the page, opened from the header or by the builder's Save button.
 // `unsavedDraft(format, id)` says whether opening a saved game would replace a draft that is not saved.
-export function AccountPanel({ onOpen, unsavedDraft }) {
+// `onAdmin` and `onFeedback` open the admin panel and the feedback form in this panel's place.
+export function AccountPanel({ onOpen, onAdmin, onFeedback, unsavedDraft }) {
   const { t } = useLanguage();
   const { known, user, panel, closePanel, signedIn } = useAccount();
   const dialog = useRef(null);
@@ -509,6 +535,10 @@ export function AccountPanel({ onOpen, unsavedDraft }) {
     dialog.current?.close();
     onOpen(result);
   }
+  const instead = (show) => () => {
+    dialog.current?.close();
+    show();
+  };
 
   return (
     <dialog ref={dialog} className="account-dialog" aria-labelledby={heading} onClose={closePanel}
@@ -520,10 +550,14 @@ export function AccountPanel({ onOpen, unsavedDraft }) {
             <X size={20} weight="bold" aria-hidden="true" />
           </button>
         </div>
-        {user ? <Profile onOpen={open} unsavedDraft={unsavedDraft} />
+        {user ? <Profile onOpen={open} onAdmin={instead(onAdmin)} unsavedDraft={unsavedDraft} />
           : known ? <SignInForm reason={panel.reason} onSignedIn={signedIn} />
           : <p className="loading-state" role="status"><CircleNotch size={22} className="loading-icon" aria-hidden="true" />
             <span>{t("account.checking")}</span></p>}
+        {/* The feedback form's second door, for a page without the library's speech bubble. */}
+        <button type="button" className="text-button feedback-link" onClick={instead(onFeedback)}>
+          <ChatCircleDots size={18} aria-hidden="true" />{t("feedback.link")}
+        </button>
       </div>}
     </dialog>
   );
