@@ -30,7 +30,7 @@ const settleTime = 400;
 const tilt = (door) => `${(((door * 37) % 7) - 3) * 0.55}deg`;
 
 // A few names as one phrase in the screen's language: "Mads and Sofie".
-function listed(names, language) {
+export function listed(names, language) {
   try {
     return new Intl.ListFormat(language, { style: "long", type: "conjunction" }).format(names);
   } catch {

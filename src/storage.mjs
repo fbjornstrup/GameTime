@@ -2,6 +2,9 @@ import {
   adventDoors, adventFormat, adventState, doorKinds, maxAdventPlayers, maxDoorAnswer, maxDoorText, nisseTricks,
 } from "./advent.mjs";
 import {
+  auctionFormat, auctionRounds, auctionState, auctionTwists, lotKinds, maxAuctionPlayers, maxOwnLots, validLot,
+} from "./auction.mjs";
+import {
   dragonFormat, dragonRounds, dragonState, dragonStings, dragonTeeth, dragonTempers, dragonTricks, lowerTeeth,
   maxForfeitLength, maxForfeits,
 } from "./dragon.mjs";
@@ -179,9 +182,25 @@ function adventSession(value) {
   return usable && adventState(value) !== null;
 }
 
+// A sale of Under the Hammer holds its lots with their prices, the catch each may come with and the bids made.
+function auctionSession(value) {
+  const { players, rounds, kinds, specials, ownLots, drinks, lots, twists, log, bids } = value;
+  const listOf = (list, all) => Array.isArray(list) && new Set(list).size === list.length && list.every((entry) => all.includes(entry));
+  const usable = names(players, 2) && players.length <= maxAuctionPlayers && new Set(players).size === players.length &&
+    wholeNumber(rounds, auctionRounds.min, auctionRounds.max) && listOf(kinds, lotKinds) && listOf(specials, auctionTwists) &&
+    Array.isArray(ownLots) && ownLots.length <= maxOwnLots && ownLots.every((lot) => lot?.own === true && validLot(lot)) &&
+    isDrinkLevel(drinks) && isLanguage(value.language) &&
+    Array.isArray(lots) && lots.length >= 1 && lots.length <= auctionRounds.max && lots.every(validLot) &&
+    Array.isArray(twists) && twists.length === lots.length && twists.every((twist) => twist === null || auctionTwists.includes(twist)) &&
+    Array.isArray(log) && Array.isArray(bids);
+  // The bids are read once more: a bid made twice, a bid too many or a hammer that fell too soon is refused there.
+  return usable && auctionState(value) !== null;
+}
+
 export function savedSession(value) {
   if (value?.format === dragonFormat) return dragonSession(value) ? value : null;
   if (value?.format === adventFormat) return adventSession(value) ? value : null;
+  if (value?.format === auctionFormat) return auctionSession(value) ? value : null;
   if (!value || typeof value !== "object" || !Object.hasOwn(formats, value.format) ||
       !Array.isArray(value.completed)) return null;
   const usable = value.format === truthDareFormat ? truthDareSession(value)
@@ -211,7 +230,18 @@ export function savedDraft(format, value) {
     if (typeof draft.forfeit !== "boolean") delete draft.forfeit;
     if (typeof draft.forfeitText !== "string" || draft.forfeitText.length > 4000) delete draft.forfeitText;
   }
+  if (format === auctionFormat) {
+    if (!wholeNumber(draft.rounds, auctionRounds.min, auctionRounds.max)) delete draft.rounds;
+    if (!Array.isArray(draft.kinds) || !draft.kinds.every((kind) => lotKinds.includes(kind))) delete draft.kinds;
+    if (!Array.isArray(draft.specials) || !draft.specials.every((twist) => auctionTwists.includes(twist))) delete draft.specials;
+    if (typeof draft.ownText !== "string" || draft.ownText.length > 4000) delete draft.ownText;
+  }
   return draft;
+}
+
+// The ready-made lots this device has seen sold in Under the Hammer: short keys, or nothing usable.
+export function savedSeenLots(value) {
+  return Array.isArray(value) && value.length <= 400 && value.every((key) => typeof key === "string" && key.length <= 24) ? value : [];
 }
 
 export function savedDrinkLevel(value) {

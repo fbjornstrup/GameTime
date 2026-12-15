@@ -918,7 +918,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 :is(.team-score .team-name, .turn-callout strong, .team-tick > span:not(.mascot), .standing-name,
   .final-row > strong, .vote-names .button > span, .next-pick-names .button, .card-for-name, .picker-line, .results h1,
   .editor-category span, .page-context, .quiz-choices li, .segmented button, .saved-game h4, .setup-game-copy h2,
-  .resume-card h3, .dragon-award strong, .advent-friends li, .advent-answer strong) {
+  .resume-card h3, .dragon-award strong, .advent-friends li, .advent-answer strong, .bid-name, .rank-name, .auction-turn strong) {
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 9 4 3;
@@ -931,7 +931,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
    a word long enough to fill most of a line: shorter ones go to the next line whole, as they always did. A phone
    lying sideways counts: there a clue has half the screen. */
 @media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
-  :is(.question-panel h1, .revealed-answer) {
+  :is(.question-panel h1, .revealed-answer, .sold-story) {
     -webkit-hyphens: auto;
     hyphens: auto;
     hyphenate-limit-chars: 14 6 6;
@@ -2853,6 +2853,255 @@ button.advent-door { cursor: pointer; }
   .advent-doors > li[data-next] button.advent-door { animation: none; filter: drop-shadow(0 0 7px rgb(255 206 97 / .9)); }
   .advent-doors button.advent-door, .advent-doors button.advent-door:hover, .advent-doors button.advent-door:active { transform: none; transition: none; }
   .backdrop-flake { top: var(--rest); opacity: .7; }
+}
+
+/* Under the Hammer, the guess-the-price game. A lot is a card of the card games' kind; the friends' bids are a row
+   of paddles' worth of chips, the bid is typed in a field with its digits set apart, and when the hammer falls a
+   red stamp lands beside the price and every bid is ranked under it, the closest in gold. */
+[data-party="auction"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
+.game-art[data-format="auction"] { --art-motion: art-gavel; }
+@keyframes art-gavel { 28% { transform: rotate(-26deg) translate(-2px, -3px); } 50% { transform: rotate(13deg) translate(1px, 2px) scale(1.07); } 70% { transform: rotate(-5deg); } }
+
+/* The setup page's saleroom: the gavel over its block under a lamp, and three paddles going up. */
+.sale-room { position: relative; display: grid; place-items: center; height: clamp(170px, 19vw, 240px); overflow: hidden; background: radial-gradient(ellipse 70% 90% at 50% 0, rgb(255 226 150 / .34), transparent 70%), linear-gradient(180deg, #0620aa, #0b1a72); }
+.sale-light { position: absolute; top: -8%; left: 50%; width: 120%; height: 120%; translate: -50% 0; background: conic-gradient(from 158deg at 50% 0, transparent 0, rgb(255 236 180 / .2) 22deg, transparent 44deg); pointer-events: none; }
+.sale-gavel { position: relative; z-index: 2; display: grid; margin-top: -14%; color: #ffe39a; filter: drop-shadow(0 8px 10px rgb(4 12 60 / .5)); transform-origin: 18% 84%; animation: sale-knock 4.8s var(--ease-calm) infinite; }
+.sale-block { position: absolute; z-index: 1; top: calc(50% + 14px); left: calc(50% - 22px); width: 84px; height: 13px; border-radius: 5px; background: linear-gradient(#c58d3f, #8f5d1d); box-shadow: 0 4px 0 #5f3c0e, 0 12px 16px rgb(4 12 60 / .45); }
+@keyframes sale-knock { 0%, 58%, 100% { transform: rotate(0); } 68% { transform: rotate(-26deg); } 76% { transform: rotate(13deg); } 82% { transform: rotate(-3deg); } 88% { transform: rotate(0); } }
+.sale-paddles { position: absolute; inset: auto 0 0; height: 0; }
+.sale-paddle { position: absolute; bottom: 14px; left: calc(12% + var(--order) * 32%); display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #fffaf1; color: var(--ink); font: 900 16px/1 var(--display); box-shadow: inset 0 0 0 3px #e5ad45, 0 6px 12px rgb(4 12 60 / .4); rotate: calc((var(--order) - 1) * 7deg); animation: sale-bid 5.4s ease-in-out infinite; animation-delay: calc(var(--order) * -1.8s); }
+.sale-paddle::after { content: ""; position: absolute; top: 96%; left: calc(50% - 4px); width: 8px; height: 46px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, #d7a85a, #b17f30); }
+@keyframes sale-bid { 0%, 55%, 100% { translate: 0 30px; } 68%, 86% { translate: 0 0; } }
+
+/* The collections: four tiles two by two, four across where the panel is wide, and under them the one that goes
+   over the line, a row of its own in coral since it is only in when the host asks. */
+.auction-kinds .dragon-trick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 620px) {
+  .auction-kinds .dragon-trick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (max-width: 420px) {
+  .auction-kinds .dragon-trick-grid button:not([data-kind="line"]) { flex-direction: column; justify-content: center; gap: 6px; min-height: 96px; padding: 12px 8px; text-align: center; }
+}
+.auction-kinds .dragon-trick-grid button[data-kind="line"] { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 13px; min-height: 62px; padding: 10px 40px 10px 16px; text-align: left; }
+.auction-kinds .dragon-trick-grid button[data-kind="line"] > svg:first-child { color: #c98a7c; }
+.auction-kinds .dragon-trick-grid button[data-kind="line"][aria-pressed="true"] { border-color: #e9a999; background: linear-gradient(160deg, #fbe0d8, #fdf3ee 75%); box-shadow: 0 5px 12px rgb(179 64 47 / .14); }
+.auction-kinds .dragon-trick-grid button[data-kind="line"][aria-pressed="true"] > svg:first-child { color: #b3402f; }
+.auction-kinds .dragon-trick-grid button[data-kind="line"] .topic-check { border-color: #b3402f; color: #b3402f; }
+.auction-kinds .field-note[data-bold] { color: #8f2f20; font-weight: 600; }
+.auction-own textarea { min-height: 84px; }
+.auction-own > small { display: block; min-height: 1.5em; }
+
+/* The lot in play. */
+.auction-card > :not(.card-watermark) { position: relative; z-index: 1; }
+.auction-card.question-panel h1 { max-width: 30ch; font-size: clamp(25px, 3.6vw, 46px); line-height: 1.08; }
+.auction-card .party-card-meta { align-items: center; margin-bottom: clamp(16px, 2.6vw, 30px); }
+.auction-kind { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 10px; border-radius: 20px; background: #fbefd6; color: #6b4108; font-weight: 750; }
+.auction-bids { display: flex; flex-wrap: wrap; gap: 8px; margin: clamp(16px, 2.4vw, 26px) 0 0; padding: 0; list-style: none; }
+.auction-bids li { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; max-width: 100%; min-height: 36px; padding: 5px 14px; border: 1px solid #c3d2e5; border-radius: 20px; background: #fffefa; color: var(--muted); font-size: 15px; transition: background-color 220ms, border-color 220ms, color 220ms; }
+.auction-bids li strong { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.auction-bids li[data-state="in"] { animation: bid-chip-in 420ms var(--ease-bounce); }
+.auction-bids li[data-state="none"] strong { color: var(--muted); font-weight: 600; }
+.auction-bids li[data-state="waiting"] { border-style: dashed; background: transparent; }
+.auction-bids li[data-state="waiting"] strong { color: #8fa3bd; }
+.auction-bids li[data-state="now"] { border-color: var(--ink); background: var(--ink); color: #fffefa; box-shadow: 0 0 0 3px var(--gold), 0 8px 18px rgb(21 47 88 / .2); }
+.auction-bids li[data-state="now"] strong { color: var(--gold); }
+.bid-name { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; font-weight: 650; }
+.bid-won { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--gold-deep); font-size: 12px; font-weight: 800; }
+.auction-bids li[data-state="now"] .bid-won { color: var(--gold); }
+@keyframes bid-chip-in { from { scale: .86; } }
+
+/* Whose guess it is stands first on the card, in large letters with the name in blue and the lot's small picture
+   before it: the game is played in turns, and nobody should have to look for whose turn it is. */
+.auction-turn { display: flex; align-items: center; gap: 12px; min-width: 0; margin: 0 0 clamp(8px, 1.2vw, 14px); color: var(--ink); font: 800 clamp(22px, 2.7vw, 34px)/1.12 var(--display); letter-spacing: -.02em; }
+.auction-turn strong { color: var(--accent); }
+.turn-words { min-width: 0; animation: scene-arrive 380ms var(--ease-settle) backwards; }
+.auction-turn[data-phase="sold"] { color: var(--party-accent); font: 700 14px/1.5 "DM Sans Variable", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.bid-form { display: grid; gap: 6px; max-width: 600px; margin-top: clamp(14px, 2vw, 22px); }
+.bid-row { display: flex; gap: 8px; }
+.bid-field { display: flex; flex: 1 1 200px; align-items: center; gap: 8px; min-width: 0; min-height: 58px; padding: 0 16px; border: 2px solid var(--accent); border-radius: 16px; background: var(--field); transition: box-shadow 160ms; }
+.bid-field:focus-within { box-shadow: 0 0 0 4px rgb(32 57 189 / .16); }
+.bid-field:has(input[aria-invalid="true"]) { border-color: #b3402f; }
+.bid-field input, .bid-field input:focus { flex: 1 1 auto; align-self: stretch; width: 100%; min-width: 0; min-height: 0; padding: 8px 0; border: 0; border-radius: 0; outline: 0; background: none; box-shadow: none; color: var(--ink); font: 800 clamp(22px, 3vw, 30px)/1.2 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.bid-field input::placeholder { color: #b8bdd4; }
+.bid-unit { flex: none; max-width: 45%; overflow: hidden; color: var(--muted); font: 800 clamp(18px, 2.2vw, 24px)/1 var(--display); text-overflow: ellipsis; white-space: nowrap; }
+.bid-field:not([data-lead]) .bid-unit { order: 2; }
+.bid-row > .button { flex: none; min-height: 58px; }
+.bid-row > .bid-zeros { min-width: 68px; padding-inline: 14px; font-weight: 800; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+/* Under the field: the amount in words or what money the bids are in, and the way to sit the lot out. */
+.bid-under { display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; min-width: 0; min-height: 30px; }
+.bid-read { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--muted); font-size: 15px; font-weight: 600; line-height: 1.3; }
+.bid-read[data-taken] { color: #99372f; }
+.bid-pass { flex: none; }
+
+/* The game's own keys, on a screen worked by a finger: the phone's keyboard stays down, so the lot stays in
+   sight, three zeros are one tap, and "Bid" is under the thumb. Two rows of five digits, and under them the key
+   that takes a digit back, the key of zeros and the bid. */
+.bid-pad { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; max-width: 480px; }
+.pad-key { display: grid; place-items: center; grid-column: span 2; min-width: 0; min-height: 50px; padding: 0; border: 1px solid #c3d2e5; border-radius: 12px; background: #fffefa; box-shadow: 0 2px 0 #d3e0f1; color: var(--ink); font: 800 22px/1 var(--display); font-variant-numeric: tabular-nums; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: background-color 120ms, transform 120ms, box-shadow 120ms; }
+.pad-key:active:not(:disabled) { background: var(--blue-wash); box-shadow: none; transform: translateY(2px); }
+.pad-key:disabled { color: #a9b2c8; box-shadow: none; }
+.pad-back, .pad-zeros { background: #eef3fb; }
+.pad-zeros { font-size: 18px; letter-spacing: .06em; }
+.pad-bid { grid-column: span 6; min-height: 50px; padding-inline: 8px; touch-action: manipulation; }
+.bid-form[data-pad] .bid-field { min-height: 54px; }
+/* The field is filled from the keys, so it shows no caret and takes no keyboard. */
+.bid-form[data-pad] .bid-field input { caret-color: transparent; }
+
+/* A small picture of the lot beside the question: a guitar for the guitar, a fish for the tuna. */
+.lot-art { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(150deg, #fbefd6, #fdf8ea); box-shadow: inset 0 0 0 1px #ecd9a8, 0 4px 9px rgb(164 104 11 / .12); color: #a4680b; rotate: -5deg; }
+.turn-enter .lot-art { animation: lot-art-pop 560ms var(--ease-bounce) 180ms backwards; }
+@keyframes lot-art-pop { from { opacity: 0; scale: .5; rotate: -24deg; } }
+.auction-kind[data-kind="line"] { background: #fbe3dc; color: #8f2f20; }
+/* "Bring down the hammer" is the gold button of the game: one tap and the price is out. */
+.button.auction-hammer { gap: 10px; border-color: #dcb155; background: linear-gradient(#fbe4a4, #f2c35f); color: #3d2704; box-shadow: 0 4px 0 var(--gold-deep); }
+.button.auction-hammer:active:not(:disabled) { translate: 0 3px; box-shadow: 0 1px 0 var(--gold-deep); }
+@media (hover: hover) {
+  .button.auction-hammer:hover:not(:disabled) { background: linear-gradient(#ffeab5, #f6cc6f); color: #3d2704; }
+}
+
+/* The hammer has fallen: the stamp, the price, and every bid from the closest to the furthest off. */
+.auction-sold { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: clamp(14px, 2vw, 22px); scroll-margin-block: 90px 120px; }
+.sold-stamp { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 12px; border: 3px solid #b3402f; border-radius: 10px; color: #b3402f; font: 900 clamp(20px, 2.6vw, 30px)/1 var(--display); letter-spacing: .05em; text-transform: uppercase; rotate: -5deg; }
+.auction-sold[data-fresh] .sold-stamp { animation: stamp-land 520ms var(--ease-bounce) backwards; }
+@keyframes stamp-land { from { opacity: 0; scale: 2.4; rotate: 9deg; } 60% { opacity: 1; } }
+.sold-price { display: grid; gap: 2px; min-width: 0; margin: 0; }
+.sold-price span { color: var(--muted); font-size: 13px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.sold-price strong { color: var(--ink); font: 900 clamp(34px, 6.4vw, 76px)/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.035em; overflow-wrap: anywhere; }
+/* What there is to tell about the lot, read out with the price. */
+.sold-story { display: flex; flex: 1 1 100%; align-items: flex-start; gap: 10px; max-width: 780px; margin: 0; padding: 11px 16px 11px 13px; border-radius: 14px; background: #eef3fb; color: var(--ink); font-size: clamp(15px, 1.5vw, 18px); font-weight: 550; line-height: 1.4; overflow-wrap: break-word; }
+.sold-story > svg { flex: none; margin-top: .1em; color: var(--accent); }
+.auction-sold[data-fresh] .sold-story { animation: scene-arrive 480ms var(--ease-settle) 520ms backwards; }
+.auction-ranking { display: grid; gap: 8px; max-width: 780px; margin: clamp(16px, 2.2vw, 24px) 0 0; padding: 0; list-style: none; }
+.auction-ranking li { display: grid; align-content: start; gap: 5px; min-width: 0; padding: 10px 16px; border: 1px solid #c3d2e5; border-radius: 14px; background: #fffefa; }
+.auction-ranking[data-fresh] li { animation: scene-arrive 480ms var(--ease-settle) backwards; animation-delay: calc(620ms + var(--order) * 110ms); }
+/* A row is two lines that each wrap: the name, its tag and the bid, then the bar and how far off the bid was.
+   Whatever does not fit beside the rest takes the next line, so a long name and a bid of thirteen digits never
+   lie over each other, as they did while the bid had a column of its own. */
+.rank-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.rank-name { min-width: 0; font-size: clamp(16px, 1.6vw, 19px); font-weight: 750; }
+.rank-tag { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 10px 2px 8px; border-radius: 20px; background: var(--blue-wash); color: var(--accent); font-size: 13px; font-weight: 800; line-height: 1.4; white-space: nowrap; }
+/* A bid keeps one line. Only one too long for a line of its own, thirteen digits with a unit the host typed in a
+   narrow row, breaks before its unit. */
+.rank-bid { flex: 0 1 auto; min-width: 0; margin-left: auto; padding-left: 6px; font: 800 clamp(18px, 2.2vw, 25px)/1.1 var(--display); font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.rank-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-width: 0; }
+.rank-bar { flex: 1 1 56px; height: 8px; overflow: hidden; border-radius: 6px; background: #e3ebf6; }
+.rank-bar i { display: block; width: max(8px, var(--share) * 100%); height: 100%; border-radius: 6px; background: var(--accent); transform-origin: left center; }
+.auction-ranking[data-fresh] .rank-bar i { animation: rank-fill 700ms var(--ease-calm) backwards; animation-delay: calc(700ms + var(--order) * 110ms); }
+@keyframes rank-fill { from { transform: scaleX(0); } }
+.rank-gap { display: inline-flex; flex: none; align-items: center; gap: 3px; margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.auction-ranking li:is([data-tag="closest"], [data-tag="spot"]) { border-color: #dcc48b; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); box-shadow: 0 5px 12px rgb(164 104 11 / .1); }
+.auction-ranking li:is([data-tag="closest"], [data-tag="spot"]) .rank-tag { background: #f3d9a4; color: #6b4108; }
+.auction-ranking li[data-tag="spot"] .rank-tag { background: var(--ink); color: var(--gold); }
+.auction-ranking li:is([data-tag="closest"], [data-tag="spot"]) .rank-bar { background: #f1e2bd; }
+.auction-ranking li:is([data-tag="closest"], [data-tag="spot"]) .rank-bar i { background: var(--gold-deep); }
+.auction-ranking li:is([data-tag="furthest"], [data-tag="out"]) { border-color: #efc2b6; background: #fdf1ed; }
+.auction-ranking li:is([data-tag="furthest"], [data-tag="out"]) .rank-tag { background: #fbe3dc; color: #8f2f20; }
+.auction-ranking li:is([data-tag="furthest"], [data-tag="out"]) .rank-bar i { background: #d98672; }
+.auction-ranking li[data-tag="none"] { border-style: dashed; background: transparent; color: var(--muted); }
+.auction-drinks { display: grid; gap: 7px; }
+.auction-drinks .drink-line { margin: 0; }
+
+.auction-results .result-illustration { color: var(--gold-deep); }
+.auction-results .standings li { --team-color: var(--accent); }
+.auction-results .standings strong { color: var(--ink); font-size: clamp(17px, 1.9vw, 23px); }
+.auction-awards { justify-content: flex-start; margin-bottom: 4px; }
+.auction-wild svg { color: #b3402f; filter: none; }
+
+@media (pointer: coarse) {
+  .bid-pass { min-height: 44px; }
+  .auction-bids li { min-height: 38px; }
+}
+@media (hover: hover) {
+  .pad-key:hover:not(:disabled) { border-color: var(--accent); }
+}
+/* On an upright phone the bid and its keys are docked at the foot of the screen, like the button that brings the
+   next card: the lot is read above them and nothing has to be scrolled to before a bid. */
+@media (max-width: 740px) and (orientation: portrait) {
+  .auction-card > .bid-form[data-pad] {
+    position: sticky; bottom: 0; z-index: 3; max-width: none; margin-top: 10px;
+    padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+    background: var(--party-card); box-shadow: 0 -14px 14px -8px var(--party-card);
+  }
+  .bid-form[data-pad] { gap: 5px; }
+  .bid-form[data-pad] .bid-pad { max-width: none; }
+  .bid-form[data-pad] .bid-read { font-size: 14px; }
+}
+/* A short phone gives the lot the room: lower keys, as low as a finger allows. */
+@media (max-width: 740px) and (orientation: portrait) and (max-height: 700px) {
+  .pad-key, .pad-bid { min-height: 44px; }
+  .bid-form[data-pad] .bid-field { min-height: 48px; }
+  .bid-form[data-pad] .bid-field input { font-size: 21px; }
+  .bid-pad { gap: 5px; }
+  /* The lot's number and its collection share one row there and the lot is written a little smaller, so a long
+     lot under a long name is still read above the keys. */
+  .auction-card[data-phase="bids"]:has(.bid-form[data-pad]) > .party-card-meta { flex-wrap: nowrap; margin-bottom: 8px; }
+  .auction-card[data-phase="bids"]:has(.bid-form[data-pad]) .round-progress { flex: 1 1 0; width: auto; min-width: 84px; }
+  .auction-card[data-phase="bids"]:has(.bid-form[data-pad]) .auction-kind { flex: 0 1 auto; }
+  .auction-card.question-panel[data-phase="bids"]:has(.bid-form[data-pad]) h1 { font-size: clamp(20px, 3.6svh, 25px); }
+}
+@media (max-width: 480px) {
+  /* The field has the row to itself, so a bid of twelve digits fits; "000" and "Bid" share the next one. */
+  .bid-row { flex-wrap: wrap; }
+  .bid-field { flex-basis: 100%; }
+  .bid-row > .button[type="submit"] { flex: 1 1 auto; }
+  .auction-bids { gap: 6px; }
+  .auction-bids li { padding: 4px 12px; font-size: 14px; }
+  .auction-ranking li { padding: 9px 12px; }
+  .sold-stamp { padding: 5px 12px 5px 9px; }
+  .sale-paddle { width: 36px; height: 36px; font-size: 14px; }
+}
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
+  .auction-play > .play-toolbar { flex-wrap: nowrap; }
+  .auction-play > .play-toolbar > div { flex: none; flex-wrap: nowrap; gap: 8px; }
+}
+@media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
+  /* In a narrow row the tag has a line of its own under the name, so every bid stands at the end of its name's
+     line, one under another down the list. */
+  .auction-ranking li[data-tag]:not([data-tag="none"]) .rank-top::after { content: ""; order: 2; flex: 0 0 100%; }
+  .rank-tag { order: 3; margin-top: -4px; }
+}
+@media (max-width: 380px) {
+  /* A name of eleven letters keeps its line beside a bid of nine digits. */
+  .auction-ranking li { padding-inline: 10px; }
+  .rank-name { font-size: 15px; }
+  .rank-bid { font-size: 16px; }
+  .rank-gap { font-size: 13px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .auction-card.question-panel h1 { font-size: clamp(20px, 5.6svh, 28px); }
+  .auction-bids, .bid-form, .auction-ranking { margin-top: 8px; }
+  .auction-turn { gap: 9px; margin-bottom: 4px; font-size: clamp(18px, 6svh, 23px); }
+  .auction-turn[data-phase="sold"] { font-size: 12px; }
+  .auction-bids li { min-height: 32px; padding: 2px 11px; font-size: 13px; }
+  .bid-field, .bid-row > .button { min-height: 48px; }
+  .bid-read { min-height: 1.3em; font-size: 13px; }
+  /* Sideways the lot has the left of the card and the bid with its keys the right, in sight together. */
+  .auction-card[data-phase="bids"]:has(.bid-form[data-pad]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 42%); column-gap: clamp(14px, 3vw, 28px); align-content: start; }
+  .auction-card[data-phase="bids"]:has(.bid-form[data-pad]) > * { grid-column: 1; }
+  .auction-card[data-phase="bids"]:has(.bid-form[data-pad]) > .party-card-meta { margin-bottom: 8px; }
+  .auction-card[data-phase="bids"] > .bid-form[data-pad] { grid-column: 2; grid-row: 1 / span 12; align-self: start; position: sticky; top: 6px; gap: 4px; max-width: none; margin-top: 0; }
+  .bid-form[data-pad] .bid-field { min-height: 48px; }
+  .bid-form[data-pad] .bid-field input { font-size: 20px; }
+  .bid-form[data-pad] .bid-read { font-size: 13px; }
+  .bid-pad { gap: 4px; max-width: none; }
+  .pad-key, .pad-bid { min-height: 44px; }
+  .pad-key { font-size: 19px; }
+  .pad-zeros { font-size: 16px; }
+  .lot-art { width: 34px; height: 34px; border-radius: 10px; }
+  .lot-art > svg { width: 21px; height: 21px; }
+  .sold-story { padding: 7px 12px 7px 10px; font-size: 14px; }
+  .auction-sold { margin-top: 8px; gap: 6px 18px; }
+  .sold-price strong { font-size: clamp(28px, 9svh, 40px); }
+  .auction-ranking { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; gap: 6px; }
+  .auction-ranking li { padding: 6px 12px; }
+  .sale-room { height: 130px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sale-gavel, .sale-paddle, .auction-bids li[data-state="in"], .turn-words, .auction-sold[data-fresh] .sold-stamp, .auction-ranking[data-fresh] li,
+  .auction-ranking[data-fresh] .rank-bar i, .turn-enter .lot-art, .auction-sold[data-fresh] .sold-story { animation: none; }
+  .sale-paddle { translate: 0 8px; }
+  .auction-bids li, .bid-field, .pad-key { transition: none; }
+  .pad-key:active:not(:disabled) { transform: none; }
 }
 
 /* Seven to nine players. Every player is a team of their own, so a full table is nine score cards where six used
