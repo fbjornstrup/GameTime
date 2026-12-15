@@ -38,8 +38,28 @@ Every card says in one line who drinks. In Never Have I Ever and Most Likely To 
 The game speaks English, Danish, German, French and Japanese. The globe button in the header switches the screens, the built-in question library, and the language the AI writes in.
 
 - The first visit is always in English, whatever the browser's language. A language picked in the menu is remembered on that device.
+- Each language has its own addresses (`/da`, `/de/jeopardy`). A visit that opens on one is in that language, unless another was picked before.
 - A game keeps the language it was written in. Switching language while a draft or a game is open changes the screens around it, not the questions already written.
 - The translations were written by AI, read against the English by a second reviewer and then by a different AI model, and checked for structure by the tests. They have not been proofread by native speakers. Each language's wording is in one file, so it is easy to correct.
+
+## Being found: addresses, search engines and link previews
+
+Every page a search can lead to has an address of its own, in each language:
+
+| Address | Page |
+| --- | --- |
+| `/` | The library |
+| `/trivia-games`, `/drinking-games` | The library showing one group |
+| `/jeopardy`, `/quickfire-quiz`, `/guess-the-connection` | The trivia games |
+| `/truth-or-dare`, `/most-likely-to`, `/never-have-i-ever`, `/dragons-teeth`, `/advent-calendar`, `/under-the-hammer` | The drinking games |
+| `/da/…`, `/de/…`, `/fr/…`, `/ja/…` | The same pages in Danish, German, French and Japanese |
+
+The build writes one HTML file for each of the sixty addresses: the same app, with that page's own title, description, link-preview card and facts for search engines, and the page in plain words for readers that run no JavaScript. It also writes `sitemap.xml` and `robots.txt`. The titles and descriptions are the `seo.…` texts in the language files; the addresses are in `src/pages.mjs`; the writing is done by `scripts/site-pages.mjs`.
+
+Two things are not in the repository and are worth doing once for a site of your own:
+
+1. Change `site` in `src/pages.mjs` to your own domain. Every page tells search engines that this is its real address.
+2. Add the site to [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters) and give each the sitemap (`/sitemap.xml`). They then show which searches lead to the site.
 
 ## Run it on your computer
 
@@ -129,6 +149,7 @@ All wording lives in `src/i18n/`, one file per language (`en.mjs`, `da.mjs`, `de
 | --- | --- |
 | `src/` | The app. `*.jsx` files are screens; `*.mjs` files are the game rules and saved-data checks, with no browser code, so they can be tested directly. |
 | `src/i18n/` | Every text and built-in game, one file per language. |
+| `src/pages.mjs`, `scripts/site-pages.mjs` | The site's addresses, and the HTML, sitemap and `robots.txt` the build writes for search engines. |
 | `src/styles.css` | All styling. |
 | `server/generate.mjs` | The AI endpoint (`POST /api/generate`): checks the request, calls OpenAI, checks the result. |
 | `api/generate.js`, `vercel.json` | Vercel hosting. |

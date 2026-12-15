@@ -11,8 +11,8 @@
     "dev": "vite",
     "build": "vite build && node scripts/prepare-sites-build.mjs && node scripts/build-api-worker.mjs",
     "preview": "vite preview",
-    "test": "node --test tests/account.test.mjs tests/dragon.test.mjs tests/game.test.mjs tests/generate.test.mjs tests/i18n.test.mjs tests/storage.test.mjs tests/vercel-api.test.mjs tests/shuffle-sounds.test.mjs tests/game-sounds.test.mjs tests/advent.test.mjs tests/auction.test.mjs tests/insights.test.mjs",
-    "test:build": "node --test tests/sites-worker.test.mjs tests/built-api.test.mjs",
+    "test": "node --test tests/account.test.mjs tests/dragon.test.mjs tests/game.test.mjs tests/generate.test.mjs tests/i18n.test.mjs tests/storage.test.mjs tests/vercel-api.test.mjs tests/shuffle-sounds.test.mjs tests/game-sounds.test.mjs tests/advent.test.mjs tests/auction.test.mjs tests/insights.test.mjs tests/pages.test.mjs",
+    "test:build": "node --test tests/sites-worker.test.mjs tests/built-api.test.mjs tests/built-pages.test.mjs",
     "test:sites": "node --test tests/sites-worker.test.mjs",
     "check": "pnpm test && pnpm build && pnpm test:build"
   },

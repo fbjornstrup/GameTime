@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { adventFormat } from "../src/advent.mjs";
+import { auctionFormat } from "../src/auction.mjs";
+import { dragonFormat } from "../src/dragon.mjs";
+import { formats } from "../src/game.mjs";
+import { chooseLanguage, languages } from "../src/i18n/languages.mjs";
+import { gameSlugs, groupFormats, groupSlugs, pageIn, pageName, pagePath, plainClick, pressLink, site, sitePages } from "../src/pages.mjs";
+import { truthDareFormat } from "../src/truth-dare.mjs";
+import { pageFile, pageHead, pageHtml, pagePlain, pageText, robots, shareImage, sitemap } from "../scripts/site-pages.mjs";
+
+const codes = languages.map(({ code }) => code);
+const template = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+test("every game has an address, and each is in one of the library's two groups", () => {
+  const games = [...new Set([...Object.keys(formats), truthDareFormat, dragonFormat, adventFormat, auctionFormat])].sort();
+  assert.deepEqual(Object.keys(gameSlugs).sort(), games);
+  assert.deepEqual(Object.values(groupFormats).flat().sort(), games);
+  assert.deepEqual(Object.keys(groupFormats), Object.keys(groupSlugs));
+  const slugs = [...Object.values(gameSlugs), ...Object.values(groupSlugs)];
+  assert.equal(new Set(slugs).size, slugs.length, "two pages share an address");
+  for (const slug of slugs) {
+    assert.match(slug, /^[a-z]+(-[a-z]+)*$/);
+    assert.ok(!codes.includes(slug), `${slug} is a language's folder`);
+  }
+  assert.equal(sitePages.length, 1 + Object.keys(groupSlugs).length + games.length);
+});
+
+test("an address names its page, and a page has one address", () => {
+  assert.equal(pagePath("en"), "/");
+  assert.equal(pagePath("da"), "/da");
+  assert.equal(pagePath("en", { format: "board" }), "/jeopardy");
+  assert.equal(pagePath("ja", { format: "truth-dare" }), "/ja/truth-or-dare");
+  assert.equal(pagePath("de", { group: "party" }), "/de/drinking-games");
+  assert.equal(pagePath("en", { group: "all" }), "/");
+  assert.equal(pagePath("klingon", { format: "nothing" }), "/");
+  for (const language of codes) {
+    for (const page of sitePages) {
+      const found = pageIn(pagePath(language, page));
+      assert.equal(found.known, true);
+      assert.equal(found.language, language === "en" ? null : language);
+      assert.equal(found.format, page.format);
+      assert.equal(found.group, page.group);
+    }
+  }
+  assert.equal(new Set(codes.flatMap((language) => sitePages.map((page) => pagePath(language, page)))).size, codes.length * sitePages.length);
+});
+
+test("an address is read kindly: a slash or a capital too many, and what names nothing is the library's", () => {
+  assert.deepEqual(pageIn("/"), { language: null, known: true });
+  assert.deepEqual(pageIn("/index.html"), { language: null, known: true });
+  assert.deepEqual(pageIn("/da/"), { language: "da", known: true });
+  assert.deepEqual(pageIn("/Jeopardy/"), { language: null, format: "board", known: true });
+  assert.deepEqual(pageIn("/FR/Drinking-Games"), { language: "fr", group: "party", known: true });
+  assert.deepEqual(pageIn("/ja/jeopardy/index.html"), { language: "ja", format: "board", known: true });
+  assert.deepEqual(pageIn("/nothing-here"), { language: null, known: false });
+  assert.deepEqual(pageIn("/de/jeopardy/extra"), { language: "de", known: false });
+  // English has no folder of its own.
+  assert.deepEqual(pageIn("/en/jeopardy"), { language: null, known: false });
+  assert.deepEqual(pageIn(undefined), { language: null, known: true });
+  assert.equal(pageName({ format: "quiz" }), "quiz");
+  assert.equal(pageName({ group: "party" }), "party");
+  assert.equal(pageName({ group: "all" }), "home");
+  assert.equal(pageName(), "home");
+});
+
+test("a language's own address chooses the language only when none was picked", () => {
+  assert.equal(chooseLanguage(null, "da"), "da");
+  assert.equal(chooseLanguage("en", "da"), "en");
+  assert.equal(chooseLanguage("ja", null), "ja");
+  assert.equal(chooseLanguage(null, null), "en");
+  assert.equal(chooseLanguage(null, "klingon"), "en");
+});
+
+test("a click that asks for a new tab is left to the browser", () => {
+  const click = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
+  assert.equal(plainClick(click), true);
+  for (const held of ["metaKey", "ctrlKey", "shiftKey", "altKey"]) assert.equal(plainClick({ ...click, [held]: true }), false);
+  assert.equal(plainClick({ ...click, button: 1 }), false);
+  // A link that looks like a button is pressed with the space bar too.
+  const presses = [];
+  const key = (name) => ({ key: name, preventDefault: () => presses.push("stopped"), currentTarget: { click: () => presses.push("clicked") } });
+  pressLink(key("Tab"));
+  assert.deepEqual(presses, []);
+  pressLink(key(" "));
+  assert.deepEqual(presses, ["stopped", "clicked"]);
+});
+
+for (const language of codes) {
+  test(`${language}: every page has a name and a description a search result can show`, () => {
+    const titles = new Set();
+    const descriptions = new Set();
+    for (const page of sitePages) {
+      const name = pageName(page);
+      const title = pageText(language, `seo.${name}.title`);
+      const description = pageText(language, `seo.${name}.description`);
+      // A search result shows about 60 letters of a name and 155 of a description; Japanese letters are twice as wide.
+      const wide = language === "ja" ? 2 : 1;
+      assert.ok(title.length * wide <= 70, `${name}: the title has ${title.length} letters`);
+      assert.ok(description.length * wide >= 110 && description.length * wide <= 170, `${name}: the description has ${description.length} letters`);
+      assert.ok(title.includes("One More"), `${name}: the title names the site`);
+      assert.ok(!/[­\n]/.test(title + description), `${name}: a soft hyphen or a line break`);
+      if (page.format) {
+        const game = pageText(language, `format.${page.format}.name`).replace(/[\s?？!！]/g, "").toLowerCase();
+        assert.ok(title.replace(/\s/g, "").toLowerCase().includes(game), `${name}: the title names the game`);
+      }
+      titles.add(title);
+      descriptions.add(description);
+    }
+    assert.equal(titles.size, sitePages.length, "two pages share a title");
+    assert.equal(descriptions.size, sitePages.length, "two pages share a description");
+  });
+}
+
+test("each page's HTML says what it is: language, address, the other languages, a preview card and facts", () => {
+  assert.equal(readFileSync(new URL(`../public${shareImage.path}`, import.meta.url)).subarray(0, 2).toString("hex"), "ffd8");
+  for (const language of codes) {
+    for (const page of sitePages) {
+      const html = pageHtml(template, language, page);
+      const url = site + pagePath(language, page);
+      assert.ok(html.includes(`<html lang="${language}">`));
+      assert.equal(html.match(/<title>/g).length, 1);
+      assert.ok(html.includes(`<link rel="canonical" href="${url}" />`), url);
+      assert.ok(html.includes(`<meta property="og:url" content="${url}" />`));
+      assert.ok(html.includes(`<meta property="og:image" content="${site}${shareImage.path}" />`));
+      for (const code of codes) assert.ok(html.includes(`<link rel="alternate" hreflang="${code}" href="${site}${pagePath(code, page)}" />`));
+      assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${site}${pagePath("en", page)}" />`));
+      const facts = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+      assert.equal(facts["@graph"][0]["@type"], "WebSite");
+      assert.ok(facts["@graph"].some((fact) => fact.url === (page.format ? url : site + pagePath(language))));
+      // The plain words name the page and link to every game, in the page's own language.
+      const plain = html.match(/<noscript>([\s\S]*?)<\/noscript>/)[1];
+      assert.equal(plain.match(/<h1>/g).length, 1);
+      const listed = page.group ? groupFormats[page.group] : Object.keys(gameSlugs);
+      for (const format of listed) assert.ok(plain.includes(`href="${pagePath(language, { format })}"`), `${url} links to ${format}`);
+      for (const code of codes) assert.ok(plain.includes(`href="${pagePath(code, page)}" hreflang="${code}"`));
+      // Filling a page in again changes nothing, which is how the build writes every page from the first.
+      assert.equal(pageHtml(html, language, page), html);
+    }
+  }
+  assert.ok(pageHead("en", {}).includes("trivia &amp; drinking games"), "a text is written as HTML");
+  assert.ok(pagePlain("da", { format: "connection" }).includes("<h1>Gæt sammenhængen</h1>"), "without the soft hyphen of a narrow screen");
+  assert.throws(() => pageHtml("<html lang=\"en\"></html>", "en", {}), /marks/);
+});
+
+test("the sitemap lists every address once, and robots.txt points to it", () => {
+  const map = sitemap();
+  const listed = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url);
+  assert.equal(listed.length, codes.length * sitePages.length);
+  assert.equal(new Set(listed).size, listed.length);
+  assert.ok(listed.includes(`${site}/`) && listed.includes(`${site}/da/drinking-games`) && listed.includes(`${site}/ja/jeopardy`));
+  assert.equal(map.match(/hreflang="x-default"/g).length, listed.length);
+  assert.ok(robots.includes(`Sitemap: ${site}/sitemap.xml`) && robots.includes("Disallow: /api/"));
+  assert.equal(pageFile("en", {}), "index.html");
+  assert.equal(pageFile("da", { format: "board" }).replaceAll("\\", "/"), "da/jeopardy/index.html");
+});

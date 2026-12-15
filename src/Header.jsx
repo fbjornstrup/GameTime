@@ -3,6 +3,7 @@ import { Lightbulb, SquaresFour, Wine } from "@phosphor-icons/react";
 import { AccountButton } from "./Account.jsx";
 import { GameJourney } from "./GameFeedback.jsx";
 import { LanguageMenu, useLanguage } from "./Language.jsx";
+import { pagePath, plainClick, pressLink } from "./pages.mjs";
 
 // What the library can show: every game, or one of its two groups.
 const tabs = [
@@ -54,11 +55,16 @@ function LibraryTabs({ group, onPick }) {
 // The top of every page: the logo, then the library's switch on the home page or the steps of the game being
 // made anywhere else, then the account and the language. `journey` is null on the home page.
 export function SiteHeader({ group, journey, onHome, onGroup }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   return (
     <header className="site-header">
       <div className="brand-lockup">
-        <button className="wordmark" onClick={onHome} aria-label={t("header.home")}>
+        {/* A link to the library's own address; a plain click shows the library without loading the site again. */}
+        <a className="wordmark" href={pagePath(language)} draggable={false} aria-label={t("header.home")} onKeyDown={pressLink} onClick={(event) => {
+          if (!plainClick(event)) return;
+          event.preventDefault();
+          onHome();
+        }}>
           <svg className="brand-symbol" viewBox="0 0 64 68" fill="none" aria-hidden="true">
             <defs>
               <mask id="brand-again" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="68">
@@ -78,7 +84,7 @@ export function SiteHeader({ group, journey, onHome, onGroup }) {
             </g>
           </svg>
           <span className="brand-name" aria-hidden="true">one more</span>
-        </button>
+        </a>
       </div>
       {journey ? <GameJourney {...journey} /> : <LibraryTabs group={group} onPick={onGroup} />}
       <div className="header-tools">

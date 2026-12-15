@@ -21,8 +21,9 @@ export function gameLanguage(game) {
   return isLanguage(game?.language) ? game.language : defaultLanguage;
 }
 
-// A saved choice wins. Otherwise the game starts in English, whatever the browser's language:
-// the host asked for the whole app to start in English.
-export function chooseLanguage(saved) {
-  return isLanguage(saved) ? saved : defaultLanguage;
+// A saved choice wins. Otherwise a page in a language's own folder ("/da/jeopardy", what a search in that
+// language finds) is in that language, and everything else starts in English, whatever the browser's
+// language: the host asked for the whole app to start in English.
+export function chooseLanguage(saved, address) {
+  return isLanguage(saved) ? saved : isLanguage(address) ? address : defaultLanguage;
 }

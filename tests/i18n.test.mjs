@@ -33,6 +33,9 @@ test("the language is the saved one, otherwise English", () => {
   assert.equal(chooseLanguage("klingon"), "en");
   assert.equal(chooseLanguage(undefined), "en");
   assert.equal(chooseLanguage(["de"]), "en");
+  // A page in a language's own folder is in that language, unless another was picked.
+  assert.equal(chooseLanguage(null, "fr"), "fr");
+  assert.equal(chooseLanguage("ja", "fr"), "ja");
   assert.ok(isLanguage("de") && !isLanguage("DE") && !isLanguage(undefined));
   assert.deepEqual(languages.map(({ code }) => code), ["en", "da", "de", "fr", "ja"]);
 });

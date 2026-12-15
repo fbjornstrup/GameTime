@@ -7,7 +7,6 @@
     <meta name="color-scheme" content="only light" />
     <!-- The page colour before the styles arrive, so a slow connection never shows a white flash. -->
     <style>html { background: #f7f5ef; }</style>
-    <meta name="description" content="One More — good company, great games. Make a custom party game, set up teams, and play together on one screen." />
     <link rel="icon" type="image/png" sizes="96x96" href="/brand/one-more-icon-96.png" />
     <!-- Added to a phone's home screen the game opens like an app, without the browser's bars. The home-screen
          icon has its own ivory ground: an iPhone paints a see-through icon black. -->
@@ -16,10 +15,17 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="One More" />
-    <title>One More — Pick tonight’s game</title>
+    <!-- What a search engine and a link preview read about the page: its name, description, address, the same
+         page in the other languages, and its preview card. Written here for each address by
+         scripts/site-pages.mjs, from the language files. -->
+    <!-- page:head -->
+    <!-- /page:head -->
   </head>
   <body>
     <div id="root"></div>
+    <!-- The page in plain words, for a reader that runs no JavaScript. -->
+    <!-- page:plain -->
+    <!-- /page:plain -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
