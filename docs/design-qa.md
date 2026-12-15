@@ -775,7 +775,7 @@ Evidence: `qa/lamplight-before-en-1440.jpg`, `qa/lamplight-board-en-1440.jpg`, `
 
 ## Feedback, and an admin panel with the site's numbers
 
-final result: passed in the browser with a stand-in for the database, and the database's own rules passed on a local Postgres. The migration is applied to the project, and there the same rules passed again: real requests with the publishable key counted a visit and a page and stored a message, a one-letter message was refused, and without an admin's sign-in the numbers, the events and the inbox were all refused. The test rows were deleted afterwards. Still to see with one's own eyes: the panel filled by a real signed-in admin on the live site.
+final result: passed in the browser with a stand-in for the database, and the database's own rules passed on a local Postgres. The migration is applied to the project, and there the same rules passed again: real requests with the publishable key counted a visit and a page and stored a message, a one-letter message was refused, and without an admin's sign-in the numbers, the events and the inbox were all refused. Then the form itself in a real browser with counting on: the visit, the page and the message arrived with the page, language, window and browser they came from, and the thank-you came up. The test rows were deleted afterwards. Still to see with one's own eyes: the panel filled by a real signed-in admin on the live site.
 
 The host asked for a place where people can give feedback and report bugs, nicely made and tucked away behind an icon, and for an admin panel with an overview of the people who visit, to improve the site from. PostHog was named as an idea and the choice left to us.
 
