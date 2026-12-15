@@ -8,6 +8,8 @@ import { legacyBoard } from "./legacy.mjs";
 import { savedDraft, savedDrinkLevel, savedRoster, savedSession } from "../src/storage.mjs";
 import { createTruthDareSession, truthDareAction } from "../src/truth-dare.mjs";
 import { createDragonSession, dragonAction, dragonState } from "../src/dragon.mjs";
+import { auctionAction, auctionState, createAuctionSession, readLots } from "../src/auction.mjs";
+import english from "../src/i18n/en.mjs";
 
 // What the browser hands back: the session after a trip through JSON.
 const stored = (session) => JSON.parse(JSON.stringify({ ...session, id: "saved-game" }));
@@ -413,4 +415,26 @@ test("a Truth or Dare prompt remembers the language it was written in, and an ea
   assert.equal(savedSession({ ...stored(written), card: { ...written.card, language: "klingon" } }), null);
   const { language, ...earlier } = written.card;
   assert.ok(savedSession({ ...stored(written), card: earlier }));
+});
+
+test("a sale of Under the Hammer survives a reload at every step", () => {
+  const own = readLots("Mads’s first car; 12,000 kr\nA round at the bar: €64.50").lots;
+  let sale = createAuctionSession(["Anna", "Mads", "Sofie"], { rounds: 4, ownLots: own, drinks: "last", language: "da" }, english.auction);
+  assert.equal(savedSession(stored(sale))?.id, "saved-game");
+  const steps = [
+    { type: "bid", amount: 5000 }, { type: "pass" }, { type: "undo" }, { type: "bid", amount: 120000 }, { type: "bid", amount: 7 },
+    { type: "hammer" }, { type: "drinks", level: "dry" }, { type: "next" }, { type: "undo" }, { type: "next" },
+    { type: "pass" }, { type: "pass" }, { type: "pass" }, { type: "hammer" }, { type: "next" },
+  ];
+  for (const action of steps) {
+    sale = auctionAction(sale, action);
+    const opened = savedSession(stored(sale));
+    assert.equal(opened?.id, "saved-game", action.type);
+    assert.deepEqual(auctionState(opened), auctionState(sale), action.type);
+  }
+  assert.equal(sale.log.length, 2);
+  // A sale from another build of the game, or one that was tampered with, is not opened.
+  assert.equal(savedSession(stored({ ...sale, lots: sale.lots.slice(1) })), null);
+  assert.equal(savedSession(stored({ ...sale, bids: [1, 1] })), null);
+  assert.equal(savedSession(stored({ ...sale, language: "xx" })), null);
 });

@@ -742,6 +742,92 @@ Checks. Browsers set to Danish, German and Japanese opened the library in Englis
 
 Evidence: `qa/advent-library-en-1440.jpg` and `qa/advent-calendar-en-sideways-667.jpg` (taken again, the second with the recap line wrapped under its drops).
 
+## Under the Hammer
+
+final result: passed
+
+The host asked for a "hammerslag" drinking game that can be made their own the way the other drinking games can. "Hammerslag" is the fall of an auctioneer's hammer, and also the name of a Danish TV show in which estate agents guess what homes sold for. The new game is a game of our own about guessing what things were sold for, with its own name, look and wording: Under the Hammer ("Under hammeren", "Unterm Hammer", "Adjugé, vendu !", "落札！"). It borrows nothing from the show. The Danish word is used as ordinary auction language: "Hammerslag!" is the stamp when the hammer falls, and a friend wins "3 hammerslag". It is the last of the drinking games in the library, with a gavel that knocks.
+
+The sale:
+- Two to twelve friends pass the device round. Every lot is something that was really sold, and each friend types what they think the buyer paid.
+- The opening bid moves round the table lot by lot, since a later bid has heard the others. No two bids on a lot may be the same, and a friend may sit a lot out ("No bid").
+- When every bid is in, "Bring down the hammer" is the game's gold button. One tap and the price runs up beside a red "Sold!" stamp, and the bids are ranked from the closest to the furthest off, each with how far over or under it was. (The first build held the price back for about a second; the host asked for the game to stay simple and that wait is gone, see the next section.)
+
+Who drinks, by the drinking level as in the other drinking games:
+- The closest takes the lot and hands out the level's sips, and the furthest off drinks them.
+- A bid within a tenth of the price is "bang on", which costs everyone else a sip.
+- A dry night has no drinks and is played for the glory.
+
+What the host sets, on one setup page:
+- The number of lots, one to twelve, and the drinking level.
+- The collections that are in: Treasures, Fame, Oddities and Pop culture, and Over the line when the host adds it; twelve ready-made lots each, the same lots in every language.
+- Lots with a catch, none unless the host taps one: Star lot (the sips are doubled), Don't go over (a bid over the price is out and drinks) and Bidding war (the two bids closest to each other take a sip each).
+- Lots of their own, one a line as "what it is; price": a friend's first car, the rent, a home. Under the field the page says how many lots it read and how many lines have no price yet. The host's lots are sold first, and Play again sells those that were not sold yet.
+
+The night ends with "Sold out!", the top bidder, the wildest bids when one friend was furthest off more than once, and a bar of lots won for everyone.
+
+What the checks found:
+- The question over the bid field broke after the name ("Anna" over ", your bid?"), and the field showed a second frame inside its own. Both came from the app's general form rules and have rules of their own now.
+- On a 320 px phone in German the toolbar took a second row when Undo came with the first bid, which moved the lot under the finger. Undo is a round button on a phone.
+- On a small phone the price lay under the docked button when the hammer fell. It is scrolled into sight above the dock.
+- A gap under a million was shortened ("2,6 t under" in Danish, a riddle). It is written out in full; only a million or more is rounded.
+- A bid chip with a long name and a long bid had the amount lying over the name. The amount takes a second line in its chip.
+- In the ranking on a phone, upright or sideways, the "Closest" and "Furthest off" tags lay over a long bid ("Am nächsten" over "64.000.004 €" at 320 px), and a long name ran into a bid of thirteen digits. A row is now two lines that each wrap: the name, its tag and the bid, then the bar and the gap. On a phone the tag has a line of its own under the name, so the bids stand one under another, and a bid too long for a line of its own breaks before its unit.
+- The bid input was 42 px high inside its 58 px field. It fills the field.
+- On a laptop the last bid left the keyboard nowhere. The focus goes to the hammer, and a second Enter within 400 ms of the last bid does nothing.
+
+Checks. A script walked a sale from the setup page to the results in five languages at 320 × 568, 360 × 640, 390 × 844, 768 × 1024, 820 × 1180, 1280 × 720, 1440 × 900 and sideways at 667 × 375 and 568 × 320, with twelve friends (long names among them), a lot of the host's own of 108 characters that opens on a word of 48 letters, with its price in a unit the host typed, and bids of thirteen digits: the setup page, a lot, a bid being typed, all bids in, the hammer falling, six lots sold and the results, 540 states. It measured every text and button in each state. After the fixes above it found nothing out of its box or off the screen, no texts lying over each other, every button a finger's size on touch screens, no page scrolling sideways and no errors. A sale was also played by tapping on a phone and a laptop: Back and Forward, a reload on a sold lot, a new tab with the sale waiting, twelve friends with their own lots and two collections switched off, a dry night between two friends with motion reduced, a lot by keyboard alone, and Play again, which sold the host's lot that was left. The unit tests (206), the build and the build tests (5) pass.
+
+Left as it is:
+- The lots are ready-made, not written by the AI, so a sale opens at once and plays without a network. Their prices were looked up when the lots were written and include the buyer's fees.
+- A price is in the money the lot was sold in (US dollars, pounds, euros or yen) and is not converted.
+- There are sixty ready-made lots, forty-eight without Over the line: eight sales of six. The device remembers the lots it has seen sold; after that the catalogue starts again.
+- Two bids far under a large price can show the same rounded gap ("2.4M under"); the bids themselves stand in full beside it.
+- Between two friends nobody hands out sips and there is no bidding war.
+
+Evidence: `qa/auction-library-en-1440.jpg`, `qa/auction-setup-en-1440.jpg`, `qa/auction-setup-da-390.jpg`, `qa/auction-bids-en-1440.jpg`, `qa/auction-ready-en-1440.jpg`, `qa/auction-sold-en-1440.jpg`, `qa/auction-results-en-1440.jpg`, `qa/auction-catch-da-390.jpg`, `qa/auction-results-da-390.jpg`, `qa/auction-bids-de-320.jpg`, `qa/auction-ready-de-320.jpg`, `qa/auction-sold-de-320.jpg`, `qa/auction-star-lot-fr-390.jpg`, `qa/auction-sold-fr-390.jpg`, `qa/auction-bids-ja-sideways-667.jpg`, `qa/auction-sold-ja-sideways-667.jpg` and `qa/auction-dry-en-390.jpg`. The pictures were taken again after the next section's changes.
+
+## Under the Hammer: fun things, a simpler lot and Over the line
+
+final result: passed
+
+The host asked for the game to be about guessing the prices of fun things, for a better experience, and for "maybe a more 'over grænsen' version". While that was built the host added: keep the game simple, who has to guess at the top, "no ringing a bell or anything", the same simplicity as the other games like Jeopardy, since a good experience is what it is all about.
+
+A lot is one screen with one thing to do:
+- Whose guess it is stands first on the card, in large letters with the name in blue: "Anna, what did it sell for?". Under it are the lot, the bids so far, what is at stake and the amount.
+- When every bid is in the line says so, and the gold button brings the hammer down at once. The "Going once… going twice…" second between the last guess and the price is gone, and so is the chime over the gavel's knock.
+- Lots with a catch are extras: the setup page starts with all three off, and the rules beside it do not speak of them. The basic game is guess, hammer, next lot.
+
+Fun things:
+- Pop culture is a fourth collection: the chicken nugget shaped like a game character, the first tweet, Wilson the volleyball, a sealed first iPhone, twelve lots.
+- Every ready-made lot has a small picture (a guitar for the guitar, a fish for the tuna) in a gold tile before the line that says whose guess it is, and faintly behind the card.
+- Every ready-made lot has a story of one or two short sentences, read out with the price on a pale blue line under it: who bought it, what it cost new, what happened next.
+
+Over the line ("Over grænsen", "Grenzwertig", "Osé", "きわどい品"):
+- A fifth collection of twelve cheeky lots: toilets, underwear and worse, about famous people and artworks, never about the friends at the table. Cheeky, never explicit or cruel.
+- It is off unless the host adds it, as a coral row of its own under the four tiles, and the hint under the tiles says when it is in. A host may sell that collection alone.
+
+The bid on a phone:
+- A screen worked by a finger has the game's own keys instead of the phone's keyboard: two rows of five digits, and under them the key that takes a digit back, "000" and "Bid". A key of six zeros was built and dropped as one key too many.
+- On an upright phone the field, the line under it and the keys are docked at the foot of the screen, so the lot is read above them and bid on without scrolling. On a phone lying sideways the lot has the left of the card and the keys the right.
+- Under the field one line says the amount in words, or what money the bids are in while nothing is typed, with "No bid" at its end. A laptop types in the field and has "000" and "Bid" beside it.
+
+What the checks found:
+- On a 320 × 568 phone the docked keys hid the lot's text, and sideways "Bid" was below the screen. Who guesses moved to the top of the card, the card moves up to the top of the screen when a lot comes up where the keys would hide it, and sideways the keys start at the top of the card.
+- On the shortest phones (up to 700 px high) a long lot under a name of twenty letters still had its last lines behind the keys. There the lot's number and its collection share one row and the lot is written a little smaller.
+- The page went blank when the last bid was in: the code that moves the card looked for the keys after they had gone. It asks first.
+- Two lots would have had the same price, by which a lot is known; one was left out.
+- The stories were checked against what could be looked up, and nine were corrected or made more careful ("reportedly", "the auction house says"); candidate lots whose prices could not be settled were left out. The checking read search results, not every source page itself.
+
+Checks. A script walked a sale from the setup page to the results in five languages at 320 × 568, 360 × 640, 390 × 844, 768 × 1024, 820 × 1180, 1280 × 720, 1440 × 900 and sideways at 667 × 375 and 568 × 320, with twelve friends (long names among them), the bold collection added, a lot of the host's own that opens on a word of 48 letters, and bids of thirteen digits typed on the game's keys a key at a time: 540 states. It measured every text and button in each state, and on a phone that "Bid", the lot's text and the line that says whose guess it is are on screen together. After the fixes above it found nothing out of its box or off the screen, no texts lying over each other, every key a finger's size, no page scrolling sideways and no errors; 375 × 667 was walked as well. Walked by themselves: Over the line alone in Danish, a dry night between two friends with motion reduced, a laptop in German and a tablet in French. The unit tests (210), the build and the build tests (5) pass.
+
+Left as it is:
+- On the smallest phone the bids so far may lie partly behind the keys when the names are long; the lot and whose guess it is are in sight, and the page scrolls.
+- A lot with a catch on a short phone has its catch above the lot, so the lot's text may need a scroll there.
+- The stories rest on what could be looked up when they were written; a price or a story that changes later is not followed.
+
+Evidence: `qa/auction-pad-en-390.jpg`, `qa/auction-ready-en-390.jpg`, `qa/auction-sold-en-390.jpg`, `qa/auction-line-da-390.jpg`, `qa/auction-setup-da-390.jpg`, `qa/auction-setup-en-1440.jpg`, `qa/auction-bids-en-1440.jpg`, `qa/auction-sold-en-1440.jpg`, `qa/auction-bids-de-320.jpg`, `qa/auction-bids-ja-sideways-667.jpg` and the other `qa/auction-*.jpg` pictures listed in the section above.
+
 ## Lamplight behind the trivia games
 
 final result: passed

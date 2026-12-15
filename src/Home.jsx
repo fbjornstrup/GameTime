@@ -5,6 +5,7 @@ import { GameArt } from "./GameArt.jsx";
 import { FeedbackFoot } from "./Feedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { adventFormat, christmasSeason } from "./advent.mjs";
+import { auctionFormat } from "./auction.mjs";
 import { dragonFormat } from "./dragon.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
@@ -15,7 +16,7 @@ import { truthDareFormat } from "./truth-dare.mjs";
 function catalogGroups(date = new Date()) {
   return [
     { id: "trivia", formats: ["board", "quiz", "connection"] },
-    { id: "party", formats: [...(christmasSeason(date) ? [adventFormat] : []), truthDareFormat, "likely", "never", dragonFormat] },
+    { id: "party", formats: [...(christmasSeason(date) ? [adventFormat] : []), truthDareFormat, "likely", "never", dragonFormat, auctionFormat] },
   ];
 }
 
