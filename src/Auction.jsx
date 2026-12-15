@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  ArrowCounterClockwise, ArrowDown, ArrowLineUp, ArrowUp, Check, Diamond, Gavel, Ghost, Lightning, Package, Sparkle, Star, Sword,
-  Target, Trophy,
+  ArrowCounterClockwise, ArrowDown, ArrowLineUp, ArrowUp, Backspace, ChatCircleText, Check, Diamond, GameController, Gavel, Ghost,
+  Lightning, Package, Pepper, Sparkle, Star, Sword, Target, Trophy,
 } from "@phosphor-icons/react";
 import { listed } from "./Advent.jsx";
 import { BackButton, Stepper } from "./Controls.jsx";
@@ -12,29 +12,36 @@ import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { withName } from "./TruthDare.jsx";
 import { SoundToggle, useShuffleSounds } from "./TurnShuffle.jsx";
+import { lotIcon } from "./AuctionArt.jsx";
 import {
-  auctionFormat, auctionRounds, auctionSoundFor, auctionState, auctionSummary, auctionTwists, bidUnit, canUndo, catalogue,
-  formatNumber, formatPrice, lotDrinks, lotKinds, lotResult, lotTwist, maxAuctionPlayers, playableTwists, readBid, readLots,
-  seatOf, spellNumber,
+  auctionFormat, auctionRounds, auctionSoundFor, auctionState, auctionSummary, auctionTwists, bidUnit, boldKind, canUndo, catalogue,
+  defaultKinds, formatNumber, formatPrice, lotDrinks, lotKinds, lotResult, lotTwist, maxAuctionPlayers, padDigits, padZeros,
+  playableTwists, pressKey, readBid, readLots, seatOf, spellNumber,
 } from "./auction.mjs";
 import { createAuctionSounds } from "./auction-sounds.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
 import { drinkLevel, readRoster, sips } from "./party.mjs";
 
-const kindIcons = { treasure: Diamond, fame: Star, odd: Ghost, own: Package };
+const kindIcons = { treasure: Diamond, fame: Star, odd: Ghost, pop: GameController, line: Pepper, own: Package };
 const twistIcons = { double: Sparkle, under: ArrowLineUp, war: Sword };
-const haptics = { bid: 8, pass: 6, going: [10, 300, 10], hammer: [30, 60, 90], spot: [30, 60, 90, 60, 30], next: 8, end: [20, 60, 20, 60, 60] };
+const haptics = { bid: 8, pass: 6, hammer: [30, 60, 90], spot: [30, 60, 90, 60, 30], next: 8, end: [20, 60, 20, 60, 60] };
 // A tap that lands this soon after the screen changed under it is the second half of a double tap.
 const settleTime = 400;
-// How long the room holds its breath between "Bring down the hammer" and the hammer.
-const goingTime = 950;
+
+// Where an element lies on the page once it has settled, not where its arriving animation has it for the moment.
+function pageTop(element) {
+  let top = 0;
+  for (let node = element; node; node = node.offsetParent) top += node.offsetTop;
+  return top;
+}
 
 export function AuctionSetup({
   draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack,
 }) {
   const { t, content } = useLanguage();
-  const { rounds = auctionRounds.start, kinds = lotKinds, specials = auctionTwists, ownText = "" } = draft ?? {};
+  // A sale nobody set up is the plain game: the usual collections and no lots with a catch.
+  const { rounds = auctionRounds.start, kinds = defaultKinds, specials = [], ownText = "" } = draft ?? {};
   // A card game may have counted more friends than the saleroom seats; without names it starts from at most twelve.
   const read = readRoster(roster, Math.min(playerCount, maxAuctionPlayers), (number) => t("roster.player", { number }));
   const tooMany = !read.error && read.names.length > maxAuctionPlayers;
@@ -72,14 +79,18 @@ export function AuctionSetup({
               {lotKinds.map((kind) => {
                 const on = kinds.includes(kind);
                 const Icon = kindIcons[kind];
-                return <button type="button" key={kind} aria-pressed={on} onClick={() => update({ kinds: toggle(kinds, lotKinds, kind) })}>
+                return <button type="button" key={kind} data-kind={kind} aria-pressed={on}
+                  onClick={() => update({ kinds: toggle(kinds, lotKinds, kind) })}>
                   <Icon size={24} weight={on ? "fill" : "regular"} aria-hidden="true" />
                   <span><strong>{t(`auction.kind.${kind}`)}</strong><small>{t(`auction.kind.${kind}.short`)}</small></span>
                   {on && <Check size={16} weight="bold" className="topic-check" aria-hidden="true" />}
                 </button>;
               })}
             </div>
-            <p className="field-note">{t(lotKinds.some((kind) => kinds.includes(kind)) ? "auction.kinds.hint" : "auction.kinds.none")}</p>
+            {/* The collection that goes over the line is only in when the host asks, and says so when it is. */}
+            <p className="field-note" data-bold={kinds.includes(boldKind) ? "" : undefined}>
+              {t(kinds.includes(boldKind) ? "auction.kinds.bold" : lotKinds.some((kind) => kinds.includes(kind)) ? "auction.kinds.hint" : "auction.kinds.none")}
+            </p>
           </fieldset>
           <fieldset className="dragon-tricks auction-specials">
             <legend className="field-label">{t("auction.twists")}</legend>
@@ -181,16 +192,12 @@ export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onExi
   const state = auctionState(session);
   const level = drinkLevel(session);
   const heading = useRef(null);
-  // The room holding its breath before the hammer falls.
-  const [going, setGoing] = useState(false);
-  const goingTimer = useRef(0);
-  useEffect(() => () => clearTimeout(goingTimer.current), []);
   // When the screen last changed under the finger, so the second tap of a double tap does nothing.
   const view = state ? `${session.log.length}-${state.phase}-${session.bids.length}` : "none";
   const changed = useRef({ view, at: 0 });
   if (changed.current.view !== view) changed.current = { view, at: Date.now() };
   const act = (action) => {
-    if (going || Date.now() - changed.current.at < settleTime) return false;
+    if (Date.now() - changed.current.at < settleTime) return false;
     onAction(action);
     return true;
   };
@@ -213,8 +220,6 @@ export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onExi
   useEffect(() => {
     if (placed.current === place) return;
     placed.current = place;
-    setGoing(false);
-    clearTimeout(goingTimer.current);
     heading.current?.focus({ preventScroll: true });
     const price = place.endsWith("true") && document.querySelector(".auction-sold");
     if (price) price.scrollIntoView({ block: "nearest", behavior: "instant" });
@@ -231,24 +236,24 @@ export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onExi
     wasReady.current = ready;
   }, [ready]);
 
+  // On a phone the bid and its keys are docked at the foot of the screen, or stand beside the lot when it lies
+  // sideways. Where that leaves the lot's text or the "Bid" key out of sight, as on the smallest phones, the
+  // card moves up to the top of the screen, so the lot is read and bid on without scrolling.
+  const lotNumber = state?.phase === "bids" ? state.lot : -1;
+  useEffect(() => {
+    const form = lotNumber >= 0 ? document.querySelector(".bid-form[data-pad]") : null;
+    const card = form?.closest(".auction-card");
+    const text = card?.querySelector("h1");
+    if (!text) return;
+    const docked = getComputedStyle(form).position === "sticky" && matchMedia("(orientation: portrait)").matches;
+    const hidden = docked
+      ? pageTop(text) + text.offsetHeight - window.scrollY > window.innerHeight - form.offsetHeight - 6
+      : pageTop(form) + form.offsetHeight - window.scrollY > window.innerHeight;
+    if (hidden) window.scrollTo({ top: Math.max(0, pageTop(card) - 6), behavior: "instant" });
+  }, [lotNumber]);
+
   if (!state) return null;
   if (state.finished) return <AuctionResults session={session} state={state} onReplay={onReplay} onExit={onExit} />;
-
-  // "Going once… going twice…": a breath, and then the hammer. With motion reduced it simply falls.
-  function hammer() {
-    if (going || state.phase !== "ready" || Date.now() - changed.current.at < settleTime) return;
-    if (motionOff()) {
-      onAction({ type: "hammer" });
-      return;
-    }
-    setGoing(true);
-    sounds.play("going");
-    feel("going");
-    goingTimer.current = setTimeout(() => {
-      setGoing(false);
-      onAction({ type: "hammer" });
-    }, goingTime);
-  }
 
   return (
     <div className="standard-page party-play party-surface auction-play" data-party={auctionFormat}>
@@ -256,7 +261,7 @@ export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onExi
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
         <div>
           {/* On a phone Undo is a round button, so its coming with the first bid never moves the lot. */}
-          {canUndo(session, state) && <button className="text-button toolbar-tool" title={t("auction.undo")} disabled={going}
+          {canUndo(session, state) && <button className="text-button toolbar-tool" title={t("auction.undo")}
             onClick={() => act({ type: "undo" })}>
             <ArrowCounterClockwise size={20} aria-hidden="true" /><span>{t("auction.undo")}</span>
           </button>}
@@ -264,8 +269,8 @@ export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onExi
           <DrinkLevelMenu value={level} onChange={onDrinksChange} />
         </div>
       </div>
-      <LotCard session={session} state={state} level={level} heading={heading} going={going} hammered={fresh?.cue === "hammer" || fresh?.cue === "spot"}
-        onAct={act} onHammer={hammer} />
+      <LotCard session={session} state={state} level={level} heading={heading} hammered={fresh?.cue === "hammer" || fresh?.cue === "spot"}
+        onAct={act} />
     </div>
   );
 }
@@ -293,28 +298,33 @@ function Bids({ session, state, lot, index }) {
   );
 }
 
-// The field a friend's bid is typed in. The digits are set apart as they are typed and a large number is said
-// in words under the field, so a bid is never a zero out; "000" adds three at once.
-function BidForm({ session, state, lot, index, onAct }) {
+// Where a friend's bid is made. Who bids stands at the top of the card, so this is only the amount. A phone has
+// the game's own number pad in place of its keyboard: the field, the keys and "Bid" are one block that stays at
+// the foot of the screen, so nothing ever covers the button that makes the bid. A laptop types into the field.
+// The digits are set apart as they come, a large number is said in words, and one key adds three zeros.
+function BidForm({ session, state, lot, index, asked, onAct }) {
   const { t, language } = useLanguage();
   const [text, setText] = useState("");
   const [taken, setTaken] = useState(null);
   const input = useRef(null);
-  const field = useId();
-  const name = session.players[state.bidder];
+  const said = useId();
+  // Whether the device is worked by a finger: it then has the pad, and its own keyboard stays down.
+  const [touch] = useState(() => matchMedia("(pointer: coarse)").matches);
   const amount = readBid(text);
   const unit = bidUnit(lot, language);
+  // Until a number is in, the line under the field says what money the bids are in.
+  const money = lot.own ? (lot.unit ? t("auction.in.unit", { unit: lot.unit }) : "") : t(`auction.in.${lot.currency}`);
 
-  // On a laptop the field is ready to type in as the lot comes up. A phone waits for a tap, so its keyboard
-  // does not cover the lot before anyone has read it.
+  // On a laptop the field is ready to type in as the lot comes up.
   useEffect(() => {
-    if (matchMedia("(hover: hover) and (pointer: fine)").matches) input.current?.focus({ preventScroll: true });
-  }, []);
+    if (!touch) input.current?.focus({ preventScroll: true });
+  }, [touch]);
 
   function change(value) {
     setTaken(null);
     setText(value);
   }
+  const press = (key) => change(String(pressKey(amount, key) ?? ""));
 
   function submit(event) {
     event.preventDefault();
@@ -325,33 +335,46 @@ function BidForm({ session, state, lot, index, onAct }) {
       return;
     }
     if (onAct({ type: "bid", amount })) setText("");
-    // The field keeps the focus, so a phone's keyboard stays up for the next friend.
-    input.current?.focus({ preventScroll: true });
+    if (!touch) input.current?.focus({ preventScroll: true });
   }
 
+  const zeros = (
+    <button type="button" className={touch ? "pad-key pad-zeros" : "button button-outline bid-zeros"} disabled={amount === null}
+      aria-label={t("auction.addZeros")} onClick={() => {
+        press(padZeros);
+        if (!touch) input.current?.focus({ preventScroll: true });
+      }}>{padZeros}</button>
+  );
+
   return (
-    <form className="bid-form" onSubmit={submit}>
-      <label className="bid-ask" htmlFor={field}>{withName(t("auction.yourBid"), name, (who) => <strong>{who}</strong>)}</label>
+    <form className="bid-form" data-pad={touch ? "" : undefined} onSubmit={submit}>
       <div className="bid-row">
         <div className="bid-field" data-lead={unit.lead ? "" : undefined}>
           {unit.text && <span className="bid-unit" aria-hidden="true">{unit.text}</span>}
-          <input ref={input} id={field} type="text" inputMode="numeric" autoComplete="off" enterKeyHint="done" maxLength={24}
+          <input ref={input} type="text" inputMode={touch ? "none" : "numeric"} autoComplete="off" enterKeyHint="done" maxLength={24}
             placeholder="0" value={amount === null ? "" : formatNumber(amount, language)} aria-invalid={Boolean(taken)}
-            onChange={(event) => change(event.target.value)} />
+            aria-labelledby={asked} aria-describedby={said} onChange={(event) => change(event.target.value)} />
         </div>
-        <button type="button" className="button button-outline bid-zeros" disabled={amount === null} aria-label={t("auction.addZeros")}
-          onClick={() => {
-            change(`${amount}000`);
-            input.current?.focus({ preventScroll: true });
-          }}>000</button>
-        <button type="submit" className="button" disabled={amount === null}>{t("auction.bid")}</button>
+        {!touch && <>
+          {zeros}
+          <button type="submit" className="button" disabled={amount === null}>{t("auction.bid")}</button>
+        </>}
       </div>
-      <p className="bid-read" role="status" data-taken={taken ? "" : undefined}>
-        {taken ? t("auction.taken", { name: taken }) : amount !== null ? spellNumber(amount, language) : ""}
-      </p>
-      <button type="button" className="text-button bid-pass" onClick={() => {
-        if (onAct({ type: "pass" })) change("");
-      }}>{t("auction.pass")}</button>
+      <div className="bid-under">
+        <p className="bid-read" id={said} role="status" data-taken={taken ? "" : undefined}>
+          {taken ? t("auction.taken", { name: taken }) : amount !== null ? spellNumber(amount, language) || money : money}
+        </p>
+        <button type="button" className="text-button bid-pass" onClick={() => {
+          if (onAct({ type: "pass" })) change("");
+        }}>{t("auction.pass")}</button>
+      </div>
+      {touch && <div className="bid-pad" role="group" aria-label={t("auction.pad")}>
+        {padDigits.map((digit) => <button type="button" key={digit} className="pad-key" onClick={() => press(digit)}>{digit}</button>)}
+        <button type="button" className="pad-key pad-back" disabled={amount === null} aria-label={t("auction.pad.back")}
+          onClick={() => press("back")}><Backspace size={24} aria-hidden="true" /></button>
+        {zeros}
+        <button type="submit" className="button pad-bid" disabled={amount === null}>{t("auction.bid")}</button>
+      </div>}
     </form>
   );
 }
@@ -381,6 +404,10 @@ function Sold({ session, lot, index, level, hammered }) {
         <span>{t("auction.soldFor")}</span>
         <strong>{formatPrice(lot, language, shown)}</strong>
       </p>
+      {/* Something to read out with the price: what became of the lot, or how it came to be sold. */}
+      {lot.story && <p className="sold-story" lang={gameLanguage(session)}>
+        <ChatCircleText size={20} weight="fill" role="img" aria-label={t("auction.story")} />{lot.story}
+      </p>}
     </div>
     <ol className="auction-ranking" data-fresh={hammered ? "" : undefined} aria-label={t("auction.bids")}>
       {result.entries.map(({ seat, bid, gap }, rank) => {
@@ -432,8 +459,9 @@ function Sold({ session, lot, index, level, hammered }) {
   </>;
 }
 
-function LotCard({ session, state, level, heading, going, hammered, onAct, onHammer }) {
+function LotCard({ session, state, level, heading, hammered, onAct }) {
   const { t } = useLanguage();
+  const asked = useId();
   const index = state.lot;
   const number = index + 1;
   const total = session.lots.length;
@@ -443,19 +471,24 @@ function LotCard({ session, state, level, heading, going, hammered, onAct, onHam
   const twist = sold ? session.sold.twist : lotTwist(session, index, !count);
   const kind = lot.own ? "own" : lot.kind;
   const KindIcon = kindIcons[kind];
+  // Every lot of ours has a small picture of its own; a lot of the host's has the parcel it came in.
+  const LotIcon = lotIcon(lot) ?? KindIcon;
   const TwistIcon = twist && twistIcons[twist];
   const amount = count * (twist === "double" ? 2 : 1);
   const stake = !count ? t("auction.stake.dry")
     : t(session.players.length > 2 ? "auction.stake" : "auction.stake.two", { count: amount });
-  const money = lot.own ? (lot.unit ? t("auction.in.unit", { unit: lot.unit }) : null) : t(`auction.in.${lot.currency}`);
+  // The first thing on the card is whose guess it is, as a game of turns should say; once every bid is in it
+  // says so, and with the price out it is the plain question again.
+  const turn = state.phase === "bids"
+    ? withName(t("auction.yourBid"), session.players[state.bidder], (who) => <strong>{who}</strong>)
+    : state.phase === "ready" ? t("auction.allIn") : t("auction.question");
 
   return (
     <div className="card-deck auction-deck" data-left={Math.min(2, total - number)}>
-      <section key={index} className="panel question-panel party-card turn-enter auction-card" data-phase={state.phase}
-        data-going={going ? "" : undefined}>
+      <section key={index} className="panel question-panel party-card turn-enter auction-card" data-phase={state.phase}>
         <div className="party-card-meta">
           <RoundProgress value={number} total={total} label={t("auction.progress", { number, total })} />
-          <span className="auction-kind"><KindIcon size={18} weight="bold" aria-hidden="true" />{t(`auction.kind.${kind}`)}</span>
+          <span className="auction-kind" data-kind={kind}><KindIcon size={18} weight="bold" aria-hidden="true" />{t(`auction.kind.${kind}`)}</span>
         </div>
         {twist && <aside className="twist auction-twist" data-twist={twist} aria-label={t("twist.label")}>
           <span className="twist-icon"><TwistIcon size={26} weight="light" aria-hidden="true" /></span>
@@ -464,23 +497,23 @@ function LotCard({ session, state, level, heading, going, hammered, onAct, onHam
             <p className="twist-text">{t(`auction.twist.${twist}.text`)}</p>
           </div>
         </aside>}
-        <Gavel className="card-watermark" weight="thin" aria-hidden="true" />
-        <p className="party-prefix">{t("auction.question")}</p>
+        <LotIcon className="card-watermark" weight="thin" aria-hidden="true" />
+        <p className="auction-turn" id={asked} role="status" data-phase={state.phase}>
+          <span className="lot-art" aria-hidden="true"><LotIcon size={26} weight="duotone" /></span>
+          <span className="turn-words" key={`${state.phase}-${state.bidder}`}>{turn}</span>
+        </p>
         <h1 ref={heading} tabIndex={-1} data-page-heading className="prompt-reveal" lang={gameLanguage(session)}>{lot.text}</h1>
-        {money && !sold && <p className="auction-money">{money}</p>}
         {sold ? <Sold session={session} lot={lot} index={index} level={level} hammered={hammered} /> : <>
           <Bids session={session} state={state} lot={lot} index={index} />
-          {state.phase === "bids"
-            ? <BidForm key={index} session={session} state={state} lot={lot} index={index} onAct={onAct} />
-            : <p className="auction-ready" role="status" key={going ? "going" : "in"}>
-              {going ? t("auction.going") : t("auction.allIn")}
-            </p>}
+          {/* What is at stake stands over the bid, since on a phone the bid and its keys are docked at the foot. */}
           <div className="party-instruction"><DrinkLine sips={amount}>{stake}</DrinkLine></div>
+          {state.phase === "bids"
+            && <BidForm key={index} session={session} state={state} lot={lot} index={index} asked={asked} onAct={onAct} />}
         </>}
         <div className="party-card-footer">
           <p>{t(count ? "drinks.footer" : "drinks.footer.dry")}</p>
           {state.phase === "ready" && <div className="card-go">
-            <button className="button auction-hammer" disabled={going} onClick={onHammer}>
+            <button className="button auction-hammer" onClick={() => onAct({ type: "hammer" })}>
               <Gavel size={22} weight="fill" aria-hidden="true" />{t("auction.hammer")}
             </button>
           </div>}

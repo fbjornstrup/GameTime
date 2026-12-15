@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   auctionAction, auctionFinished, auctionFormat, auctionRounds, auctionSoundFor, auctionState, auctionSummary, auctionTwists,
-  bidUnit, canUndo, catalogue, createAuctionSession, formatNumber, formatPrice, lotDrinks, lotKey, lotKinds, lotResult,
-  lotTwist, maxAuctionPlayers, maxLotText, maxOwnLots, opener, planAuctionTwists, playableTwists, readBid, readLots, seatOf,
-  seenLots, spellNumber, unsoldOwnLots, validLot,
+  bidUnit, boldKind, canUndo, catalogue, createAuctionSession, defaultKinds, formatNumber, formatPrice, lotArt, lotDrinks, lotKey,
+  lotKinds, lotResult, lotTwist, maxAuctionPlayers, maxLotStory, maxLotText, maxOwnLots, opener, padDigits, padZeros,
+  planAuctionTwists, playableTwists, pressKey, readBid, readLots, seatOf, seenLots, spellNumber, unsoldOwnLots, validLot,
 } from "../src/auction.mjs";
 import { auctionCues, createAuctionSounds } from "../src/auction-sounds.mjs";
 import english from "../src/i18n/en.mjs";
@@ -327,7 +328,7 @@ test("every change in the sale has its sound, and a reload or an undo is quiet",
 
   const sounds = createAuctionSounds(undefined);
   for (const cue of auctionCues) assert.doesNotThrow(() => sounds.play(cue));
-  for (const cue of ["bid", "pass", "going", "hammer", "spot", "next", "end"]) assert.ok(auctionCues.includes(cue), cue);
+  for (const cue of ["bid", "pass", "hammer", "spot", "next", "end"]) assert.ok(auctionCues.includes(cue), cue);
 });
 
 test("bids and prices are read and written in the table's language", () => {
@@ -361,6 +362,60 @@ test("bids and prices are read and written in the table's language", () => {
   assert.equal(formatPrice(bike, "en"), "3,500");
   assert.deepEqual(bidUnit(car, "da"), { text: "kr", lead: false });
   assert.deepEqual(bidUnit(round, "en"), { text: "€", lead: true });
+});
+
+test("the collection that goes over the line is only in a sale when the host asks for it", () => {
+  assert.ok(lotKinds.includes(boldKind) && !defaultKinds.includes(boldKind));
+  assert.deepEqual(defaultKinds, lotKinds.filter((kind) => kind !== boldKind));
+  for (let seed = 1; seed <= 20; seed++) {
+    const usual = createAuctionSession(players, { rounds: 12, language: "en" }, english.auction, sequence(seed));
+    assert.ok(usual.lots.every(({ kind }) => kind !== boldKind), "a sale nobody set up has none of it");
+    assert.ok(!usual.kinds.includes(boldKind));
+    const bold = createAuctionSession(players, { rounds: 12, kinds: [boldKind], language: "en" }, english.auction, sequence(seed));
+    assert.ok(bold.lots.every(({ kind }) => kind === boldKind), "a host may sell that collection alone");
+    assert.equal(bold.lots.length, 12);
+    assert.ok(savedSession(stored({ ...bold, id: "x" })));
+  }
+});
+
+test("a lot brings its story to the sale, and a lot saved before the stories still plays", () => {
+  const told = { ...lot("A guitar", 500), story: "It was found in a skip." };
+  const session = createAuctionSession(players, { rounds: 2, language: "en" }, [told, lot("A hat", 90)], sequence(3));
+  assert.equal(session.lots.find(({ text }) => text === "A guitar").story, "It was found in a skip.");
+  assert.ok(!("story" in session.lots.find(({ text }) => text === "A hat")), "a lot without a story has no empty one");
+  assert.ok(savedSession(stored({ ...session, id: "x" })));
+  assert.ok(validLot(told) && validLot(lot("A hat", 90)));
+  assert.ok(!validLot({ ...told, story: "" }));
+  assert.ok(!validLot({ ...told, story: 5 }));
+  assert.ok(!validLot({ ...told, story: "x".repeat(maxLotStory + 1) }));
+  assert.ok(!savedSession(stored({ ...session, id: "x", lots: session.lots.map((entry) => ({ ...entry, story: 5 })) })));
+});
+
+test("the number pad builds a bid a key at a time and never goes past the highest bid", () => {
+  const type = (...keys) => keys.reduce(pressKey, null);
+  assert.deepEqual(padDigits, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]);
+  assert.equal(type("4", "5", "0"), 450);
+  assert.equal(type("4", "5", "0", padZeros), 450000);
+  assert.equal(type("4", "5", "0", padZeros, padZeros), 450000000, "a million is the key of zeros twice");
+  assert.equal(type("4", "5", "0", padZeros, padZeros, padZeros, padZeros), 450000000000, "zeros that would pass the highest bid are refused");
+  assert.equal(type(..."9999999999999".split(""), "9"), 9999999999999, "and so is a fourteenth digit");
+  assert.equal(type("0"), null, "a bid does not start with a zero");
+  assert.equal(type(padZeros), null);
+  assert.equal(type("7", "back"), null);
+  assert.equal(type("1", "2", "0", "0", "back"), 120);
+  assert.equal(type("back"), null);
+  assert.equal(type("5", "x"), 5, "anything but a key of the pad changes nothing");
+});
+
+test("every ready-made lot has a story and a picture", () => {
+  const art = readFileSync(new URL("../src/AuctionArt.jsx", import.meta.url), "utf8");
+  for (const entry of english.auction) {
+    assert.ok(typeof entry.story === "string" && entry.story.trim() === entry.story && entry.story.length <= maxLotStory, entry.text);
+    const name = lotArt[lotKey(entry)];
+    assert.ok(name, `${entry.text}: a picture`);
+    assert.match(art, new RegExp(`\\b${name}: [A-Z]`), `${name} is drawn`);
+  }
+  assert.equal(Object.keys(lotArt).length, english.auction.length, "no picture for a lot that is gone");
 });
 
 test("the ready-made lots are sound: a kind, a price, and no price twice", () => {

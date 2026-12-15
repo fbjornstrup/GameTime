@@ -8,9 +8,12 @@ import { defaultDrinkLevel, drinkLevel, isDrinkLevel, shuffle, sips } from "./pa
 export const auctionFormat = "auction";
 export const auctionRounds = { min: 1, max: 12, start: 6 };
 export const maxAuctionPlayers = 12;
-// What the ready-made catalogue holds: art, jewels and rare finds, the stars' own things, and lots nobody
-// would expect to see sold. The host can leave any of them out.
-export const lotKinds = ["treasure", "fame", "odd"];
+// What the ready-made catalogue holds: art, jewels and rare finds, the stars' own things, lots nobody would
+// expect to see sold, games, gadgets and film props, and a collection that goes over the line: toilets,
+// underwear and worse. The host can leave any of them out, and the last one is only in when the host asks.
+export const lotKinds = ["treasure", "fame", "odd", "pop", "line"];
+export const boldKind = "line";
+export const defaultKinds = lotKinds.filter((kind) => kind !== boldKind);
 // The catch a lot may come with: its sips count double, a bid over the price is out, or the two bids closest
 // to each other drink.
 export const auctionTwists = ["double", "under", "war"];
@@ -18,6 +21,8 @@ export const auctionTwists = ["double", "under", "war"];
 export const lotCurrencies = ["USD", "GBP", "EUR", "JPY"];
 export const maxOwnLots = 30;
 export const maxLotText = 140;
+// What is told about a lot once it is sold: a line to read out with the price.
+export const maxLotStory = 150;
 export const maxLotUnit = 12;
 export const maxPrice = 999_999_999_999;
 export const maxBid = 9_999_999_999_999;
@@ -92,6 +97,8 @@ export function validLot(lot) {
   if (!lot || typeof lot !== "object" || typeof lot.text !== "string" || !lot.text.trim() || lot.text.length > maxLotText ||
       !Number.isFinite(lot.price) || !(lot.price > 0) || lot.price > maxPrice) return false;
   if (lot.own === true) return typeof lot.unit === "string" && lot.unit.length <= maxLotUnit && typeof lot.lead === "boolean";
+  // A lot saved before the stories has none.
+  if (lot.story !== undefined && (typeof lot.story !== "string" || !lot.story.trim() || lot.story.length > maxLotStory)) return false;
   return lotKinds.includes(lot.kind) && lotCurrencies.includes(lot.currency);
 }
 
@@ -100,6 +107,23 @@ export function validLot(lot) {
 export function lotKey(lot) {
   return `${lot.currency}${lot.price}`;
 }
+
+// The picture each ready-made lot has, by what the lot is known by. The names are the icons of
+// `src/AuctionArt.jsx`; a lot without one here shows its collection's icon.
+export const lotArt = {
+  USD450312500: "paint", USD119922500: "palette", USD91075000: "rabbit", GBP18582000: "frame", USD31847500: "bone",
+  EUR135000000: "car", USD17752500: "watch", USD30802500: "notebook", GBP2187500: "whisky", USD12600000: "baseball",
+  EUR8582500: "handbag", USD69346250: "image",
+  USD6010000: "guitar", USD4800000: "dress", USD1143000: "jumper", GBP1742000: "piano", GBP7142500: "football",
+  USD10091000: "basketball", USD32500000: "heel", USD6385000: "car", GBP467200: "dress", USD790000: "record",
+  USD718750: "boat", USD243200: "film",
+  USD6240000: "sticker", USD28000: "bread", USD5300: "tissue", USD1350: "grains", USD19000100: "lunch", USD900000: "town",
+  JPY333600000: "fish", EUR1932000: "crown", USD1560000: "note", EUR1600000: "bird", EUR15000: "nothing", USD115120: "scissors",
+  USD500: "fire", "USD999.99": "gem", USD99997: "alien", USD190373: "phone", USD218750: "footprints", GBP287500: "volleyball",
+  USD360000: "console", USD760999: "video", USD2760000: "robot", USD2915835: "bird", USD4620000: "car", USD28000000: "rocket",
+  USD6: "cow", USD30: "bath", USD75: "flame", GBP4500: "briefs", USD22400: "pill", USD25000: "doctor", GBP44450: "swim",
+  USD175000: "planet", EUR275000: "tin", GBP2546500: "bed", USD12110000: "toilet", USD13000000: "web",
+};
 
 // The ready-made lots a host has left in the catalogue.
 export function catalogue(ready, kinds) {
@@ -137,7 +161,7 @@ export function planAuctionTwists(count, kinds, random = Math.random) {
 }
 
 export function createAuctionSession(players, {
-  rounds = auctionRounds.start, kinds = lotKinds, specials = auctionTwists, ownLots = [],
+  rounds = auctionRounds.start, kinds = defaultKinds, specials = auctionTwists, ownLots = [],
   drinks = defaultDrinkLevel, language = defaultLanguage, avoid = [],
 } = {}, ready = [], random = Math.random) {
   if (players.length < 2 || players.length > maxAuctionPlayers) throw new RangeError("Under the Hammer needs 2 to 12 players.");
@@ -145,7 +169,8 @@ export function createAuctionSession(players, {
   const chosenKinds = lotKinds.filter((kind) => kinds.includes(kind));
   const own = (Array.isArray(ownLots) ? ownLots : []).filter((lot) => lot?.own === true && validLot(lot)).slice(0, maxOwnLots)
     .map(({ text, price, unit, lead }) => ({ own: true, text, price, unit, lead }));
-  const ours = catalogue(ready, chosenKinds).map(({ kind, text, price, currency }) => ({ kind, text, price, currency }));
+  const ours = catalogue(ready, chosenKinds)
+    .map(({ kind, text, price, currency, story }) => ({ kind, text, price, currency, ...(story ? { story } : {}) }));
   const lots = planLots(own, ours, rounds, Array.isArray(avoid) ? avoid : [], random);
   if (!lots.length) throw new RangeError("A sale needs at least one lot.");
   const chosenSpecials = playableTwists(players.length).filter((twist) => specials.includes(twist));
@@ -367,6 +392,21 @@ export function auctionSoundFor(before, after) {
 export function readBid(text) {
   const digits = String(text ?? "").normalize("NFKC").replace(/\D/g, "").replace(/^0+/, "").slice(0, 13);
   return digits ? Number(digits) : null;
+}
+
+// The keys of the game's own number pad, which a phone has in place of its keyboard: the ten digits, three
+// zeros at once (twice for a million), and back.
+export const padDigits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+export const padZeros = "000";
+
+// The bid after a key of the pad: a digit or zeros are added to its end, "back" takes its last digit away.
+// A key that would make the bid longer than a bid may be does nothing. Null for no bid.
+export function pressKey(amount, key) {
+  const digits = amount === null ? "" : String(amount);
+  if (key === "back") return readBid(digits.slice(0, -1));
+  if (!/^\d+$/.test(key)) return amount;
+  const next = readBid(digits + key);
+  return next !== null && String(next).length < (digits + key).replace(/^0+/, "").length ? amount : next;
 }
 
 function numberFormat(language, options) {

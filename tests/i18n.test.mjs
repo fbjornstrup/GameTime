@@ -190,7 +190,11 @@ for (const { code } of languages) {
       assert.deepEqual([lot.kind, lot.price, lot.currency], [kind, price, currency], `lot ${index + 1} is the English one`);
       assert.ok(validLot(lot) && lot.text.trim() === lot.text, lot.text);
       assert.ok(!/["“”„«»]/.test(lot.text), `${lot.text}: titles stand in the file's own quotes`);
+      // What there is to tell about the lot once it is sold: one or two short sentences, in every language.
+      assert.ok(typeof lot.story === "string" && lot.story.trim() === lot.story && lot.story.length >= 8, `${lot.text}: a story`);
+      assert.ok(!/["“”„«»]/.test(lot.story), `${lot.story}: quotes of the file's own kind`);
     });
+    assert.equal(new Set(content.auction.map(({ story }) => story)).size, content.auction.length, "no story twice");
     assert.equal(new Set(content.auction.map(({ text }) => text)).size, content.auction.length, "no lot twice");
     assert.equal(new Set(content.auction.map(lotKey)).size, content.auction.length, "no price twice");
     for (const kind of lotKinds) {
