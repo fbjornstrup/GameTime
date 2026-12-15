@@ -183,13 +183,21 @@ test("an address opens the admin panel, with or without an invite", () => {
 // The database checks every event again. What the site sends and what the database takes are the same lists.
 test("the database takes the events, pages, games and languages the site sends", () => {
   const folder = new URL("../supabase/migrations/", import.meta.url);
-  const sql = readdirSync(folder).filter((name) => name.endsWith(".sql")).map((name) => readFileSync(new URL(name, folder), "utf8"))
-    .find((text) => text.includes("create table public.site_events"));
-  assert.ok(sql, "the migration that makes the events table");
+  const all = readdirSync(folder).filter((name) => name.endsWith(".sql")).sort().map((name) => readFileSync(new URL(name, folder), "utf8"));
+  const first = all.findIndex((text) => text.includes("create table public.site_events"));
+  assert.ok(first >= 0, "the migration that makes the events table");
+  // A later migration that changes a list of the events table has the last word: every list in it is a new one.
+  const counting = all.slice(first).filter((text) => text.includes("site_events"));
+  const lists = (text, column) => [...text.matchAll(new RegExp(`${column}'? in \\(([^)]*)\\)`, "g"))]
+    .map((match) => match[1].split(",").map((part) => part.trim().replace(/^'|'$/g, "")));
   const listed = (column) => {
-    const match = sql.match(new RegExp(`${column} in \\(([^)]*)\\)`));
-    assert.ok(match, `a check on ${column}`);
-    return match[1].split(",").map((part) => part.trim().replace(/^'|'$/g, ""));
+    const found = counting.map((text) => lists(text, column)).filter((list) => list.length).at(-1);
+    assert.ok(found, `a check on ${column}`);
+    // The table's check and the function that fills the table name the same things. A shorter list is a question
+    // about some of them, as "started or finished" is.
+    const whole = found.filter((list) => list.length === Math.max(...found.map((each) => each.length)));
+    for (const list of whole) assert.deepEqual(list, whole[0], `the lists of ${column} in one migration`);
+    return whole[0];
   };
   assert.deepEqual(listed("name"), eventNames);
   assert.deepEqual(listed("page"), eventPages);
@@ -204,7 +212,8 @@ test("every game the library lists can be counted", async () => {
   const { truthDareFormat } = await import("../src/truth-dare.mjs");
   const { dragonFormat } = await import("../src/dragon.mjs");
   const { adventFormat } = await import("../src/advent.mjs");
-  for (const format of [...Object.keys(formats), ...Object.keys(partyFormats), truthDareFormat, dragonFormat, adventFormat]) {
+  const { auctionFormat } = await import("../src/auction.mjs");
+  for (const format of [...Object.keys(formats), ...Object.keys(partyFormats), truthDareFormat, dragonFormat, adventFormat, auctionFormat]) {
     assert.ok(eventFormats.includes(format), format);
   }
 });
