@@ -5,19 +5,16 @@ import { GameArt } from "./GameArt.jsx";
 import { FeedbackFoot } from "./Feedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { adventFormat, christmasSeason } from "./advent.mjs";
-import { auctionFormat } from "./auction.mjs";
-import { dragonFormat } from "./dragon.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
-import { truthDareFormat } from "./truth-dare.mjs";
+import { groupFormats, pagePath, plainClick, pressLink } from "./pages.mjs";
 
 // The library lists the trivia games first and the drinking games after them, each under its own label. From
 // November to Twelfth Night the Advent Calendar, the Christmas special, leads the drinking games.
 function catalogGroups(date = new Date()) {
-  return [
-    { id: "trivia", formats: ["board", "quiz", "connection"] },
-    { id: "party", formats: [...(christmasSeason(date) ? [adventFormat] : []), truthDareFormat, "likely", "never", dragonFormat, auctionFormat] },
-  ];
+  return Object.entries(groupFormats).map(([id, formats]) => (
+    { id, formats: formats.filter((format) => format !== adventFormat || christmasSeason(date)) }
+  ));
 }
 
 // A heading's words one by one, so they can arrive one after another. A language written without spaces
@@ -199,8 +196,11 @@ function SharedCard({ shared, onOpen, onDismiss }) {
 
 // `morph` is the game whose picture a page change carries across: the one just picked, or the one come back from.
 // `resume` is the game on this device that was left, if any; `shared` a game a friend's link brought.
-export function Catalog({ onCreate, group, morph, resume, onResume, shared, onOpenShared, onDismissShared, onFeedback }) {
-  const { t } = useLanguage();
+//
+// A game's button and a group's label are links to their own addresses (src/pages.mjs), so a search engine finds
+// every page from the library and a visitor can open one in a new tab. A plain click changes the page as before.
+export function Catalog({ onCreate, onGroup, group, morph, resume, onResume, shared, onOpenShared, onDismissShared, onFeedback }) {
+  const { language, t } = useLanguage();
   const [returning] = useState(welcomed);
   useEffect(() => { welcomed = true; }, []);
   const [season] = useState(() => catalogGroups());
@@ -222,14 +222,25 @@ export function Catalog({ onCreate, group, morph, resume, onResume, shared, onOp
             <section className={`game-group game-group--${id}`} key={id} aria-labelledby={`group-${id}`}
               id={id === "party" ? "drinking-games" : "trivia-games"} style={{ "--item-order": visible.indexOf(formats[0]) }}>
               <div className="game-group-label">
-                <h3 id={`group-${id}`}>{t(`header.${id}`)}</h3>
+                <h3 id={`group-${id}`}>
+                  <a href={pagePath(language, { group: id })} onClick={(event) => {
+                    if (!plainClick(event)) return;
+                    event.preventDefault();
+                    onGroup(id);
+                  }}>{t(`header.${id}`)}</a>
+                </h3>
                 {id === "party" && <p>{t("home.group.party")}</p>}
               </div>
               {formats.map((format) => {
                 const name = t(`format.${format}.name`);
                 // The whole row opens the game; the button is what a keyboard and a screen reader use.
                 return <article className="game-card" key={format} aria-label={name} style={{ "--item-order": visible.indexOf(format) }}
-                  data-nudge={nudged === format ? "" : undefined} onClick={() => onCreate(format)}>
+                  data-nudge={nudged === format ? "" : undefined} onClick={(event) => {
+                    // A click that asks for a new tab is the link's own business.
+                    if (!plainClick(event)) return;
+                    event.preventDefault();
+                    onCreate(format);
+                  }}>
                   <GameArt format={format} morph={morph === format} />
                   <div className="game-card-body">
                     {format === adventFormat && <p className="season-badge">
@@ -238,9 +249,10 @@ export function Catalog({ onCreate, group, morph, resume, onResume, shared, onOp
                     <h4>{name}</h4>
                     <p>{t(`format.${format}.tagline`)}</p>
                   </div>
-                  <button className="button card-cta" aria-label={t("home.makeGame", { game: name })}>
+                  <a className="button card-cta" href={pagePath(language, { format })} draggable={false}
+                    aria-label={t("home.makeGame", { game: name })} onKeyDown={pressLink}>
                     {t("home.make")} <ArrowRight size={18} weight="bold" aria-hidden="true" />
-                  </button>
+                  </a>
                 </article>;
               })}
             </section>

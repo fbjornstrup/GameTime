@@ -6,7 +6,34 @@ import { readyPrompts } from "../truth-dare.mjs";
 // {curly} words are filled in by the app. An entry with `one` and `other` picks its
 // wording from the number passed as `count`.
 const ui = {
-  "meta.title": "One More — Pick tonight’s game",
+  // What a search engine and a link preview show for each page: its name (about 60 letters) and one or two
+  // sentences about it (about 155). The library, its two groups and every game has a page (src/pages.mjs).
+  "seo.home.title": "One More — Party games, trivia & drinking games for friends",
+  "seo.home.description": "Make your own Jeopardy board, quiz or drinking game in a minute and play it with friends on one screen. Free, in your browser, with no sign-up.",
+  "seo.trivia.title": "Trivia games to make and play with friends · One More",
+  "seo.trivia.description": "Jeopardy, a quickfire quiz and a connections game, written for the topics you pick. Play on one screen at home, with or without a clock. Free.",
+  "seo.party.title": "Drinking games for friends — play on one phone · One More",
+  "seo.party.description": "Truth or Dare, Never Have I Ever, Most Likely To, Dragon’s Teeth and Under the Hammer on one phone. Sips, never shots, or play it dry. 18+.",
+  "seo.board.title": "Jeopardy game maker — your own board in a minute · One More",
+  "seo.board.description": "Pick up to five topics and get a full Jeopardy-style board: 25 clues from 100 to 500, a hidden bet and a Final round. Take turns on one screen. Free.",
+  "seo.quiz.title": "Quickfire Quiz — a trivia quiz on any topic · One More",
+  "seo.quiz.description": "Type a topic and get a ten-question multiple-choice quiz with its facts checked. Everyone answers at once on one screen, against the clock if you like. Free.",
+  "seo.connection.title": "Guess the Connection — three clues, one answer · One More",
+  "seo.connection.description": "A trivia game for game night: three clues lead to one answer, and every extra clue costs points. Eight rounds written for your topic. Free, on one screen.",
+  "seo.truth-dare.title": "Truth or Dare online — new questions every turn · One More",
+  "seo.truth-dare.description": "Play Truth or Dare with friends on one phone. The game picks who goes next and writes fresh truths and dares, with twists like Double dare and Hot seat. 18+.",
+  "seo.likely.title": "Most Likely To — questions written for your friends · One More",
+  "seo.likely.description": "A deck of Most Likely To questions made for your own group. Every name is on every card: vote, hear the story, take a sip or play it dry. Free, 18+.",
+  "seo.never.title": "Never Have I Ever — fresh questions for adults · One More",
+  "seo.never.description": "A new deck of Never Have I Ever questions for a night with friends, from chill to chaotic. As a drinking game or dry, on one phone, with nothing to install. 18+.",
+  "seo.dragon.title": "Dragon’s Teeth — a pull-a-tooth drinking game · One More",
+  "seo.dragon.description": "Take turns pulling the dragon’s teeth. Most come out safely, but one bites, and whoever pulled it drinks. A quick drinking game on one phone, or play it dry. 18+.",
+  "seo.advent.title": "Advent Calendar drinking game — 24 doors · One More",
+  "seo.advent.description": "A Christmas party game for 2 to 12 friends: 24 doors of questions, challenges and surprises, opened in turn. With drinks or without, on one screen. 18+.",
+  "seo.auction.title": "Under the Hammer — a guess-the-price drinking game · One More",
+  "seo.auction.description": "Guess what real things sold for: the closest bid takes the lot and the furthest off drinks. Sixty lots from treasures to oddities, for 2 to 12 friends. 18+.",
+  "seo.noscript": "One More runs in your browser and needs JavaScript. Turn it on to play.",
+  "seo.share.alt": "Four friends laughing around a table with cards and a buzzer, beside the One More logo",
 
   // Header
   "header.home": "One More home",

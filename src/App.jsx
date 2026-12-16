@@ -11,6 +11,7 @@ import { Editor } from "./Editor.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { SiteHeader } from "./Header.jsx";
+import { showHead } from "./head.mjs";
 import { Catalog } from "./Home.jsx";
 import { HostGame } from "./HostGame.jsx";
 import { useLanguage } from "./Language.jsx";
@@ -20,6 +21,7 @@ import { BackButton } from "./Controls.jsx";
 import { AdventGame, AdventSetup } from "./Advent.jsx";
 import { AuctionGame, AuctionSetup } from "./Auction.jsx";
 import { DragonGame, DragonSetup } from "./Dragon.jsx";
+import { pageIn, pagePath } from "./pages.mjs";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
 import { createSession, formats, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts } from "./game.mjs";
@@ -68,6 +70,11 @@ function rememberPlaying(id) {
 // site. Every page but the library sits on one history entry of its own, marked with the page it shows, so Back
 // arrives on the entry under it and is answered like the page's own way back; a reload or Forward finds the page
 // in the entry again.
+//
+// Every entry has the address of its page (src/pages.mjs): the library's entry the library's, a game's entry the
+// game's own, whatever step of the game is on screen. A visit that opens on a game's address has that one entry
+// (`landing`), so Back leaves the site as a visitor from a search engine expects; once the visitor moves on
+// inside the site the entry becomes the library's, as on any other visit.
 const historyMark = "oneMore";
 function historyPage() {
   try {
@@ -75,8 +82,21 @@ function historyPage() {
     return state?.[historyMark] === true ? state : null;
   } catch { return null; }
 }
-function markHistory(method, page, format) {
-  try { window.history[method]({ [historyMark]: true, page, format }, ""); } catch { /* Back then leaves the site, as before. */ }
+// What follows the page's name in the address is kept: a shared game's code, or where a link says it came from.
+function addressOf(path) {
+  return path + window.location.search + window.location.hash;
+}
+function markHistory(method, page, format, path, landing = false) {
+  try {
+    window.history[method]({ [historyMark]: true, page, format, ...(landing ? { landing } : {}) }, "", addressOf(path));
+  } catch { /* Back then leaves the site, as before. */ }
+}
+// Puts the address of the entry on screen right, and with `state` given what the entry is marked as.
+function showAddress(path, state) {
+  try {
+    const next = state === undefined ? window.history.state : state;
+    if (window.location.pathname !== path || next !== window.history.state) window.history.replaceState(next, "", addressOf(path));
+  } catch { /* The address stays as it is. */ }
 }
 
 // crypto.randomUUID is missing when the host opens the game over plain HTTP on a local network.
@@ -259,7 +279,9 @@ function Setup({ format, game, players, onPlayersChange, onEdit, onStart, onBack
 
 export function App() {
   const { language, t, content } = useLanguage();
-  const [catalogGroup, setCatalogGroup] = useState("all");
+  // The page the address named when the site was opened: a game, one of the library's groups, or the library.
+  const [arrival] = useState(() => pageIn(window.location.pathname));
+  const [catalogGroup, setCatalogGroup] = useState(arrival.group ?? "all");
   // The game whose picture a change of page carries across: the one picked in the library, or the one come back from.
   const [morph, setMorph] = useState(null);
   // A game a friend shared: the code in the address, then the game it names once it has been fetched.
@@ -277,7 +299,9 @@ export function App() {
     const marked = historyPage();
     const making = marked && ["edit", "setup"].includes(marked.page) &&
       (Object.hasOwn(formats, marked.format) || ownFormats.includes(marked.format));
-    return making ? { page: "edit", format: marked.format } : { page: "home" };
+    if (making) return { page: "edit", format: marked.format };
+    // A game's own address opens that game, ready to be made.
+    return !marked && arrival.format ? { page: "edit", format: arrival.format } : { page: "home" };
   });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
     [...Object.keys(formats), dragonFormat, auctionFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
@@ -414,22 +438,42 @@ export function App() {
 
   // What the Back button answers to: the page on screen, read when the button is pressed.
   const shown = useRef(null);
-  shown.current = { page, format, session, setScreen };
+  // The library's address: the site's root in the language on screen, or the group the library shows.
+  const library = pagePath(language, { group: catalogGroup });
+  shown.current = { page, format, session, setScreen, library };
   // Set while the site itself steps back off its own history entry, so that step is not read as the Back button.
   const steppingBack = useRef(false);
+  // True until the history has been told about the page the site opened on.
+  const opening = useRef(true);
   useEffect(() => {
-    if (page !== "home") markHistory(historyPage() ? "replaceState" : "pushState", page, format);
-    else if (historyPage() && !steppingBack.current) {
+    const marked = historyPage();
+    // The visit opened on a game's own address: the entry it arrived on shows the game.
+    const landed = opening.current && !marked && page === "edit" && format === arrival.format;
+    opening.current = false;
+    if (page !== "home") {
+      const address = pagePath(language, { format });
+      const moved = marked && (marked.page !== page || marked.format !== format);
+      if (landed) markHistory("replaceState", page, format, address, true);
+      else if (marked?.landing && moved) {
+        // The visitor has moved on from the game the visit opened on: its entry is the library's from here.
+        showAddress(library, null);
+        markHistory("pushState", page, format, address);
+      } else markHistory(marked ? "replaceState" : "pushState", page, format, address, marked?.landing === true);
+    } else if (marked?.landing) showAddress(library, null);
+    else if (marked && !steppingBack.current) {
       // The library was reached by a link on the page: its entry is the one underneath.
       steppingBack.current = true;
       window.history.back();
-    }
-    document.title = page === "home" ? t("meta.title") : `${t(`format.${format}.name`)} · One More`;
-  }, [page, format, language]);
+    } else if (!marked) showAddress(library);
+    // The builder's tab says what the game is, as its address does to a search engine; a game's later steps name the game.
+    showHead(t, language, page === "home" ? { group: catalogGroup } : { format },
+      page === "home" || page === "edit" ? undefined : `${t(`format.${format}.name`)} · One More`);
+  }, [page, format, language, catalogGroup]);
   useEffect(() => {
     function onPop() {
-      if (steppingBack.current) { steppingBack.current = false; return; }
       const now = shown.current;
+      // Back on the library's entry, whose address may be from before a change of language or group.
+      if (steppingBack.current) { steppingBack.current = false; showAddress(now.library); return; }
       const marked = historyPage();
       if (!marked) {
         // Back: one step up, the way the page's own link goes. A game is left for the library, where it waits.
@@ -658,7 +702,7 @@ export function App() {
           onOpenShared={openShared} onDismissShared={dismissShared}
           resume={session && { format: session.format, game: session.game, finished: sessionIsFinished }}
           onResume={() => setScreen({ page: "play", format: session.format })}
-          onFeedback={() => setFeedbackOpen(true)}
+          onFeedback={() => setFeedbackOpen(true)} onGroup={showLibrary}
           onCreate={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
         {page === "edit" && truthDare && <TruthDareSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
