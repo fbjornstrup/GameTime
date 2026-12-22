@@ -45,6 +45,10 @@ function print(format, game) {
       `     ${options.map((option, place) => `${place === correct ? "*" : " "}${option}`).join("  |  ")}`));
   } else if (format === "connection") {
     game.items.forEach(({ clues, answer }, index) => lines.push(`  ${index + 1}. ${clues.join("  ·  ")}  →  ${answer}`));
+  } else if (format === "top10") {
+    game.items.forEach(({ question, source, answers, outside }, index) => lines.push("", `  ${index + 1}. ${question}`,
+      ...answers.map((entry, place) => `     ${String(place + 1).padStart(2)}  ${entry}`),
+      ...(outside.length ? [`     just outside: ${outside.join(", ")}`] : []), `     source: ${source || "(none)"}`));
   } else {
     game.items.forEach(({ prompt }, index) => lines.push(`  ${index + 1}. ${prompt}`));
   }

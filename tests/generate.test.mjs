@@ -1283,3 +1283,186 @@ test("a deck uses the group's facts on a few cards, each fact once", async () =>
   assert.match(many, /The notes hold 6 facts or inside jokes about the group. Pick the 3 that make the best cards/);
   assert.match((await sent({ ...input, format: "never", notes: "" })).body.instructions, /The notes are empty/);
 });
+
+// Top 10: five rounds, each the ten highest places of a real ranking, written as five requests at once.
+const topTenGame = { title: english.library.titles.top10, items: english.library.lists.slice(0, 5) };
+
+// Stands in for the AI writing a Top 10 game: each round is asked for by its number.
+function listWriter(game = topTenGame, bodies = [], answer = (part, item) => item) {
+  const asked = {};
+  return async (_url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    bodies.push(body);
+    const part = Number(body.text.format.name.replace("top10_round_", "")) - 1;
+    asked[part] = (asked[part] ?? 0) + 1;
+    const item = answer(part, game.items[part], asked[part], JSON.parse(body.input));
+    return item instanceof Response ? item : reply({ ...(part === 0 ? { title: game.title } : {}), item });
+  };
+}
+
+test("a Top 10 game is written as its five rounds at once, each with a kind of ranking of its own", async () => {
+  const bodies = [];
+  const notes = "Jamie ordered five desserts.\nWe all went to Lisbon in May.";
+  const response = await handleGenerate(request({ format: "top10", topic: "Europe by the numbers", difficulty: "hard", notes, language: "da",
+    avoid: ["Which were the ten largest cities?"] }),
+  { ...settings, now: () => new Date("2027-03-04T12:00:00Z"), fetcher: listWriter(topTenGame, bodies) });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { game: topTenGame });
+  const parts = bodies.map((body) => ({ ...body, input: JSON.parse(body.input) }))
+    .sort((first, second) => first.text.format.name.localeCompare(second.text.format.name));
+  assert.deepEqual(parts.map((body) => body.text.format.name), [1, 2, 3, 4, 5].map((round) => `top10_round_${round}`));
+  // Only the first round brings the game's title; every round is a question, its source, ten entries and up to three more.
+  assert.deepEqual(parts.map((body) => body.text.format.schema.required), [["title", "item"], ["item"], ["item"], ["item"], ["item"]]);
+  const item = parts[1].text.format.schema.properties.item;
+  assert.deepEqual(item.required, ["question", "source", "answers", "outside"]);
+  assert.equal(item.properties.answers.minItems, 10);
+  assert.equal(item.properties.answers.maxItems, 10);
+  assert.equal(item.properties.outside.maxItems, 3);
+  // The rounds cannot see each other, so each has a kind of ranking of its own.
+  assert.equal(new Set(parts.map((body) => body.input.side)).size, 5);
+  for (const [index, body] of parts.entries()) {
+    assert.equal(body.input.topic, "Europe by the numbers");
+    assert.deepEqual(body.input.avoid, ["Which were the ten largest cities?"]);
+    assert.match(body.instructions, /first place is worth 1 point and tenth place is worth 10/);
+    assert.match(body.instructions, /choose only a ranking you know place by place/);
+    assert.match(body.instructions, /Never rank by taste or opinion/);
+    assert.match(body.instructions, new RegExp(`Write round ${index + 1} of a Top 10 game of 5 rounds`));
+    assert.match(body.instructions, /for people who quiz for fun/);
+    assert.match(body.instructions, /Today's date is 2027-03-04/);
+    assert.match(body.instructions, /idiomatic Danish/);
+    assert.doesNotMatch(body.instructions, /four choices|way in/);
+  }
+  // The group's facts may suggest one ranking of the night, never the first, and never become its subject.
+  const noted = parts.filter((body) => body.input.notes);
+  assert.equal(noted.length, 1);
+  assert.notEqual(noted[0], parts[0]);
+  assert.equal(noted[0].input.notes, notes);
+  assert.match(noted[0].instructions, /A ranking is never about the group itself/);
+  // Two of the five rounds are asked for a ranking from the players' own country.
+  assert.equal(parts.filter((body) => /make this a ranking from their world/.test(body.instructions)).length, 2);
+  assert.equal(parts.filter((body) => /Leave out rankings that only Americans would know/.test(body.instructions)).length, 3);
+});
+
+test("every difficulty has its own kind of Top 10 list", async () => {
+  for (const [difficulty, wording] of [["easy", /a list of household names/], ["mixed", /pub-quiz level/], ["hard", /takes real knowledge/]]) {
+    const bodies = [];
+    const response = await handleGenerate(request({ format: "top10", topic: "Sport", difficulty, notes: "" }),
+      { ...settings, fetcher: listWriter(topTenGame, bodies) });
+    assert.equal(response.status, 200, difficulty);
+    for (const body of bodies) assert.match(body.instructions, wording);
+  }
+});
+
+test("a Top 10 round that came numbered is tidied, and one that failed or asks another round's ranking is written once more", async () => {
+  const bodies = [];
+  const [first, second, third] = topTenGame.items;
+  const response = await handleGenerate(request({ format: "top10", topic: "The map", difficulty: "mixed", notes: "" }), {
+    ...settings, timeoutMs: 5_000,
+    fetcher: listWriter(topTenGame, bodies, (part, item, asked) =>
+      // Round 2 comes numbered; round 3 first asks for round 1's ranking again; round 4 first comes a place short.
+      part === 1 ? { ...item, answers: item.answers.map((entry, index) => `${index + 1}. ${entry}`), outside: [...item.outside, item.answers[0]] }
+        : part === 2 && asked === 1 ? { ...first, question: "Which ten countries have the most people today?", answers: [...first.answers].reverse() }
+          : part === 3 && asked === 1 ? { ...item, answers: item.answers.slice(0, 9) }
+            : item),
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { game: topTenGame });
+  const again = bodies.filter((body) => JSON.parse(body.input).taken);
+  assert.deepEqual(again.map((body) => body.text.format.name).sort(), ["top10_round_3", "top10_round_4"]);
+  for (const body of again) {
+    const { taken } = JSON.parse(body.input);
+    assert.deepEqual(taken, [first.question, second.question, topTenGame.items[4].question]);
+    assert.match(body.instructions, /other rounds of this game already ask them/);
+  }
+  assert.ok(third);
+});
+
+test("a Top 10 game with a round that never comes right is refused, not played with a hole in it", async () => {
+  const refused = await handleGenerate(request({ format: "top10", topic: "The map", difficulty: "mixed", notes: "" }), {
+    ...settings, timeoutMs: 5_000,
+    fetcher: listWriter(topTenGame, [], (part, item) => part === 2 ? { ...item, answers: item.answers.slice(0, 9) } : item),
+  });
+  assert.equal(refused.status, 502);
+  assert.equal((await refused.json()).code, "incomplete-game");
+  // A title that is missing is no game either.
+  const untitled = await handleGenerate(request({ format: "top10", topic: "The map", difficulty: "mixed", notes: "" }),
+    { ...settings, timeoutMs: 5_000, fetcher: listWriter({ ...topTenGame, title: " " }) });
+  assert.equal(untitled.status, 502);
+});
+
+test("one Top 10 round is rewritten for its place, and never asks what another round asks", async () => {
+  const fresh = english.library.lists[6];
+  const asked = [];
+  const rewrite = (drafts) => handleGenerate(request({ format: "top10", topic: "The map", difficulty: "mixed", notes: "",
+    replace: { game: topTenGame, index: 2, instruction: "Make it about space" } }), {
+    ...settings, timeoutMs: 5_000,
+    fetcher: async (_url, requestOptions) => {
+      const body = JSON.parse(requestOptions.body);
+      asked.push({ ...body, input: JSON.parse(body.input) });
+      // A second reading of the new round finds nothing.
+      if (body.text.format.name.endsWith("_check")) {
+        return reply({ results: JSON.parse(body.input).items.map((item) => ({ verdict: "ok", note: "", item })) });
+      }
+      return reply(drafts[Math.min(asked.filter((entry) => !entry.text.format.name.endsWith("_check")).length - 1, drafts.length - 1)]);
+    },
+  });
+  const numbered = { ...fresh, answers: fresh.answers.map((entry, index) => `${index + 1}. ${entry}`) };
+  const done = await rewrite([numbered]);
+  assert.equal(done.status, 200);
+  assert.deepEqual((await done.json()).item, fresh);
+  assert.deepEqual(asked[0].text.format.schema.required, ["question", "source", "answers", "outside"]);
+  assert.match(asked[0].instructions, /Write one round to take the place of the round at the draft's zero-based index/);
+  assert.match(asked[0].instructions, /choose only a ranking you know place by place/);
+  assert.equal(asked[0].input.replace.instruction, "Make it about space");
+  assert.equal(asked[0].input.replace.index, 2);
+
+  asked.length = 0;
+  const twin = { ...topTenGame.items[0], question: "Which ten countries are home to the most people?" };
+  const second = await rewrite([twin, fresh]);
+  assert.deepEqual((await second.json()).item, fresh);
+  assert.match(asked[1].input.revision, /Another round of this game already asks/);
+  assert.ok(asked[1].input.revision.includes(topTenGame.items[0].question));
+
+  asked.length = 0;
+  const stuck = await rewrite([twin]);
+  assert.equal(stuck.status, 502);
+  assert.equal((await stuck.json()).code, "repeat");
+});
+
+test("a Top 10 game gets a second reading, one list per request, and a corrected list is read again", async () => {
+  const bodies = [];
+  const game = { ...topTenGame, language: "en" };
+  const clean = await handleGenerate(request({ format: "top10", check: { game } }), { ...settings, fetcher: checker("top10", game, {}, bodies) });
+  assert.deepEqual(await clean.json(), { fixes: [], checked: 5, total: 5 });
+  assert.deepEqual(bodies.map((body) => body.input.items.length), [1, 1, 1, 1, 1]);
+  for (const body of bodies) {
+    assert.equal(body.text.format.name, "top10_check");
+    assert.match(body.instructions, /one round of a Top 10 game/);
+    assert.match(body.instructions, /read the list place by place/);
+    assert.deepEqual(body.text.format.schema.properties.results.items.properties.item.required, ["question", "source", "answers", "outside"]);
+    // The other rounds' questions are listed, so a new round cannot ask one of them again.
+    assert.equal(body.input.avoid.length, 4);
+    assert.ok(body.input.avoid.every((question) => game.items.some((item) => item.question === question)));
+  }
+
+  // Two places the wrong way round are put right, a round that cannot be trusted is swapped for another ranking,
+  // and a new round that asks for the ranking of another round stays a remark.
+  const swapped = { ...game.items[1], answers: game.items[1].answers.map((entry, index, all) => index === 3 ? all[4] : index === 4 ? all[3] : entry) };
+  const other = english.library.lists[7];
+  const twin = { ...game.items[0], question: "Which ten countries are home to the most people?" };
+  bodies.length = 0;
+  const found = await handleGenerate(request({ format: "top10", check: { game } }), { ...settings, fetcher: checker("top10", game, {
+    1: { verdict: "fix", note: "Libya and Chad were the wrong way round.", item: { ...swapped, answers: swapped.answers.map((entry, index) => `${index + 1}. ${entry}`) } },
+    2: { verdict: "replace", note: "Sources disagree about ninth and tenth place.", item: other },
+    4: { verdict: "replace", note: "The order is not certain.", item: twin },
+    3: { verdict: "fix", note: "This is not a list.", item: { ...game.items[3], answers: game.items[3].answers.slice(0, 9) } },
+  }, bodies) });
+  const { fixes, checked, total } = await found.json();
+  assert.deepEqual([checked, total], [5, 5]);
+  assert.deepEqual(fixes.find(({ index }) => index === 1), { index: 1, note: "Libya and Chad were the wrong way round.", item: swapped });
+  assert.deepEqual(fixes.find(({ index }) => index === 2), { index: 2, note: "Sources disagree about ninth and tenth place.", item: other });
+  assert.deepEqual(fixes.find(({ index }) => index === 4), { index: 4, note: "The order is not certain." });
+  assert.deepEqual(fixes.find(({ index }) => index === 3), { index: 3, note: "This is not a list." });
+  // The two corrected lists were each read once more, by themselves.
+  assert.deepEqual(bodies.slice(5).map((body) => body.input.items[0].question).sort(), [swapped.question, other.question].sort());
+});
