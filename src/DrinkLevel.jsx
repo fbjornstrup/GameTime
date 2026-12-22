@@ -60,7 +60,8 @@ function Glasses({ value, onChange, labelledBy, autoFocus }) {
         <button type="button" role="radio" key={level} className="drink-option" aria-checked={index === picked}
           tabIndex={index === picked ? 0 : -1} onClick={() => onChange(level)}>
           <Glass level={level} />
-          <span>{t(`drinks.level.${level}`)}</span>
+          {/* What the level costs stands under its name, so nobody has to pick a glass to find out. */}
+          <span>{t(`drinks.level.${level}`)}<small>{t(`drinks.amount.${level}`)}</small></span>
           {index === picked && <Check className="topic-check" weight="bold" aria-hidden="true" />}
         </button>
       ))}
@@ -68,22 +69,26 @@ function Glasses({ value, onChange, labelledBy, autoFocus }) {
   );
 }
 
+// The line under the glasses says what the level means in the game it is set for. The card games' line speaks of
+// cards and twists, so a game without cards has lines of its own (`game`: "dragon").
+const hintKey = (level, game) => game ? `drinks.${game}.${level}` : `drinks.hint.${level}`;
+
 // The setting on a setup screen: the glasses, what the chosen level means, and the house note.
-export function DrinkLevel({ value, onChange }) {
+export function DrinkLevel({ value, onChange, game }) {
   const { t } = useLanguage();
   const name = useId();
   return (
     <div className="field drink-level">
       <span id={name} className="field-label">{t("drinks.heading")}</span>
       <Glasses value={value} onChange={onChange} labelledBy={name} />
-      <p className="drink-hint" aria-live="polite">{t(`drinks.hint.${value}`)}</p>
+      <p className="drink-hint" aria-live="polite">{t(hintKey(value, game))}</p>
       <p className="field-note">{t("drinks.note")}</p>
     </div>
   );
 }
 
 // The same choice during a game: a small button in the toolbar that opens the glasses.
-export function DrinkLevelMenu({ value, onChange }) {
+export function DrinkLevelMenu({ value, onChange, game }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const root = useRef(null);
@@ -122,7 +127,7 @@ export function DrinkLevelMenu({ value, onChange }) {
       <div className="drink-menu" id={panel} hidden={!open}>
         <p id={name} className="field-label">{t("drinks.heading")}</p>
         {open && <Glasses value={value} onChange={onChange} labelledBy={name} autoFocus />}
-        <p className="drink-hint" aria-live="polite">{t(`drinks.hint.${value}`)}</p>
+        <p className="drink-hint" aria-live="polite">{t(hintKey(value, game))}</p>
       </div>
     </div>
   );

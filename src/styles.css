@@ -726,6 +726,12 @@ textarea { resize: vertical; }
 /* "Player names" and "+ Add player" share a row while they fit, the heading on two lines if need be. When even
    its longest word leaves the button no room, the button takes a row of its own instead of running out of the
    card, as "+ Neuer Spieler" did beside "Spielernamen" on a 320 px phone. */
+/* The friends the device already knows, offered above the name fields. */
+.friends-offer { display: grid; justify-items: start; gap: 5px; margin: 0 0 16px; }
+.friends-offer > .button { max-width: 100%; min-height: 44px; padding: 8px 16px; gap: 9px; font-size: 15px; text-align: left; }
+.friends-offer > .button > svg { flex: none; }
+.friends-offer > .button > span { min-width: 0; overflow-wrap: anywhere; }
+.friends-offer > small { color: var(--muted); font-size: 13.5px; }
 .team-form .section-top { flex-wrap: wrap; gap: 8px 12px; }
 .team-form .section-top > h2 { flex: 1 1 0%; min-width: min-content; }
 .setup-game { background: var(--panel); }
@@ -933,7 +939,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .final-row > strong, .vote-names .button > span, .next-pick-names .button, .card-for-name, .picker-line, .results h1,
   .editor-category span, .page-context, .quiz-choices li, .segmented button, .saved-game h4, .setup-game-copy h2,
   .resume-card h3, .dragon-award strong, .advent-friends li, .advent-answer strong, .bid-name, .rank-name, .auction-turn strong,
-  .feedback-message, .place-answer, .award-title > span, .topten-outside > span) {
+  .feedback-message, .place-answer, .award-title > span, .topten-outside > span, .friends-offer > .button > span) {
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 9 4 3;
@@ -1066,6 +1072,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .topic-own input { flex: 1; min-width: 0; border-radius: 30px; padding-inline: 16px; }
 .brief-panel .topic-own .button { margin-top: 0; flex: none; }
 .topic-picker .field-note, .difficulty-hint { margin: 0; font-size: 14px; }
+/* A card in the picked tone. Two lines are kept for it, so the form below seldom moves when the tone changes. */
+.vibe-sample { min-height: 2.9em; font-style: italic; }
 .difficulty-hint.field-note { margin: -6px 0 14px; }
 
 .check-row { display: flex; align-items: flex-start; gap: 11px; margin: 6px 0 17px; padding-top: 15px; border-top: 1px solid var(--line); cursor: pointer; }
@@ -1502,6 +1510,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .drink-glasses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .drink-option { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; min-height: 100px; padding: 12px 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.15; text-align: center; hyphens: auto; overflow-wrap: anywhere; transition: background-color 180ms, color 180ms, border-color 180ms, box-shadow 180ms, transform 180ms var(--ease-settle); }
 .drink-option > span { min-width: 0; }
+/* What a level costs, under its name. */
+.drink-option > span > small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; opacity: .74; }
+.drink-option[aria-checked="true"] > span > small { opacity: .9; }
 .drink-option:active { transform: scale(.96); }
 .drink-option[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 6px 14px rgb(36 78 135 / .24); }
 .drink-option:focus-visible { outline-offset: 2px; }
@@ -1533,6 +1544,14 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .drink-glasses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .drink-option { flex-direction: row; justify-content: flex-start; gap: 11px; min-height: 60px; padding: 8px 12px; text-align: left; }
   .drink-option .glass { width: 28px; height: 35px; }
+}
+/* On a phone two glasses side by side left a name 60 px, and "eingeschenkt" lost its last letter to a line of
+   its own. There the glasses stand one under another, each with what it costs at the end of its row. */
+@container (max-width: 340px) {
+  .drink-glasses { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .drink-option { min-height: 52px; padding-right: 30px; }
+  .drink-option > span { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; }
+  .drink-option > span > small { margin-top: 0; white-space: nowrap; }
 }
 
 /* The same choice during a game: a small button in the toolbar that opens the glasses. */

@@ -601,6 +601,8 @@ export function Editor({
                   options={difficulties.map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
               </div>
               {!party && <p className="field-note difficulty-hint">{t(`difficulty.hint.${difficulty}`)}</p>}
+              {/* A card game shows a card in the picked tone, so the three can be told apart before a deck is written. */}
+              {party && <p className="field-note difficulty-hint vibe-sample" aria-live="polite">{t(`vibe.sample.${format}.${difficulty}`)}</p>}
               {party && <DrinkLevel value={drinks} onChange={onDrinksChange} />}
               <label><span>{t("editor.notes")} <small>{t("common.optional")}</small></span>
                 <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}

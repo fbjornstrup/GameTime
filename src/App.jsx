@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useMemo } from "react";
 import { flushSync } from "react-dom";
-import { X } from "@phosphor-icons/react";
+import { UsersThree, X } from "@phosphor-icons/react";
 import { AccountPanel, useAccount } from "./Account.jsx";
 import { draftFromShared, gameStamp, sharedLinkIn } from "./account.mjs";
 import { FeedbackButton, FeedbackPanel } from "./Feedback.jsx";
@@ -25,7 +25,7 @@ import { pageIn, pagePath } from "./pages.mjs";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
 import { createSession, formats, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts } from "./game.mjs";
-import { createPartySession, drinkLevel, isPartyFormat, partyAction } from "./party.mjs";
+import { createPartySession, drinkLevel, isPartyFormat, partyAction, readRoster } from "./party.mjs";
 import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSeenLots, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
 import { createDragonSession, dragonAction, dragonFinished, dragonFormat } from "./dragon.mjs";
@@ -152,7 +152,7 @@ function Heading({ children, ...props }) {
 
 // In a trivia game every player is a team of their own, so the page has one number: the stepper counts the name
 // fields and the name fields are the count. Each takes a field with it or brings one.
-function Setup({ format, game, players, onPlayersChange, onEdit, onStart, onBack }) {
+function Setup({ format, game, players, friends = [], onPlayersChange, onEdit, onStart, onBack }) {
   const { language, t } = useLanguage();
   const playerName = (number) => t("roster.player", { number });
   const defaultNames = Array.from({ length: maxTeams }, (_, index) => playerName(index + 1));
@@ -202,6 +202,20 @@ function Setup({ format, game, players, onPlayersChange, onEdit, onStart, onBack
     onPlayersChange(count);
   }
 
+  // The friends the device already knows from a card game are offered here, so nobody types the same names twice.
+  // The offer goes once the fields hold them; the fields stay the host's to change.
+  const offer = friends.slice(0, maxTeams);
+  const offered = offer.length >= minTeams && !(players === offer.length && offer.every((name, index) => same(name, names[index])));
+  function useFriends() {
+    onEdit();
+    setNames([...offer, ...defaultNames.slice(offer.length)]);
+    onPlayersChange(offer.length);
+  }
+  function friendsLabel() {
+    const shown = offer.length > 3 ? [...offer.slice(0, 2), t("setup.friendsMore", { count: offer.length - 2 })] : offer;
+    return t("setup.useFriends", { names: new Intl.ListFormat(language, { style: "long", type: "conjunction" }).format(shown) });
+  }
+
   function removePlayer(index) {
     if (players <= minTeams) return;
     // The pressed button goes with the last row, and every remove button goes when two players are left.
@@ -220,8 +234,16 @@ function Setup({ format, game, players, onPlayersChange, onEdit, onStart, onBack
       <div className="setup-grid">
         <form className="panel team-form" aria-label={t("setup.form")} onSubmit={(event) => {
           event.preventDefault();
-          if (ready) onStart(cleanNames, { penalty, timers });
+          // Names the host typed, every one of them, are worth remembering for the next game.
+          if (ready) onStart(cleanNames, { penalty, timers }, cleanNames.every((name) => !defaultNames.includes(name)));
         }}>
+          {/* First on the page: one tap sets both the number of players and their names. */}
+          {offered && <div className="friends-offer">
+            <button type="button" className="button button-outline" onClick={useFriends}>
+              <UsersThree size={20} aria-hidden="true" /><span>{friendsLabel()}</span>
+            </button>
+            <small>{t("setup.useFriends.hint")}</small>
+          </div>}
           <div className="setup-player-settings">
             <PlayerPicker value={players} max={maxTeams} onChange={setPlayers} />
             <p className="field-note" aria-live="polite">{t("common.playerCount", { count: players })}</p>
@@ -687,6 +709,11 @@ export function App() {
   const changePlayerCount = (value) => { withdrawStart(); setPlayerCount(value); };
   // A trivia game has a player for every number key, so the count the card games may have set higher stops there.
   const triviaPlayers = Math.max(minTeams, Math.min(maxTeams, playerCount));
+  // The friends list the card games keep on this device, when it can be used as it stands.
+  const friends = useMemo(() => {
+    const read = roster.trim() ? readRoster(roster, 0) : null;
+    return read && !read.error ? read.names : [];
+  }, [roster]);
 
   function keepCurrentGame() {
     withdrawStart();
@@ -772,9 +799,14 @@ export function App() {
           {...rosterProps} onBack={home}
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
         {page === "setup" && <Setup format={format} game={setupGame}
-          onStart={(names, rules) => start(topTen ? createTopTenSession(setupGame, names) : createSession(format, setupGame, names,
-            { penalty: rules.penalty, timers: rules.timers, betTile: pickBetTile(setupGame) }))}
-          players={triviaPlayers} onPlayersChange={changePlayerCount} onEdit={withdrawStart}
+          onStart={(names, rules, typed) => {
+            // A device without a friends list keeps the names typed here as one, so the next game, a card game
+            // too, starts with the same people. A list the host already has is never written over.
+            if (typed && !roster.trim() && names.every((name) => !/[,，、;；\n]/.test(name))) setRoster(names.join("\n"));
+            start(topTen ? createTopTenSession(setupGame, names) : createSession(format, setupGame, names,
+              { penalty: rules.penalty, timers: rules.timers, betTile: pickBetTile(setupGame) }));
+          }}
+          players={triviaPlayers} friends={friends} onPlayersChange={changePlayerCount} onEdit={withdrawStart}
           onBack={() => setScreen({ page: "edit", format })} />}
         {page === "play" && !lost && party && <PartyGame session={session}
           onAction={(action) => updateSession((previous) => partyAction(previous, action))}
