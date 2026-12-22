@@ -11,7 +11,7 @@ import {
 import { savedLink } from "./account.mjs";
 import { isLanguage } from "./i18n/languages.mjs";
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
-import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists } from "./party.mjs";
+import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists, vibes } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
 import { topTenFormat, topTenRounds, validTopTenSession } from "./top10.mjs";
 
@@ -221,7 +221,7 @@ export function savedDraft(format, value) {
   if (typeof draft.notes !== "string") delete draft.notes;
   if (!Array.isArray(draft.topics) || draft.topics.length > maxTopics ||
       !draft.topics.every((topic) => typeof topic === "string" && topic.trim() && topic.length <= 60)) delete draft.topics;
-  if (!difficulties.includes(draft.difficulty)) delete draft.difficulty;
+  if (!(format === truthDareFormat || isPartyFormat(format) ? vibes : difficulties).includes(draft.difficulty)) delete draft.difficulty;
   if (!hasGameShape(format, draft.game)) delete draft.game;
   // A draft saved to an account remembers which saved game it is, so saving again updates that one.
   if (!draft.game || !savedLink(draft.saved)) delete draft.saved;

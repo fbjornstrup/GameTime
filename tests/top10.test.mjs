@@ -284,7 +284,7 @@ test("the host sets how many rounds a game has: one to ten, and five unless they
 });
 
 test("Surprise me deals as many ready-made rankings as the host asked for, all different", () => {
-  const dealt = (rounds) => surpriseGame(topTenFormat, Math.random, undefined, rounds);
+  const dealt = (rounds) => surpriseGame(topTenFormat, Math.random, undefined, undefined, rounds);
   for (const rounds of [1, 3, 5, 8, 10]) {
     const game = dealt(rounds);
     assert.ok(canPlay(topTenFormat, game), `${rounds} rounds`);

@@ -9,8 +9,7 @@ import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { within } from "./request.mjs";
 import { SoundToggle, TurnOrder, TurnTwist, useNameShuffle, useShuffleSounds } from "./TurnShuffle.jsx";
-import { difficulties } from "./game.mjs";
-import { drinkLevel, readRoster, sips } from "./party.mjs";
+import { drinkLevel, readRoster, sips, vibes } from "./party.mjs";
 import {
   defaultTruthDareRounds, fallbackTruthDarePrompt, maxTruthDareTurns, nextCandidates, randomTruthDareChoice,
   truthDareAsker, truthDareCandidates, truthDareChoices, truthDareFormat, truthDareLore, truthDareSummary, truthDareTurn,
@@ -69,7 +68,8 @@ export function TruthDareSetup({
           </p>}
           <DrinkLevel value={drinks} onChange={onDrinksChange} />
           <Segmented label={t("common.vibe")} value={difficulty} onChange={(value) => update({ difficulty: value })}
-            options={difficulties.map((value) => ({ value, label: t(`vibe.${value}`) }))} />
+            hint={difficulty === "naughty" ? t("vibe.naughty.hint") : undefined}
+            options={vibes.map((value) => ({ value, label: t(`vibe.${value}`) }))} />
           <label><span>{t("truthDare.lore")} <small>{t("common.optional")}</small></span>
             <textarea rows={3} maxLength={1500} value={notes}
               placeholder={t("truthDare.lorePlaceholder")}
@@ -169,6 +169,7 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
   const twist = turn ? truthDareTwist(session) : null;
   const asker = turn ? truthDareAsker(session) : null;
   const hotSeat = twist === "hotseat";
+  const ready = session.difficulty === "naughty" ? content.naughty : content.truthDare;
   const choosers = twist === "pick" && card ? nextCandidates(session) : [];
   const last = turn && turn.index + 1 === session.turnOrder.length;
 
@@ -186,7 +187,7 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
     });
     // A game started from a sample, before the samples were taken out, keeps playing the ready-made prompts.
     if (session.sample) {
-      reveal(fallbackTruthDarePrompt(choice, used, Math.random, content.truthDare), "sample");
+      reveal(fallbackTruthDarePrompt(choice, used, Math.random, ready), "sample");
       return;
     }
 
@@ -209,7 +210,7 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
       if (!response.ok || !validTruthDarePrompt(data.prompt, used)) throw new Error("No usable prompt");
       if (!controller.signal.aborted) reveal(data.prompt, "live");
     } catch {
-      if (!controller.signal.aborted) reveal(fallbackTruthDarePrompt(choice, used, Math.random, content.truthDare), "fallback");
+      if (!controller.signal.aborted) reveal(fallbackTruthDarePrompt(choice, used, Math.random, ready), "fallback");
     } finally {
       if (request.current === controller) {
         request.current = null;

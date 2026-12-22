@@ -1025,6 +1025,12 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 /* A switch with little room writes smaller, wherever it stands. */
 .segmented-field { container-type: inline-size; }
 @container (max-width: 300px) { .segmented button { padding-inline: 3px; font-size: 14px; } }
+/* Four choices stand two by two where a word would not fit beside three others: the thumb then moves both ways. */
+@container (max-width: 455px) {
+  .segmented[data-pairs] { grid-template-columns: 1fr 1fr; border-radius: 27px; }
+  .segmented[data-pairs]::before { inset-block: 3px auto; width: calc((100% - 6px) / 2); height: calc((100% - 6px) / 2); transform: translate(calc(var(--column) * 100%), calc(var(--row) * 100%)); }
+  .segmented[data-pairs] button { min-height: 44px; font-size: inherit; }
+}
 .segmented button:focus-visible { outline-offset: 1px; }
 @media (max-width: 360px) { .segmented button { padding-inline: 3px; font-size: 14px; } }
 .game-settings { display: flex; flex-wrap: wrap; gap: 0 20px; }
@@ -1364,6 +1370,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .check-row input[role="switch"]:checked { border-color: var(--accent); background: var(--accent); }
 .check-row input[role="switch"]:checked::before { transform: translateX(18px); }
 .setup-grid > form .segmented { max-width: 430px; }
+.setup-grid > form .segmented[data-pairs] { max-width: 470px; }
 
 /* A livelier table. Tiles are blue cards laid by hand with a suit for each category, every player has an animal
    that sits on its score, its turn and the tiles it takes, and the board says who picks next. */

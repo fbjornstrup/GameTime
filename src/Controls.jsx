@@ -29,6 +29,9 @@ export function Segmented({ label, value, options, onChange, hint }) {
   const name = useId();
   const picked = Math.max(0, options.findIndex((option) => option.value === value));
 
+  // Four words stand two by two where there is little room; four single letters always fit.
+  const pairs = options.length === 4 && options.some((option) => String(option.label).length > 2);
+
   // Arrow keys move the choice, as they do in a group of radio buttons.
   function move(event) {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
@@ -42,8 +45,8 @@ export function Segmented({ label, value, options, onChange, hint }) {
   return (
     <div className="field segmented-field">
       <span id={name} className="field-label">{label}</span>
-      <div className="segmented" role="radiogroup" aria-labelledby={name} onKeyDown={move}
-        style={{ "--segments": options.length, "--picked": picked }}>
+      <div className="segmented" data-pairs={pairs || undefined} role="radiogroup" aria-labelledby={name} onKeyDown={move}
+        style={{ "--segments": options.length, "--picked": picked, "--column": picked % 2, "--row": Math.floor(picked / 2) }}>
         {options.map((option, index) => (
           <button type="button" role="radio" key={option.value} aria-checked={index === picked}
             tabIndex={index === picked ? 0 : -1} onClick={() => onChange(option.value)}>{option.label}</button>

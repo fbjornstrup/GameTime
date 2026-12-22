@@ -15,7 +15,7 @@ import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex,
   repeatedItems, replaceItem, roundItem, unfinishedItems, validReplacement } from "./game.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
-import { isPartyFormat, partyPrefixes, readRoster, shuffle } from "./party.mjs";
+import { isPartyFormat, partyPrefixes, readRoster, shuffle, vibes } from "./party.mjs";
 import { ranOut, within } from "./request.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
 import { listSize, maxEntry, maxOutside, maxSource, roundsOf, topTenFormat, topTenRounds } from "./top10.mjs";
@@ -476,7 +476,7 @@ export function Editor({
     // Jeopardy is built from up to five topics; a surprise board draws its own from the ready-made list.
     const requestTopics = !board ? undefined : surprise ? shuffle(boardTopics, Math.random).slice(0, maxTopics) : topics;
     const requestTopic = board ? requestTopics.map(topicLabel).join(", ")
-      : surprise ? surpriseTopic(topic, Math.random, format, content.library)
+      : surprise ? surpriseTopic(topic, Math.random, format, content.library, difficulty === "naughty" ? content.naughty : undefined)
       : party && !topic.trim() ? t("editor.defaultTheme") : topic;
     // A new draft should not bring back what the host has just seen.
     // A Top 10 game is told the questions it has asked, since its answers are whole lists.
@@ -527,7 +527,7 @@ export function Editor({
     } catch (issue) {
       if (controller.signal.aborted) return;
       if (surprise) {
-        showDraft(surpriseGame(format, Math.random, content, rounds), party ? "editor.notice.shuffled" : "editor.notice.library");
+        showDraft(surpriseGame(format, Math.random, content, difficulty, rounds), party ? "editor.notice.shuffled" : "editor.notice.library");
         // A ready-made game stood in for the one the AI could not write.
         track("draft", { format, detail: { source: "library" } });
         return;
@@ -608,11 +608,13 @@ export function Editor({
                   onChange={(value) => update({ rounds: value })} />}
                 <Segmented label={t(party ? "common.vibe" : "editor.difficulty")} value={difficulty}
                   onChange={(value) => update({ difficulty: value })}
-                  options={difficulties.map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
+                  hint={party && difficulty === "naughty" ? t("vibe.naughty.hint") : undefined}
+                  options={(party ? vibes : difficulties).map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
               </div>
               {!party && <p className="field-note difficulty-hint">{t(`difficulty.hint.${difficulty}`)}</p>}
               {/* A card game shows a card in the picked tone, so the three can be told apart before a deck is written. */}
-              {party && <p className="field-note difficulty-hint vibe-sample" aria-live="polite">{t(`vibe.sample.${format}.${difficulty}`)}</p>}
+              {/* Naughty has no sample card: picking it shows its own line, which says who it is for. */}
+              {party && difficulty !== "naughty" && <p className="field-note difficulty-hint vibe-sample" aria-live="polite">{t(`vibe.sample.${format}.${difficulty}`)}</p>}
               {party && <DrinkLevel value={drinks} onChange={onDrinksChange} />}
               <label><span>{t("editor.notes")} <small>{t("common.optional")}</small></span>
                 <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}

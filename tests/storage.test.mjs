@@ -180,6 +180,11 @@ test("a draft keeps its usable parts and drops the rest", () => {
   assert.deepEqual(savedDraft("quiz", { topic: "Space", game: { title: "Half a quiz", items: [] } }), { topic: "Space" });
   assert.deepEqual(savedDraft("truth-dare", { difficulty: "easy", notes: "Snack suitcase", rounds: 6 }),
     { difficulty: "easy", notes: "Snack suitcase", rounds: 6 });
+  // The Naughty vibe belongs to the card games alone.
+  for (const format of ["truth-dare", "never", "likely"]) {
+    assert.deepEqual(savedDraft(format, { difficulty: "naughty" }), { difficulty: "naughty" }, format);
+  }
+  for (const format of ["board", "quiz", "connection"]) assert.deepEqual(savedDraft(format, { difficulty: "naughty" }), {}, format);
   for (const value of [undefined, null, "draft", 3, []]) assert.equal(savedDraft("board", value), undefined);
 });
 

@@ -1,4 +1,5 @@
 import { formats } from "./game.mjs";
+import { naughty } from "./naughty.mjs";
 import { isPartyFormat, shuffle } from "./party.mjs";
 import { boardCategory, samples } from "./samples.mjs";
 import { roundsOf, topTenFormat } from "./top10.mjs";
@@ -151,18 +152,25 @@ export const library = {
     top10: "Top 10 Mix",
   },
 };
-const english = { samples, library };
+const english = { samples, library, naughty };
 
-export function surpriseTopic(currentTopic, random = Math.random, format, source = library) {
-  const ideas = isPartyFormat(format) ? source.partyTopics : format === topTenFormat ? source.listTopics : source.topics;
+export function surpriseTopic(currentTopic, random = Math.random, format, source = library, spicy) {
+  // `spicy` is the language's Naughty content, given when that is the vibe picked.
+  const ideas = isPartyFormat(format) && spicy ? spicy.topics : isPartyFormat(format) ? source.partyTopics
+    : format === topTenFormat ? source.listTopics : source.topics;
   const choices = ideas.filter((topic) => topic.toLowerCase() !== currentTopic.trim().toLowerCase());
   return choices[Math.floor(random() * choices.length)];
 }
 
-// `rounds` is how many rounds a Top 10 game is to have; the other games have their format's own count.
-export function surpriseGame(format, random = Math.random, { samples, library } = english, rounds) {
+// `vibe` is the tone picked for a card game. `rounds` is how many rounds a Top 10 game is to have; the other
+// games have their format's own count.
+export function surpriseGame(format, random = Math.random, { samples, library, naughty } = english, vibe, rounds) {
   const title = library.titles[format];
   if (isPartyFormat(format)) {
+    if (vibe === "naughty") {
+      return { title: naughty.titles[format],
+        items: shuffle(naughty[format], random).slice(0, formats[format].count).map((prompt) => ({ prompt })) };
+    }
     const extras = library.party[format].map((prompt) => ({ prompt }));
     return { title,
       items: structuredClone(shuffle([...samples[format].items, ...extras], random).slice(0, formats[format].count)) };
