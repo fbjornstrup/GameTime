@@ -14,6 +14,8 @@
 //
 // --check sends each trivia game on to the second reading, as the builder does, and prints what it would note
 // or change; with --raw also the figures and rivals the checker wrote down for a Top 10 list.
+//
+// --rounds 8 asks for a Top 10 game of that many rounds, one to ten, where the builder's stepper would.
 import { writeFileSync } from "node:fs";
 import { handleGenerate } from "../server/generate.mjs";
 import { boardSize } from "../src/game.mjs";
@@ -23,6 +25,8 @@ const outIndex = args.indexOf("--out");
 const out = outIndex >= 0 ? args.splice(outIndex, 2)[1] : null;
 const rawIndex = args.indexOf("--raw");
 const raw = rawIndex >= 0 && args.splice(rawIndex, 1).length > 0;
+const roundsIndex = args.indexOf("--rounds");
+const listRounds = roundsIndex >= 0 ? Number(args.splice(roundsIndex, 2)[1]) : undefined;
 const checkIndex = args.indexOf("--check");
 const checked = checkIndex >= 0 && args.splice(checkIndex, 1).length > 0;
 if (!args.length) {
@@ -86,13 +90,15 @@ function recorder(notes) {
 function printRaw(notes) {
   const lines = ["", "  Parts as they were written:"];
   for (const { name, seconds, status, state, tokens, reasoning, input, draft } of notes) {
-    const told = ["area", "side", "sides", "taken", "otherHalf"].filter((key) => input[key]?.length)
+    const told = ["subject", "kind", "area", "side", "sides", "taken", "otherHalf"].filter((key) => input[key]?.length)
       .map((key) => `${key}: ${[input[key]].flat().join(" / ")}`).join(" · ");
     lines.push("", `  [${name}] ${seconds} s · ${status} ${state ?? ""} · ${tokens ?? "?"} tokens, ${reasoning ?? "?"} of them reasoning${told ? ` · ${told}` : ""}`);
     if (!draft) continue;
     if (draft.title) lines.push(`    title: ${draft.title}`);
     if (draft.name) lines.push(`    name: ${draft.name}`);
     if (draft.final) lines.push(`    final (${draft.final.category}): ${draft.final.question}  →  ${draft.final.answer}`);
+    // A Top 10 game's plan: the ranking named for every round, and the subject it is to stay on.
+    if (name?.endsWith("top10_plan")) lines.push(`    subjects: ${(draft.subjects ?? []).join(" · ")}`);
     if (draft.round) {
       const places = (list) => (list ?? []).map(({ entry, figure }) => `${entry} (${figure})`).join(" · ");
       const listed = new Set((draft.round.ranked ?? []).map(({ entry }) => entry));
@@ -163,7 +169,8 @@ async function sample(spec) {
   const topic = rest.join(":");
   const topics = topic.split("|").map((entry) => entry.trim()).filter(Boolean);
   const body = { format, difficulty, language, notes,
-    ...(format === "board" ? { topics, topic: topics.join(", ") } : { topic }) };
+    ...(format === "board" ? { topics, topic: topics.join(", ") } : { topic }),
+    ...(format === "top10" && listRounds !== undefined ? { rounds: listRounds } : {}) };
   const started = Date.now();
   let text;
   const parts = [];

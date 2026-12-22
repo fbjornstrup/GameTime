@@ -1297,10 +1297,17 @@ const listDraftOf = (item, figure = (place) => 1_000 - place * 10, more = []) =>
 
 // Stands in for the AI writing a Top 10 game: each round is asked for by its number. `answer` may return a round as
 // a game holds it, a round with its figures as the AI returns it, or a whole response.
-function listWriter(bodies = [], answer = (part, item) => item, { lists = sevenLists, title = topTenGame.title, subjects = [] } = {}) {
+// `plan` answers the two requests for a plan: nothing usable unless a test gives one, so the rounds are written
+// as they are when a plan is late. The plans asked for are kept in `plans`, apart from the rounds in `bodies`.
+function listWriter(bodies = [], answer = (part, item) => item, { lists = sevenLists, title = topTenGame.title, subjects = [], plan = () => ({ title: "", subjects: [] }), plans = [] } = {}) {
   const asked = {};
   return async (_url, requestOptions) => {
     const body = JSON.parse(requestOptions.body);
+    if (body.text.format.name === "top10_plan") {
+      plans.push(body);
+      const planned = await plan(plans.length, body);
+      return planned instanceof Response ? planned : reply(planned);
+    }
     bodies.push(body);
     const part = Number(body.text.format.name.replace("top10_round_", "")) - 1;
     asked[part] = (asked[part] ?? 0) + 1;
@@ -1368,6 +1375,164 @@ test("a Top 10 game is written as seven rounds at once, two of them spares, each
   assert.equal(parts.filter((body) => /Leave out rankings that only Americans would know/.test(body.instructions)).length, 5);
 });
 
+test("a Top 10 game has as many rounds as the host asked for, with spares that grow with it", async () => {
+  // Fourteen rankings that are none of them the same: the ready-made ones, and three more made from them.
+  const many = [...english.library.lists, ...english.library.lists.slice(0, 3).map((item, index) => ({ ...item,
+    question: `${item.question} (set ${index + 2})`, answers: item.answers.map((entry) => `${entry} II`), outside: [] }))];
+  assert.equal(many.length, 14);
+  const play = async (rounds, notes = "") => {
+    const bodies = [];
+    const response = await handleGenerate(request({ format: "top10", topic: "The map", difficulty: "mixed", notes, ...(rounds === undefined ? {} : { rounds }) }),
+      { ...settings, timeoutMs: 5_000, fetcher: listWriter(bodies, undefined, { lists: many }) });
+    return { response, bodies: bodies.map((body) => ({ ...body, input: JSON.parse(body.input) })) };
+  };
+  // A game of five has two spares; a short one keeps two, and a long one has more, so its last round is no
+  // slower in coming: ten rounds are the first ten of fourteen.
+  for (const [rounds, written] of [[undefined, 7], [1, 3], [3, 5], [5, 7], [6, 9], [8, 12], [10, 14]]) {
+    const { response, bodies } = await play(rounds);
+    assert.equal(response.status, 200, `${rounds} rounds`);
+    const { game } = await response.json();
+    assert.deepEqual(game.items, many.slice(0, rounds ?? 5), `${rounds} rounds`);
+    assert.equal(bodies.length, written, `${rounds} rounds`);
+    for (const [index, body] of bodies.sort((first, second) => Number(first.text.format.name.slice(12)) - Number(second.text.format.name.slice(12))).entries()) {
+      assert.match(body.instructions, new RegExp(`yours is step ${index + 1} of ${written}\\b`));
+    }
+    // About two rounds in five are asked for a ranking from the players' own world.
+    assert.equal(bodies.filter((body) => /make this a ranking from their world/.test(body.instructions)).length, 0);
+  }
+  const danish = await handleGenerate(request({ format: "top10", topic: "Sport", difficulty: "mixed", notes: "", language: "da", rounds: 10 }),
+    { ...settings, timeoutMs: 5_000, fetcher: listWriter([], undefined, { lists: many }) });
+  assert.equal((await danish.json()).game.items.length, 10);
+  // The host's facts may shape one round that is not the first: a game of one round has no such round.
+  const single = await play(1, "We all follow Formula 1.");
+  assert.ok(single.bodies.every((body) => body.input.notes === undefined));
+  const eight = await play(8, "We all follow Formula 1.");
+  const noted = eight.bodies.filter((body) => body.input.notes);
+  assert.equal(noted.length, 1);
+  assert.notEqual(noted[0].text.format.name, "top10_round_1");
+  // A number of rounds a game cannot have is refused before anything is written.
+  for (const rounds of [0, 11, 2.5, "5", null]) {
+    const { response, bodies } = await play(rounds);
+    assert.equal(response.status, 400, String(rounds));
+    assert.equal((await response.json()).code, "settings");
+    assert.equal(bodies.length, 0);
+  }
+});
+
+test("a Top 10 game is planned first: every round is given a subject of its own to stay on", async () => {
+  const subjects = ["Eurovision final", "Olympic medal table", "Premier League table", "worldwide box office of a year",
+    "German federal states by population", "Formula 1 drivers' championship", "Tour de France general classification"];
+  const plans = [];
+  const bodies = [];
+  const notes = "We all follow Formula 1.\nTwo of us are from Leeds.";
+  const response = await handleGenerate(request({ format: "top10", topic: "Europe by the numbers", difficulty: "mixed", notes, language: "de",
+    avoid: ["Which were the ten largest cities?"] }),
+  { ...settings, timeoutMs: 5_000, fetcher: listWriter(bodies, undefined, { plans, plan: () => ({ title: "Europa in Zahlen", subjects }) }) });
+  assert.equal(response.status, 200);
+  const { game } = await response.json();
+  // The plan's title is the game's: it is about the whole night, where a round's title is about its own ranking.
+  assert.equal(game.title, "Europa in Zahlen");
+  assert.deepEqual(game.items, sevenLists.slice(0, 5));
+  // The plan is asked for twice at once, so a slow one does not hold the game up: the first whole plan is taken.
+  assert.equal(plans.length, 2);
+  for (const body of plans) {
+    assert.equal(body.text.format.name, "top10_plan");
+    assert.deepEqual(body.text.format.schema.required, ["title", "subjects"]);
+    assert.equal(body.text.format.schema.properties.subjects.minItems, 7);
+    assert.equal(body.text.format.schema.properties.subjects.maxItems, 7);
+    // It names subjects and states no facts, so it alone is written with less thought than the model's own level.
+    assert.deepEqual(body.reasoning, { effort: "low" });
+    assert.match(body.instructions, /Name 7 subjects on the input's topic/);
+    assert.match(body.instructions, /no two subjects are the same thing or two sides of one thing/);
+    assert.match(body.instructions, /one contest, league or prize is one subject however many tables or categories it has/);
+    assert.match(body.instructions, /at most 2 of the 7 subjects are of that kind/);
+    assert.match(body.instructions, /sales and airplay charts, year-end ones too; career and all-time records/);
+    assert.match(body.instructions, /never a reason to leave it: a night on history has no league table/);
+    // Read as the model wrote it: a night on Japan was given the Eurovision final, copied from the brief's examples.
+    assert.match(body.instructions, /the topic comes before everything else in this brief: a night on a country is that country all through/);
+    assert.match(body.instructions, /those show the form only, and none of them belongs in a night on anything else/);
+    // Two rounds in five are from the players' own world, and the plan says so in numbers.
+    assert.match(body.instructions, /The players are most likely from Germany, Austria and Switzerland\..*about 2 of the 7 subjects are from their world/);
+    assert.match(body.instructions, /Write the title in natural German/);
+    // The host's facts go to the plan and to no writer: one fact may decide one subject, never the first.
+    assert.match(body.instructions, /One fact, and only one, may decide what one subject is/);
+    const input = JSON.parse(body.input);
+    assert.equal(input.topic, "Europe by the numbers");
+    assert.equal(input.notes, notes);
+    assert.deepEqual(input.avoid, ["Which were the ten largest cities?"]);
+    assert.equal(input.areas.length, 11);
+  }
+  const rounds = bodies.map((body) => ({ ...body, input: JSON.parse(body.input) }))
+    .sort((first, second) => first.text.format.name.localeCompare(second.text.format.name));
+  assert.equal(rounds.length, 7);
+  rounds.forEach((body, part) => {
+    // A writer gets its subject in place of an area and a kind, and is told to stay on it.
+    assert.equal(body.input.subject, subjects[part]);
+    assert.ok(!("area" in body.input) && !("side" in body.input) && !("notes" in body.input));
+    assert.match(body.instructions, /the input's subject is yours: write a ranking of that subject and of nothing else/);
+    assert.match(body.instructions, /Stay on your subject even when a more famous list comes to mind/);
+    assert.doesNotMatch(body.instructions, /area is the part of the topic to look in/);
+    assert.doesNotMatch(body.instructions, /make this a ranking from their world/);
+    assert.match(body.instructions, new RegExp(`yours is step ${part + 1} of 7\\b`));
+    // A round is written at the model's own level of thought, as before.
+    assert.equal(body.reasoning, undefined);
+  });
+});
+
+test("a plan that is late, refused or not whole is done without, and never costs the game", async () => {
+  const subjects = ["a", "b", "c", "d", "e", "f", "g"];
+  const play = async (plan, timeoutMs = 2_000) => {
+    const bodies = [];
+    const began = Date.now();
+    const response = await handleGenerate(request({ format: "top10", topic: "The map", difficulty: "mixed", notes: "" }),
+      { ...settings, timeoutMs, fetcher: listWriter(bodies, undefined, { plan }) });
+    return { response, took: Date.now() - began, inputs: bodies.map((body) => JSON.parse(body.input)) };
+  };
+  const unplanned = ({ response, inputs }) => {
+    assert.equal(response.status, 200);
+    assert.equal(inputs.length, 7);
+    assert.ok(inputs.every((input) => input.area && input.side && !("subject" in input)));
+  };
+  // A subject short, a subject that is no text, an empty one, and an answer that is no plan at all.
+  for (const broken of [{ title: "T", subjects: subjects.slice(0, 6) }, { title: "T", subjects: [...subjects.slice(0, 6), 7] },
+    { title: "T", subjects: [...subjects.slice(0, 6), " "] }, { title: "T" }, null]) {
+    unplanned(await play(() => broken));
+  }
+  // The model busy or down for the plan: the rounds are still asked for.
+  unplanned(await play(() => new Response("{}", { status: 429 })));
+  unplanned(await play(() => new Response("{}", { status: 500 })));
+  unplanned(await play(() => { throw new Error("network"); }));
+  // A plan has a fifth of the time. When neither is back by then the rounds are written without one, at once.
+  const slow = (value, ms) => new Promise((resolve) => { setTimeout(() => resolve(value), ms); });
+  const late = await play(() => slow({ title: "T", subjects }, 1_500), 1_000);
+  unplanned(late);
+  assert.ok(late.took >= 180 && late.took < 700, String(late.took));
+  // One of the two plans is slow and the other is not: the game goes on with the one that is back.
+  const one = await play((asked) => (asked === 1 ? slow({ title: "T", subjects }, 1_500) : { title: "T", subjects }), 1_000);
+  assert.equal(one.response.status, 200);
+  assert.ok(one.took < 150, String(one.took));
+  assert.deepEqual(one.inputs.map((input) => input.subject).sort(), subjects);
+  // The first plan back is broken and the second is whole: the whole one is waited for and taken.
+  const second = await play((asked) => (asked === 1 ? { title: "T", subjects: [] } : slow({ title: "T", subjects }, 60)), 2_000);
+  assert.deepEqual(second.inputs.map((input) => input.subject).sort(), subjects);
+});
+
+test("a planned round is known by the subject it was given and by the one its writer says it wrote about", async () => {
+  // Read as the model wrote it: given "German companies by revenue", a writer came back with the Bundesliga's
+  // final table, which was another round's subject. The game takes rounds on subjects of their own first.
+  const planned = ["Bundesliga table", "city populations", "German companies by revenue", "airports", "elections", "rivers", "mountains"];
+  const written = ["Bundesliga", "Städte", "Fußball-Bundesliga", "Flughäfen", "Bundestagswahl", "Flüsse", "Berge"];
+  const response = await handleGenerate(request({ format: "top10", topic: "Deutschland", difficulty: "mixed", notes: "" }),
+    { ...settings, timeoutMs: 5_000, fetcher: listWriter([], undefined, { subjects: written, plan: () => ({ title: "Deutschland", subjects: planned }) }) });
+  const { game } = await response.json();
+  assert.deepEqual(game.items, [0, 1, 3, 4, 5].map((part) => sevenLists[part]));
+  // A writer that calls its subject by another name is still on it: the planned subject counts as well.
+  const renamed = await handleGenerate(request({ format: "top10", topic: "Deutschland", difficulty: "mixed", notes: "" }),
+    { ...settings, timeoutMs: 5_000, fetcher: listWriter([], undefined, { subjects: ["Fußball", "Städte", "Umsätze", "Flughäfen", "Wahlen", "Flüsse", "Berge"],
+      plan: () => ({ title: "Deutschland", subjects: planned }) }) });
+  assert.deepEqual((await renamed.json()).game.items, sevenLists.slice(0, 5));
+});
+
 test("every difficulty has its own kind of Top 10 list", async () => {
   for (const [difficulty, wording] of [["easy", /a list of household names/], ["mixed", /pub-quiz level/], ["hard", /takes real knowledge/]]) {
     const bodies = [];
@@ -1431,14 +1596,14 @@ test("a game prefers rounds on different subjects, and does not wait for the slo
   // Five rounds on five subjects end the wait: the game is not held up by a slow sixth and seventh.
   const slow = (value, ms) => new Promise((resolve) => { setTimeout(() => resolve(value), ms); });
   const began = Date.now();
-  assert.deepEqual(picked(await play(["a", "b", "c", "d", "e", "f", "g"], (part, item) => part >= 5 ? slow(item, 400) : item)), [0, 1, 2, 3, 4]);
-  assert.ok(Date.now() - began < 300);
+  assert.deepEqual(picked(await play(["a", "b", "c", "d", "e", "f", "g"], (part, item) => part >= 5 ? slow(item, 1_500) : item)), [0, 1, 2, 3, 4]);
+  assert.ok(Date.now() - began < 1_000);
   // With two rounds on one subject among the first five, the game waits for a round on another, but only until
   // the slow rounds would be asked for again (after 45% of the time there is).
   assert.deepEqual(picked(await play(["a", "a", "c", "d", "e", "f", "g"], (part, item) => part >= 5 ? slow(item, 120) : item, 2_000)), [0, 2, 3, 4, 5]);
   const waited = Date.now();
-  assert.deepEqual(picked(await play(["a", "a", "c", "d", "e", "f", "g"], (part, item) => part >= 5 ? slow(item, 700) : item, 400)), [0, 1, 2, 3, 4]);
-  assert.ok(Date.now() - waited < 600);
+  assert.deepEqual(picked(await play(["a", "a", "c", "d", "e", "f", "g"], (part, item) => part >= 5 ? slow(item, 2_000) : item, 600)), [0, 1, 2, 3, 4]);
+  assert.ok(Date.now() - waited < 1_500);
 });
 
 test("a Top 10 round that came numbered is tidied, and rounds the spares do not cover are written once more", async () => {
