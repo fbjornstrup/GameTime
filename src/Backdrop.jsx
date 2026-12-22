@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Club, Diamond, Heart, Spade, Star } from "@phosphor-icons/react";
 import { finalIndex, isOver } from "./game.mjs";
-import { heldPlace, topTenFinished, topTenFormat } from "./top10.mjs";
+import { topTenFinished, topTenFormat } from "./top10.mjs";
 
 // Where each piece sits and how it moves. Fixed numbers, so the scene is the same on every visit.
 const bubbles = Array.from({ length: 16 }, (_, index) => ({
@@ -64,10 +64,8 @@ const rays = [[-58, .7], [-43, 1], [-29, .6], [-14, .9], [0, .55], [15, 1], [29,
 // What the game on the table asks of the room: gold for the Final round and for the results.
 function sceneOf(session) {
   if (!session) return "board";
-  // In Top 10 the room turns gold while tenth place, the one worth the most, is still to come.
-  if (session.format === topTenFormat) {
-    return topTenFinished(session) ? "over" : session.shown[session.round] === heldPlace ? "final" : "board";
-  }
+  // Top 10 has no last round of its own: the room turns gold for its results.
+  if (session.format === topTenFormat) return topTenFinished(session) ? "over" : "board";
   if (isOver(session)) return "over";
   const final = finalIndex(session.format, session.game);
   return session.current && session.current.index === final ? "final" : "board";
@@ -83,7 +81,7 @@ function useFlare(session) {
   useEffect(() => {
     const before = seen.current;
     seen.current = { id: session?.id, played, scores };
-    // A Top 10 answer scores the moment the host taps its team; elsewhere a score comes with a round played.
+    // A Top 10 answer scores the moment the host taps its place; elsewhere a score comes with a round played.
     if (!session || before.id !== session.id || (session.format !== topTenFormat && played !== before.played + 1)) return;
     const was = before.scores.split(",").map(Number);
     if (session.teams.some(({ score }, team) => score > was[team])) setFlare((count) => count + 1);

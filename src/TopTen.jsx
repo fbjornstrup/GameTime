@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowCounterClockwise, ArrowRight, CheckCircle, CornersIn, CornersOut, Crown, ListNumbers, SpeakerHigh, SpeakerSlash, Trophy, X,
+  ArrowCounterClockwise, CheckCircle, CornersIn, CornersOut, Crown, ListNumbers, SpeakerHigh, SpeakerSlash, Trophy, X,
 } from "@phosphor-icons/react";
 import { BackButton } from "./Controls.jsx";
 import { Celebration, Mascot, RoundProgress } from "./GameFeedback.jsx";
@@ -10,12 +10,10 @@ import { winners } from "./game.mjs";
 import { createGameSounds, soundMuteKey } from "./game-sounds.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
-import {
-  canUndoTopTen, heldPlace, lastBeat, listSize, placePoints, revealBeat, topTenSoundFor, topTenState,
-} from "./top10.mjs";
+import { canUndoTopTen, listSize, offList, placePoints, topTenSoundFor, topTenState } from "./top10.mjs";
 
-// A tap that lands within this long of the screen changing under it does nothing, so a double tap on "Reveal #10"
-// never goes on to the next question.
+// A tap that lands within this long of the screen changing under it does nothing, so a double tap on "Reveal all"
+// never goes on to the next question, and a double tap on a place never gives it to the next player as well.
 const settleTime = 400;
 
 // Moves the page just far enough for everything from `first` to `last` to stand clear of the docked buttons: down
@@ -25,8 +23,8 @@ function keepInSight(first, last, dock) {
   if (!first || !last) return;
   const scores = document.querySelector(".scoreboard");
   const covered = scores && getComputedStyle(scores).position === "sticky" ? scores.offsetHeight : 0;
-  // On a phone lying sideways the dock is no box of its own: only the players to pick from cover the foot.
-  const foot = dock?.offsetHeight || dock?.querySelector(".topten-award")?.offsetHeight || 0;
+  // On a phone lying sideways the dock is no box of its own, and nothing covers the foot of the screen.
+  const foot = dock?.offsetHeight || 0;
   const floor = window.innerHeight - foot - 8;
   const above = pageTop(first) - window.scrollY - covered - 8;
   const below = pageTop(last) + last.offsetHeight - window.scrollY - floor;
@@ -50,7 +48,7 @@ function Leaderboard({ teams, earned }) {
           <span className="standing-bar" aria-hidden="true"><i /></span>
           <strong>{score.toLocaleString(language)} <span>{t("play.pts")}</span></strong>
           {/* Round by round, so a table can see where the game was won. */}
-          <small className="standing-rounds" aria-label={t("top10.perRound")}>
+          <small className="standing-rounds" aria-label={t("top10.perQuestion")}>
             {earned.map((round) => round[index]).join(" + ")}
           </small>
         </li>
@@ -69,46 +67,69 @@ export function TopTenGame({ session, onAction, onReplay, onExit }) {
   });
   const heard = useRef(session);
   const { game, teams } = session;
-  const { rounds, round, over, shown, item, picks, holders, full, earned } = topTenState(session);
+  const { rounds, round, over, shown, item, picks, holders, full, waiting, earned } = topTenState(session);
   const written = gameLanguage(game);
-  // The place the host is giving out: its tray of teams stands over the game's main button.
-  const [selected, setSelected] = useState(null);
-  const tray = useRef(null);
   const list = useRef(null);
   const dock = useRef(null);
   const heading = useRef(null);
-  // Where the round stands: asking, the list revealing itself, its breath before tenth place, or all ten showing.
-  const stage = over ? "over" : shown === 0 ? "ask" : shown < heldPlace ? "run" : shown < listSize ? "hold" : "full";
+  // Where the round stands: the question is being asked, or the list is out and the answers are given in.
+  const stage = over ? "over" : full ? "full" : "ask";
   const settled = useRef(0);
   useEffect(() => { settled.current = performance.now(); }, [round, stage]);
   const act = (action) => {
     if (performance.now() - settled.current < settleTime) return;
     onAction({ round: session.round, ...action });
   };
-  useEffect(() => { setSelected(null); }, [round, over]);
+  // Whose answer the host is giving in. The game asks about the players in the order they were entered, one at a
+  // time; a tap on a player's chip asks about that one instead, which is how an answer is put right. A choice
+  // belongs to the round it was made on.
+  const [chosen, setChosen] = useState(null);
+  const current = stage !== "full" ? null : chosen?.round === round ? chosen.team : waiting[0] ?? null;
+  // A tap on the list when nobody is being asked about points at the players, where a correction starts.
+  const [nudged, setNudged] = useState(0);
+  const tapped = useRef(0);
 
-  // One press shows the whole list, place by place and a beat apart, with a longer breath before tenth place.
-  // With motion reduced the places are simply there.
-  useEffect(() => {
-    if (stage !== "run" && stage !== "hold") return undefined;
-    if (motionOff()) {
-      onAction({ type: "reveal", round, to: listSize });
-      return undefined;
-    }
-    const timer = setTimeout(() => onAction({ type: "reveal", round, to: shown + 1 }), stage === "hold" ? lastBeat : revealBeat);
-    return () => clearTimeout(timer);
-  }, [stage, round, shown]);
-  // On a phone the list is longer than the screen: when it starts, the question goes to the top so that as many
-  // places as fit are in sight, and after that the page follows the place that comes next.
+  // The answer of the player the game is asking about: a place on the list, or `offList`.
+  function give(place) {
+    // The line that asks comes up where "Reveal all" was: the second tap of a double tap there is nobody's answer.
+    if (performance.now() - settled.current < settleTime) return;
+    if (current === null) { setNudged((count) => count + 1); return; }
+    // Two taps in a moment are one tap: the second would be the next player's answer, and it need not even land
+    // on the same place, since the line that asks can change its height between the two.
+    const now = performance.now();
+    if (now - tapped.current < settleTime) return;
+    tapped.current = now;
+    const back = picks[current] === place;
+    onAction({ type: "pick", round: session.round, team: current, place });
+    // An answer taken back leaves that player the one being asked about; any other goes on to whoever is next.
+    setChosen(back ? { round, team: current } : null);
+  }
+
+  // On a phone the list is longer than the screen: when it comes out, the question goes to the top so that as many
+  // places as fit are in sight.
   const began = useRef(shown);
   useEffect(() => {
     const places = list.current?.children;
-    if (!places || shown === 0 || shown === began.current) { began.current = shown; return; }
-    const first = began.current === 0;
+    const out = shown === listSize && began.current !== listSize;
     began.current = shown;
-    if (first) keepInSight(heading.current, places[listSize - 1], dock.current);
-    else keepInSight(places[Math.min(shown, listSize - 1)], places[Math.min(shown, listSize - 1)], dock.current);
+    if (places && out) keepInSight(heading.current, places[listSize - 1], dock.current);
   }, [shown]);
+  // A player picked for a correction has their place brought into sight.
+  useEffect(() => {
+    if (!chosen || chosen.round !== round || !(picks[chosen.team] > offList)) return;
+    const place = list.current?.children[picks[chosen.team] - 1];
+    keepInSight(place, place, dock.current);
+  }, [chosen]);
+  // On a phone the players' chips are one row that scrolls sideways when they are many: the chip of the player
+  // being asked about is kept in the middle of it.
+  const chips = useRef(null);
+  useEffect(() => {
+    const row = chips.current;
+    const chip = current === null ? null : row?.children[current];
+    if (!chip || row.scrollWidth <= row.clientWidth + 1) return;
+    const left = chip.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
+    row.scrollTo({ left: left - (row.clientWidth - chip.offsetWidth) / 2, behavior: motionOff() ? "auto" : "smooth" });
+  }, [current, stage]);
 
   useEffect(() => {
     const update = () => setFullscreen(Boolean(document.fullscreenElement));
@@ -135,17 +156,6 @@ export function TopTenGame({ session, onAction, onReplay, onExit }) {
       try { navigator.vibrate?.(haptics[cue]); } catch { /* Not every device can buzz. */ }
     }
   }, [session, sounds]);
-  // The players to pick from stand over the docked button, which makes the dock taller: the place they are
-  // picked for is moved clear of it.
-  useEffect(() => {
-    if (selected === null) return;
-    const place = list.current?.children[selected - 1];
-    // Where the players to pick from lie over the foot of the page, the page gains their height, so the last row
-    // of places can still be brought clear of them.
-    tray.current?.closest(".topten-page")?.style.setProperty("--tray", `${tray.current.offsetHeight}px`);
-    keepInSight(place, place, dock.current);
-  }, [selected]);
-
   function toggleSound() {
     const next = !muted;
     sounds.setMuted(next);
@@ -163,27 +173,23 @@ export function TopTenGame({ session, onAction, onReplay, onExit }) {
     }
   }
 
-  function reveal() {
-    setSelected(null);
-    // The first press starts the list, a press while it runs skips to the breath before tenth place, and a press
-    // there brings tenth place at once.
-    act({ type: "reveal", to: stage === "ask" ? (motionOff() ? listSize : 1) : stage === "run" ? heldPlace : listSize });
-  }
-
   const leaders = over ? winners(session) : [];
   const best = leaders[0]?.score ?? 0;
   const last = round + 1 === rounds;
-  const hint = stage === "ask" ? "top10.hint.ask" : stage === "run" ? "top10.hint.run" : stage === "hold" ? "top10.hint.hold" : "top10.hint.full";
-  const selectedName = selected === null ? "" : item.answers[selected - 1];
+  const onward = t(last ? "play.toResults" : "top10.next");
+  // Whether any answer on this question was on the list.
+  const scored = picks.some((place) => place > offList);
+  // What the game asks the host: about one player, or nothing more once every player has an answer.
+  const asking = current === null ? t("top10.award.done") : t("top10.award.ask", { team: teams[current].name });
 
   return (
     <div className={`standard-page play-page topten-page ${fullscreen ? "play-page--fullscreen" : ""}`} data-format="top10"
-      data-stage={stage} data-teams={teams.length} data-award={selected !== null || undefined}>
+      data-stage={stage} data-teams={teams.length}>
       <div className="play-toolbar">
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
         <div>
           {canUndoTopTen(session) && <button className="text-button toolbar-tool" title={t("top10.undo")}
-            onClick={() => { setSelected(null); onAction({ type: "undo" }); }}>
+            onClick={() => { setChosen(null); onAction({ type: "undo" }); }}>
             <ArrowCounterClockwise size={20} aria-hidden="true" /><span>{t("top10.undo")}</span>
           </button>}
           <button className="sound-toggle" aria-pressed={muted} aria-label={t("sound.mute")}
@@ -220,13 +226,13 @@ export function TopTenGame({ session, onAction, onReplay, onExit }) {
       ) : (
         <section key={round} className="panel question-panel topten-round turn-enter">
           <div className="question-top">
-            <p className="page-context">{t("common.roundOf", { number: round + 1, total: rounds })}</p>
+            <p className="page-context">{t("play.questionOf", { number: round + 1, total: rounds })}</p>
             <RoundProgress value={round + (full ? 1 : 0)} total={rounds} label={t("play.progress", { done: round + (full ? 1 : 0), total: rounds })} />
           </div>
           <h1 tabIndex={-1} data-page-heading lang={written} ref={heading}
             style={{ "--letters": [...item.question].reduce((sum, letter) => sum + (letter.codePointAt(0) > 0x2e7f ? 2 : 1), 0) }}>{item.question}</h1>
-          <p className="topten-hint" role="status" key={stage}>
-            <ListNumbers size={22} weight="bold" aria-hidden="true" /><span>{t(hint)}</span>
+          <p className="topten-hint" key={stage}>
+            <ListNumbers size={22} weight="bold" aria-hidden="true" /><span>{t(`top10.hint.${stage}`)}</span>
           </p>
           <ol className="topten-list" lang={written} ref={list}>
             {item.answers.map((answer, index) => {
@@ -238,11 +244,13 @@ export function TopTenGame({ session, onAction, onReplay, onExit }) {
                 : t("top10.place.open", { place, answer });
               return (
                 <li key={place} style={{ "--place": index }}>
+                  {/* Once the list is out a place is the answer of whoever the game is asking about. */}
                   <button type="button" className={`topten-place${held.length === 1 ? ` team-color-${held[0]}` : ""}`}
                     data-open={open || undefined} data-held={held.length ? (held.length === 1 ? "one" : "many") : undefined}
-                    data-last={place === listSize || undefined} aria-pressed={open ? selected === place : undefined}
-                    aria-disabled={!open || undefined} aria-label={label}
-                    onClick={() => { if (open) setSelected(place); }}>
+                    data-last={place === listSize || undefined} data-live={current !== null || undefined}
+                    aria-pressed={current !== null ? picks[current] === place : undefined}
+                    aria-disabled={current === null || undefined} aria-label={label}
+                    onClick={() => { if (full) give(place); }}>
                     <span className="place-number" aria-hidden="true">{place}</span>
                     {/* The answer is re-made when its place is shown, so it turns over as it arrives. */}
                     <span className="place-answer" key={open ? "open" : "hidden"} aria-hidden="true">
@@ -266,42 +274,50 @@ export function TopTenGame({ session, onAction, onReplay, onExit }) {
             {item.source && <p className="topten-source" lang={written}>{t("top10.source", { source: item.source })}</p>}
           </div>}
           <div className="topten-dock" ref={dock}>
-            {selected !== null && <div className="topten-award" ref={tray} role="group" aria-label={t("top10.award.who", { answer: selectedName })}>
-              <p className="award-title">
-                <span className="place-number" aria-hidden="true">{selected}</span>
-                <span lang={written}>{t("top10.award.who", { answer: selectedName })}</span>
-                <b>{t("play.pointCount", { points: placePoints(selected) })}</b>
+            {/* Giving the answers in: the game asks about one player at a time, and the host taps that player's
+                answer in the list, or "Not on the list". Every player has a chip that shows what they got. */}
+            {full && <div className={`topten-award${current === null ? "" : ` team-color-${current}`}`} role="group" aria-label={asking}
+              data-done={current === null || undefined}>
+              <p className="award-title" role="status" key={nudged} data-nudged={nudged > 0 || undefined}
+                style={{ "--letters": [...asking].reduce((sum, letter) => sum + (letter.codePointAt(0) > 0x2e7f ? 2 : 1), 0) }}>
+                {current === null ? <CheckCircle size={26} weight="fill" aria-hidden="true" /> : <Mascot key={current} team={current} size={22} />}
+                <span><b>{asking}</b><small>{t(current === null ? "top10.award.change" : "top10.award.how")}</small></span>
               </p>
-              <button type="button" className="icon-button award-close" aria-label={t("top10.award.close")} title={t("top10.award.close")}
-                onClick={() => setSelected(null)}><X size={18} weight="bold" aria-hidden="true" /></button>
-              <div className="award-teams">
-                {teams.map(({ name }, team) => {
-                  const mine = picks[team] === selected;
-                  const other = picks[team] !== null && !mine ? picks[team] : null;
-                  return (
-                    <button key={name} type="button" className={`team-tick team-color-${team}`} aria-pressed={mine}
-                      aria-label={other ? t("top10.award.move", { team: name, place: other }) : undefined}
-                      onClick={() => onAction({ type: "pick", round: session.round, team, place: selected })}>
-                      <Mascot team={team} size={18} />
-                      {/* A team that already has a place this round is moved, never counted twice. */}
-                      <span>{name}{other && <small className="award-other" aria-hidden="true">{t("top10.award.has", { place: other })}</small>}</span>
-                      <CheckCircle size={26} weight="fill" className="tick-mark" aria-hidden="true" />
-                    </button>
-                  );
-                })}
+              <div className="award-row">
+                <div className="award-teams" ref={chips}>
+                  {teams.map(({ name }, team) => {
+                    const place = picks[team];
+                    const state = place === null ? "waiting" : place === offList ? "missed" : "placed";
+                    return (
+                      <button key={name} type="button" className={`award-chip team-color-${team}`} data-state={state}
+                        aria-pressed={current === team} aria-label={t(`top10.award.${state}`, { team: name, place })} title={name}
+                        onClick={() => setChosen(chosen?.round === round && chosen.team === team ? null : { round, team })}>
+                        <Mascot team={team} size={18} />
+                        <span className="chip-name">{name}</span>
+                        <b className="chip-mark" key={state} aria-hidden="true">
+                          {state === "placed" ? `+${placePoints(place)}` : state === "missed" ? <X size={13} weight="bold" /> : null}
+                        </b>
+                      </button>
+                    );
+                  })}
+                </div>
+                <button type="button" className="button button-outline award-miss" disabled={current === null}
+                  aria-pressed={current !== null && picks[current] === offList} onClick={() => give(offList)}>
+                  <X size={17} weight="bold" aria-hidden="true" />{t("top10.award.miss")}
+                </button>
               </div>
             </div>}
             <div className="topten-actions">
-              <BackButton label={t("top10.previous")} onClick={() => { setSelected(null); act({ type: "back" }); }} disabled={round === 0} />
+              <BackButton label={t("top10.previous")} onClick={() => { setChosen(null); act({ type: "back" }); }} disabled={round === 0} />
               {full ? (
-                <button className="button topten-go" onClick={() => { setSelected(null); act({ type: "next" }); }}>
-                  {t(last ? "play.toResults" : "top10.next")}
+                // While players are still waiting for their answer the button stands back; with nobody on the list
+                // it says that no points are given, so a question is never closed unscored by mistake.
+                <button className={`button topten-go${waiting.length ? " button-outline" : ""}`} key={waiting.length ? "waiting" : "ready"}
+                  data-long={!scored || undefined} onClick={() => { setChosen(null); act({ type: "next" }); }}>
+                  {scored ? onward : t("play.nobody", { next: onward })}
                 </button>
               ) : (
-                <button className={`button topten-go${stage === "hold" ? " button-gold" : ""}`} onClick={reveal}>
-                  {t(stage === "ask" ? "top10.reveal" : stage === "run" ? "top10.revealRest" : "top10.revealLast")}
-                  {stage === "hold" && <ArrowRight size={20} weight="bold" aria-hidden="true" />}
-                </button>
+                <button className="button topten-go" onClick={() => act({ type: "reveal" })}>{t("top10.reveal")}</button>
               )}
             </div>
           </div>

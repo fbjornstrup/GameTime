@@ -939,7 +939,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .final-row > strong, .vote-names .button > span, .next-pick-names .button, .card-for-name, .picker-line, .results h1,
   .editor-category span, .page-context, .quiz-choices li, .segmented button, .saved-game h4, .setup-game-copy h2,
   .resume-card h3, .dragon-award strong, .advent-friends li, .advent-answer strong, .bid-name, .rank-name, .auction-turn strong,
-  .feedback-message, .place-answer, .award-title > span, .topten-outside > span, .friends-offer > .button > span) {
+  .feedback-message, .place-answer, .award-title > span, .chip-name, .topten-outside > span, .friends-offer > .button > span) {
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 9 4 3;
@@ -3458,12 +3458,15 @@ button.advent-door { cursor: pointer; }
 @keyframes bar-grow { from { transform: scaleX(0); } }
 @keyframes chart-draw { from { clip-path: inset(-6px 100% -6px -6px); } to { clip-path: inset(-6px); } }
 
-/* Top 10: the host reads a question, everyone says an answer out loud, and one press shows the list from first
-   place to tenth. A place is a card: French blue and face down until it is shown, ivory once it is, and in a
-   player's colour with their animal once the host has given it out. A whole round is one screen on a TV or a
-   laptop: two columns of five, with the game's one button docked under them, so the sizes follow the window's
-   height as much as its width. */
+/* Top 10: the host reads a question, everyone says an answer out loud, and one press shows the whole list. A
+   place is a card: French blue and face down until it is shown, ivory once it is, and in a player's colour with
+   their animal once it is that player's answer. A whole round is one screen on a TV or a laptop: two columns of
+   five, with the line that asks for the answers and the game's one button docked under them, so the sizes follow
+   the window's height as much as its width. */
 .topten-page > .scoreboard { margin-bottom: 10px; }
+/* The round ends on its docked buttons, so the page needs little room under it: a 1440 × 900 laptop then shows the
+   list and the line that asks for the answers without scrolling. */
+.topten-page:not([data-stage="over"]) { padding-bottom: 14px; }
 /* Full screen is how the game is put on a TV: there the site's header gives its room to the list. */
 .app-shell:has(.topten-page.play-page--fullscreen) > .site-header { display: none; }
 .topten-round { --pad: clamp(14px, 1.7vw, 28px); container: topten / inline-size; min-height: 0; padding: var(--pad); }
@@ -3475,12 +3478,12 @@ button.advent-door { cursor: pointer; }
 .topten-hint > svg { flex: none; color: var(--accent); }
 .topten-list {
   display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(6px, .95svh, 11px) clamp(12px, 1.6vw, 26px); margin: 0; padding: 0; list-style: none;
+  gap: clamp(6px, .8svh, 11px) clamp(12px, 1.6vw, 26px); margin: 0; padding: 0; list-style: none;
 }
 .topten-list > li { display: grid; min-width: 0; }
 .topten-place {
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(9px, 1.1vw, 18px);
-  width: 100%; min-height: clamp(46px, 5.8svh, 80px); padding: 4px clamp(9px, 1.1vw, 18px) 4px 6px;
+  width: 100%; min-height: clamp(46px, 5.4svh, 80px); padding: 4px clamp(9px, 1.1vw, 18px) 4px 6px;
   border: 1.5px solid transparent; border-radius: 16px; background: linear-gradient(165deg, #3c4bd2, #2537b7); color: #fffefa;
   box-shadow: 0 4px 0 #14305a, 0 10px 16px rgb(21 47 88 / .13);
   font: 800 clamp(17px, min(2.2vw, 3.2svh), 34px)/1.12 var(--display); letter-spacing: -.02em; text-align: left; cursor: default;
@@ -3490,23 +3493,24 @@ button.advent-door { cursor: pointer; }
 .topten-place:not([data-open])::before { content: ""; position: absolute; inset: 4px; border: 1px solid rgb(255 254 250 / .2); border-radius: 11px; pointer-events: none; }
 .topten-place:not([data-open]) { animation: topten-deal 520ms var(--ease-bounce) backwards; animation-delay: calc(var(--place) * 45ms + 160ms); }
 .place-number {
-  display: grid; place-items: center; flex: none; width: clamp(34px, 4.7svh, 56px); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; flex: none; width: clamp(34px, 4.2svh, 56px); aspect-ratio: 1; border-radius: 50%;
   background: rgb(255 254 250 / .16); color: #fffefa; font: 900 .88em/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.03em;
 }
 .place-answer { min-width: 0; overflow-wrap: anywhere; }
 .place-dots { font-style: normal; letter-spacing: .28em; opacity: .42; }
+/* The list comes out at one press: the cards turn over in a quick run from first place to tenth, which is
+   decoration only, since every place is there and takes a tap from the start. */
 .topten-place[data-open] {
   border-color: #c3d2e5; background: var(--field); color: var(--ink); box-shadow: 0 3px 0 #d3e0f1, 0 8px 16px rgb(21 47 88 / .07);
-  cursor: pointer; animation: topten-turn 560ms var(--ease-settle);
+  animation: topten-turn 480ms var(--ease-settle) calc(var(--place) * 45ms) backwards;
 }
+.topten-place[data-live] { cursor: pointer; }
 .topten-place[data-open] .place-number { background: var(--ink); }
-/* Tenth place is the one everybody aimed for: it is gold face down and face up, and glows while the list
-   catches its breath before it. */
+/* Tenth place is the one everybody aimed for: it is gold face down and face up. */
 .topten-place[data-last] .place-number { background: linear-gradient(#fae6ae, #f2c35f); color: #56380a; box-shadow: 0 2px 0 var(--gold-deep); }
 .topten-place[data-last]:not([data-open]) { box-shadow: 0 4px 0 #14305a, 0 0 0 2px var(--gold), 0 10px 16px rgb(21 47 88 / .13); }
-.topten-place[data-last][data-open] { border-color: #dcb155; background: linear-gradient(135deg, #fdf5df, #fffdf5 70%); box-shadow: 0 3px 0 #e6cf95, 0 8px 18px rgb(164 104 11 / .14); animation: topten-ten 900ms var(--ease-bounce); }
-.topten-page[data-stage="hold"] .topten-place[data-last] { animation: topten-wait 1300ms ease-in-out infinite; }
-/* Given out: the card wears the player's colour, or the board's blue when several said it. */
+.topten-place[data-last][data-open] { border-color: #dcb155; background: linear-gradient(135deg, #fdf5df, #fffdf5 70%); box-shadow: 0 3px 0 #e6cf95, 0 8px 18px rgb(164 104 11 / .14); animation: topten-ten 900ms var(--ease-bounce) calc(var(--place) * 45ms) backwards; }
+/* A player's answer: the card wears the player's colour, or the board's blue when several said it. */
 .topten-place[data-held="one"] { border-color: color-mix(in srgb, var(--team-color) 52%, #fffefa); background: color-mix(in srgb, var(--team-color) 15%, #fffefa); box-shadow: 0 3px 0 color-mix(in srgb, var(--team-color) 34%, #fffefa), 0 8px 16px rgb(21 47 88 / .07); }
 .topten-place[data-held="many"] { border-color: #9aa6e4; background: var(--blue-wash); box-shadow: 0 3px 0 #c3caf0, 0 8px 16px rgb(21 47 88 / .07); }
 .place-holders { display: inline-flex; align-items: center; }
@@ -3515,11 +3519,11 @@ button.advent-door { cursor: pointer; }
 .place-holders > b { margin-left: 8px; padding: 4px 9px; border-radius: 20px; background: linear-gradient(#fae6ae, #f2c35f); color: #56380a; font: 800 clamp(13px, 1.2vw, 18px)/1 var(--display); letter-spacing: 0; white-space: nowrap; }
 .topten-place[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent), 0 8px 18px rgb(32 57 189 / .2); }
 @media (hover: hover) {
-  .topten-place[data-open]:hover { translate: 0 -2px; }
-  .topten-place[data-open]:not([aria-pressed="true"]):hover { border-color: var(--accent); }
+  .topten-place[data-live]:hover { translate: 0 -2px; }
+  .topten-place[data-live]:not([aria-pressed="true"]):hover { border-color: var(--accent); }
 }
-.topten-place[data-open]:active { translate: 0 2px; }
-.topten-after { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; margin-top: clamp(8px, 1.2svh, 14px); color: var(--muted); font-size: clamp(14px, min(1.25vw, 2svh), 19px); line-height: 1.3; animation: scene-arrive 480ms var(--ease-settle) 380ms backwards; }
+.topten-place[data-live]:active { translate: 0 2px; }
+.topten-after { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; margin-top: clamp(6px, .9svh, 14px); color: var(--muted); font-size: clamp(14px, min(1.25vw, 2svh), 19px); line-height: 1.3; animation: scene-arrive 480ms var(--ease-settle) 380ms backwards; }
 .topten-after p { margin: 0; }
 .topten-outside { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .topten-outside > strong { color: var(--ink); font-weight: 750; }
@@ -3528,36 +3532,68 @@ button.advent-door { cursor: pointer; }
 .topten-source { font-size: .92em; overflow-wrap: anywhere; }
 
 /* The foot of the round stays at the foot of the screen: the game's one button, the way back to the question
-   before, and over them the players to pick from once a place is tapped. */
+   before, and over them, once the list is out, the line that asks for each player's answer. */
 .topten-dock {
-  position: sticky; bottom: 0; z-index: 3; display: grid; gap: 8px;
-  margin: clamp(8px, 1.2svh, 14px) calc(-1 * var(--pad)) calc(-1 * var(--pad)); padding: 8px var(--pad) max(12px, env(safe-area-inset-bottom));
+  position: sticky; bottom: 0; z-index: 3; display: grid; gap: 7px;
+  margin: clamp(6px, .9svh, 14px) calc(-1 * var(--pad)) calc(-1 * var(--pad)); padding: 7px var(--pad) max(12px, env(safe-area-inset-bottom));
   border-radius: 0 0 21px 21px; background: var(--panel); box-shadow: 0 -14px 14px -8px var(--panel);
 }
 .topten-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .topten-actions > .dock-back { --size: 52px; }
 .topten-actions > .dock-back:disabled { opacity: .38; }
 .button.topten-go { flex: 0 1 460px; min-height: clamp(50px, 5.6svh, 62px); margin: 0 0 0 auto; font-size: clamp(18px, min(1.7vw, 2.6svh), 25px); }
-.button.topten-go.button-gold { border-color: #dcb155; background: linear-gradient(#fbe4a4, #f2c35f); color: #3d2704; box-shadow: 0 4px 0 var(--gold-deep); animation: topten-ready 520ms var(--ease-bounce); }
-.button.topten-go.button-gold:active:not(:disabled) { translate: 0 3px; box-shadow: 0 1px 0 var(--gold-deep); }
-@media (hover: hover) { .button.topten-go.button-gold:hover:not(:disabled) { background: linear-gradient(#fde9b4, #f5cb6f); color: #3d2704; } }
-/* The players to pick from: on a wide screen one row, the question on the left and a card per player beside it. */
+/* While answers are still to come the button stands back, and steps forward when every player has one. */
+.topten-page[data-stage="full"] .button.topten-go:not(.button-outline) { animation: topten-ready 520ms var(--ease-bounce); }
+/* Giving the answers in. The game asks about one player at a time, on a line in that player's colour with their
+   animal, and the host taps the answer in the list or "Not on the list". Every player has a chip: an empty ring
+   while their answer is still to come, the points once it is in, a cross when it was not on the list. The chip of
+   the player being asked about is ringed, and a tap on a chip asks about that player, which is how an answer is
+   put right. On a wide screen it is one row: the question, the chips, "Not on the list". */
 .topten-award {
-  display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-items: center; gap: 8px 14px;
-  max-height: 46svh; padding: 7px 8px 7px 11px; overflow-y: auto; border: 1.5px solid #c3d2e5; border-radius: 18px; background: var(--field);
-  box-shadow: 0 8px 22px rgb(21 47 88 / .13); animation: topten-tray 280ms var(--ease-settle);
+  display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 8px 18px; padding: 6px 8px 6px 12px;
+  border: 2px solid color-mix(in srgb, var(--team-color, #8fa3bd) 40%, #fffefa); border-radius: 18px;
+  background: color-mix(in srgb, var(--team-color, var(--field)) 9%, #fffefa); box-shadow: 0 8px 22px rgb(21 47 88 / .13);
+  transition: background-color 220ms, border-color 220ms; animation: topten-tray 280ms var(--ease-settle);
 }
-.award-title { display: flex; align-items: center; gap: 10px; max-width: 46cqw; margin: 0; font: 800 clamp(17px, min(1.5vw, 2.5svh), 23px)/1.18 var(--display); letter-spacing: -.02em; }
-.award-title > .place-number { width: 36px; background: var(--ink); font-size: 17px; }
-.award-title > span:not(.place-number) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.award-title > b { flex: none; padding: 5px 11px; border: 1px solid #dcb155; border-radius: 30px; background: linear-gradient(#fae6ae, #f2c35f); color: #56380a; font-size: .8em; letter-spacing: 0; white-space: nowrap; }
-.award-title { grid-area: 1 / 1; }
-.award-teams { grid-area: 1 / 2; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
-.award-close { grid-area: 1 / 3; }
-.award-teams > .team-tick { flex: 1 1 132px; min-height: 48px; }
-.award-teams > .team-tick > span:not(.mascot) { display: grid; }
-.award-other { color: var(--team-color); font-size: 12px; font-weight: 700; line-height: 1.2; }
-.award-teams > .team-tick[aria-pressed="true"] .award-other { color: inherit; }
+.award-title { display: flex; align-items: center; gap: 10px; max-width: 42cqw; margin: 0; font: 800 clamp(18px, min(1.7vw, 2.7svh), 27px)/1.15 var(--display); letter-spacing: -.02em; }
+.award-title > svg { flex: none; color: #2c8a5a; }
+.award-title > .mascot { flex: none; padding: 6px; animation: mascot-pop 520ms var(--ease-bounce) backwards; }
+.award-title > span:not(.mascot) { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+/* Where the hint under the question is not shown, the line itself says where to tap. */
+.award-title small { display: none; color: var(--muted); font-size: 12.5px; font-weight: 650; line-height: 1.25; letter-spacing: 0; }
+.award-title[data-nudged] { animation: topten-nudge 420ms var(--ease-settle); }
+/* With every answer in, the line says so and how one is put right, at every size. It is no wider or taller than
+   the question it takes the place of, so nothing under a finger moves. */
+.topten-award[data-done] .award-title small { display: block; }
+/* A double tap on a button here must not mark a word as selected. */
+.topten-place, .topten-dock button, .topten-award { -webkit-user-select: none; user-select: none; }
+.award-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 7px; min-width: 0; }
+.award-teams { display: contents; }
+.award-chip {
+  position: relative; display: inline-flex; align-items: center; gap: 7px; flex: 0 1 auto; min-width: 0; min-height: 46px; padding: 5px 8px 5px 6px;
+  border: 2px solid color-mix(in srgb, var(--team-color) 30%, var(--field)); border-radius: 15px; background: var(--field); color: var(--ink);
+  font-size: clamp(14px, min(1.15vw, 1.9svh), 18px); font-weight: 750; line-height: 1.15; text-align: left; cursor: pointer;
+  transition: background-color 160ms, border-color 160ms, box-shadow 180ms, translate 180ms var(--ease-settle);
+}
+.award-chip .mascot { flex: none; padding: 5px; }
+.chip-name { min-width: 0; max-width: 12em; overflow-wrap: anywhere; }
+.chip-mark {
+  display: grid; place-items: center; flex: none; box-sizing: border-box; min-width: 28px; height: 28px; padding: 0 6px;
+  border: 2px dashed color-mix(in srgb, var(--team-color) 50%, var(--field)); border-radius: 14px; color: var(--muted);
+  font: 800 14px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap;
+}
+.award-chip[data-state="placed"] { border-color: color-mix(in srgb, var(--team-color) 46%, var(--field)); background: color-mix(in srgb, var(--team-color) 13%, var(--field)); }
+.award-chip[data-state="placed"] .chip-mark { border: 0; background: linear-gradient(#fae6ae, #f2c35f); color: #56380a; animation: tick-land 360ms var(--ease-bounce); }
+.award-chip[data-state="missed"] .chip-mark { border-style: solid; border-color: #c5ced9; background: #edf0f4; animation: tick-land 360ms var(--ease-bounce); }
+.award-chip[aria-pressed="true"] {
+  border-color: var(--team-color); translate: 0 -2px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--team-color) 28%, transparent), 0 7px 16px color-mix(in srgb, var(--team-color) 24%, transparent);
+}
+.award-chip:active { translate: 0 1px; }
+@media (hover: hover) { .award-chip:hover:not([aria-pressed="true"]) { border-color: var(--team-color); } }
+.button.award-miss { flex: 0 0 auto; gap: 7px; min-height: 46px; margin: 0 0 0 auto; padding: 8px 16px; background: var(--field); font-size: clamp(15px, min(1.2vw, 2svh), 19px); white-space: nowrap; }
+.button.award-miss[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--field); }
+.button.award-miss:disabled { opacity: .42; }
 /* The end: every player with a bar, and under it what each round gave them. */
 .topten-standings { max-width: 900px; }
 .topten-standings .standing-rounds { grid-column: 2 / -1; margin-top: -3px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
@@ -3569,32 +3605,47 @@ button.advent-door { cursor: pointer; }
 @keyframes topten-deal { from { opacity: 0; transform: translateY(14px) rotate(-1.5deg) scale(.96); } }
 @keyframes topten-turn { from { transform: perspective(700px) rotateX(-86deg); filter: brightness(1.35); } }
 @keyframes topten-ten { 0% { transform: perspective(700px) rotateX(-86deg) scale(.96); filter: brightness(1.5); } 55% { transform: scale(1.045); } }
-@keyframes topten-wait { 50% { box-shadow: 0 4px 0 #14305a, 0 0 0 6px rgb(255 206 97 / .6), 0 10px 24px rgb(164 104 11 / .34); transform: scale(1.012); } }
 @keyframes topten-ready { from { transform: scale(.94); } }
 @keyframes topten-tray { from { opacity: 0; transform: translateY(12px); } }
+@keyframes topten-nudge { 25% { transform: translateX(-6px); } 55% { transform: translateX(5px); } 80% { transform: translateX(-2px); } }
 @keyframes art-podium { 30% { transform: translateY(-4px) scale(1.08); } 55% { transform: translateY(1px) scale(.97); } }
 
-/* Where the players have less than a wide row, the question stands over their cards. */
+/* Where the row is not wide, or five players or more need it for their chips, the question stands over them. */
 @container topten (max-width: 900px) {
-  .topten-award { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 8px 10px 11px; }
+  .topten-award { grid-template-columns: minmax(0, 1fr); }
   .award-title { max-width: none; }
-  .award-close { grid-area: 1 / 2; }
-  .award-teams { grid-area: 2 / 1 / auto / -1; }
 }
-/* Seven players or more are two rows of cards on any screen, so there too the question stands over them and a
-   card is wide enough for a name. */
-.topten-page:is([data-teams="7"], [data-teams="8"], [data-teams="9"]) .topten-award { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 8px 10px 11px; }
-.topten-page:is([data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-title { max-width: none; }
-.topten-page:is([data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-close { grid-area: 1 / 2; }
-.topten-page:is([data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-teams { grid-area: 2 / 1 / auto / -1; }
-@container topten (min-width: 901px) {
-  .topten-page:is([data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-teams > .team-tick { flex-basis: 200px; }
+.topten-page:is([data-teams="5"], [data-teams="6"], [data-teams="7"], [data-teams="8"], [data-teams="9"]) .topten-award { grid-template-columns: minmax(0, 1fr); }
+.topten-page:is([data-teams="5"], [data-teams="6"], [data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-title { max-width: none; }
+/* A laptop window that is wide but low (1366 × 768) has no room for the hint under the question once the line at
+   the foot is there: the line says where to tap instead, as on a phone. */
+@media (min-width: 661px) and (max-height: 820px) and (orientation: landscape) and (min-height: 501px) {
+  .topten-page[data-stage="full"] .topten-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .award-title small { display: block; }
 }
-/* On a phone the question needs the row: the place is ringed in the list above and named by the points beside it,
-   so its number is left out of the tray, where it took the room of a word. */
+/* On a phone a chip is the player's animal with its mark on the corner: the question above names whoever is
+   being asked about, and nine chips with names would be half the screen. The chips are one row beside "Not on the
+   list": where they are too many for it the row scrolls sideways, with the chip of the player being asked about
+   kept in the middle, so the line is as tall for nine players as for two. */
 @container topten (max-width: 480px) {
-  .award-title > .place-number { display: none; }
-  .award-title { gap: 8px; padding-left: 3px; }
+  /* The line reaches a little past the list on both sides, which is the room of a fifth chip on a 320 px phone. */
+  .topten-award { gap: 6px; margin-inline: -6px; padding: 7px 8px 8px 9px; }
+  .award-title { gap: 8px; font-size: 18px; }
+  .award-title > .mascot { padding: 4px; }
+  .award-row { flex-wrap: nowrap; gap: 5px; }
+  .award-teams { display: flex; flex: 0 1 auto; gap: 5px; min-width: 0; margin: -5px -3px -6px -5px; padding: 5px 5px 6px 5px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .award-teams::-webkit-scrollbar { display: none; }
+  .award-chip { flex: none; justify-content: center; width: 44px; min-height: 44px; padding: 0; border-radius: 13px; }
+  .chip-name { display: none; }
+  .chip-mark { position: absolute; right: -4px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 4px; border-width: 1.5px; box-shadow: 0 0 0 2px var(--field); font-size: 11px; }
+  .award-chip[data-state="waiting"] .chip-mark { display: none; }
+  /* "Not on the list" is as wide as its words where the chips leave it the room, and gives way first where they do
+     not: down to 100 px, its words on two lines, before a chip is scrolled out of sight. */
+  .button.award-miss { flex: 0 100 auto; gap: 5px; min-width: 100px; min-height: 44px; margin: 0 0 0 auto; padding: 4px 8px; font-size: 14px; line-height: 1.12; white-space: normal; text-wrap: balance; }
+  .award-miss > svg { flex: none; }
+  .topten-page:not([data-teams="2"], [data-teams="3"]) .award-miss > svg { display: none; }
+  /* "No points · Next question →" is two lines on a phone: written smaller, so the button is no taller for them. */
+  .button.topten-go[data-long] { padding-block: 5px; font-size: 15.5px; line-height: 1.14; text-wrap: balance; }
 }
 /* An upright phone: the ten places stand one under another, and the button is as wide as the card. */
 @media (max-width: 660px) {
@@ -3603,7 +3654,10 @@ button.advent-door { cursor: pointer; }
   .place-number { width: 34px; }
   .button.topten-go { flex: 1 1 auto; }
   .topten-after { display: grid; gap: 6px; }
-  .topten-award { max-height: 54svh; }
+  /* Once the list is out the line at the foot asks the host what to do and says where to tap, so the hint gives
+     its two lines to the list. */
+  .topten-page[data-stage="full"] .topten-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .award-title small { display: block; }
 }
 /* A phone lying sideways: the question, two columns of places as low as a finger allows, and the button. */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -3616,10 +3670,9 @@ button.advent-door { cursor: pointer; }
   .topten-dock { gap: 6px; margin-top: 8px; padding-top: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .button.topten-go { min-height: 46px; font-size: 17px; }
   .topten-actions > .dock-back { --size: 46px; }
-  .topten-award { max-height: 62svh; }
-  .award-teams > .team-tick { flex-basis: 120px; min-height: 44px; }
   /* A phone lying sideways has no room for a row of buttons under five rows of places, so the buttons stand
-     beside the question and the whole list is on screen. The players to pick from still come up from the foot. */
+     beside the question, and the line that asks for the answers is a slim row between the question and the list,
+     which stays at the top while the list scrolls under it. */
   .play-page > .topten-round { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
   .play-page .topten-round > h1 { grid-area: 1 / 1; margin: 0; font-size: clamp(16px, min(5.6svh, 104cqw / var(--letters, 40) / .5), 24px); }
   .topten-round > .topten-list, .topten-round > .topten-after { grid-column: 1 / -1; }
@@ -3627,16 +3680,29 @@ button.advent-door { cursor: pointer; }
   .topten-dock { display: contents; }
   .topten-actions { grid-area: 1 / 2; margin: 0; }
   .button.topten-go { min-width: min(34cqw, 300px); }
-  .topten-award { position: fixed; z-index: 6; inset: auto max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); max-height: 58svh; }
-  .topten-page[data-award] { padding-bottom: calc(var(--tray, 130px) + 16px); }
-  /* Five players or more are four to a row there, without their animals: six to a row left a name three letters a line. */
-  .topten-page:is([data-teams="5"], [data-teams="6"], [data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-teams > .team-tick { flex: 1 1 22%; padding-left: 13px; }
-  .topten-page:is([data-teams="5"], [data-teams="6"], [data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-teams .mascot { display: none; }
+  .topten-award { grid-area: 2 / 1 / auto / -1; grid-template-columns: minmax(0, auto) minmax(0, 1fr); position: sticky; top: 4px; z-index: 4; gap: 4px 12px; margin: 6px 0 0; padding: 4px 6px 4px 9px; border-radius: 15px; }
+  /* The line is above the list there, so it must not change its height with the name it asks about, or the list
+     would move under a finger: a long name is written smaller and stays on the one line. */
+  .award-title { gap: 7px; max-width: 44cqw; font-size: clamp(11.5px, (44cqw - 40px) / var(--letters, 22) / .56, 16px); }
+  .award-title b { white-space: nowrap; }
+  .award-title small { display: block; font-size: 11.5px; }
+  .award-row { flex-wrap: nowrap; gap: 5px; }
+  .award-teams { display: flex; flex: 0 1 auto; gap: 5px; min-width: 0; margin: -5px -3px -6px -5px; padding: 5px 5px 6px 5px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .award-teams::-webkit-scrollbar { display: none; }
+  .award-title > .mascot { padding: 4px; }
+  .award-title > svg { width: 22px; height: 22px; }
+  .award-chip { flex: none; justify-content: center; width: 46px; min-height: 44px; padding: 0; border-radius: 13px; }
+  .chip-name { display: none; }
+  .chip-mark { position: absolute; right: -4px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 4px; border-width: 1.5px; box-shadow: 0 0 0 2px var(--field); font-size: 11px; }
+  .award-chip[data-state="waiting"] .chip-mark { display: none; }
+  .button.award-miss { flex: 0 100 auto; min-width: 100px; min-height: 44px; margin: 0 0 0 auto; padding: 4px 8px; font-size: 14px; line-height: 1.12; white-space: normal; text-wrap: balance; }
+  .award-miss > svg { flex: none; }
+  .topten-page:not([data-teams="2"], [data-teams="3"], [data-teams="4"]) .award-miss > svg { display: none; }
+  /* One slim row there for any number of players. */
+  .topten-page:is([data-teams="5"], [data-teams="6"], [data-teams="7"], [data-teams="8"], [data-teams="9"]) .topten-award { grid-template-columns: minmax(0, auto) minmax(0, 1fr); }
+  .topten-page:is([data-teams="5"], [data-teams="6"], [data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-title { max-width: 44cqw; }
 }
-@media (pointer: coarse) {
-  .topten-place { min-height: 48px; }
-  .award-close { width: 44px; height: 44px; }
-}
+@media (pointer: coarse) { .topten-place { min-height: 48px; } }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { .topten-place { min-height: 44px; } }
 
 /* The builder: a list is ten numbered fields, in two columns where there is room, and three more for the places

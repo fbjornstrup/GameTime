@@ -1,14 +1,16 @@
 import { answerKey } from "./answers.mjs";
 
 // Top 10 is the host's own quiz, run like a pub quiz from one device. A round asks for the ten highest places of
-// a real ranking. Every team says one answer out loud, one press reveals the list from first place to tenth, and
-// the host taps a place and then the team that named it. The place is the score: first place earns 1 point and tenth
-// earns 10, so the far end of the list is what a team aims for, and an answer that is not among the ten earns
-// nothing. Names, rules and wording live in the language files; the screens are in src/TopTen.jsx.
+// a real ranking. Every player says one answer out loud, one press shows the whole list, and the game then asks
+// the host about one player at a time: a tap on the place that player named, or on "Not on the list". The place is
+// the score: first place earns 1 point and tenth earns 10, so the far end of the list is what a player aims for,
+// and an answer that is not among the ten earns nothing. Names, rules and wording live in the language files (on
+// screen a round is called a question); the screens are in src/TopTen.jsx.
 export const topTenFormat = "top10";
 // A game is five rounds unless the host changes it: one to ten, set in the builder like the lots of a sale.
 export const topTenRounds = { min: 1, max: 10, start: 5 };
-export const topTenInfo = { label: "round", count: topTenRounds.start };
+// On screen a round is a "question" (`label` picks the wording): one ranking asked of the table.
+export const topTenInfo = { label: "question", count: topTenRounds.start };
 // A number of rounds a game can have, or else the usual five.
 export function roundsOf(value) {
   return Number.isInteger(value) && value >= topTenRounds.min && value <= topTenRounds.max ? value : topTenRounds.start;
@@ -18,12 +20,9 @@ export const listSize = 10;
 export const maxOutside = 3;
 export const maxEntry = 60;
 export const maxSource = 80;
-// How long one place of the list is on its own before the next one is shown, while the list reveals itself.
-export const revealBeat = 1100;
-// The list catches its breath before its last place: tenth place is worth the most, so it waits a little longer
-// than the others (`lastBeat`) and then comes by itself, unless the host brings it in first.
-export const heldPlace = listSize - 1;
-export const lastBeat = 2600;
+// "Not on the list": what the host taps for an answer that is none of the ten. It is kept as a pick of its own,
+// worth nothing, so the game can tell a player who has been dealt with from one the host is still to be asked about.
+export const offList = 0;
 
 // The points an answer earns at a place on the list: its place, and nothing below tenth.
 export function placePoints(place) {
@@ -142,7 +141,8 @@ export function createTopTenSession(game, names) {
     round: 0,
     // How many places of each round's list are showing.
     shown: Array(rounds).fill(0),
-    // The place each team's answer took in each round, or null: one answer a team a round.
+    // The place each team's answer took in each round, `offList` for an answer that was not among the ten, or null
+    // while the host has not said: one answer a team a round.
     picks: Array.from({ length: rounds }, () => names.map(() => null)),
     // What each change of a pick replaced, so the last one can be taken back.
     undo: [],
@@ -170,8 +170,10 @@ export function topTenState(session) {
     picks,
     // The teams that hold each place of this round, by place.
     holders: Array.from({ length: listSize }, (_, index) => picks.flatMap((place, team) => place === index + 1 ? [team] : [])),
-    // Every place is showing: the round can be closed.
+    // Every place is showing: the answers can be given in and the round closed.
     full: shown === listSize,
+    // The players the host has not been asked about yet, in the order they were entered.
+    waiting: picks.flatMap((place, team) => place === null ? [team] : []),
     // What every team earned in every round.
     earned: session.picks.map((entry) => entry.map(placePoints)),
   };
@@ -185,17 +187,19 @@ export function topTenAction(session, action) {
   const { round } = session;
   const live = round < rounds && action.round === round;
   switch (action.type) {
-    // The list shows its places from the first: `to` is how many are showing after this step.
+    // One press shows the whole list. (An earlier build showed it a place at a time, so a game it saved may have
+    // some places showing: the same press shows the rest.)
     case "reveal": {
-      if (!live || !Number.isInteger(action.to) || action.to > listSize || action.to <= session.shown[round]) return session;
-      return { ...session, shown: session.shown.map((count, index) => index === round ? action.to : count) };
+      if (!live || session.shown[round] === listSize) return session;
+      return { ...session, shown: session.shown.map((count, index) => index === round ? listSize : count) };
     }
-    // A team's answer is a place that is showing. The same tap again takes it back, and a tap on another place
-    // moves the team there: a team has one answer a round, so a correction never counts twice.
+    // A team's answer is a place that is showing, or "not on the list" once the whole list is. The same tap again
+    // takes it back, and a tap on another place moves the team there: a team has one answer a round, so a
+    // correction never counts twice.
     case "pick": {
       const { team, place } = action;
-      if (!live || !Number.isInteger(team) || team < 0 || team >= session.teams.length ||
-          !Number.isInteger(place) || place < 1 || place > session.shown[round]) return session;
+      if (!live || !Number.isInteger(team) || team < 0 || team >= session.teams.length || !Number.isInteger(place) ||
+          !(place === offList ? session.shown[round] === listSize : place >= 1 && place <= session.shown[round])) return session;
       const before = session.picks[round][team];
       const after = before === place ? null : place;
       const picks = session.picks.map((entry, index) => index === round ? entry.map((value, position) => position === team ? after : value) : entry);
@@ -227,14 +231,14 @@ export function validTopTenSession(value, { maxTeams, minTeams = 2 } = {}) {
   const { teams, picks, shown, undo, round } = value;
   if (!Array.isArray(teams) || teams.length < minTeams || (maxTeams && teams.length > maxTeams) ||
       !teams.every((team) => team && typeof team.name === "string" && team.name && Number.isInteger(team.score))) return false;
-  const place = (entry) => entry === null || (Number.isInteger(entry) && entry >= 1 && entry <= listSize);
+  const place = (entry) => entry === null || (Number.isInteger(entry) && entry >= offList && entry <= listSize);
   if (!Number.isInteger(round) || round < 0 || round > items.length) return false;
   if (!Array.isArray(shown) || shown.length !== items.length ||
       !shown.every((count) => Number.isInteger(count) && count >= 0 && count <= listSize)) return false;
   if (!Array.isArray(picks) || picks.length !== items.length ||
       !picks.every((entry, index) => Array.isArray(entry) && entry.length === teams.length && entry.every(place) &&
-        // A pick is a place that has been shown.
-        entry.every((pick) => pick === null || pick <= shown[index]))) return false;
+        // A pick is a place that has been shown, and "not on the list" can only be said of a list that is out.
+        entry.every((pick) => pick === null || (pick === offList ? shown[index] === listSize : pick <= shown[index])))) return false;
   // A round that was left is fully revealed. A later round may be part shown: the host can step back from it.
   if (!shown.every((count, index) => index >= round || count === listSize)) return false;
   if (!Array.isArray(undo) || undo.length > maxUndo || !undo.every((entry) => entry && Number.isInteger(entry.round) &&
@@ -250,8 +254,9 @@ export function topTenSoundFor(before, after) {
   if (after.round !== before.round || after.undo.length < before.undo.length) return null;
   const { round } = after;
   if (round >= after.game.items.length) return null;
-  if (after.shown[round] > before.shown[round]) return after.shown[round] === listSize ? "bet" : "open";
-  const gained = after.picks[round].some((place, team) => place !== null && place !== before.picks[round][team]);
-  if (gained) return "right";
-  return after.picks[round].some((place, team) => place !== before.picks[round][team]) ? "pass" : null;
+  if (after.shown[round] > before.shown[round]) return "bet";
+  const changed = after.picks[round].flatMap((place, team) => place === before.picks[round][team] ? [] : [place]);
+  if (changed.some((place) => place > offList)) return "right";
+  if (changed.includes(offList)) return "wrong";
+  return changed.length ? "pass" : null;
 }
