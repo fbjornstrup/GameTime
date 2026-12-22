@@ -370,6 +370,14 @@ textarea { resize: vertical; }
 .draft-confirmation { margin-top: 12px; padding: 11px; border: 1px solid var(--line); border-radius: 7px; }
 .pending-session { padding-bottom: 12px; }
 .pending-session .action-row { margin-top: 8px; }
+/* A game another tab has replaced, and a screen that could not be drawn: one calm panel with the way on. */
+.lost-game .panel, .crash-page .panel { display: grid; gap: 14px; max-width: 680px; padding: clamp(18px, 2.4vw, 30px); }
+.lost-game .panel p, .crash-page .panel p { font-size: clamp(16px, 1.3vw, 19px); line-height: 1.45; overflow-wrap: break-word; }
+.lost-game .action-row, .crash-page .action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.lost-now { display: flex; align-items: baseline; gap: 10px; font-weight: 800; }
+.lost-now .live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e2573f; translate: 0 -1px; animation: live-dot 2600ms ease-out infinite; }
+.crash-page { padding-top: clamp(40px, 8vh, 96px); }
+@media (max-width: 480px) { .lost-game .action-row .button, .crash-page .action-row .button { flex: 1 1 100%; } }
 .roster-error { color: #99372f; }
 .preview-placeholder {
   overflow: hidden;

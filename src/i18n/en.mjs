@@ -308,6 +308,14 @@ const ui = {
   "replace.start": "Start new game",
   "replace.keep": "Keep current game",
   "replace.current": "In progress: {game}",
+  "lost.heading": "Another game was started",
+  "lost.replaced": "{game} was replaced by a newer game on this device, so it can’t go on here. Nothing was changed in the new game.",
+  "lost.gone": "This game is no longer saved on this device.",
+  "lost.now": "On the table now: {game}",
+  "lost.resume": "Resume current game",
+  "lost.back": "Back to games",
+  "crash.heading": "That didn’t work",
+  "crash.text": "Something went wrong on this page. Your games are still saved on this device.",
 
   // Team setup
   "setup.heading": "Who’s playing?",
