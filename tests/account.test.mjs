@@ -3,6 +3,7 @@ import test from "node:test";
 import { accountProblem, draftFromSaved, draftFromShared, gameStamp, goneGame, passwordRules, savableFormats, savedGameEntry,
   savedGameRow, savedLink, shareLink, sharedCodeIn, sharedLinkIn, validEmail, validShareCode } from "../src/account.mjs";
 import { samples } from "../src/samples.mjs";
+import { surpriseGame } from "../src/surprise.mjs";
 import { savedDraft } from "../src/storage.mjs";
 
 const met = (password, repeat) => Object.fromEntries(passwordRules(password, repeat).map(({ id, met: ok }) => [id, ok]));
@@ -49,7 +50,7 @@ test("a refusal from Supabase becomes a text the panel can show", () => {
 });
 
 test("only the games written in the builder can be saved, with their brief and without anything else", () => {
-  assert.deepEqual(savableFormats, ["board", "quiz", "connection", "likely", "never"]);
+  assert.deepEqual(savableFormats, ["board", "quiz", "connection", "top10", "likely", "never"]);
   const draft = { topic: "Movies", topics: ["movies", "Our trip to Rome"], notes: "Jamie hates pigeons.", difficulty: "hard",
     rounds: 7, game: { ...samples.board, language: "da", extra: "dropped" } };
   const row = savedGameRow("board", draft);
@@ -69,10 +70,12 @@ test("only the games written in the builder can be saved, with their brief and w
 
 test("a saved game opens as the same draft, linked to its copy in the account", () => {
   for (const format of savableFormats) {
-    const draft = { topic: "Ours", difficulty: "easy", game: { ...samples[format], language: "fr" } };
+    // Top 10 has no sample game of its own: its ready-made rounds are in the Surprise me library.
+    const game = samples[format] ?? surpriseGame(format);
+    const draft = { topic: "Ours", difficulty: "easy", game: { ...game, language: "fr" } };
     const opened = draftFromSaved(storedRow(format, draft));
     assert.equal(opened.format, format);
-    assert.deepEqual(opened.draft.game, { ...samples[format], language: "fr" });
+    assert.deepEqual(opened.draft.game, { ...game, language: "fr" });
     assert.equal(opened.draft.topic, "Ours");
     assert.deepEqual(opened.draft.saved, { id: rowId, owner, stamp: gameStamp(format, draft.game) });
     // The builder keeps the whole draft across a reload, link included.

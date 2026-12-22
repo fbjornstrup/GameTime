@@ -18,6 +18,7 @@ import { motionOff } from "./motion.mjs";
 import { isPartyFormat, partyPrefixes, readRoster, shuffle } from "./party.mjs";
 import { ranOut, within } from "./request.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
+import { listSize, maxEntry, maxOutside, maxSource, topTenFormat } from "./top10.mjs";
 import { track } from "./track.mjs";
 
 const letters = ["A", "B", "C", "D"];
@@ -78,7 +79,8 @@ export async function askServer(body, signal) {
 
 // What an item says, whatever order its fields were saved in.
 function itemKey(item) {
-  return JSON.stringify([item?.category, item?.question, item?.clues, item?.options, item?.correct, item?.answer]);
+  return JSON.stringify([item?.category, item?.question, item?.clues, item?.options, item?.correct, item?.answer,
+    item?.answers, item?.outside, item?.source]);
 }
 
 function ItemFields({ format, item, writtenIn, onChange }) {
@@ -109,6 +111,51 @@ function ItemFields({ format, item, writtenIn, onChange }) {
         <label><span>{t("editor.answer")}</span>
           <input maxLength={120} value={item.answer} onChange={(event) => write("answer", event.target.value)} />
         </label>
+      </>
+    );
+  }
+
+  if (format === topTenFormat) {
+    // The places just outside the list are optional: the empty ones at the end are not kept.
+    const outside = Array.from({ length: maxOutside }, (_, index) => item.outside?.[index] ?? "");
+    const place = (list, index, value) => list.map((entry, position) => position === index ? value : entry);
+    return (
+      <>
+        <label><span>{t("editor.question")}</span>
+          <textarea maxLength={240} rows={2} value={item.question} onChange={(event) => write("question", event.target.value)} />
+        </label>
+        <fieldset className="list-edit">
+          <legend>{t("editor.list.answers")}</legend>
+          <ol>
+            {item.answers.map((answer, index) => (
+              <li key={index}><span aria-hidden="true">{index + 1}</span>
+                <input maxLength={maxEntry} value={answer} aria-label={t("editor.list.place", { number: index + 1 })}
+                  onChange={(event) => write("answers", place(item.answers, index, event.target.value))} />
+              </li>
+            ))}
+          </ol>
+        </fieldset>
+        <fieldset className="list-edit list-edit--outside">
+          <legend>{t("editor.list.outside")} <small>{t("common.optional")}</small></legend>
+          <ol>
+            {outside.map((entry, index) => (
+              <li key={index}><span aria-hidden="true">{listSize + index + 1}</span>
+                <input maxLength={maxEntry} value={entry} aria-label={t("editor.list.place", { number: listSize + index + 1 })}
+                  onChange={(event) => {
+                    const next = place(outside, index, event.target.value);
+                    while (next.length && !next.at(-1).trim()) next.pop();
+                    write("outside", next);
+                  }} />
+              </li>
+            ))}
+          </ol>
+          <p className="field-note">{t("editor.list.outsideHint")}</p>
+        </fieldset>
+        <label><span>{t("editor.list.source")} <small>{t("common.optional")}</small></span>
+          <input maxLength={maxSource} value={item.source ?? ""} placeholder={t("editor.list.sourcePlaceholder")}
+            onChange={(event) => write("source", event.target.value)} />
+        </label>
+        <p className="field-note list-edit-check">{t("editor.list.check")}</p>
       </>
     );
   }
@@ -426,8 +473,9 @@ export function Editor({
       : surprise ? surpriseTopic(topic, Math.random, format, content.library)
       : party && !topic.trim() ? t("editor.defaultTheme") : topic;
     // A new draft should not bring back what the host has just seen.
+    // A Top 10 game is told the questions it has asked, since its answers are whole lists.
     const avoid = !replace && !party && game ? [
-      ...formatItems(format, game).map(({ answer, options, correct }) => answer ?? options?.[correct]),
+      ...formatItems(format, game).map(({ answer, options, correct, answers, question }) => answers ? question : answer ?? options?.[correct]),
       ...(game.final ? [game.final.answer] : []),
     ].filter((entry) => typeof entry === "string" && entry.trim()).map((entry) => entry.slice(0, 120)) : [];
     const controller = new AbortController();
@@ -542,7 +590,7 @@ export function Editor({
               {board ? <TopicPicker topics={topics} onChange={(next) => update({ topics: next })} />
                 : <label><span>{t(party ? "editor.theme" : "editor.topic")}{party && <small>{t("common.optional")}</small>}</span>
                   <textarea maxLength={240} rows={party ? 2 : 3} value={topic}
-                    placeholder={t(party ? "editor.themePlaceholder" : "editor.topicPlaceholder")}
+                    placeholder={t(party ? "editor.themePlaceholder" : format === topTenFormat ? "editor.topicPlaceholder.top10" : "editor.topicPlaceholder")}
                     required={!party} onChange={(event) => update({ topic: event.target.value })} />
                 </label>}
               <div className="game-settings">
@@ -556,9 +604,9 @@ export function Editor({
               {party && <DrinkLevel value={drinks} onChange={onDrinksChange} />}
               <label><span>{t("editor.notes")} <small>{t("common.optional")}</small></span>
                 <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}
-                  placeholder={t(party ? "editor.notesPlaceholder.party" : "editor.notesPlaceholder.trivia")}
+                  placeholder={t(party ? "editor.notesPlaceholder.party" : format === topTenFormat ? "editor.notesPlaceholder.top10" : "editor.notesPlaceholder.trivia")}
                   onChange={(event) => update({ notes: event.target.value })} />
-                <small>{t("editor.notesHint")}</small>
+                <small>{t(format === topTenFormat ? "editor.notesHint.top10" : "editor.notesHint")}</small>
               </label>
               {/* Until there is a draft, these stay at the foot of the screen while the form is filled in. */}
               <div className="game-create-actions" data-docked={game ? undefined : ""}>

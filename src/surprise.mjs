@@ -1,6 +1,7 @@
 import { formats } from "./game.mjs";
 import { isPartyFormat, shuffle } from "./party.mjs";
 import { boardCategory, samples } from "./samples.mjs";
+import { topTenFormat } from "./top10.mjs";
 
 const topics = [
   "Everyday things with surprising backstories",
@@ -83,6 +84,26 @@ const extraConnections = [
   [["Papyrus", "Pharaohs", "Pyramids"], "Ancient Egypt"],
 ].map(([clues, answer]) => ({ clues, answer }));
 
+// Ready-made Top 10 rounds. Every list was checked against the source it names before it went in, and a ranking
+// with two places too close to call was left out: the order decides the points. A list that changes with the
+// years says which year it means.
+const extraLists = [
+  {"question": "Which were the ten most populous countries in the world in 2024, according to the UN?", "source": "UN World Population Prospects 2024 (1 July 2024)", "answers": ["India", "China", "United States", "Indonesia", "Pakistan", "Nigeria", "Brazil", "Bangladesh", "Russia", "Ethiopia"], "outside": ["Mexico", "Japan", "Egypt"]},
+  {"question": "Which are the ten largest countries in Africa by total area?", "source": "UN Statistics Division, Demographic Yearbook (surface area)", "answers": ["Algeria", "DR Congo", "Sudan", "Libya", "Chad", "Niger", "Angola", "Mali", "South Africa", "Ethiopia"], "outside": ["Mauritania", "Egypt", "Tanzania"]},
+  {"question": "Which are the ten largest member states of the European Union by total area, counting France with its overseas departments?", "source": "Eurostat, via the EU’s country profiles (2026)", "answers": ["France", "Spain", "Sweden", "Germany", "Finland", "Poland", "Italy", "Romania", "Greece", "Bulgaria"], "outside": ["Hungary", "Portugal", "Austria"]},
+  {"question": "Which are the ten largest US states by total area, land and water together?", "source": "US Census Bureau, State Area Measurements (2010)", "answers": ["Alaska", "Texas", "California", "Montana", "New Mexico", "Arizona", "Nevada", "Colorado", "Oregon", "Wyoming"], "outside": ["Michigan", "Minnesota", "Utah"]},
+  {"question": "Which ten countries produced the most wine in 2024?", "source": "OIV, State of the World Vine and Wine Sector in 2024 (April 2025)", "answers": ["Italy", "France", "Spain", "United States", "Argentina", "Australia", "Chile", "South Africa", "Germany", "Portugal"], "outside": ["Russia", "Romania", "New Zealand"]},
+  {"question": "Which ten teams topped the medal table of the 2024 Summer Olympics, ranked by gold medals?", "source": "IOC, Paris 2024 medal table (gold, then silver, then bronze)", "answers": ["United States", "China", "Japan", "Australia", "France", "Netherlands", "Great Britain", "South Korea", "Italy", "Germany"], "outside": ["New Zealand", "Canada", "Uzbekistan"]},
+  {"question": "Which are the ten largest objects in the Solar System by diameter, the Sun included?", "source": "NASA planetary fact sheets and JPL satellite data", "answers": ["The Sun", "Jupiter", "Saturn", "Uranus", "Neptune", "Earth", "Venus", "Mars", "Ganymede", "Titan"], "outside": ["Mercury", "Callisto", "Io"]},
+  {"question": "Which are the ten largest countries in South America by total area?", "source": "UN Statistics Division and national figures (total area)", "answers": ["Brazil", "Argentina", "Peru", "Colombia", "Bolivia", "Venezuela", "Chile", "Paraguay", "Ecuador", "Guyana"], "outside": ["Uruguay", "Suriname"]},
+  {"question": "Which cities hosted the ten most recent Summer Olympic Games held by the end of 2024? The most recent is number 1.", "source": "IOC, list of Olympic Games host cities", "answers": ["Paris", "Tokyo", "Rio de Janeiro", "London", "Beijing", "Athens", "Sydney", "Atlanta", "Barcelona", "Seoul"], "outside": ["Los Angeles", "Moscow", "Montreal"]},
+  {"question": "Which are the first ten elements of the periodic table, in order of atomic number?", "source": "IUPAC Periodic Table of the Elements", "answers": ["Hydrogen", "Helium", "Lithium", "Beryllium", "Boron", "Carbon", "Nitrogen", "Oxygen", "Fluorine", "Neon"], "outside": ["Sodium", "Magnesium", "Aluminium"]},
+  {"question": "Which are the first ten letters of the Greek alphabet?", "source": "The Greek alphabet", "answers": ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa"], "outside": ["Lambda", "Mu", "Nu"]},
+];
+
+// Topics for a Top 10 game the AI writes: ones with plenty of sound rankings.
+const listTopics = ["Countries, cities and the map", "Sport: titles, medals and records", "Music charts and best-sellers", "Film and television by the numbers", "Space and the natural world", "Europe by the numbers", "Food and drink around the world", "A bit of everything"];
+
 const partyTopics = ["House-party side quests", "Holiday mishaps and road trips", "Nights out and the morning after",
   "Food obsessions and late-night plans", "Group-chat lore", "Dating mishaps and awkward first meetings",
   "Travel disasters and happy accidents", "Guilty pleasures and harmless bad habits", "First jobs, bad bosses and office parties",
@@ -118,6 +139,8 @@ export const library = {
   finals: extraFinals,
   quiz: extraQuiz,
   connections: extraConnections,
+  lists: extraLists,
+  listTopics,
   party: extraPartyPrompts,
   titles: {
     likely: "The Group Vote",
@@ -125,12 +148,13 @@ export const library = {
     board: "Category Shuffle",
     quiz: "Wildcard Quiz",
     connection: "Mystery Mix",
+    top10: "Top 10 Mix",
   },
 };
 const english = { samples, library };
 
 export function surpriseTopic(currentTopic, random = Math.random, format, source = library) {
-  const ideas = isPartyFormat(format) ? source.partyTopics : source.topics;
+  const ideas = isPartyFormat(format) ? source.partyTopics : format === topTenFormat ? source.listTopics : source.topics;
   const choices = ideas.filter((topic) => topic.toLowerCase() !== currentTopic.trim().toLowerCase());
   return choices[Math.floor(random() * choices.length)];
 }
@@ -146,6 +170,10 @@ export function surpriseGame(format, random = Math.random, { samples, library } 
     const categories = shuffle([...samples.board.categories, ...library.categories], random).slice(0, 5);
     const [final] = shuffle([samples.board.final, ...library.finals], random);
     return { title, categories: structuredClone(categories), final: { ...final } };
+  }
+
+  if (format === topTenFormat) {
+    return { title, items: structuredClone(shuffle(library.lists, random).slice(0, formats[topTenFormat].count)) };
   }
 
   if (format === "quiz") {

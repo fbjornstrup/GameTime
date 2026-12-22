@@ -12,6 +12,7 @@ import { createDragonSession, dragonRounds, readForfeits } from "../src/dragon.m
 import { adventDoors, adventNeeds, createAdventSession, maxDoorAnswer, maxDoorText } from "../src/advent.mjs";
 import { auctionRounds, createAuctionSession, lotKey, lotKinds, validLot } from "../src/auction.mjs";
 import { savedSession } from "../src/storage.mjs";
+import { createTopTenSession, sameRanking, topTenFormat, validList } from "../src/top10.mjs";
 
 const slots = (text) => [...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort();
 const forms = (entry) => typeof entry === "string" ? [entry] : Object.values(entry);
@@ -133,6 +134,23 @@ for (const { code } of languages) {
       assert.ok(library.titles[format].trim() && library.titles[format].length <= 72);
     }
 
+    // The ready-made Top 10 rounds: the same rankings in every language, in the same order, each one a round
+    // that can be played, with its source, and no ranking twice. A language may add rounds from its own country
+    // after them, as the Danish library has the year's most streamed artists.
+    assert.ok(library.lists.length >= english.library.lists.length && library.lists.length >= 2 * formats[topTenFormat].count);
+    library.lists.forEach((list, index) => {
+      assert.ok(validList(list), `list ${index + 1}: ${list.question}`);
+      assert.ok(list.source.trim(), `list ${index + 1} names its source`);
+      assert.ok(!/^\d/.test(list.answers.join("\n")) || !list.answers.every((entry) => /^\d+[.)]/.test(entry)), `list ${index + 1} is not numbered`);
+      const reference = english.library.lists[index];
+      if (reference) assert.equal(list.outside.length, reference.outside.length, `list ${index + 1} has the places just outside it`);
+      for (const other of library.lists.slice(index + 1)) assert.ok(!sameRanking(list, other), `${list.question} / ${other.question}`);
+    });
+    assert.ok(library.titles[topTenFormat].trim() && library.titles[topTenFormat].length <= 72);
+    assert.equal(library.listTopics.length, english.library.listTopics.length);
+    assert.equal(new Set(library.listTopics).size, library.listTopics.length);
+    for (const topic of library.listTopics) assert.ok(topic.trim() && topic.length <= 240, topic);
+
     assert.equal(library.topics.length, english.library.topics.length);
     assert.equal(library.partyTopics.length, english.library.partyTopics.length);
     for (const topic of [...library.topics, ...library.partyTopics]) assert.ok(topic.trim() && topic.length <= 240, topic);
@@ -215,6 +233,14 @@ for (const { code } of languages) {
         assert.ok(canPlay(format, game), `${format} surprise, seed ${seed}`);
         assert.equal(game.title, library.titles[format]);
       }
+      // A Top 10 game of ready-made rounds is five different rankings, and a game of it is saved and opened again.
+      const lists = surpriseGame(topTenFormat, sequence(seed), content);
+      assert.ok(canPlay(topTenFormat, lists), `top 10 surprise, seed ${seed}`);
+      assert.equal(lists.title, library.titles[topTenFormat]);
+      assert.equal(new Set(lists.items.map(({ question }) => question)).size, formats[topTenFormat].count);
+      assert.ok(savedSession(JSON.parse(JSON.stringify(createTopTenSession({ ...lists, language: code }, ["A", "B", "C"])))),
+        `a Top 10 game in ${code} is saved and opened again`);
+      assert.ok(library.listTopics.includes(surpriseTopic("", sequence(seed), topTenFormat, library)));
       const topic = surpriseTopic("", sequence(seed), "quiz", library);
       assert.notEqual(surpriseTopic(topic, sequence(seed), "quiz", library), topic);
       assert.ok(library.partyTopics.includes(surpriseTopic("", sequence(seed), "likely", library)));

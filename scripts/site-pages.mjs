@@ -30,6 +30,7 @@ const rules = {
   board: ["format.board.rules", "format.board.rulesExtra"],
   quiz: ["format.quiz.rules"],
   connection: ["format.connection.rules"],
+  top10: ["format.top10.rules"],
   likely: ["format.likely.rules"],
   never: ["format.never.rules"],
   "truth-dare": ["truthDare.rules", "truthDare.rulesNote"],

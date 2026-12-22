@@ -1,0 +1,261 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { canPlay, formats, gameContent, hasGameShape } from "../src/game.mjs";
+import { library, surpriseGame } from "../src/surprise.mjs";
+import { savedSession } from "../src/storage.mjs";
+import {
+  canUndoTopTen, createTopTenSession, heldPlace, listSize, placePoints, sameRanking, tidyList, topTenAction, topTenFinished,
+  topTenFormat, topTenSoundFor, topTenState, validList, validTopTenSession,
+} from "../src/top10.mjs";
+
+const game = { title: "Top 10 Mix", items: library.lists.slice(0, 5) };
+const start = (names = ["Ben", "Mia", "Leo"]) => createTopTenSession(game, names);
+const play = (session, ...actions) => actions.reduce(topTenAction, session);
+const reveal = (session, to = listSize) => topTenAction(session, { type: "reveal", round: session.round, to });
+const pick = (session, team, place) => topTenAction(session, { type: "pick", round: session.round, team, place });
+const next = (session) => topTenAction(session, { type: "next", round: session.round });
+const scores = (session) => session.teams.map(({ score }) => score);
+const copy = (value) => JSON.parse(JSON.stringify(value));
+
+test("a place on the list is its points, and anything below tenth is nothing", () => {
+  assert.deepEqual([1, 6, 8, 10].map(placePoints), [1, 6, 8, 10]);
+  for (const place of [0, 11, 12, 16, -1, 1.5, null, undefined, "3"]) assert.equal(placePoints(place), 0, String(place));
+});
+
+test("a Top 10 game is five rounds of ten, and one of the games the builder makes", () => {
+  assert.deepEqual(formats[topTenFormat], { label: "round", count: 5 });
+  assert.ok(canPlay(topTenFormat, game));
+  assert.ok(!canPlay(topTenFormat, { ...game, items: game.items.slice(0, 4) }));
+  const [first] = game.items;
+  assert.ok(validList(first));
+  assert.ok(validList({ question: first.question, answers: first.answers }), "the source and the places outside are optional");
+  assert.ok(!validList({ ...first, answers: first.answers.slice(0, 9) }));
+  assert.ok(!validList({ ...first, answers: [...first.answers.slice(0, 9), first.answers[0]] }), "an entry twice");
+  assert.ok(!validList({ ...first, answers: [...first.answers.slice(0, 9), `The ${first.answers[0]}`] }), "an entry twice, with an article");
+  assert.ok(!validList({ ...first, outside: [first.answers[3]] }), "a place outside the list is none of the ten");
+  assert.ok(!validList({ ...first, outside: ["A", "B", "C", "D"] }));
+  assert.ok(!validList({ ...first, answers: [...first.answers.slice(0, 9), "x".repeat(61)] }));
+  assert.ok(!validList({ ...first, source: "x".repeat(81) }));
+  assert.ok(!validList({ ...first, question: " " }));
+  // A draft with blank fields has the shape of a game but cannot be played.
+  const blank = { title: "", items: game.items.map((item, index) => index ? item : { ...item, answers: Array(10).fill("") }) };
+  assert.ok(hasGameShape(topTenFormat, blank) && !canPlay(topTenFormat, blank));
+  assert.deepEqual(gameContent(topTenFormat, { ...game, extra: 1, items: game.items.map((item) => ({ ...item, more: true })) }), game);
+});
+
+test("a round is revealed from first place to tenth, and only then closed", () => {
+  let session = start();
+  assert.equal(topTenState(session).shown, 0);
+  assert.equal(pick(session, 0, 1), session, "nothing to tap before a place is showing");
+  assert.equal(next(session), session, "a round is not left before its list is out");
+  session = reveal(session, 1);
+  session = reveal(session, 2);
+  assert.equal(reveal(session, 2), session, "a late tick of the reveal does nothing");
+  assert.equal(reveal(session, 1), session);
+  assert.equal(reveal(session, 11), session);
+  assert.equal(pick(session, 0, 3), session, "third place is not showing yet");
+  session = pick(session, 0, 2);
+  assert.deepEqual(scores(session), [2, 0, 0]);
+  session = reveal(session, heldPlace);
+  assert.ok(!topTenState(session).full);
+  assert.equal(next(session), session);
+  session = reveal(session);
+  assert.ok(topTenState(session).full);
+  session = next(session);
+  assert.equal(session.round, 1);
+  assert.equal(topTenState(session).shown, 0);
+  assert.equal(topTenAction(session, { type: "reveal", round: 0, to: 5 }), session, "an action names the round it was made on");
+});
+
+test("the host taps a place and then a team: the place is the score, and several teams may share it", () => {
+  let session = reveal(start());
+  session = play(session, { type: "pick", round: 0, team: 0, place: 8 }, { type: "pick", round: 0, team: 1, place: 8 },
+    { type: "pick", round: 0, team: 2, place: 1 });
+  assert.deepEqual(scores(session), [8, 8, 1]);
+  assert.deepEqual(topTenState(session).holders[7], [0, 1]);
+  assert.deepEqual(topTenState(session).holders[0], [2]);
+  // A team that was not on the list, or passed, is simply not tapped.
+  session = next(session);
+  session = pick(reveal(session), 1, 10);
+  assert.deepEqual(scores(session), [8, 18, 1]);
+  assert.deepEqual(topTenState(session).earned.slice(0, 2), [[8, 8, 1], [0, 10, 0]]);
+});
+
+test("a correction never counts twice: the same tap takes a score back and another place moves it", () => {
+  let session = pick(reveal(start()), 0, 6);
+  assert.deepEqual(scores(session), [6, 0, 0]);
+  session = pick(session, 0, 9);
+  assert.deepEqual(scores(session), [9, 0, 0], "moved, not added");
+  assert.deepEqual(session.picks[0], [9, null, null]);
+  session = pick(session, 0, 9);
+  assert.deepEqual(scores(session), [0, 0, 0], "the same tap again takes it back");
+  for (const bad of [{ team: 3, place: 1 }, { team: -1, place: 1 }, { team: 0, place: 0 }, { team: 0, place: 11 }, { team: 0.5, place: 2 }]) {
+    assert.equal(topTenAction(session, { type: "pick", round: 0, ...bad }), session);
+  }
+});
+
+test("Undo takes the last score back, one at a time, and shows the round it was made on", () => {
+  let session = start();
+  assert.ok(!canUndoTopTen(session));
+  session = pick(pick(reveal(session), 0, 4), 1, 7);
+  session = pick(session, 0, 5);
+  assert.deepEqual(scores(session), [5, 7, 0]);
+  session = topTenAction(session, { type: "undo" });
+  assert.deepEqual(scores(session), [4, 7, 0], "the move is taken back, not the answer");
+  session = next(session);
+  assert.equal(session.round, 1);
+  session = topTenAction(session, { type: "undo" });
+  assert.equal(session.round, 0, "back on the round the score was given on");
+  assert.deepEqual(scores(session), [4, 0, 0]);
+  session = topTenAction(session, { type: "undo" });
+  assert.deepEqual(scores(session), [0, 0, 0]);
+  assert.ok(!canUndoTopTen(session));
+  assert.equal(topTenAction(session, { type: "undo" }), session);
+  assert.equal(session.shown[0], listSize, "the list stays out");
+});
+
+test("the host can step back a round and forward again without losing anything", () => {
+  let session = next(pick(reveal(start()), 2, 10));
+  session = pick(reveal(session, 4), 0, 3);
+  const there = session;
+  assert.equal(topTenAction(start(), { type: "back", round: 0 }).round, 0, "no round before the first");
+  session = topTenAction(session, { type: "back", round: 1 });
+  assert.equal(session.round, 0);
+  assert.ok(topTenState(session).full);
+  assert.ok(validTopTenSession(copy(session)), "a round part shown may wait behind the one on the table");
+  session = pick(session, 1, 2);
+  session = next(session);
+  assert.equal(session.round, 1);
+  assert.equal(topTenState(session).shown, 4, "the later round is as it was left");
+  assert.deepEqual(scores(session), [3, 2, 10]);
+  assert.deepEqual(session.picks[1], there.picks[1]);
+});
+
+function finished(picks) {
+  let session = start();
+  for (const round of picks) {
+    session = reveal(session);
+    round.forEach((place, team) => { if (place) session = pick(session, team, place); });
+    session = next(session);
+  }
+  return session;
+}
+
+test("the game ends after the last round with every team's points, and all joint winners in front", () => {
+  const session = finished([[10, 3, null], [null, 7, 1], [5, null, null], [null, 5, 2], [null, null, 9]]);
+  assert.ok(topTenFinished(session));
+  assert.ok(topTenState(session).over);
+  assert.deepEqual(scores(session), [15, 15, 12]);
+  const best = Math.max(...scores(session));
+  assert.deepEqual(session.teams.filter(({ score }) => score === best).map(({ name }) => name), ["Ben", "Mia"]);
+  assert.deepEqual(topTenState(session).earned.map((round) => round[0]), [10, 0, 5, 0, 0]);
+  // Back from the results is the last round, and a score changed there counts.
+  const back = topTenAction(session, { type: "back", round: session.round });
+  assert.equal(back.round, 4);
+  assert.deepEqual(scores(next(pick(back, 2, 10))), [15, 15, 13]);
+  assert.equal(next(session), session);
+  // A game nobody scored in ends all the same.
+  assert.deepEqual(scores(finished([[], [], [], [], []])), [0, 0, 0]);
+});
+
+test("skipping ahead gives the same game as watching the whole reveal", () => {
+  const steps = Array.from({ length: listSize }, (_, index) => index + 1).reduce((session, to) => reveal(session, to), start());
+  const jump = reveal(reveal(start(), 1), heldPlace);
+  assert.deepEqual(steps, reveal(jump));
+  assert.deepEqual(steps, reveal(start()), "and as showing the list at once, as with reduced motion");
+});
+
+test("a reload comes back to the same place in the game", () => {
+  let session = next(pick(pick(reveal(start(["A", "B", "C", "D", "E", "F", "G", "H", "I"])), 0, 8), 8, 8));
+  session = pick(reveal(session, 6), 4, 6);
+  const saved = savedSession(copy(session));
+  assert.deepEqual(saved, session);
+  assert.equal(topTenState(saved).shown, 6);
+  assert.ok(canUndoTopTen(saved));
+  assert.deepEqual(savedSession(copy(finished([[1], [2], [3], [4], [5]]))).round, 5);
+});
+
+test("a saved game that does not add up is not opened", () => {
+  const session = next(pick(reveal(start()), 0, 8));
+  const broken = (change) => { const value = copy(session); change(value); return value; };
+  assert.ok(validTopTenSession(copy(session)));
+  for (const [why, value] of [
+    ["a score that is not what the picks add up to", broken((value) => { value.teams[0].score = 80; })],
+    ["a pick on a place that was never shown", broken((value) => { value.picks[1][1] = 4; value.teams[1].score = 4; })],
+    ["a round that was left before its list was out", broken((value) => { value.shown[0] = 7; })],
+    ["a place past tenth", broken((value) => { value.picks[0][0] = 11; })],
+    ["a list of nine", broken((value) => { value.game.items[2].answers.pop(); })],
+    ["a round that does not exist", broken((value) => { value.round = 7; })],
+    ["one team", broken((value) => { value.teams.length = 1; value.picks.forEach((entry) => { entry.length = 1; }); })],
+    ["picks for too few teams", broken((value) => { value.picks[3].pop(); })],
+    ["an undo for a team that is not playing", broken((value) => { value.undo.push({ round: 0, team: 5, place: null }); })],
+  ]) {
+    assert.ok(!validTopTenSession(value), why);
+    assert.equal(savedSession(value), null, why);
+  }
+  assert.equal(savedSession(copy({ ...start(Array.from({ length: 10 }, (_, index) => `P${index}`)) })), null, "nine play at most");
+});
+
+test("a list the AI wrote is made fit to play where that takes no judgement", () => {
+  const numbered = { question: " Which are the ten? ", source: " A source ", answers: Array.from({ length: 10 }, (_, index) => `${index + 1}. Entry ${index + 1}`),
+    outside: ["11. Next", "12. Entry 3", "13. Another"] };
+  const tidy = tidyList(numbered);
+  assert.equal(tidy.question, "Which are the ten?");
+  assert.equal(tidy.source, "A source");
+  assert.deepEqual(tidy.answers.slice(0, 2), ["Entry 1", "Entry 2"]);
+  assert.deepEqual(tidy.outside, ["Next", "Another"], "an entry of the ten is not just outside it as well");
+  assert.ok(validList(tidy));
+  assert.deepEqual(tidyList({ ...tidy, outside: ["Next", "", "next", "x".repeat(61), "Another", "One more", "A fifth"] }).outside,
+    ["Next", "Another", "One more"], "a blank, a repeat, one too long and a fourth are left out");
+  // A number that is part of a name stays: only a list numbered from first to last loses its numbers.
+  const clubs = { question: "Which clubs?", answers: ["FC Bayern", "1. FC Köln", "1. FC Nürnberg", "VfB Stuttgart", "Hamburger SV", "Werder Bremen",
+    "Borussia Dortmund", "Schalke 04", "1. FC Kaiserslautern", "Eintracht Frankfurt"] };
+  assert.deepEqual(tidyList(clubs).answers, clubs.answers);
+  assert.deepEqual(tidyList(clubs).outside, []);
+  assert.equal(tidyList(null), null);
+  assert.ok(!validList(tidyList({ question: "Q?", answers: ["a"] })));
+});
+
+test("two rounds that ask for one ranking are told apart from lists that share a few names", () => {
+  const [people, africa] = library.lists;
+  assert.ok(sameRanking(people, { ...africa, question: `${people.question.toUpperCase()} ` }), "the same question");
+  const reordered = { question: "Which countries have the most people?", answers: [...people.answers].reverse() };
+  assert.ok(sameRanking(people, reordered), "the same ten in another order");
+  assert.ok(!sameRanking(people, africa));
+  for (const [index, list] of library.lists.entries()) {
+    for (const other of library.lists.slice(index + 1)) assert.ok(!sameRanking(list, other), `${list.question} / ${other.question}`);
+  }
+  assert.ok(!sameRanking(people, null));
+});
+
+test("a change in the game has its sound, and a reload, an undo and a step back have none", () => {
+  const first = start();
+  assert.equal(topTenSoundFor(null, first), null);
+  assert.equal(topTenSoundFor(first, first), null);
+  const one = reveal(first, 1);
+  assert.equal(topTenSoundFor(first, one), "open");
+  const nine = reveal(one, heldPlace);
+  const ten = reveal(nine);
+  assert.equal(topTenSoundFor(nine, ten), "bet", "tenth place has a sound of its own");
+  const scored = pick(ten, 0, 10);
+  assert.equal(topTenSoundFor(ten, scored), "right");
+  const cleared = pick(scored, 0, 10);
+  assert.equal(topTenSoundFor(scored, cleared), "pass");
+  assert.equal(topTenSoundFor(cleared, topTenAction(cleared, { type: "undo" })), null);
+  const second = next(scored);
+  assert.equal(topTenSoundFor(scored, second), null);
+  assert.equal(topTenSoundFor(second, topTenAction(second, { type: "back", round: 1 })), null);
+  const done = finished([[1], [], [], [], []]);
+  assert.equal(topTenSoundFor(topTenAction(done, { type: "back", round: 5 }), done), "win");
+});
+
+test("Surprise me deals five different ready-made rankings", () => {
+  for (let seed = 0; seed < 20; seed++) {
+    let state = seed + 1;
+    const random = () => { state = (state * 1664525 + 1013904223) % 4294967296; return state / 4294967296; };
+    const dealt = surpriseGame(topTenFormat, random);
+    assert.ok(canPlay(topTenFormat, dealt));
+    assert.equal(new Set(dealt.items.map(({ question }) => question)).size, 5);
+    assert.ok(dealt.items.every(({ source }) => source.trim()), "every ready-made list names its source");
+  }
+});

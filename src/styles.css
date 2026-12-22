@@ -256,6 +256,7 @@ a:is(.button, .wordmark) { text-decoration: none; }
 .game-art[data-format="likely"] { --art-motion: art-stamp; }
 .game-art[data-format="never"] { --art-motion: art-fan; }
 .game-art[data-format="dragon"] { --art-motion: art-chomp; }
+.game-art[data-format="top10"] { --art-surface: var(--yellow-wash); --art-motion: art-podium; }
 .game-card[data-nudge] .game-art svg { animation: var(--art-motion) 1250ms var(--ease-calm); }
 @media (hover: hover) {
   .game-card:hover .game-art svg { animation: var(--art-motion) 1150ms var(--ease-calm); }
@@ -932,7 +933,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .final-row > strong, .vote-names .button > span, .next-pick-names .button, .card-for-name, .picker-line, .results h1,
   .editor-category span, .page-context, .quiz-choices li, .segmented button, .saved-game h4, .setup-game-copy h2,
   .resume-card h3, .dragon-award strong, .advent-friends li, .advent-answer strong, .bid-name, .rank-name, .auction-turn strong,
-  .feedback-message) {
+  .feedback-message, .place-answer, .award-title > span, .topten-outside > span) {
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 9 4 3;
@@ -3430,3 +3431,198 @@ button.advent-door { cursor: pointer; }
 }
 @keyframes bar-grow { from { transform: scaleX(0); } }
 @keyframes chart-draw { from { clip-path: inset(-6px 100% -6px -6px); } to { clip-path: inset(-6px); } }
+
+/* Top 10: the host reads a question, everyone says an answer out loud, and one press shows the list from first
+   place to tenth. A place is a card: French blue and face down until it is shown, ivory once it is, and in a
+   player's colour with their animal once the host has given it out. A whole round is one screen on a TV or a
+   laptop: two columns of five, with the game's one button docked under them, so the sizes follow the window's
+   height as much as its width. */
+.topten-page > .scoreboard { margin-bottom: 10px; }
+/* Full screen is how the game is put on a TV: there the site's header gives its room to the list. */
+.app-shell:has(.topten-page.play-page--fullscreen) > .site-header { display: none; }
+.topten-round { --pad: clamp(14px, 1.7vw, 28px); container: topten / inline-size; min-height: 0; padding: var(--pad); }
+.play-page .topten-round > h1 {
+  max-width: none; margin: 6px 0 5px; text-wrap: balance;
+  font-size: clamp(23px, min(3.5vw, 4.9svh, 150cqw / var(--letters, 40) / .5), 56px); line-height: 1.08;
+}
+.topten-hint { display: flex; align-items: center; gap: 9px; margin: 0 0 clamp(8px, 1.2svh, 14px); color: var(--muted); font-size: clamp(15px, min(1.45vw, 2.2svh), 21px); font-weight: 650; line-height: 1.25; }
+.topten-hint > svg { flex: none; color: var(--accent); }
+.topten-list {
+  display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, .95svh, 11px) clamp(12px, 1.6vw, 26px); margin: 0; padding: 0; list-style: none;
+}
+.topten-list > li { display: grid; min-width: 0; }
+.topten-place {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(9px, 1.1vw, 18px);
+  width: 100%; min-height: clamp(46px, 5.8svh, 80px); padding: 4px clamp(9px, 1.1vw, 18px) 4px 6px;
+  border: 1.5px solid transparent; border-radius: 16px; background: linear-gradient(165deg, #3c4bd2, #2537b7); color: #fffefa;
+  box-shadow: 0 4px 0 #14305a, 0 10px 16px rgb(21 47 88 / .13);
+  font: 800 clamp(17px, min(2.2vw, 3.2svh), 34px)/1.12 var(--display); letter-spacing: -.02em; text-align: left; cursor: default;
+  transition: translate 200ms var(--ease-settle), box-shadow 200ms;
+}
+/* Face down a place has the fine inner frame of the board's tiles. */
+.topten-place:not([data-open])::before { content: ""; position: absolute; inset: 4px; border: 1px solid rgb(255 254 250 / .2); border-radius: 11px; pointer-events: none; }
+.topten-place:not([data-open]) { animation: topten-deal 520ms var(--ease-bounce) backwards; animation-delay: calc(var(--place) * 45ms + 160ms); }
+.place-number {
+  display: grid; place-items: center; flex: none; width: clamp(34px, 4.7svh, 56px); aspect-ratio: 1; border-radius: 50%;
+  background: rgb(255 254 250 / .16); color: #fffefa; font: 900 .88em/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.03em;
+}
+.place-answer { min-width: 0; overflow-wrap: anywhere; }
+.place-dots { font-style: normal; letter-spacing: .28em; opacity: .42; }
+.topten-place[data-open] {
+  border-color: #c3d2e5; background: var(--field); color: var(--ink); box-shadow: 0 3px 0 #d3e0f1, 0 8px 16px rgb(21 47 88 / .07);
+  cursor: pointer; animation: topten-turn 560ms var(--ease-settle);
+}
+.topten-place[data-open] .place-number { background: var(--ink); }
+/* Tenth place is the one everybody aimed for: it is gold face down and face up, and glows while the list
+   catches its breath before it. */
+.topten-place[data-last] .place-number { background: linear-gradient(#fae6ae, #f2c35f); color: #56380a; box-shadow: 0 2px 0 var(--gold-deep); }
+.topten-place[data-last]:not([data-open]) { box-shadow: 0 4px 0 #14305a, 0 0 0 2px var(--gold), 0 10px 16px rgb(21 47 88 / .13); }
+.topten-place[data-last][data-open] { border-color: #dcb155; background: linear-gradient(135deg, #fdf5df, #fffdf5 70%); box-shadow: 0 3px 0 #e6cf95, 0 8px 18px rgb(164 104 11 / .14); animation: topten-ten 900ms var(--ease-bounce); }
+.topten-page[data-stage="hold"] .topten-place[data-last] { animation: topten-wait 1300ms ease-in-out infinite; }
+/* Given out: the card wears the player's colour, or the board's blue when several said it. */
+.topten-place[data-held="one"] { border-color: color-mix(in srgb, var(--team-color) 52%, #fffefa); background: color-mix(in srgb, var(--team-color) 15%, #fffefa); box-shadow: 0 3px 0 color-mix(in srgb, var(--team-color) 34%, #fffefa), 0 8px 16px rgb(21 47 88 / .07); }
+.topten-place[data-held="many"] { border-color: #9aa6e4; background: var(--blue-wash); box-shadow: 0 3px 0 #c3caf0, 0 8px 16px rgb(21 47 88 / .07); }
+.place-holders { display: inline-flex; align-items: center; }
+.place-holders .mascot { padding: clamp(4px, .45vw, 7px); animation: mascot-pop 520ms var(--ease-bounce) backwards; }
+.place-holders .mascot + .mascot { margin-left: -7px; box-shadow: 0 0 0 2px var(--field); }
+.place-holders > b { margin-left: 8px; padding: 4px 9px; border-radius: 20px; background: linear-gradient(#fae6ae, #f2c35f); color: #56380a; font: 800 clamp(13px, 1.2vw, 18px)/1 var(--display); letter-spacing: 0; white-space: nowrap; }
+.topten-place[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent), 0 8px 18px rgb(32 57 189 / .2); }
+@media (hover: hover) {
+  .topten-place[data-open]:hover { translate: 0 -2px; }
+  .topten-place[data-open]:not([aria-pressed="true"]):hover { border-color: var(--accent); }
+}
+.topten-place[data-open]:active { translate: 0 2px; }
+.topten-after { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; margin-top: clamp(8px, 1.2svh, 14px); color: var(--muted); font-size: clamp(14px, min(1.25vw, 2svh), 19px); line-height: 1.3; animation: scene-arrive 480ms var(--ease-settle) 380ms backwards; }
+.topten-after p { margin: 0; }
+.topten-outside { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.topten-outside > strong { color: var(--ink); font-weight: 750; }
+.topten-outside > span { min-width: 0; }
+.topten-outside > span > b { display: inline-block; min-width: 1.9em; margin-right: 3px; padding: 1px 5px; border-radius: 10px; background: #e3e9f1; color: var(--ink); font-size: .86em; font-variant-numeric: tabular-nums; text-align: center; }
+.topten-source { font-size: .92em; overflow-wrap: anywhere; }
+
+/* The foot of the round stays at the foot of the screen: the game's one button, the way back to the question
+   before, and over them the players to pick from once a place is tapped. */
+.topten-dock {
+  position: sticky; bottom: 0; z-index: 3; display: grid; gap: 8px;
+  margin: clamp(8px, 1.2svh, 14px) calc(-1 * var(--pad)) calc(-1 * var(--pad)); padding: 8px var(--pad) max(12px, env(safe-area-inset-bottom));
+  border-radius: 0 0 21px 21px; background: var(--panel); box-shadow: 0 -14px 14px -8px var(--panel);
+}
+.topten-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.topten-actions > .dock-back { --size: 52px; }
+.topten-actions > .dock-back:disabled { opacity: .38; }
+.button.topten-go { flex: 0 1 460px; min-height: clamp(50px, 5.6svh, 62px); margin: 0 0 0 auto; font-size: clamp(18px, min(1.7vw, 2.6svh), 25px); }
+.button.topten-go.button-gold { border-color: #dcb155; background: linear-gradient(#fbe4a4, #f2c35f); color: #3d2704; box-shadow: 0 4px 0 var(--gold-deep); animation: topten-ready 520ms var(--ease-bounce); }
+.button.topten-go.button-gold:active:not(:disabled) { translate: 0 3px; box-shadow: 0 1px 0 var(--gold-deep); }
+@media (hover: hover) { .button.topten-go.button-gold:hover:not(:disabled) { background: linear-gradient(#fde9b4, #f5cb6f); color: #3d2704; } }
+/* The players to pick from: on a wide screen one row, the question on the left and a card per player beside it. */
+.topten-award {
+  display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-items: center; gap: 8px 14px;
+  max-height: 46svh; padding: 7px 8px 7px 11px; overflow-y: auto; border: 1.5px solid #c3d2e5; border-radius: 18px; background: var(--field);
+  box-shadow: 0 8px 22px rgb(21 47 88 / .13); animation: topten-tray 280ms var(--ease-settle);
+}
+.award-title { display: flex; align-items: center; gap: 10px; max-width: 46cqw; margin: 0; font: 800 clamp(17px, min(1.5vw, 2.5svh), 23px)/1.18 var(--display); letter-spacing: -.02em; }
+.award-title > .place-number { width: 36px; background: var(--ink); font-size: 17px; }
+.award-title > span:not(.place-number) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.award-title > b { flex: none; padding: 5px 11px; border: 1px solid #dcb155; border-radius: 30px; background: linear-gradient(#fae6ae, #f2c35f); color: #56380a; font-size: .8em; letter-spacing: 0; white-space: nowrap; }
+.award-title { grid-area: 1 / 1; }
+.award-teams { grid-area: 1 / 2; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.award-close { grid-area: 1 / 3; }
+.award-teams > .team-tick { flex: 1 1 132px; min-height: 48px; }
+.award-teams > .team-tick > span:not(.mascot) { display: grid; }
+.award-other { color: var(--team-color); font-size: 12px; font-weight: 700; line-height: 1.2; }
+.award-teams > .team-tick[aria-pressed="true"] .award-other { color: inherit; }
+/* The end: every player with a bar, and under it what each round gave them. */
+.topten-standings { max-width: 900px; }
+.topten-standings .standing-rounds { grid-column: 2 / -1; margin-top: -3px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.topten-results .action-row { row-gap: 6px; }
+
+@keyframes topten-deal { from { opacity: 0; transform: translateY(14px) rotate(-1.5deg) scale(.96); } }
+@keyframes topten-turn { from { transform: perspective(700px) rotateX(-86deg); filter: brightness(1.35); } }
+@keyframes topten-ten { 0% { transform: perspective(700px) rotateX(-86deg) scale(.96); filter: brightness(1.5); } 55% { transform: scale(1.045); } }
+@keyframes topten-wait { 50% { box-shadow: 0 4px 0 #14305a, 0 0 0 6px rgb(255 206 97 / .6), 0 10px 24px rgb(164 104 11 / .34); transform: scale(1.012); } }
+@keyframes topten-ready { from { transform: scale(.94); } }
+@keyframes topten-tray { from { opacity: 0; transform: translateY(12px); } }
+@keyframes art-podium { 30% { transform: translateY(-4px) scale(1.08); } 55% { transform: translateY(1px) scale(.97); } }
+
+/* Where the players have less than a wide row, the question stands over their cards. */
+@container topten (max-width: 900px) {
+  .topten-award { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 8px 10px 11px; }
+  .award-title { max-width: none; }
+  .award-close { grid-area: 1 / 2; }
+  .award-teams { grid-area: 2 / 1 / auto / -1; }
+}
+/* Seven players or more are two rows of cards on any screen, so there too the question stands over them and a
+   card is wide enough for a name. */
+.topten-page:is([data-teams="7"], [data-teams="8"], [data-teams="9"]) .topten-award { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 8px 10px 11px; }
+.topten-page:is([data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-title { max-width: none; }
+.topten-page:is([data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-close { grid-area: 1 / 2; }
+.topten-page:is([data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-teams { grid-area: 2 / 1 / auto / -1; }
+@container topten (min-width: 901px) {
+  .topten-page:is([data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-teams > .team-tick { flex-basis: 200px; }
+}
+/* On a phone the question needs the row: the place is ringed in the list above and named by the points beside it,
+   so its number is left out of the tray, where it took the room of a word. */
+@container topten (max-width: 480px) {
+  .award-title > .place-number { display: none; }
+  .award-title { gap: 8px; padding-left: 3px; }
+}
+/* An upright phone: the ten places stand one under another, and the button is as wide as the card. */
+@media (max-width: 660px) {
+  .topten-list { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .topten-place { min-height: 48px; border-radius: 14px; font-size: 18px; }
+  .place-number { width: 34px; }
+  .button.topten-go { flex: 1 1 auto; }
+  .topten-after { display: grid; gap: 6px; }
+  .topten-award { max-height: 54svh; }
+}
+/* A phone lying sideways: the question, two columns of places as low as a finger allows, and the button. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-page > .topten-round { --pad: 14px; padding: 10px 14px; }
+  .topten-round > .question-top, .topten-round > .topten-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .play-page .topten-round > h1 { margin: 0 0 8px; font-size: clamp(18px, 5.6svh, 24px); }
+  .topten-list { gap: 4px 10px; }
+  .topten-place { min-height: 44px; padding-block: 3px; border-radius: 12px; font-size: 16px; }
+  .place-number { width: 30px; }
+  .topten-dock { gap: 6px; margin-top: 8px; padding-top: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .button.topten-go { min-height: 46px; font-size: 17px; }
+  .topten-actions > .dock-back { --size: 46px; }
+  .topten-award { max-height: 62svh; }
+  .award-teams > .team-tick { flex-basis: 120px; min-height: 44px; }
+  /* A phone lying sideways has no room for a row of buttons under five rows of places, so the buttons stand
+     beside the question and the whole list is on screen. The players to pick from still come up from the foot. */
+  .play-page > .topten-round { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
+  .play-page .topten-round > h1 { grid-area: 1 / 1; margin: 0; font-size: clamp(16px, min(5.6svh, 104cqw / var(--letters, 40) / .5), 24px); }
+  .topten-round > .topten-list, .topten-round > .topten-after { grid-column: 1 / -1; }
+  .topten-round > .topten-list { margin-top: 8px; }
+  .topten-dock { display: contents; }
+  .topten-actions { grid-area: 1 / 2; margin: 0; }
+  .button.topten-go { min-width: min(34cqw, 300px); }
+  .topten-award { position: fixed; z-index: 6; inset: auto max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); max-height: 58svh; }
+  .topten-page[data-award] { padding-bottom: calc(var(--tray, 130px) + 16px); }
+  /* Five players or more are four to a row there, without their animals: six to a row left a name three letters a line. */
+  .topten-page:is([data-teams="5"], [data-teams="6"], [data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-teams > .team-tick { flex: 1 1 22%; padding-left: 13px; }
+  .topten-page:is([data-teams="5"], [data-teams="6"], [data-teams="7"], [data-teams="8"], [data-teams="9"]) .award-teams .mascot { display: none; }
+}
+@media (pointer: coarse) {
+  .topten-place { min-height: 48px; }
+  .award-close { width: 44px; height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { .topten-place { min-height: 44px; } }
+
+/* The builder: a list is ten numbered fields, in two columns where there is room, and three more for the places
+   just outside it. */
+.list-edit { margin-bottom: 15px; }
+.list-edit > legend { margin-bottom: 8px; }
+.list-edit > legend small { margin-left: .35em; color: var(--muted); font-weight: 520; }
+.list-edit > ol { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px; margin: 0; padding: 0; list-style: none; }
+.list-edit--outside > ol { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.list-edit li { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 7px; min-width: 0; }
+.list-edit li > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fffefa; font: 800 14px/1 var(--display); font-variant-numeric: tabular-nums; }
+.list-edit:not(.list-edit--outside) li:last-child > span { background: linear-gradient(#fae6ae, #f2c35f); color: #56380a; }
+.list-edit--outside li > span { background: #e3e9f1; color: var(--ink); }
+.list-edit .field-note { margin: 8px 0 0; font-size: 14px; }
+.list-edit-check { font-size: 14px; }
+@media (max-width: 560px) {
+  .list-edit > ol, .list-edit--outside > ol { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
+}

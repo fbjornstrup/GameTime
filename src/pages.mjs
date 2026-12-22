@@ -13,6 +13,7 @@ export const gameSlugs = {
   board: "jeopardy",
   quiz: "quickfire-quiz",
   connection: "guess-the-connection",
+  top10: "top-10",
   "truth-dare": "truth-or-dare",
   likely: "most-likely-to",
   never: "never-have-i-ever",
@@ -27,7 +28,7 @@ export const groupSlugs = { trivia: "trivia-games", party: "drinking-games" };
 // The games of each group, in the order the library lists them. The Advent Calendar is listed in season only,
 // but its address works all year.
 export const groupFormats = {
-  trivia: ["board", "quiz", "connection"],
+  trivia: ["board", "quiz", "connection", "top10"],
   party: ["advent", "truth-dare", "likely", "never", "dragon", "auction"],
 };
 

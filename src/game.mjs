@@ -1,6 +1,7 @@
 import { answerKey, itemAnswer, sameAnswer } from "./answers.mjs";
 import { isPartyFormat, partyFormats } from "./party.mjs";
 import { truthDareFormat, truthDareInfo } from "./truth-dare.mjs";
+import { hasListShape, listContent, topTenFormat, topTenInfo, validList } from "./top10.mjs";
 
 // `label` is the kind of item a format is made of; names, rules and all other
 // display text live in the language files under src/i18n/.
@@ -8,6 +9,8 @@ export const formats = {
   board: { label: "question", count: 25 },
   quiz: { label: "question", count: 10 },
   connection: { label: "round", count: 8 },
+  // Five rounds, each the ten highest places of a ranking: see src/top10.mjs.
+  [topTenFormat]: topTenInfo,
   ...partyFormats,
   [truthDareFormat]: truthDareInfo,
 };
@@ -78,6 +81,7 @@ function partyPromptKey(value) {
 export function validItem(format, item) {
   if (!item || typeof item !== "object") return false;
   if (isPartyFormat(format)) return isText(item.prompt, 240);
+  if (format === topTenFormat) return validList(item);
   if (format === "connection") {
     return Array.isArray(item.clues) && item.clues.length === 3 &&
       item.clues.every((clue) => isText(clue, 100)) && distinct(item.clues) && isText(item.answer, 120);
@@ -140,6 +144,7 @@ function texts(value, count) {
 function hasItemShape(format, item) {
   if (!item || typeof item !== "object") return false;
   if (isPartyFormat(format)) return typeof item.prompt === "string";
+  if (format === topTenFormat) return hasListShape(item);
   if (format === "connection") return texts(item.clues, 3) && typeof item.answer === "string";
   if (typeof item.question !== "string") return false;
   if (format === "board") return typeof item.answer === "string";
@@ -185,6 +190,7 @@ export function repeatedItems(format, game) {
 // Copies only the fields a game is made of. Call after hasGameShape.
 export function gameContent(format, game) {
   const item = (entry) => isPartyFormat(format) ? { prompt: entry.prompt }
+    : format === topTenFormat ? listContent(entry)
     : format === "connection" ? { clues: [...entry.clues], answer: entry.answer }
     : format === "board" ? { question: entry.question, answer: entry.answer }
     : { question: entry.question, options: [...entry.options], correct: entry.correct };

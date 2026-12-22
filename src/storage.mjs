@@ -13,6 +13,7 @@ import { isLanguage } from "./i18n/languages.mjs";
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
+import { topTenFormat, validTopTenSession } from "./top10.mjs";
 
 export function readSaved(key, fallback) {
   try {
@@ -201,6 +202,10 @@ export function savedSession(value) {
   if (value?.format === dragonFormat) return dragonSession(value) ? value : null;
   if (value?.format === adventFormat) return adventSession(value) ? value : null;
   if (value?.format === auctionFormat) return auctionSession(value) ? value : null;
+  // A Top 10 game keeps a place for every team in every round, and scores that are what those places add up to.
+  if (value?.format === topTenFormat) {
+    return hasGameShape(topTenFormat, value.game) && validTopTenSession(value, { maxTeams }) ? value : null;
+  }
   if (!value || typeof value !== "object" || !Object.hasOwn(formats, value.format) ||
       !Array.isArray(value.completed)) return null;
   const usable = value.format === truthDareFormat ? truthDareSession(value)

@@ -12,6 +12,8 @@ export default {
     "seo.quiz.description": "Gebt ein Thema ein und bekommt ein Quiz mit zehn Fragen, je vier Antworten und geprüften Fakten. Alle antworten gleichzeitig, auf Wunsch gegen die Uhr. Kostenlos.",
     "seo.connection.title": "Verbindung gesucht — drei Hinweise, eine Antwort · One More",
     "seo.connection.description": "Ein Quizspiel für den Spieleabend: Drei Hinweise führen zu einer Antwort, und jeder weitere Hinweis kostet Punkte. Acht Runden zu eurem Thema. Kostenlos.",
+    "seo.top10.title": "Top 10 — das Quiz mit zehn Antworten pro Frage · One More",
+    "seo.top10.description": "Ein Kneipenquiz mit Quizmaster für den Spieleabend: Alle nennen eine Antwort, dann wird die Top 10 von Platz 1 bis 10 aufgedeckt. Der Platz ist die Punktzahl. Gratis.",
     "seo.truth-dare.title": "Wahrheit oder Pflicht online — jede Runde neue Fragen · One More",
     "seo.truth-dare.description": "Spielt Wahrheit oder Pflicht mit Freunden auf einem Handy. Das Spiel lost aus, wer dran ist, und schreibt jede Runde neue Fragen und Aufgaben. Ab 18.",
     "seo.likely.title": "Wer würde am ehesten? — Fragen für eure Runde · One More",
@@ -258,6 +260,9 @@ export default {
     "format.connection.name": "Verbindung gesucht",
     "format.connection.tagline": "Drei Hinweise. Eine Antwort.",
     "format.connection.rules": "Nach jedem Hinweis dürfen alle raten; jeder weitere Hinweis kostet 100 Punkte. Deckt dann die Antwort auf und hakt alle ab, die richtig lagen.",
+    "format.top10.name": "Top 10",
+    "format.top10.tagline": "Zehn Antworten. Ziel: Platz zehn.",
+    "format.top10.rules": "Lies die Frage vor, und alle sagen eine Antwort laut. Deck die Liste von Platz 1 bis 10 auf, dann tippe auf einen Platz und auf den, der ihn genannt hat. Der Platz ist die Punktzahl: Platz 1 bringt 1 Punkt, Platz 10 bringt 10, und eine Antwort außerhalb der Liste bringt nichts.",
     "format.likely.name": "Wer würde am ehesten?",
     "format.likely.tagline": "Die Mehrheit entscheidet.",
     "format.likely.rules": "Auf jeder Karte stehen alle Namen: Stimmt ab, auf wen sie am besten passt. Wer gewählt wird, erzählt die Geschichte dazu – und trinkt, wenn die Runde trinkt. Passen geht bei jeder Karte.",
@@ -358,6 +363,17 @@ export default {
     "editor.summary.board": "5 Kategorien · 25 Fragen · eine Finalrunde",
     "editor.summary.quiz": "10 Fragen · je 4 Antworten",
     "editor.summary.connection": "8 Runden · je 3 Hinweise",
+    "editor.summary.top10": "5 Runden · je 10 Antworten",
+    "editor.list.source": "Quelle",
+    "editor.list.sourcePlaceholder": "UN-Bevölkerungszahlen, 2024",
+    "editor.list.answers": "Die Liste, von Platz 1 bis 10",
+    "editor.list.place": "Platz {number}",
+    "editor.list.outside": "Knapp außerhalb der Liste",
+    "editor.list.outsideHint": "Platz 11 bis 13 erscheinen nach dem Aufdecken, damit man sieht, wie knapp es war. Sie bringen keine Punkte.",
+    "editor.list.check": "Ranglisten ändern sich, und die KI kann sich irren. Prüf eine Liste, auf die es ankommt, vor dem Spiel.",
+    "editor.topicPlaceholder.top10": "Fußball, Europa, Musik der 90er oder von allem etwas",
+    "editor.notesPlaceholder.top10": "Im Mai waren wir alle zusammen in Lissabon.",
+    "editor.notesHint.top10": "Eine Liste ist immer eine echte Rangliste, nie über eure Runde. Ein Fakt kann bestimmen, worum es in einer der Listen geht.",
     "editor.summary.party": "{count} Karten · Egal, was ihr trinkt",
     "editor.previewNote": "Hier erscheint euer Entwurf. Ihr könnt jede Frage und jede Antwort bearbeiten, bevor ihr spielt.",
     "editor.writingGame": "Euer Spiel wird geschrieben…",
@@ -484,6 +500,29 @@ export default {
     "play.picksFirst": "{team} wählt zuerst",
     "play.picks": "{team} wählt das nächste Feld",
     "play.tileTaken": "{category}, {points} Punkte, geholt von {team}",
+    "top10.reveal": "Antworten aufdecken",
+    "top10.revealRest": "Vorspulen",
+    "top10.revealLast": "Platz 10 aufdecken",
+    "top10.next": "Nächste Frage →",
+    "top10.previous": "Vorherige Frage",
+    "top10.undo": "Letzte Wertung zurück",
+    "top10.hint.ask": "Sagt alle eure Antwort laut. Zielt auf Platz 10.",
+    "top10.hint.run": "Tippe auf einen Platz, dann auf den, der ihn genannt hat.",
+    "top10.hint.hold": "Gleich kommt Platz 10, und der bringt 10 Punkte.",
+    "top10.hint.full": "Tippe auf einen Platz, dann auf den, der ihn genannt hat. Nicht auf der Liste: keine Punkte.",
+    "top10.place.hidden": "Platz {place}, noch verdeckt",
+    "top10.place.open": "Platz {place}: {answer}",
+    "top10.place.held": "Platz {place}: {answer}. Genannt von {teams}",
+    "top10.outside": "Knapp daneben",
+    "top10.source": "Quelle: {source}",
+    "top10.award.who": "Wer hat {answer} gesagt?",
+    "top10.award.close": "Schließen",
+    "top10.award.move": "{team}: von Platz {place} hierher",
+    "top10.award.has": "auf Platz {place}",
+    "top10.perRound": "Punkte Runde für Runde",
+    "top10.noPoints": "Niemand hat gepunktet",
+    "top10.noPointsHint": "Jede Antwort lag daneben. Noch eine Runde?",
+    "top10.backToLast": "← Zurück zur letzten Runde",
     "sound.mute": "Töne ausschalten",
     "sound.unmute": "Töne einschalten",
     "turn.answer": "{team}, deine Antwort?",
@@ -1625,12 +1664,255 @@ export default {
         "auf einer Dating-App jemanden gematcht, den ich kenne, und Panik geschoben"
       ]
     },
+    "lists": [
+      {
+        "question": "Welche zehn Länder hatten 2024 laut UNO die meisten Einwohner?",
+        "source": "UN World Population Prospects 2024 (1. Juli 2024)",
+        "answers": [
+          "Indien",
+          "China",
+          "USA",
+          "Indonesien",
+          "Pakistan",
+          "Nigeria",
+          "Brasilien",
+          "Bangladesch",
+          "Russland",
+          "Äthiopien"
+        ],
+        "outside": [
+          "Mexiko",
+          "Japan",
+          "Ägypten"
+        ]
+      },
+      {
+        "question": "Welche zehn Länder Afrikas sind nach Gesamtfläche die größten?",
+        "source": "UN-Statistikabteilung, Demographic Yearbook (Fläche)",
+        "answers": [
+          "Algerien",
+          "DR Kongo",
+          "Sudan",
+          "Libyen",
+          "Tschad",
+          "Niger",
+          "Angola",
+          "Mali",
+          "Südafrika",
+          "Äthiopien"
+        ],
+        "outside": [
+          "Mauretanien",
+          "Ägypten",
+          "Tansania"
+        ]
+      },
+      {
+        "question": "Welche zehn EU-Mitgliedstaaten sind nach Gesamtfläche die größten, Frankreich mit seinen Überseedepartements gerechnet?",
+        "source": "Eurostat, über die Länderprofile der EU (2026)",
+        "answers": [
+          "Frankreich",
+          "Spanien",
+          "Schweden",
+          "Deutschland",
+          "Finnland",
+          "Polen",
+          "Italien",
+          "Rumänien",
+          "Griechenland",
+          "Bulgarien"
+        ],
+        "outside": [
+          "Ungarn",
+          "Portugal",
+          "Österreich"
+        ]
+      },
+      {
+        "question": "Welche zehn US-Bundesstaaten sind nach Gesamtfläche die größten, Land und Wasser zusammen?",
+        "source": "US Census Bureau, State Area Measurements (2010)",
+        "answers": [
+          "Alaska",
+          "Texas",
+          "Kalifornien",
+          "Montana",
+          "New Mexico",
+          "Arizona",
+          "Nevada",
+          "Colorado",
+          "Oregon",
+          "Wyoming"
+        ],
+        "outside": [
+          "Michigan",
+          "Minnesota",
+          "Utah"
+        ]
+      },
+      {
+        "question": "Welche zehn Länder haben 2024 am meisten Wein erzeugt?",
+        "source": "OIV, State of the World Vine and Wine Sector in 2024 (April 2025)",
+        "answers": [
+          "Italien",
+          "Frankreich",
+          "Spanien",
+          "USA",
+          "Argentinien",
+          "Australien",
+          "Chile",
+          "Südafrika",
+          "Deutschland",
+          "Portugal"
+        ],
+        "outside": [
+          "Russland",
+          "Rumänien",
+          "Neuseeland"
+        ]
+      },
+      {
+        "question": "Welche zehn Teams standen im Medaillenspiegel der Olympischen Sommerspiele 2024 ganz oben, nach Goldmedaillen?",
+        "source": "IOC, Medaillenspiegel Paris 2024 (Gold, dann Silber, dann Bronze)",
+        "answers": [
+          "USA",
+          "China",
+          "Japan",
+          "Australien",
+          "Frankreich",
+          "Niederlande",
+          "Großbritannien",
+          "Südkorea",
+          "Italien",
+          "Deutschland"
+        ],
+        "outside": [
+          "Neuseeland",
+          "Kanada",
+          "Usbekistan"
+        ]
+      },
+      {
+        "question": "Welche zehn Himmelskörper im Sonnensystem haben den größten Durchmesser, die Sonne mitgezählt?",
+        "source": "NASA-Planetendatenblätter und JPL-Monddaten",
+        "answers": [
+          "Sonne",
+          "Jupiter",
+          "Saturn",
+          "Uranus",
+          "Neptun",
+          "Erde",
+          "Venus",
+          "Mars",
+          "Ganymed",
+          "Titan"
+        ],
+        "outside": [
+          "Merkur",
+          "Kallisto",
+          "Io"
+        ]
+      },
+      {
+        "question": "Welche zehn Länder Südamerikas sind nach Gesamtfläche die größten?",
+        "source": "UN-Statistikabteilung und nationale Angaben (Gesamtfläche)",
+        "answers": [
+          "Brasilien",
+          "Argentinien",
+          "Peru",
+          "Kolumbien",
+          "Bolivien",
+          "Venezuela",
+          "Chile",
+          "Paraguay",
+          "Ecuador",
+          "Guyana"
+        ],
+        "outside": [
+          "Uruguay",
+          "Suriname"
+        ]
+      },
+      {
+        "question": "In welchen Städten fanden die zehn letzten Olympischen Sommerspiele bis Ende 2024 statt? Die jüngsten sind Platz 1.",
+        "source": "IOC, Liste der Olympia-Gastgeberstädte",
+        "answers": [
+          "Paris",
+          "Tokio",
+          "Rio de Janeiro",
+          "London",
+          "Peking",
+          "Athen",
+          "Sydney",
+          "Atlanta",
+          "Barcelona",
+          "Seoul"
+        ],
+        "outside": [
+          "Los Angeles",
+          "Moskau",
+          "Montreal"
+        ]
+      },
+      {
+        "question": "Welche sind die ersten zehn Elemente des Periodensystems, nach Ordnungszahl?",
+        "source": "IUPAC, Periodensystem der Elemente",
+        "answers": [
+          "Wasserstoff",
+          "Helium",
+          "Lithium",
+          "Beryllium",
+          "Bor",
+          "Kohlenstoff",
+          "Stickstoff",
+          "Sauerstoff",
+          "Fluor",
+          "Neon"
+        ],
+        "outside": [
+          "Natrium",
+          "Magnesium",
+          "Aluminium"
+        ]
+      },
+      {
+        "question": "Welche sind die ersten zehn Buchstaben des griechischen Alphabets?",
+        "source": "Das griechische Alphabet",
+        "answers": [
+          "Alpha",
+          "Beta",
+          "Gamma",
+          "Delta",
+          "Epsilon",
+          "Zeta",
+          "Eta",
+          "Theta",
+          "Iota",
+          "Kappa"
+        ],
+        "outside": [
+          "Lambda",
+          "My",
+          "Ny"
+        ]
+      }
+    ],
+    "listTopics": [
+      "Länder, Städte und die Weltkarte",
+      "Sport: Titel, Medaillen und Rekorde",
+      "Charts und Bestseller",
+      "Film und Fernsehen in Zahlen",
+      "Weltall und Natur",
+      "Europa in Zahlen",
+      "Essen und Trinken rund um die Welt",
+      "Von allem etwas"
+    ],
     "titles": {
       "likely": "Die Runde entscheidet",
       "never": "Ist wirklich passiert",
       "board": "Kategorien-Roulette",
       "quiz": "Quiz ins Blaue",
-      "connection": "Rätselmix"
+      "connection": "Rätselmix",
+      "top10": "Top-10-Mix"
     }
   },
   "truthDare": {

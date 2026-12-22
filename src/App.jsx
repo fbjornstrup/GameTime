@@ -35,6 +35,8 @@ import {
 } from "./auction.mjs";
 import { motionOff } from "./motion.mjs";
 import { lostGame, screenFormat, tableCheck, tableUpdate } from "./table.mjs";
+import { TopTenGame } from "./TopTen.jsx";
+import { createTopTenSession, topTenAction, topTenFinished, topTenFormat } from "./top10.mjs";
 
 // The admin panel is for the people who run the site, so its code is only fetched when one of them opens it.
 const AdminPanel = lazy(() => import("./Admin.jsx"));
@@ -115,6 +117,7 @@ function finishedSession(session) {
   if (session.format === dragonFormat) return dragonFinished(session);
   if (session.format === adventFormat) return adventFinished(session);
   if (session.format === auctionFormat) return auctionFinished(session);
+  if (session.format === topTenFormat) return topTenFinished(session);
   if (session.turnOrder) return session.completed.length === session.turnOrder.length;
   return isPartyFormat(session.format) ? session.completed.length === formats[session.format].count : isOver(session);
 }
@@ -255,14 +258,15 @@ function Setup({ format, game, players, onPlayersChange, onEdit, onStart, onBack
             <span>{t("setup.penalty")}<small>{t("setup.penaltyHint")}</small></span>
           </label>}
           {/* Against the clock a board gives the player whose turn it is time to read the clue and answer it, and a
-              quiz or a connection game gives everyone time to answer each question or clue. */}
-          <label className="check-row">
+              quiz or a connection game gives everyone time to answer each question or clue. Top 10 has no clock:
+              the host reveals the list when everyone has answered. */}
+          {format !== topTenFormat && <label className="check-row">
             <input type="checkbox" role="switch" checked={timers} onChange={(event) => {
               onEdit();
               setTimers(event.target.checked);
             }} />
             <span>{t("setup.timers")}<small>{t(format === "board" ? "setup.timersHint" : `setup.timersHint.${format}`)}</small></span>
-          </label>
+          </label>}
           <div className="go-dock">
             {/* What is missing is said beside the button it holds back. */}
             {!ready && <p className="dock-note" role="status">{t(named ? "setup.distinct" : "setup.named")}</p>}
@@ -387,11 +391,14 @@ export function App() {
   const dragon = format === dragonFormat;
   const advent = format === adventFormat;
   const auction = format === auctionFormat;
+  // Top 10 is made in the builder like the other trivia games and has a play screen of its own.
+  const topTen = format === topTenFormat;
   // The drinking games without a deck: each has its own setup and play screens.
   const ownScreens = truthDare || dragon || advent || auction;
   // Dragon's Teeth, the Advent Calendar and Under the Hammer move the focus and the page themselves between
   // rounds, doors and lots.
-  const round = page === "play" && session && !lost && !dragon && !advent && !auction ? (party || truthDare ? session.completed.length : session.current?.index) : null;
+  const round = page === "play" && session && !lost && !dragon && !advent && !auction
+    ? (topTen ? session.round : party || truthDare ? session.completed.length : session.current?.index) : null;
   const sessionIsFinished = finishedSession(session);
   const finished = page === "play" && !lost && sessionIsFinished;
 
@@ -765,7 +772,7 @@ export function App() {
           {...rosterProps} onBack={home}
           onPlay={party ? startParty : (game) => setScreen({ page: "setup", format, game })} />}
         {page === "setup" && <Setup format={format} game={setupGame}
-          onStart={(names, rules) => start(createSession(format, setupGame, names,
+          onStart={(names, rules) => start(topTen ? createTopTenSession(setupGame, names) : createSession(format, setupGame, names,
             { penalty: rules.penalty, timers: rules.timers, betTile: pickBetTile(setupGame) }))}
           players={triviaPlayers} onPlayersChange={changePlayerCount} onEdit={withdrawStart}
           onBack={() => setScreen({ page: "edit", format })} />}
@@ -797,7 +804,11 @@ export function App() {
           // The next sale of the evening: the host's lots that are still unsold, and others of ours.
           onReplay={() => replay((previous) => auctionSession(previous.players, { ...previous, ownLots: unsoldOwnLots(previous) }))}
           onExit={home} />}
-        {page === "play" && !lost && !party && !ownScreens && <HostGame session={session}
+        {page === "play" && !lost && topTen && <TopTenGame session={session}
+          onAction={(action) => updateSession((previous) => topTenAction(previous, action))}
+          onReplay={() => replay((previous) => createTopTenSession(previous.game, previous.teams.map(({ name }) => name)))}
+          onExit={home} />}
+        {page === "play" && !lost && !party && !ownScreens && !topTen && <HostGame session={session}
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}
           onRematch={() => replay((previous) => createSession(previous.format, previous.game,
             previous.teams.map(({ name }) => name),
