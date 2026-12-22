@@ -385,10 +385,14 @@ export function Editor({
     swapping.current = controller;
     setSwaps(found.length);
     await Promise.all(found.map(async ({ index, of }) => {
-      const taken = itemAnswer(roundItem(format, sent, of));
+      // A Top 10 round repeats a ranking, not an answer: the new round is told which question is taken.
+      const lists = format === topTenFormat;
+      const taken = lists ? roundItem(format, sent, of).question : itemAnswer(roundItem(format, sent, of));
       try {
         const { response, data } = await askServer({ ...settings, language: writtenIn, replace: { game: sent, index,
-          instruction: `The answer “${taken}” is already used in this game. Write one with a different answer.` } }, controller.signal);
+          // An instruction may be 240 characters, and a question alone can be that long.
+          instruction: lists ? `Another round already asks “${taken.slice(0, 110)}”. Write a round about a different ranking, with different entries.`
+            : `The answer “${taken}” is already used in this game. Write one with a different answer.` } }, controller.signal);
         if (controller.signal.aborted || !response.ok || !data?.item) return;
         let applied = false;
         onUpdate((previous) => {
@@ -402,7 +406,7 @@ export function Editor({
         });
         if (applied) setMarks((marks) => ({ ...marks, [index]: data.note
           ? { note: data.note, changed: !data.doubt }
-          : { note: t("editor.repeat.swapped", { answer: taken }), changed: true, repeat: true } }));
+          : { note: t(lists ? "editor.repeat.swapped.top10" : "editor.repeat.swapped", { answer: taken }), changed: true, repeat: true } }));
       } catch {
         // A swap that fails leaves the item red, for the host to change.
       } finally {
@@ -553,7 +557,7 @@ export function Editor({
   const go = () => onPlay(game, partyRoster?.names);
   // What holds the draft back: the items still to finish, marked in the picker, or else what a draft needs.
   const notReady = unfinished.length ? t("editor.unfinished", { count: unfinished.length })
-    : ready && repeats.length ? t(swaps ? "editor.repeats.fixing" : "editor.repeats", { count: repeats.length })
+    : ready && repeats.length ? t(`${swaps ? "editor.repeats.fixing" : "editor.repeats"}${format === topTenFormat ? ".top10" : ""}`, { count: repeats.length })
     : t(party ? "editor.notReady.party" : "editor.notReady.trivia");
   // Where "Show me" leads: the first item still to finish, or else the first answer used twice.
   const marked = unfinished.length ? unfinished : ready ? repeated : [];
@@ -721,7 +725,7 @@ export function Editor({
                   } })} />
               </label>}
               {repeatOf !== undefined && <p className="fact-note" data-fact="repeat" role="status">
-                <strong>{t("editor.repeat.same", { place: placeName(repeatOf) })}</strong>
+                <strong>{t(format === topTenFormat ? "editor.repeat.same.top10" : "editor.repeat.same", { place: placeName(repeatOf) })}</strong>
                 <button className="text-button" type="button" onClick={() => pick(repeatOf)}>{t("editor.repeat.show")}</button>
               </p>}
               {mark && <p className="fact-note" data-fact={markKind(picked)}>

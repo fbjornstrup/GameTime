@@ -1,7 +1,7 @@
 import { answerKey, itemAnswer, sameAnswer } from "./answers.mjs";
 import { isPartyFormat, partyFormats } from "./party.mjs";
 import { truthDareFormat, truthDareInfo } from "./truth-dare.mjs";
-import { hasListShape, listContent, topTenFormat, topTenInfo, validList } from "./top10.mjs";
+import { hasListShape, listContent, sameRanking, topTenFormat, topTenInfo, validList } from "./top10.mjs";
 
 // `label` is the kind of item a format is made of; names, rules and all other
 // display text live in the language files under src/i18n/.
@@ -172,6 +172,14 @@ export function hasGameShape(format, game) {
 // their place in the game with the final clue last. A game never plays one answer twice, so the builder marks
 // these and swaps them for new ones. Blank answers are left to `unfinishedItems`.
 export function repeatedItems(format, game) {
+  // A Top 10 game never asks for one ranking twice: a real game came back with the largest moons as round 2 and
+  // again as round 5.
+  if (format === topTenFormat && hasGameShape(format, game)) {
+    return game.items.flatMap((item, index) => {
+      const of = game.items.findIndex((other, place) => place < index && sameRanking(other, item));
+      return of < 0 ? [] : [{ index, of }];
+    });
+  }
   if (!["board", "quiz", "connection"].includes(format) || !hasGameShape(format, game)) return [];
   const final = finalIndex(format, game);
   const count = itemCount(format, game) + (final === null ? 0 : 1);

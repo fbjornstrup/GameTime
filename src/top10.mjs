@@ -89,6 +89,32 @@ export function sameRanking(first, second) {
   return second.answers.filter((entry) => keys.has(answerKey(entry))).length >= sharedPlaces;
 }
 
+// Whether a list's own figures bear out its order. The AI gives every entry the figure it is ranked by (a count,
+// a size, a year), and real games showed why: lists came back with Luxembourg's first Eurovision win of 1961
+// after Italy's of 1964, and with two drivers level on 25 wins sharing tenth place. `figures` are the ten numbers
+// in the list's order and `next` those of the places just outside it. They must run one way, strictly, from first
+// place to tenth and on: a figure out of line is two places the wrong way round, and two the same are a tie.
+// Returns the first two places that do not hold (`broken`, counted from 0, with 10 for the first place outside),
+// or how many of the places outside carry on in order (`outside`).
+export function rankedBy(figures, next = []) {
+  if (!Array.isArray(figures) || figures.length !== listSize || !figures.every(Number.isFinite)) return { broken: [0, 1] };
+  const down = figures[0] > figures[listSize - 1];
+  const before = (first, second) => down ? first > second : first < second;
+  for (let place = 1; place < listSize; place++) {
+    if (!before(figures[place - 1], figures[place])) return { broken: [place - 1, place] };
+  }
+  let outside = 0;
+  let last = figures[listSize - 1];
+  for (const figure of Array.isArray(next) ? next : []) {
+    if (!Number.isFinite(figure) || !before(last, figure)) break;
+    last = figure;
+    outside += 1;
+  }
+  // The line between tenth place and the next decides who scores ten points and who scores nothing.
+  if (Array.isArray(next) && next.length && Number.isFinite(next[0]) && !outside) return { broken: [listSize - 1, listSize] };
+  return { broken: null, outside };
+}
+
 // An empty round for the builder.
 export function blankList() {
   return { question: "", source: "", answers: Array(listSize).fill(""), outside: [] };

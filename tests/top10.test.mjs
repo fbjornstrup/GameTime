@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canPlay, formats, gameContent, hasGameShape } from "../src/game.mjs";
+import { canPlay, formats, gameContent, hasGameShape, repeatedItems } from "../src/game.mjs";
 import { library, surpriseGame } from "../src/surprise.mjs";
 import { savedSession } from "../src/storage.mjs";
 import {
-  canUndoTopTen, createTopTenSession, heldPlace, listSize, placePoints, sameRanking, tidyList, topTenAction, topTenFinished,
+  canUndoTopTen, createTopTenSession, heldPlace, listSize, placePoints, rankedBy, sameRanking, tidyList, topTenAction, topTenFinished,
   topTenFormat, topTenSoundFor, topTenState, validList, validTopTenSession,
 } from "../src/top10.mjs";
 
@@ -258,4 +258,35 @@ test("Surprise me deals five different ready-made rankings", () => {
     assert.equal(new Set(dealt.items.map(({ question }) => question)).size, 5);
     assert.ok(dealt.items.every(({ source }) => source.trim()), "every ready-made list names its source");
   }
+});
+
+test("a list's own figures must bear out its order", () => {
+  const falling = [1450, 1419, 345, 283, 251, 233, 212, 174, 145, 132];
+  assert.deepEqual(rankedBy(falling), { broken: null, outside: 0 });
+  assert.deepEqual(rankedBy(falling, [131, 124, 117]), { broken: null, outside: 3 });
+  // The first ten to do something run the other way, by year.
+  assert.deepEqual(rankedBy([1956, 1957, 1958, 1961, 1963, 1964, 1966, 1967, 1968, 1970], [1971, 1974]), { broken: null, outside: 2 });
+  // Two places the wrong way round, as a real list had them: Denmark 1963 and Italy 1964 before Luxembourg 1961.
+  assert.deepEqual(rankedBy([1956, 1957, 1958, 1963, 1964, 1961, 1966, 1967, 1968, 1970]).broken, [4, 5]);
+  // Two places level are a tie, and a tie has no order.
+  assert.deepEqual(rankedBy([105, 91, 63, 53, 51, 41, 32, 31, 27, 27]).broken, [8, 9]);
+  // Tenth place level with the next in line: who scores ten points is not settled.
+  assert.deepEqual(rankedBy([105, 91, 63, 53, 51, 41, 32, 31, 27, 25], [25, 24]).broken, [9, 10]);
+  // Places outside that fall out of line are cut where they do, and the ten stand.
+  assert.deepEqual(rankedBy(falling, [131, 140, 117]), { broken: null, outside: 1 });
+  // Figures that are missing or not numbers bear nothing out.
+  for (const figures of [undefined, [], falling.slice(1), [...falling.slice(1), Number.NaN], falling.map(String)]) {
+    assert.ok(rankedBy(figures).broken, JSON.stringify(figures));
+  }
+});
+
+test("a game never asks for one ranking twice: the builder finds the later round", () => {
+  assert.deepEqual(repeatedItems(topTenFormat, game), []);
+  // The largest moons came as round 2 and again as round 5, with another question.
+  const twice = { ...game, items: game.items.map((item, index) => index === 4 ? { ...game.items[1], question: "As of today, which ten are they?" } : item) };
+  assert.deepEqual(repeatedItems(topTenFormat, twice), [{ index: 4, of: 1 }]);
+  // Lists that share some big names are two rankings.
+  const some = { ...game, items: game.items.map((item, index) => index === 4
+    ? { ...item, answers: [...game.items[1].answers.slice(0, 5), ...item.answers.slice(5)] } : item) };
+  assert.deepEqual(repeatedItems(topTenFormat, some), []);
 });
