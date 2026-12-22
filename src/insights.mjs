@@ -8,7 +8,7 @@ import { isLanguage } from "./i18n/languages.mjs";
 export const eventNames = ["visit", "view", "draft", "draft_failed", "start", "finish", "save", "share", "shared_open",
   "signup", "language", "feedback", "error"];
 export const eventPages = ["home", "edit", "setup", "play", "done"];
-export const eventFormats = ["board", "quiz", "connection", "likely", "never", "truth-dare", "dragon", "advent", "auction"];
+export const eventFormats = ["board", "quiz", "connection", "likely", "never", "truth-dare", "dragon", "advent", "auction", "top10"];
 export const deviceKinds = ["phone", "tablet", "desktop"];
 
 const detailBytes = 600;
