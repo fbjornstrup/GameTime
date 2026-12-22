@@ -1,7 +1,7 @@
 import { formats } from "./game.mjs";
 import { isPartyFormat, shuffle } from "./party.mjs";
 import { boardCategory, samples } from "./samples.mjs";
-import { topTenFormat } from "./top10.mjs";
+import { roundsOf, topTenFormat } from "./top10.mjs";
 
 const topics = [
   "Everyday things with surprising backstories",
@@ -159,7 +159,8 @@ export function surpriseTopic(currentTopic, random = Math.random, format, source
   return choices[Math.floor(random() * choices.length)];
 }
 
-export function surpriseGame(format, random = Math.random, { samples, library } = english) {
+// `rounds` is how many rounds a Top 10 game is to have; the other games have their format's own count.
+export function surpriseGame(format, random = Math.random, { samples, library } = english, rounds) {
   const title = library.titles[format];
   if (isPartyFormat(format)) {
     const extras = library.party[format].map((prompt) => ({ prompt }));
@@ -173,7 +174,7 @@ export function surpriseGame(format, random = Math.random, { samples, library } 
   }
 
   if (format === topTenFormat) {
-    return { title, items: structuredClone(shuffle(library.lists, random).slice(0, formats[topTenFormat].count)) };
+    return { title, items: structuredClone(shuffle(library.lists, random).slice(0, roundsOf(rounds))) };
   }
 
   if (format === "quiz") {

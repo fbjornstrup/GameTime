@@ -6,7 +6,13 @@ import { answerKey } from "./answers.mjs";
 // earns 10, so the far end of the list is what a team aims for, and an answer that is not among the ten earns
 // nothing. Names, rules and wording live in the language files; the screens are in src/TopTen.jsx.
 export const topTenFormat = "top10";
-export const topTenInfo = { label: "round", count: 5 };
+// A game is five rounds unless the host changes it: one to ten, set in the builder like the lots of a sale.
+export const topTenRounds = { min: 1, max: 10, start: 5 };
+export const topTenInfo = { label: "round", count: topTenRounds.start };
+// A number of rounds a game can have, or else the usual five.
+export function roundsOf(value) {
+  return Number.isInteger(value) && value >= topTenRounds.min && value <= topTenRounds.max ? value : topTenRounds.start;
+}
 export const listSize = 10;
 // The places just outside the list, eleventh to thirteenth: shown after the reveal so a near miss can be told.
 export const maxOutside = 3;

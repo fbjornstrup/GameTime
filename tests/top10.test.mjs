@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canPlay, formats, gameContent, hasGameShape, repeatedItems } from "../src/game.mjs";
+import { canPlay, formats, gameContent, hasGameShape, itemCount, repeatedItems } from "../src/game.mjs";
 import { library, surpriseGame } from "../src/surprise.mjs";
-import { savedSession } from "../src/storage.mjs";
+import { savedDraft, savedSession } from "../src/storage.mjs";
 import {
-  canUndoTopTen, createTopTenSession, heldPlace, listSize, placePoints, rankedBy, sameRanking, tidyList, topTenAction, topTenFinished,
-  topTenFormat, topTenSoundFor, topTenState, validList, validTopTenSession,
+  canUndoTopTen, createTopTenSession, heldPlace, listSize, placePoints, rankedBy, roundsOf, sameRanking, tidyList, topTenAction,
+  topTenFinished, topTenFormat, topTenRounds, topTenSoundFor, topTenState, validList, validTopTenSession,
 } from "../src/top10.mjs";
 
 const game = { title: "Top 10 Mix", items: library.lists.slice(0, 5) };
@@ -25,7 +25,6 @@ test("a place on the list is its points, and anything below tenth is nothing", (
 test("a Top 10 game is five rounds of ten, and one of the games the builder makes", () => {
   assert.deepEqual(formats[topTenFormat], { label: "round", count: 5 });
   assert.ok(canPlay(topTenFormat, game));
-  assert.ok(!canPlay(topTenFormat, { ...game, items: game.items.slice(0, 4) }));
   const [first] = game.items;
   assert.ok(validList(first));
   assert.ok(validList({ question: first.question, answers: first.answers }), "the source and the places outside are optional");
@@ -247,6 +246,52 @@ test("a change in the game has its sound, and a reload, an undo and a step back 
   assert.equal(topTenSoundFor(second, topTenAction(second, { type: "back", round: 1 })), null);
   const done = finished([[1], [], [], [], []]);
   assert.equal(topTenSoundFor(topTenAction(done, { type: "back", round: 5 }), done), "win");
+});
+
+test("the host sets how many rounds a game has: one to ten, and five unless they say", () => {
+  assert.deepEqual(topTenRounds, { min: 1, max: 10, start: 5 });
+  for (const value of [undefined, null, 0, 11, 2.5, "7", Number.NaN]) assert.equal(roundsOf(value), 5, String(value));
+  for (const value of [1, 5, 10]) assert.equal(roundsOf(value), value);
+  // A game is as long as its rounds, and every screen reads that from the game.
+  for (const rounds of [1, 3, 8, 10]) {
+    const sized = { title: "Top 10 Mix", items: library.lists.slice(0, rounds) };
+    assert.ok(canPlay(topTenFormat, sized) && hasGameShape(topTenFormat, sized), `${rounds} rounds`);
+    assert.equal(itemCount(topTenFormat, sized), rounds);
+    let session = createTopTenSession(sized, ["Ben", "Mia"]);
+    assert.ok(validTopTenSession(session));
+    for (let round = 0; round < rounds; round++) {
+      assert.ok(!topTenFinished(session));
+      session = next(pick(reveal(session), 0, 10));
+    }
+    assert.ok(topTenFinished(session) && validTopTenSession(session));
+    assert.deepEqual(scores(session), [10 * rounds, 0]);
+    assert.deepEqual(savedSession(copy(session)), copy(session));
+  }
+  // No rounds, or more than ten, are no game.
+  assert.ok(!canPlay(topTenFormat, { title: "Top 10 Mix", items: [] }));
+  assert.ok(!hasGameShape(topTenFormat, { title: "Top 10 Mix", items: [] }));
+  const eleven = { title: "Top 10 Mix", items: library.lists.slice(0, 11) };
+  assert.equal(eleven.items.length, 11);
+  assert.ok(!canPlay(topTenFormat, eleven) && !hasGameShape(topTenFormat, eleven));
+  // The other trivia games keep their own count.
+  assert.equal(itemCount("quiz", { items: [] }), formats.quiz.count);
+  // The builder remembers the number with the draft, and forgets one a game cannot have.
+  assert.deepEqual(savedDraft(topTenFormat, { topic: "Sport", rounds: 8 }), { topic: "Sport", rounds: 8 });
+  assert.deepEqual(savedDraft(topTenFormat, { topic: "Sport", rounds: 11 }), { topic: "Sport" });
+  assert.deepEqual(savedDraft(topTenFormat, { topic: "Sport", rounds: 0 }), { topic: "Sport" });
+  assert.deepEqual(savedDraft(topTenFormat, { rounds: 3, game: { title: "Top 10 Mix", items: library.lists.slice(0, 3) } }),
+    { rounds: 3, game: { title: "Top 10 Mix", items: library.lists.slice(0, 3) } });
+});
+
+test("Surprise me deals as many ready-made rankings as the host asked for, all different", () => {
+  const dealt = (rounds) => surpriseGame(topTenFormat, Math.random, undefined, rounds);
+  for (const rounds of [1, 3, 5, 8, 10]) {
+    const game = dealt(rounds);
+    assert.ok(canPlay(topTenFormat, game), `${rounds} rounds`);
+    assert.equal(new Set(game.items.map(({ question }) => question)).size, rounds);
+  }
+  assert.equal(dealt(undefined).items.length, 5);
+  assert.equal(dealt(40).items.length, 5);
 });
 
 test("Surprise me deals five different ready-made rankings", () => {

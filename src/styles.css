@@ -3554,6 +3554,9 @@ button.advent-door { cursor: pointer; }
 /* The end: every player with a bar, and under it what each round gave them. */
 .topten-standings { max-width: 900px; }
 .topten-standings .standing-rounds { grid-column: 2 / -1; margin-top: -3px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+/* On a phone the score's column is as wide as what stands in it. There the line of points round by round, which
+   a game of eight or ten rounds makes long, widened it and left the name a letter a line: so it has the whole row. */
+@media (max-width: 520px) { .topten-standings .standing-rounds { grid-column: 1 / -1; text-align: right; } }
 .topten-results .action-row { row-gap: 6px; }
 
 @keyframes topten-deal { from { opacity: 0; transform: translateY(14px) rotate(-1.5deg) scale(.96); } }

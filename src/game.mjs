@@ -1,7 +1,7 @@
 import { answerKey, itemAnswer, sameAnswer } from "./answers.mjs";
 import { isPartyFormat, partyFormats } from "./party.mjs";
 import { truthDareFormat, truthDareInfo } from "./truth-dare.mjs";
-import { hasListShape, listContent, sameRanking, topTenFormat, topTenInfo, validList } from "./top10.mjs";
+import { hasListShape, listContent, roundsOf, sameRanking, topTenFormat, topTenInfo, topTenRounds, validList } from "./top10.mjs";
 
 // `label` is the kind of item a format is made of; names, rules and all other
 // display text live in the language files under src/i18n/.
@@ -54,9 +54,15 @@ export function boardSize(game) {
   return game?.categories?.length === 4 ? 4 : 5;
 }
 
-// How many items a game holds. Only a Jeopardy board depends on the game itself.
+// How many items a game holds. A Jeopardy board and a Top 10 game depend on the game itself: a board saved by an
+// earlier build is smaller, and the host sets how many rounds a Top 10 game has.
 export function itemCount(format, game) {
-  return format === "board" ? boardSize(game) ** 2 : formats[format].count;
+  return format === "board" ? boardSize(game) ** 2 : format === topTenFormat ? roundsOf(game?.items?.length) : formats[format].count;
+}
+
+// Whether a game has a number of items its format can have.
+function rightLength(format, length) {
+  return format === topTenFormat ? length >= topTenRounds.min && length <= topTenRounds.max : length === formats[format].count;
 }
 
 // The final clue is played as the round after the last tile; null when the game has none.
@@ -132,7 +138,7 @@ export function canPlay(format, game) {
       distinct(game.categories.map(({ name }) => name)) &&
       (size === 5 ? validFinal(game.final) : game.final === undefined);
   }
-  return Array.isArray(game.items) && game.items.length === formats[format].count &&
+  return Array.isArray(game.items) && rightLength(format, game.items.length) &&
     game.items.every((item) => validItem(format, item)) &&
     (!isPartyFormat(format) || new Set(game.items.map(({ prompt }) => partyPromptKey(prompt))).size === game.items.length);
 }
@@ -164,7 +170,7 @@ export function hasGameShape(format, game) {
         category.items.every((item) => hasItemShape(format, item))) &&
       (size === 5 ? hasFinalShape(game.final) : game.final === undefined);
   }
-  return Array.isArray(game.items) && game.items.length === formats[format].count &&
+  return Array.isArray(game.items) && rightLength(format, game.items.length) &&
     game.items.every((item) => hasItemShape(format, item));
 }
 

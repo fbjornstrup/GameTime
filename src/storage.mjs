@@ -13,7 +13,7 @@ import { isLanguage } from "./i18n/languages.mjs";
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
-import { topTenFormat, validTopTenSession } from "./top10.mjs";
+import { topTenFormat, topTenRounds, validTopTenSession } from "./top10.mjs";
 
 export function readSaved(key, fallback) {
   try {
@@ -235,6 +235,7 @@ export function savedDraft(format, value) {
     if (typeof draft.forfeit !== "boolean") delete draft.forfeit;
     if (typeof draft.forfeitText !== "string" || draft.forfeitText.length > 4000) delete draft.forfeitText;
   }
+  if (format === topTenFormat && !wholeNumber(draft.rounds, topTenRounds.min, topTenRounds.max)) delete draft.rounds;
   if (format === auctionFormat) {
     if (!wholeNumber(draft.rounds, auctionRounds.min, auctionRounds.max)) delete draft.rounds;
     if (!Array.isArray(draft.kinds) || !draft.kinds.every((kind) => lotKinds.includes(kind))) delete draft.kinds;

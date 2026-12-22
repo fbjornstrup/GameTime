@@ -4,7 +4,7 @@ import { Atom, BookOpen, Check, CircleNotch, Cpu, FilmSlate, ForkKnife, GlobeHem
 import { SaveGameButton, ShareBox, ShareGameButton, useAccount } from "./Account.jsx";
 import { gameStamp } from "./account.mjs";
 import { itemAnswer } from "./answers.mjs";
-import { BackButton, Segmented } from "./Controls.jsx";
+import { BackButton, Segmented, Stepper } from "./Controls.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
@@ -18,7 +18,7 @@ import { motionOff } from "./motion.mjs";
 import { isPartyFormat, partyPrefixes, readRoster, shuffle } from "./party.mjs";
 import { ranOut, within } from "./request.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
-import { listSize, maxEntry, maxOutside, maxSource, topTenFormat } from "./top10.mjs";
+import { listSize, maxEntry, maxOutside, maxSource, roundsOf, topTenFormat, topTenRounds } from "./top10.mjs";
 import { track } from "./track.mjs";
 
 const letters = ["A", "B", "C", "D"];
@@ -309,6 +309,8 @@ export function Editor({
   const party = isPartyFormat(format);
   const partyRoster = party ? readRoster(roster, playerCount, (number) => t("roster.player", { number })) : null;
   const { topic = "", notes = "", difficulty = "mixed", game } = draft ?? {};
+  // How many rounds the next Top 10 draft gets: what the host set, or else as many as the draft on screen has.
+  const rounds = format === topTenFormat ? roundsOf(draft?.rounds ?? game?.items?.length) : undefined;
   const board = format === "board";
   // A topic typed into an earlier build's single topic box becomes the first Jeopardy topic.
   const topics = board ? draft?.topics ?? (topic.trim() ? [topic.trim().slice(0, 60)] : []) : [];
@@ -493,6 +495,7 @@ export function Editor({
       const { response, data } = await askServer({
         format, topic: requestTopic, notes: surprise ? "" : notes, difficulty,
         ...(board && !replace ? { topics: requestTopics.map(topicLabel) } : {}),
+        ...(rounds && !replace ? { rounds } : {}),
         ...(avoid.length ? { avoid } : {}),
         // A rewrite stays in the language the rest of the draft was written in.
         language: replace ? gameLanguage(game) : language,
@@ -524,7 +527,7 @@ export function Editor({
     } catch (issue) {
       if (controller.signal.aborted) return;
       if (surprise) {
-        showDraft(surpriseGame(format, Math.random, content), party ? "editor.notice.shuffled" : "editor.notice.library");
+        showDraft(surpriseGame(format, Math.random, content, rounds), party ? "editor.notice.shuffled" : "editor.notice.library");
         // A ready-made game stood in for the one the AI could not write.
         track("draft", { format, detail: { source: "library" } });
         return;
@@ -600,6 +603,9 @@ export function Editor({
               <div className="game-settings">
                 {/* A trivia game is told who plays on its next page, so only a card game without a list of names asks here. */}
                 {party && !roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
+                {/* A Top 10 game is as long as the host likes: the number is for the next draft, like the difficulty. */}
+                {rounds && <Stepper label={t("editor.rounds")} value={rounds} min={topTenRounds.min} max={topTenRounds.max}
+                  onChange={(value) => update({ rounds: value })} />}
                 <Segmented label={t(party ? "common.vibe" : "editor.difficulty")} value={difficulty}
                   onChange={(value) => update({ difficulty: value })}
                   options={difficulties.map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
@@ -666,7 +672,7 @@ export function Editor({
             <GameArt format={format} size={86} />
             <div>
               <p className="preview-format">
-                {party ? t("editor.summary.party", { count: details.count }) : t(`editor.summary.${format}`)}
+                {party ? t("editor.summary.party", { count: details.count }) : t(`editor.summary.${format}`, { count: rounds })}
               </p>
               <p className="field-note">{party ? t(`format.${format}.rules`) : t("editor.previewNote")}</p>
             </div>
