@@ -845,6 +845,7 @@ test("the Naughty vibe has a brief of its own in the card games, and no trivia g
     assert.match(instructions, /Nothing sexual about anyone under 18/, data.format);
     assert.match(instructions, /between adults who wanted it/, data.format);
     assert.match(instructions, /never claim that a person it names/, data.format);
+    assert.match(instructions, /never write words such as consensual/, data.format);
     assert.match(instructions, /the game decides who drinks/, data.format);
     // The other vibes' rules would argue with it, and their angles speak of childhood and school.
     assert.doesNotMatch(instructions, /sexually explicit|nothing sexual in explicit terms|Chaotic means|childhood memor|school trip|a harmless confession/, data.format);
