@@ -12,6 +12,8 @@ export default {
     "seo.quiz.description": "テーマを入力すると、事実確認済みの4択クイズ10問ができます。ひとつの画面で全員が同時に回答。タイマーをつけて遊ぶこともできます。無料。",
     "seo.connection.title": "共通点クイズ — ヒント3つ、答えはひとつ · One More",
     "seo.connection.description": "3つのヒントからひとつの答えを当てるクイズ。ヒントを追加するたびに点数が減ります。好きなテーマで全8ラウンド。ひとつの画面で、無料。",
+    "seo.top10.title": "トップ10 — 10位を狙うランキングクイズ · One More",
+    "seo.top10.description": "司会者が進めるパブクイズ。全員が答えを声に出し、ランキングを1位から10位まで順に公開。順位がそのまま得点に。好きなテーマで作れて、無料。",
     "seo.truth-dare.title": "真実か挑戦か — 毎回新しいお題で遊べる · One More",
     "seo.truth-dare.description": "「真実か挑戦か」を友達とスマホ1台で。次の人はゲームがランダムに選び、真実の質問と挑戦のお題を毎回新しく作ります。20歳以上。",
     "seo.likely.title": "やりそうなのは誰？ — 仲間に合わせたお題 · One More",
@@ -260,6 +262,9 @@ export default {
     "format.connection.name": "共通点クイズ",
     "format.connection.tagline": "ヒントは3つ、答えはひとつ。",
     "format.connection.rules": "ヒントが出るたびに、全員が答えを予想。次のヒントを開くごとに、ポイントが100ずつ減ります。答えを見たら、正解した人すべてにチェックを。",
+    "format.top10.name": "トップ10",
+    "format.top10.tagline": "答えは10個。10位を狙え。",
+    "format.top10.rules": "問題を読み上げ、全員が答えを1つずつ声に出します。リストを1位から10位まで公開し、順位をタップしてから、答えた人をタップします。順位がそのまま得点：1位は1点、10位は10点、リスト外は0点です。",
     "format.likely.name": "やりそうなのは誰？",
     "format.likely.tagline": "多数決で決着をつけよう。",
     "format.likely.rules": "どのカードにも全員の名前が出る。いちばん当てはまる人に、みんなで投票しよう。選ばれた人がエピソードを話す。飲む夜なら、まず飲んでから。どのカードもパスOK。",
@@ -285,6 +290,14 @@ export default {
     "replace.start": "新しいゲームを始める",
     "replace.keep": "今のゲームを続ける",
     "replace.current": "進行中：{game}",
+    "lost.heading": "別のゲームが始まりました",
+    "lost.replaced": "{game}はこの端末で新しいゲームに置き換えられたため、ここでは続けられません。新しいゲームは変更されていません。",
+    "lost.gone": "このゲームはもうこの端末に保存されていません。",
+    "lost.now": "今のゲーム：{game}",
+    "lost.resume": "今のゲームを続ける",
+    "lost.back": "ゲーム一覧へ",
+    "crash.heading": "うまくいきませんでした",
+    "crash.text": "このページで問題が起きました。ゲームはこの端末に保存されたままです。",
     "setup.heading": "参加するのは誰？",
     "setup.intro": "遊ぶ人数を選んで、みんなに名前をつけよう。",
     "setup.form": "プレイヤーの設定",
@@ -295,6 +308,23 @@ export default {
     "setup.distinct": "ひとりずつちがう名前をつけてね。",
     "setup.named": "全員に名前をつけてね。",
     "setup.full": "1ゲームで遊べるのは{count}人までです。",
+    "setup.useFriends": "{names}を使う",
+    "setup.friendsMore": "ほか{count}人",
+    "setup.useFriends.hint": "この端末に保存された友だちリストの名前です。",
+    "drinks.amount.dry": "お酒なし",
+    "drinks.amount.aperitif": "1口",
+    "drinks.amount.house": "2口",
+    "drinks.amount.last": "3口",
+    "drinks.dragon.dry": "お酒なし。罰ゲームは追加できます。",
+    "drinks.dragon.aperitif": "かまれたら1口。",
+    "drinks.dragon.house": "かまれたら2口。",
+    "drinks.dragon.last": "かまれたら3口。",
+    "vibe.sample.likely.easy": "例：デザートの前に帰りそうなのは誰？",
+    "vibe.sample.likely.mixed": "例：何も言わずにこっそり帰りそうなのは誰？",
+    "vibe.sample.likely.hard": "例：自分のパーティーを抜けて、ベッドから「どうだった？」と送りそうなのは誰？",
+    "vibe.sample.never.easy": "例：今まで一度も…知らない曲を知っているふりで口ずさんだことはない",
+    "vibe.sample.never.mixed": "例：今まで一度も…何も言わずにパーティーを抜けたことはない",
+    "vibe.sample.never.hard": "例：今まで一度も…自分のパーティーを抜けて、ベッドから「どうだった？」と送ったことはない",
     "setup.penalty": "不正解は減点",
     "setup.penaltyHint": "不正解だと、その問題のポイントを失います。",
     "setup.timers": "時間制限つきで遊ぶ",
@@ -352,6 +382,18 @@ export default {
     "editor.summary.board": "5カテゴリー · 25問 · 最終ラウンド",
     "editor.summary.quiz": "10問 · 各4択",
     "editor.summary.connection": "8ラウンド · ヒント各3つ",
+    "editor.summary.top10": {"one": "{count}ラウンド · 10個の答え", "other": "{count}ラウンド · 各10個の答え"},
+    "editor.rounds": "ラウンド数",
+    "editor.list.source": "出典",
+    "editor.list.sourcePlaceholder": "国連の人口推計、2024年",
+    "editor.list.answers": "リスト（1位から10位まで）",
+    "editor.list.place": "{number}位",
+    "editor.list.outside": "惜しくも圏外",
+    "editor.list.outsideHint": "11〜13位は公開後に表示され、惜しい答えがわかります。得点にはなりません。",
+    "editor.list.check": "ランキングは変わるもので、AIが間違えることもあります。大事なリストはプレイ前に確認を。",
+    "editor.topicPlaceholder.top10": "サッカー、ヨーロッパ、90年代の音楽、またはいろいろ",
+    "editor.notesPlaceholder.top10": "みんなF1が好きで、2人は大阪の出身。",
+    "editor.notesHint.top10": "リストは必ず実在のランキングで、仲間内の話にはなりません。メモはリストのひとつのテーマ選びに使われます。",
     "editor.summary.party": "{count}枚 · 飲みものは何でもOK",
     "editor.previewNote": "下書きはここに表示されます。遊ぶ前に、問題も答えも自由に編集できます。",
     "editor.writingGame": "ゲームの内容を書いています…",
@@ -387,6 +429,10 @@ export default {
     "editor.repeat.show": "そちらを見る",
     "editor.repeat.title": "新しいものに差し替えました",
     "editor.repeat.swapped": "「{answer}」はすでにこのゲームの答えでした。",
+    "editor.repeats.top10": {"one": "{count}ラウンドがほかと同じランキングです（赤で表示）。", "other": "{count}ラウンドがほかと同じランキングです（赤で表示）。"},
+    "editor.repeats.fixing.top10": "重複したランキングを差し替えています…",
+    "editor.repeat.same.top10": "{place}と同じランキングです。",
+    "editor.repeat.swapped.top10": "ほかのラウンドがすでに同じランキングを出題していました。",
     "editor.notice.ready": "下書きができました。内容を確認してね。",
     "editor.notice.shuffled": "シャッフルしたデッキができました。内容を確認してね。",
     "editor.notice.library": "問題ライブラリから、難易度ミックスのゲームを用意しました。",
@@ -478,6 +524,29 @@ export default {
     "play.picksFirst": "最初に選ぶのは{team}",
     "play.picks": "次に選ぶのは{team}",
     "play.tileTaken": "{category}、{points}ポイント、{team}が獲得",
+    "top10.reveal": "答えを公開",
+    "top10.revealRest": "先へ進む",
+    "top10.revealLast": "10位を公開",
+    "top10.next": "次の問題 →",
+    "top10.previous": "前の問題",
+    "top10.undo": "直前の得点を取り消す",
+    "top10.hint.ask": "全員、答えを声に出して。狙うは10位。",
+    "top10.hint.run": "順位をタップして、答えた人をタップ。",
+    "top10.hint.hold": "いよいよ10位。10点の順位です。",
+    "top10.hint.full": "順位をタップして、答えた人をタップ。リスト外は0点。",
+    "top10.place.hidden": "{place}位、未公開",
+    "top10.place.open": "{place}位：{answer}",
+    "top10.place.held": "{place}位：{answer}。答えた人：{teams}",
+    "top10.outside": "惜しくも圏外",
+    "top10.source": "出典：{source}",
+    "top10.award.who": "{answer}と答えたのは？",
+    "top10.award.close": "閉じる",
+    "top10.award.move": "{team}：{place}位からここへ移す",
+    "top10.award.has": "現在{place}位",
+    "top10.perRound": "ラウンドごとの得点",
+    "top10.noPoints": "得点者なし",
+    "top10.noPointsHint": "どの答えもリスト外でした。もう一回？",
+    "top10.backToLast": "← 最後のラウンドに戻る",
     "sound.mute": "サウンドをオフにする",
     "sound.unmute": "サウンドをオンにする",
     "turn.answer": "{team}、答えは？",
@@ -1619,12 +1688,255 @@ export default {
         "マッチングアプリで知り合いとマッチして、焦ったことがない"
       ]
     },
+    "lists": [
+      {
+        "question": "国連の推計で、2024年に人口が多かった国トップ10は？",
+        "source": "国連「世界人口推計2024」（2024年7月1日時点）",
+        "answers": [
+          "インド",
+          "中国",
+          "アメリカ",
+          "インドネシア",
+          "パキスタン",
+          "ナイジェリア",
+          "ブラジル",
+          "バングラデシュ",
+          "ロシア",
+          "エチオピア"
+        ],
+        "outside": [
+          "メキシコ",
+          "日本",
+          "エジプト"
+        ]
+      },
+      {
+        "question": "アフリカで総面積が大きい国トップ10は？",
+        "source": "国連統計部「人口統計年鑑」（面積）",
+        "answers": [
+          "アルジェリア",
+          "コンゴ民主共和国",
+          "スーダン",
+          "リビア",
+          "チャド",
+          "ニジェール",
+          "アンゴラ",
+          "マリ",
+          "南アフリカ",
+          "エチオピア"
+        ],
+        "outside": [
+          "モーリタニア",
+          "エジプト",
+          "タンザニア"
+        ]
+      },
+      {
+        "question": "EU加盟国のうち、総面積が大きい国トップ10は？（フランスは海外県を含む）",
+        "source": "ユーロスタット（EU公式サイトの加盟国紹介、2026年）",
+        "answers": [
+          "フランス",
+          "スペイン",
+          "スウェーデン",
+          "ドイツ",
+          "フィンランド",
+          "ポーランド",
+          "イタリア",
+          "ルーマニア",
+          "ギリシャ",
+          "ブルガリア"
+        ],
+        "outside": [
+          "ハンガリー",
+          "ポルトガル",
+          "オーストリア"
+        ]
+      },
+      {
+        "question": "アメリカの州のうち、陸地と水域を合わせた総面積が大きいトップ10は？",
+        "source": "アメリカ国勢調査局「州の面積」（2010年）",
+        "answers": [
+          "アラスカ州",
+          "テキサス州",
+          "カリフォルニア州",
+          "モンタナ州",
+          "ニューメキシコ州",
+          "アリゾナ州",
+          "ネバダ州",
+          "コロラド州",
+          "オレゴン州",
+          "ワイオミング州"
+        ],
+        "outside": [
+          "ミシガン州",
+          "ミネソタ州",
+          "ユタ州"
+        ]
+      },
+      {
+        "question": "2024年にワインの生産量が多かった国トップ10は？",
+        "source": "OIV（国際ブドウ・ワイン機構）2024年世界統計（2025年4月）",
+        "answers": [
+          "イタリア",
+          "フランス",
+          "スペイン",
+          "アメリカ",
+          "アルゼンチン",
+          "オーストラリア",
+          "チリ",
+          "南アフリカ",
+          "ドイツ",
+          "ポルトガル"
+        ],
+        "outside": [
+          "ロシア",
+          "ルーマニア",
+          "ニュージーランド"
+        ]
+      },
+      {
+        "question": "2024年夏季五輪のメダル獲得数ランキング（金メダル順）トップ10は？",
+        "source": "IOC パリ2024メダル獲得表（金・銀・銅の順）",
+        "answers": [
+          "アメリカ",
+          "中国",
+          "日本",
+          "オーストラリア",
+          "フランス",
+          "オランダ",
+          "イギリス",
+          "韓国",
+          "イタリア",
+          "ドイツ"
+        ],
+        "outside": [
+          "ニュージーランド",
+          "カナダ",
+          "ウズベキスタン"
+        ]
+      },
+      {
+        "question": "太陽系で直径が大きい天体トップ10は？（太陽を含む）",
+        "source": "NASA惑星ファクトシート、JPL衛星データ",
+        "answers": [
+          "太陽",
+          "木星",
+          "土星",
+          "天王星",
+          "海王星",
+          "地球",
+          "金星",
+          "火星",
+          "ガニメデ",
+          "タイタン"
+        ],
+        "outside": [
+          "水星",
+          "カリスト",
+          "イオ"
+        ]
+      },
+      {
+        "question": "南アメリカで総面積が大きい国トップ10は？",
+        "source": "国連統計部および各国の公表値（総面積）",
+        "answers": [
+          "ブラジル",
+          "アルゼンチン",
+          "ペルー",
+          "コロンビア",
+          "ボリビア",
+          "ベネズエラ",
+          "チリ",
+          "パラグアイ",
+          "エクアドル",
+          "ガイアナ"
+        ],
+        "outside": [
+          "ウルグアイ",
+          "スリナム"
+        ]
+      },
+      {
+        "question": "2024年末までに開かれた直近10回の夏季五輪の開催都市は？（最も新しい大会が1位）",
+        "source": "IOC オリンピック開催都市一覧",
+        "answers": [
+          "パリ",
+          "東京",
+          "リオデジャネイロ",
+          "ロンドン",
+          "北京",
+          "アテネ",
+          "シドニー",
+          "アトランタ",
+          "バルセロナ",
+          "ソウル"
+        ],
+        "outside": [
+          "ロサンゼルス",
+          "モスクワ",
+          "モントリオール"
+        ]
+      },
+      {
+        "question": "周期表の最初の10個の元素は？（原子番号順）",
+        "source": "IUPAC 元素周期表",
+        "answers": [
+          "水素",
+          "ヘリウム",
+          "リチウム",
+          "ベリリウム",
+          "ホウ素",
+          "炭素",
+          "窒素",
+          "酸素",
+          "フッ素",
+          "ネオン"
+        ],
+        "outside": [
+          "ナトリウム",
+          "マグネシウム",
+          "アルミニウム"
+        ]
+      },
+      {
+        "question": "ギリシャ文字の最初の10文字は？",
+        "source": "ギリシャ文字",
+        "answers": [
+          "アルファ",
+          "ベータ",
+          "ガンマ",
+          "デルタ",
+          "イプシロン",
+          "ゼータ",
+          "イータ",
+          "シータ",
+          "イオタ",
+          "カッパ"
+        ],
+        "outside": [
+          "ラムダ",
+          "ミュー",
+          "ニュー"
+        ]
+      }
+    ],
+    "listTopics": [
+      "国と都市と世界地図",
+      "スポーツ：タイトル・メダル・記録",
+      "ヒットチャートとベストセラー",
+      "数字で見る映画とテレビ",
+      "宇宙と自然",
+      "数字で見るヨーロッパ",
+      "世界の食べ物と飲み物",
+      "いろいろミックス"
+    ],
     "titles": {
       "likely": "みんなで多数決",
       "never": "それ、実話です",
       "board": "カテゴリーシャッフル",
       "quiz": "なんでもありクイズ",
-      "connection": "ミステリーミックス"
+      "connection": "ミステリーミックス",
+      "top10": "トップ10ミックス"
     }
   },
   "truthDare": {

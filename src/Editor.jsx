@@ -4,7 +4,7 @@ import { Atom, BookOpen, Check, CircleNotch, Cpu, FilmSlate, ForkKnife, GlobeHem
 import { SaveGameButton, ShareBox, ShareGameButton, useAccount } from "./Account.jsx";
 import { gameStamp } from "./account.mjs";
 import { itemAnswer } from "./answers.mjs";
-import { BackButton, Segmented } from "./Controls.jsx";
+import { BackButton, Segmented, Stepper } from "./Controls.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
@@ -18,6 +18,7 @@ import { motionOff } from "./motion.mjs";
 import { isPartyFormat, partyPrefixes, readRoster, shuffle, vibes } from "./party.mjs";
 import { ranOut, within } from "./request.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
+import { listSize, maxEntry, maxOutside, maxSource, roundsOf, topTenFormat, topTenRounds } from "./top10.mjs";
 import { track } from "./track.mjs";
 
 const letters = ["A", "B", "C", "D"];
@@ -78,7 +79,8 @@ export async function askServer(body, signal) {
 
 // What an item says, whatever order its fields were saved in.
 function itemKey(item) {
-  return JSON.stringify([item?.category, item?.question, item?.clues, item?.options, item?.correct, item?.answer]);
+  return JSON.stringify([item?.category, item?.question, item?.clues, item?.options, item?.correct, item?.answer,
+    item?.answers, item?.outside, item?.source]);
 }
 
 function ItemFields({ format, item, writtenIn, onChange }) {
@@ -109,6 +111,51 @@ function ItemFields({ format, item, writtenIn, onChange }) {
         <label><span>{t("editor.answer")}</span>
           <input maxLength={120} value={item.answer} onChange={(event) => write("answer", event.target.value)} />
         </label>
+      </>
+    );
+  }
+
+  if (format === topTenFormat) {
+    // The places just outside the list are optional: the empty ones at the end are not kept.
+    const outside = Array.from({ length: maxOutside }, (_, index) => item.outside?.[index] ?? "");
+    const place = (list, index, value) => list.map((entry, position) => position === index ? value : entry);
+    return (
+      <>
+        <label><span>{t("editor.question")}</span>
+          <textarea maxLength={240} rows={2} value={item.question} onChange={(event) => write("question", event.target.value)} />
+        </label>
+        <fieldset className="list-edit">
+          <legend>{t("editor.list.answers")}</legend>
+          <ol>
+            {item.answers.map((answer, index) => (
+              <li key={index}><span aria-hidden="true">{index + 1}</span>
+                <input maxLength={maxEntry} value={answer} aria-label={t("editor.list.place", { number: index + 1 })}
+                  onChange={(event) => write("answers", place(item.answers, index, event.target.value))} />
+              </li>
+            ))}
+          </ol>
+        </fieldset>
+        <fieldset className="list-edit list-edit--outside">
+          <legend>{t("editor.list.outside")} <small>{t("common.optional")}</small></legend>
+          <ol>
+            {outside.map((entry, index) => (
+              <li key={index}><span aria-hidden="true">{listSize + index + 1}</span>
+                <input maxLength={maxEntry} value={entry} aria-label={t("editor.list.place", { number: listSize + index + 1 })}
+                  onChange={(event) => {
+                    const next = place(outside, index, event.target.value);
+                    while (next.length && !next.at(-1).trim()) next.pop();
+                    write("outside", next);
+                  }} />
+              </li>
+            ))}
+          </ol>
+          <p className="field-note">{t("editor.list.outsideHint")}</p>
+        </fieldset>
+        <label><span>{t("editor.list.source")} <small>{t("common.optional")}</small></span>
+          <input maxLength={maxSource} value={item.source ?? ""} placeholder={t("editor.list.sourcePlaceholder")}
+            onChange={(event) => write("source", event.target.value)} />
+        </label>
+        <p className="field-note list-edit-check">{t("editor.list.check")}</p>
       </>
     );
   }
@@ -262,6 +309,8 @@ export function Editor({
   const party = isPartyFormat(format);
   const partyRoster = party ? readRoster(roster, playerCount, (number) => t("roster.player", { number })) : null;
   const { topic = "", notes = "", difficulty = "mixed", game } = draft ?? {};
+  // How many rounds the next Top 10 draft gets: what the host set, or else as many as the draft on screen has.
+  const rounds = format === topTenFormat ? roundsOf(draft?.rounds ?? game?.items?.length) : undefined;
   const board = format === "board";
   // A topic typed into an earlier build's single topic box becomes the first Jeopardy topic.
   const topics = board ? draft?.topics ?? (topic.trim() ? [topic.trim().slice(0, 60)] : []) : [];
@@ -338,10 +387,14 @@ export function Editor({
     swapping.current = controller;
     setSwaps(found.length);
     await Promise.all(found.map(async ({ index, of }) => {
-      const taken = itemAnswer(roundItem(format, sent, of));
+      // A Top 10 round repeats a ranking, not an answer: the new round is told which question is taken.
+      const lists = format === topTenFormat;
+      const taken = lists ? roundItem(format, sent, of).question : itemAnswer(roundItem(format, sent, of));
       try {
         const { response, data } = await askServer({ ...settings, language: writtenIn, replace: { game: sent, index,
-          instruction: `The answer “${taken}” is already used in this game. Write one with a different answer.` } }, controller.signal);
+          // An instruction may be 240 characters, and a question alone can be that long.
+          instruction: lists ? `Another round already asks “${taken.slice(0, 110)}”. Write a round about a different ranking, with different entries.`
+            : `The answer “${taken}” is already used in this game. Write one with a different answer.` } }, controller.signal);
         if (controller.signal.aborted || !response.ok || !data?.item) return;
         let applied = false;
         onUpdate((previous) => {
@@ -355,7 +408,7 @@ export function Editor({
         });
         if (applied) setMarks((marks) => ({ ...marks, [index]: data.note
           ? { note: data.note, changed: !data.doubt }
-          : { note: t("editor.repeat.swapped", { answer: taken }), changed: true, repeat: true } }));
+          : { note: t(lists ? "editor.repeat.swapped.top10" : "editor.repeat.swapped", { answer: taken }), changed: true, repeat: true } }));
       } catch {
         // A swap that fails leaves the item red, for the host to change.
       } finally {
@@ -426,8 +479,9 @@ export function Editor({
       : surprise ? surpriseTopic(topic, Math.random, format, content.library, difficulty === "naughty" ? content.naughty : undefined)
       : party && !topic.trim() ? t("editor.defaultTheme") : topic;
     // A new draft should not bring back what the host has just seen.
+    // A Top 10 game is told the questions it has asked, since its answers are whole lists.
     const avoid = !replace && !party && game ? [
-      ...formatItems(format, game).map(({ answer, options, correct }) => answer ?? options?.[correct]),
+      ...formatItems(format, game).map(({ answer, options, correct, answers, question }) => answers ? question : answer ?? options?.[correct]),
       ...(game.final ? [game.final.answer] : []),
     ].filter((entry) => typeof entry === "string" && entry.trim()).map((entry) => entry.slice(0, 120)) : [];
     const controller = new AbortController();
@@ -441,6 +495,7 @@ export function Editor({
       const { response, data } = await askServer({
         format, topic: requestTopic, notes: surprise ? "" : notes, difficulty,
         ...(board && !replace ? { topics: requestTopics.map(topicLabel) } : {}),
+        ...(rounds && !replace ? { rounds } : {}),
         ...(avoid.length ? { avoid } : {}),
         // A rewrite stays in the language the rest of the draft was written in.
         language: replace ? gameLanguage(game) : language,
@@ -472,7 +527,7 @@ export function Editor({
     } catch (issue) {
       if (controller.signal.aborted) return;
       if (surprise) {
-        showDraft(surpriseGame(format, Math.random, content, difficulty), party ? "editor.notice.shuffled" : "editor.notice.library");
+        showDraft(surpriseGame(format, Math.random, content, difficulty, rounds), party ? "editor.notice.shuffled" : "editor.notice.library");
         // A ready-made game stood in for the one the AI could not write.
         track("draft", { format, detail: { source: "library" } });
         return;
@@ -505,7 +560,7 @@ export function Editor({
   const go = () => onPlay(game, partyRoster?.names);
   // What holds the draft back: the items still to finish, marked in the picker, or else what a draft needs.
   const notReady = unfinished.length ? t("editor.unfinished", { count: unfinished.length })
-    : ready && repeats.length ? t(swaps ? "editor.repeats.fixing" : "editor.repeats", { count: repeats.length })
+    : ready && repeats.length ? t(`${swaps ? "editor.repeats.fixing" : "editor.repeats"}${format === topTenFormat ? ".top10" : ""}`, { count: repeats.length })
     : t(party ? "editor.notReady.party" : "editor.notReady.trivia");
   // Where "Show me" leads: the first item still to finish, or else the first answer used twice.
   const marked = unfinished.length ? unfinished : ready ? repeated : [];
@@ -542,24 +597,30 @@ export function Editor({
               {board ? <TopicPicker topics={topics} onChange={(next) => update({ topics: next })} />
                 : <label><span>{t(party ? "editor.theme" : "editor.topic")}{party && <small>{t("common.optional")}</small>}</span>
                   <textarea maxLength={240} rows={party ? 2 : 3} value={topic}
-                    placeholder={t(party ? "editor.themePlaceholder" : "editor.topicPlaceholder")}
+                    placeholder={t(party ? "editor.themePlaceholder" : format === topTenFormat ? "editor.topicPlaceholder.top10" : "editor.topicPlaceholder")}
                     required={!party} onChange={(event) => update({ topic: event.target.value })} />
                 </label>}
               <div className="game-settings">
                 {/* A trivia game is told who plays on its next page, so only a card game without a list of names asks here. */}
                 {party && !roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
+                {/* A Top 10 game is as long as the host likes: the number is for the next draft, like the difficulty. */}
+                {rounds && <Stepper label={t("editor.rounds")} value={rounds} min={topTenRounds.min} max={topTenRounds.max}
+                  onChange={(value) => update({ rounds: value })} />}
                 <Segmented label={t(party ? "common.vibe" : "editor.difficulty")} value={difficulty}
                   onChange={(value) => update({ difficulty: value })}
                   hint={party && difficulty === "naughty" ? t("vibe.naughty.hint") : undefined}
                   options={(party ? vibes : difficulties).map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
               </div>
               {!party && <p className="field-note difficulty-hint">{t(`difficulty.hint.${difficulty}`)}</p>}
+              {/* A card game shows a card in the picked tone, so the three can be told apart before a deck is written. */}
+              {/* Naughty has no sample card: picking it shows its own line, which says who it is for. */}
+              {party && difficulty !== "naughty" && <p className="field-note difficulty-hint vibe-sample" aria-live="polite">{t(`vibe.sample.${format}.${difficulty}`)}</p>}
               {party && <DrinkLevel value={drinks} onChange={onDrinksChange} />}
               <label><span>{t("editor.notes")} <small>{t("common.optional")}</small></span>
                 <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}
-                  placeholder={t(party ? "editor.notesPlaceholder.party" : "editor.notesPlaceholder.trivia")}
+                  placeholder={t(party ? "editor.notesPlaceholder.party" : format === topTenFormat ? "editor.notesPlaceholder.top10" : "editor.notesPlaceholder.trivia")}
                   onChange={(event) => update({ notes: event.target.value })} />
-                <small>{t("editor.notesHint")}</small>
+                <small>{t(format === topTenFormat ? "editor.notesHint.top10" : "editor.notesHint")}</small>
               </label>
               {/* Until there is a draft, these stay at the foot of the screen while the form is filled in. */}
               <div className="game-create-actions" data-docked={game ? undefined : ""}>
@@ -613,7 +674,7 @@ export function Editor({
             <GameArt format={format} size={86} />
             <div>
               <p className="preview-format">
-                {party ? t("editor.summary.party", { count: details.count }) : t(`editor.summary.${format}`)}
+                {party ? t("editor.summary.party", { count: details.count }) : t(`editor.summary.${format}`, { count: rounds })}
               </p>
               <p className="field-note">{party ? t(`format.${format}.rules`) : t("editor.previewNote")}</p>
             </div>
@@ -672,7 +733,7 @@ export function Editor({
                   } })} />
               </label>}
               {repeatOf !== undefined && <p className="fact-note" data-fact="repeat" role="status">
-                <strong>{t("editor.repeat.same", { place: placeName(repeatOf) })}</strong>
+                <strong>{t(format === topTenFormat ? "editor.repeat.same.top10" : "editor.repeat.same", { place: placeName(repeatOf) })}</strong>
                 <button className="text-button" type="button" onClick={() => pick(repeatOf)}>{t("editor.repeat.show")}</button>
               </p>}
               {mark && <p className="fact-note" data-fact={markKind(picked)}>

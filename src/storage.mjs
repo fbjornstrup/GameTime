@@ -13,6 +13,7 @@ import { isLanguage } from "./i18n/languages.mjs";
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists, vibes } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
+import { topTenFormat, topTenRounds, validTopTenSession } from "./top10.mjs";
 
 export function readSaved(key, fallback) {
   try {
@@ -201,6 +202,10 @@ export function savedSession(value) {
   if (value?.format === dragonFormat) return dragonSession(value) ? value : null;
   if (value?.format === adventFormat) return adventSession(value) ? value : null;
   if (value?.format === auctionFormat) return auctionSession(value) ? value : null;
+  // A Top 10 game keeps a place for every team in every round, and scores that are what those places add up to.
+  if (value?.format === topTenFormat) {
+    return hasGameShape(topTenFormat, value.game) && validTopTenSession(value, { maxTeams }) ? value : null;
+  }
   if (!value || typeof value !== "object" || !Object.hasOwn(formats, value.format) ||
       !Array.isArray(value.completed)) return null;
   const usable = value.format === truthDareFormat ? truthDareSession(value)
@@ -230,6 +235,7 @@ export function savedDraft(format, value) {
     if (typeof draft.forfeit !== "boolean") delete draft.forfeit;
     if (typeof draft.forfeitText !== "string" || draft.forfeitText.length > 4000) delete draft.forfeitText;
   }
+  if (format === topTenFormat && !wholeNumber(draft.rounds, topTenRounds.min, topTenRounds.max)) delete draft.rounds;
   if (format === auctionFormat) {
     if (!wholeNumber(draft.rounds, auctionRounds.min, auctionRounds.max)) delete draft.rounds;
     if (!Array.isArray(draft.kinds) || !draft.kinds.every((kind) => lotKinds.includes(kind))) delete draft.kinds;

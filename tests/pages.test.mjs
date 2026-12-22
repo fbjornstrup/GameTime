@@ -21,7 +21,8 @@ test("every game has an address, and each is in one of the library's two groups"
   const slugs = [...Object.values(gameSlugs), ...Object.values(groupSlugs)];
   assert.equal(new Set(slugs).size, slugs.length, "two pages share an address");
   for (const slug of slugs) {
-    assert.match(slug, /^[a-z]+(-[a-z]+)*$/);
+    // Lower-case words joined by hyphens; a word may be a number, as in "top-10", but an address starts with a letter.
+    assert.match(slug, /^[a-z]+(-[a-z0-9]+)*$/);
     assert.ok(!codes.includes(slug), `${slug} is a language's folder`);
   }
   assert.equal(sitePages.length, 1 + Object.keys(groupSlugs).length + games.length);

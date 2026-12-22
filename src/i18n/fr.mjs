@@ -12,6 +12,8 @@ export default {
     "seo.quiz.description": "Tape un thème et reçois un quiz de dix questions à quatre propositions, aux faits vérifiés. Tout le monde répond en même temps, contre la montre si tu veux. Gratuit.",
     "seo.connection.title": "Le point commun — trois indices, une réponse · One More",
     "seo.connection.description": "Un jeu de quiz pour tes soirées : trois indices mènent à une réponse, et chaque indice en plus coûte des points. Huit manches sur ton thème. Gratuit.",
+    "seo.top10.title": "Top 10 — le quiz où la 10e place vaut le plus · One More",
+    "seo.top10.description": "Un quiz animé façon pub pour vos soirées : chacun donne une réponse, puis le top 10 se dévoile de la 1re à la 10e place. La place fait le score. Sur votre thème. Gratuit.",
     "seo.truth-dare.title": "Action ou vérité en ligne — du nouveau à chaque manche · One More",
     "seo.truth-dare.description": "Jouez à Action ou vérité entre amis sur un seul téléphone. Le jeu tire au sort qui joue et écrit de nouvelles actions et vérités à chaque manche. 18+.",
     "seo.likely.title": "Le plus du genre à — des questions écrites pour ta bande · One More",
@@ -260,6 +262,9 @@ export default {
     "format.connection.name": "Le point commun",
     "format.connection.tagline": "Trois indices. Une réponse.",
     "format.connection.rules": "Laissez tout le monde deviner après chaque indice ; chaque indice supplémentaire coûte 100 points. Révélez ensuite la réponse et cochez tous ceux qui ont trouvé.",
+    "format.top10.name": "Top 10",
+    "format.top10.tagline": "Dix réponses. Visez la dixième.",
+    "format.top10.rules": "Lisez la question, puis chacun donne une réponse à voix haute. Dévoilez la liste de la 1re à la 10e place, puis touchez une place et la personne qui l’a citée. La place fait le score : la 1re vaut 1 point, la 10e en vaut 10, et une réponse hors liste ne rapporte rien.",
     "format.likely.name": "Le plus du genre à",
     "format.likely.tagline": "On tranche au vote.",
     "format.likely.rules": "Tous les prénoms sont sur chaque carte : votez pour la personne à qui elle va le mieux. La personne désignée raconte l’anecdote, et boit si la table boit. Chaque carte peut être passée.",
@@ -285,6 +290,14 @@ export default {
     "replace.start": "Nouvelle partie",
     "replace.keep": "Garder ma partie",
     "replace.current": "En cours : {game}",
+    "lost.heading": "Une autre partie a commencé",
+    "lost.replaced": "{game} a été remplacée par une partie plus récente sur cet appareil et ne peut pas continuer ici. La nouvelle partie n’a pas été modifiée.",
+    "lost.gone": "Cette partie n’est plus enregistrée sur cet appareil.",
+    "lost.now": "Sur la table maintenant : {game}",
+    "lost.resume": "Reprendre la partie en cours",
+    "lost.back": "Retour aux jeux",
+    "crash.heading": "Ça n’a pas marché",
+    "crash.text": "Un problème est survenu sur cette page. Vos parties sont toujours enregistrées sur cet appareil.",
     "setup.heading": "Qui joue ?",
     "setup.intro": "Indiquez combien vous êtes, puis donnez un nom à chacun.",
     "setup.form": "Les joueurs",
@@ -295,6 +308,23 @@ export default {
     "setup.distinct": "Donnez un nom différent à chaque joueur.",
     "setup.named": "Donnez un nom à chaque joueur.",
     "setup.full": "{count} joueurs, c’est le maximum pour une partie.",
+    "setup.useFriends": "Reprendre {names}",
+    "setup.friendsMore": "{count} autres",
+    "setup.useFriends.hint": "Les noms de votre liste d’amis sur cet appareil.",
+    "drinks.amount.dry": "Sans gorgée",
+    "drinks.amount.aperitif": "1 gorgée",
+    "drinks.amount.house": "2 gorgées",
+    "drinks.amount.last": "3 gorgées",
+    "drinks.dragon.dry": "Sans gorgée. Vous pouvez quand même ajouter un gage.",
+    "drinks.dragon.aperitif": "Une gorgée par morsure.",
+    "drinks.dragon.house": "Deux gorgées par morsure.",
+    "drinks.dragon.last": "Trois gorgées par morsure.",
+    "vibe.sample.likely.easy": "Par exemple : qui serait le plus du genre à rentrer avant le dessert ?",
+    "vibe.sample.likely.mixed": "Par exemple : qui serait le plus du genre à filer sans dire au revoir ?",
+    "vibe.sample.likely.hard": "Par exemple : qui serait le plus du genre à quitter sa propre fête et à écrire « C’était comment ? » depuis son lit ?",
+    "vibe.sample.never.easy": "Par exemple : je n’ai jamais fredonné une chanson que je ne connaissais pas",
+    "vibe.sample.never.mixed": "Par exemple : je n’ai jamais quitté une soirée sans dire au revoir",
+    "vibe.sample.never.hard": "Par exemple : je n’ai jamais quitté ma propre fête pour écrire « C’était comment ? » depuis mon lit",
     "setup.penalty": "Les erreurs coûtent des points",
     "setup.penaltyHint": "Une mauvaise réponse coûte la valeur de la question.",
     "setup.timers": "Jouer contre la montre",
@@ -352,6 +382,18 @@ export default {
     "editor.summary.board": "5 catégories · 25 questions · une finale",
     "editor.summary.quiz": "10 questions · 4 propositions chacune",
     "editor.summary.connection": "8 manches · 3 indices chacune",
+    "editor.summary.top10": {"one": "{count} manche · 10 réponses", "other": "{count} manches · 10 réponses chacune"},
+    "editor.rounds": "Manches",
+    "editor.list.source": "Source du classement",
+    "editor.list.sourcePlaceholder": "Estimations de l’ONU, 2024",
+    "editor.list.answers": "La liste, de la 1re à la 10e place",
+    "editor.list.place": "Place n° {number}",
+    "editor.list.outside": "Juste hors de la liste",
+    "editor.list.outsideHint": "Les places 11 à 13 s’affichent après la révélation, pour voir à quel point c’était juste. Elles ne rapportent rien.",
+    "editor.list.check": "Les classements changent et l’IA peut se tromper. Vérifiez une liste qui compte avant de jouer.",
+    "editor.topicPlaceholder.top10": "Football, Europe, musique des années 90, ou un peu de tout",
+    "editor.notesPlaceholder.top10": "On suit tous la Formule 1, et deux d’entre nous sont de Lyon.",
+    "editor.notesHint.top10": "Une liste est toujours un vrai classement, jamais sur votre groupe. Une anecdote peut décider du sujet d’une des listes.",
     "editor.summary.party": "{count} cartes · Peu importe la boisson",
     "editor.previewNote": "Ton brouillon apparaîtra ici. Tu pourras modifier chaque question et chaque réponse avant de jouer.",
     "editor.writingGame": "On écrit ton jeu…",
@@ -387,6 +429,10 @@ export default {
     "editor.repeat.show": "Voir l’autre",
     "editor.repeat.title": "Remplacée par une nouvelle",
     "editor.repeat.swapped": "« {answer} » était déjà une réponse de la partie.",
+    "editor.repeats.top10": {"one": "{count} manche reprend le classement d’une autre, marquée en rouge.", "other": "{count} manches reprennent le classement d’une autre, marquées en rouge."},
+    "editor.repeats.fixing.top10": "Remplacement du classement en double…",
+    "editor.repeat.same.top10": "Même classement : {place}.",
+    "editor.repeat.swapped.top10": "Une autre manche demandait déjà ce classement.",
     "editor.notice.ready": "Ton brouillon est prêt à être relu.",
     "editor.notice.shuffled": "Un paquet de cartes bien mélangé est prêt à être relu.",
     "editor.notice.library": "Un jeu de difficulté variée, tiré de notre réserve de questions, est prêt.",
@@ -478,6 +524,29 @@ export default {
     "play.picksFirst": "{team} choisit en premier",
     "play.picks": "{team} choisit la prochaine case",
     "play.tileTaken": "{category}, {points} points, remportée par {team}",
+    "top10.reveal": "Dévoiler les réponses",
+    "top10.revealRest": "Passer la suite",
+    "top10.revealLast": "Dévoiler la 10e",
+    "top10.next": "Question suivante →",
+    "top10.previous": "Question précédente",
+    "top10.undo": "Annuler le dernier score",
+    "top10.hint.ask": "Donnez tous votre réponse à voix haute. Visez la 10e.",
+    "top10.hint.run": "Touchez une place, puis la personne qui l’a citée.",
+    "top10.hint.hold": "Voici la 10e place, et elle vaut 10 points.",
+    "top10.hint.full": "Touchez une place, puis la personne qui l’a citée. Hors liste : zéro point.",
+    "top10.place.hidden": "Place {place}, pas encore dévoilée",
+    "top10.place.open": "Place {place} : {answer}",
+    "top10.place.held": "Place {place} : {answer}. Citée par {teams}",
+    "top10.outside": "Juste derrière",
+    "top10.source": "Source : {source}",
+    "top10.award.who": "Qui a dit {answer} ?",
+    "top10.award.close": "Fermer",
+    "top10.award.move": "{team} : déplacer ici depuis la place {place}",
+    "top10.award.has": "place {place}",
+    "top10.perRound": "Points manche par manche",
+    "top10.noPoints": "Personne n’a marqué",
+    "top10.noPointsHint": "Aucune réponse n’était dans la liste. On rejoue ?",
+    "top10.backToLast": "← Retour à la dernière manche",
     "sound.mute": "Couper les sons",
     "sound.unmute": "Activer les sons",
     "turn.answer": "{team}, ta réponse ?",
@@ -1619,12 +1688,255 @@ export default {
         "matché avec une connaissance sur une appli de rencontre, et paniqué"
       ]
     },
+    "lists": [
+      {
+        "question": "Quels étaient les dix pays les plus peuplés du monde en 2024, selon l’ONU ?",
+        "source": "ONU, World Population Prospects 2024 (1er juillet 2024)",
+        "answers": [
+          "Inde",
+          "Chine",
+          "États-Unis",
+          "Indonésie",
+          "Pakistan",
+          "Nigeria",
+          "Brésil",
+          "Bangladesh",
+          "Russie",
+          "Éthiopie"
+        ],
+        "outside": [
+          "Mexique",
+          "Japon",
+          "Égypte"
+        ]
+      },
+      {
+        "question": "Quels sont les dix plus grands pays d’Afrique par superficie totale ?",
+        "source": "Division de statistique de l’ONU, Annuaire démographique (superficie)",
+        "answers": [
+          "Algérie",
+          "RD Congo",
+          "Soudan",
+          "Libye",
+          "Tchad",
+          "Niger",
+          "Angola",
+          "Mali",
+          "Afrique du Sud",
+          "Éthiopie"
+        ],
+        "outside": [
+          "Mauritanie",
+          "Égypte",
+          "Tanzanie"
+        ]
+      },
+      {
+        "question": "Quels sont les dix plus grands États membres de l’Union européenne par superficie totale, la France comptée avec ses départements d’outre-mer ?",
+        "source": "Eurostat, via les fiches pays de l’UE (2026)",
+        "answers": [
+          "France",
+          "Espagne",
+          "Suède",
+          "Allemagne",
+          "Finlande",
+          "Pologne",
+          "Italie",
+          "Roumanie",
+          "Grèce",
+          "Bulgarie"
+        ],
+        "outside": [
+          "Hongrie",
+          "Portugal",
+          "Autriche"
+        ]
+      },
+      {
+        "question": "Quels sont les dix plus grands États des États-Unis par superficie totale, terres et eaux comprises ?",
+        "source": "US Census Bureau, State Area Measurements (2010)",
+        "answers": [
+          "Alaska",
+          "Texas",
+          "Californie",
+          "Montana",
+          "Nouveau-Mexique",
+          "Arizona",
+          "Nevada",
+          "Colorado",
+          "Oregon",
+          "Wyoming"
+        ],
+        "outside": [
+          "Michigan",
+          "Minnesota",
+          "Utah"
+        ]
+      },
+      {
+        "question": "Quels sont les dix pays qui ont produit le plus de vin en 2024 ?",
+        "source": "OIV, bilan mondial de la vigne et du vin 2024 (avril 2025)",
+        "answers": [
+          "Italie",
+          "France",
+          "Espagne",
+          "États-Unis",
+          "Argentine",
+          "Australie",
+          "Chili",
+          "Afrique du Sud",
+          "Allemagne",
+          "Portugal"
+        ],
+        "outside": [
+          "Russie",
+          "Roumanie",
+          "Nouvelle-Zélande"
+        ]
+      },
+      {
+        "question": "Quelles sont les dix premières nations au tableau des médailles des JO d’été de 2024, classées par médailles d’or ?",
+        "source": "CIO, tableau des médailles de Paris 2024 (or, puis argent, puis bronze)",
+        "answers": [
+          "États-Unis",
+          "Chine",
+          "Japon",
+          "Australie",
+          "France",
+          "Pays-Bas",
+          "Grande-Bretagne",
+          "Corée du Sud",
+          "Italie",
+          "Allemagne"
+        ],
+        "outside": [
+          "Nouvelle-Zélande",
+          "Canada",
+          "Ouzbékistan"
+        ]
+      },
+      {
+        "question": "Quels sont les dix plus grands objets du Système solaire par diamètre, Soleil compris ?",
+        "source": "Fiches planétaires de la NASA et données du JPL",
+        "answers": [
+          "Soleil",
+          "Jupiter",
+          "Saturne",
+          "Uranus",
+          "Neptune",
+          "Terre",
+          "Vénus",
+          "Mars",
+          "Ganymède",
+          "Titan"
+        ],
+        "outside": [
+          "Mercure",
+          "Callisto",
+          "Io"
+        ]
+      },
+      {
+        "question": "Quels sont les dix plus grands pays d’Amérique du Sud par superficie totale ?",
+        "source": "Division de statistique de l’ONU et chiffres nationaux (superficie)",
+        "answers": [
+          "Brésil",
+          "Argentine",
+          "Pérou",
+          "Colombie",
+          "Bolivie",
+          "Venezuela",
+          "Chili",
+          "Paraguay",
+          "Équateur",
+          "Guyana"
+        ],
+        "outside": [
+          "Uruguay",
+          "Suriname"
+        ]
+      },
+      {
+        "question": "Quelles villes ont accueilli les dix derniers Jeux olympiques d’été organisés jusqu’à fin 2024 ? Les plus récents sont numéro 1.",
+        "source": "CIO, liste des villes hôtes des Jeux olympiques",
+        "answers": [
+          "Paris",
+          "Tokyo",
+          "Rio de Janeiro",
+          "Londres",
+          "Pékin",
+          "Athènes",
+          "Sydney",
+          "Atlanta",
+          "Barcelone",
+          "Séoul"
+        ],
+        "outside": [
+          "Los Angeles",
+          "Moscou",
+          "Montréal"
+        ]
+      },
+      {
+        "question": "Quels sont les dix premiers éléments du tableau périodique, par numéro atomique ?",
+        "source": "UICPA, tableau périodique des éléments",
+        "answers": [
+          "Hydrogène",
+          "Hélium",
+          "Lithium",
+          "Béryllium",
+          "Bore",
+          "Carbone",
+          "Azote",
+          "Oxygène",
+          "Fluor",
+          "Néon"
+        ],
+        "outside": [
+          "Sodium",
+          "Magnésium",
+          "Aluminium"
+        ]
+      },
+      {
+        "question": "Quelles sont les dix premières lettres de l’alphabet grec ?",
+        "source": "L’alphabet grec",
+        "answers": [
+          "Alpha",
+          "Bêta",
+          "Gamma",
+          "Delta",
+          "Epsilon",
+          "Zêta",
+          "Êta",
+          "Thêta",
+          "Iota",
+          "Kappa"
+        ],
+        "outside": [
+          "Lambda",
+          "Mu",
+          "Nu"
+        ]
+      }
+    ],
+    "listTopics": [
+      "Pays, villes et cartes du monde",
+      "Sport : titres, médailles et records",
+      "Hit-parades et best-sellers",
+      "Cinéma et télévision en chiffres",
+      "L’espace et la nature",
+      "L’Europe en chiffres",
+      "À boire et à manger autour du monde",
+      "Un peu de tout"
+    ],
     "titles": {
       "likely": "Le verdict de la bande",
       "never": "C’est vraiment arrivé",
       "board": "Catégories en pagaille",
       "quiz": "Quiz surprise",
-      "connection": "Mélange mystère"
+      "connection": "Mélange mystère",
+      "top10": "Top 10 en vrac"
     }
   },
   "truthDare": {

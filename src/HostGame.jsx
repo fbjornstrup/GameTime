@@ -17,7 +17,7 @@ const suits = [Spade, Heart, Diamond, Club, Star];
 const tilt = (index) => (((index * 37 + Math.floor(index / 5) * 11) % 9) - 4) * 0.3;
 
 // An iPhone cannot put a page in full screen, so the button is only offered where it works.
-const canFullscreen = typeof document !== "undefined" &&
+export const canFullscreen = typeof document !== "undefined" &&
   Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
 
 // A number that runs up or down to its new value instead of jumping there.
@@ -72,7 +72,7 @@ function TeamScore({ name, score, index, leading, picking }) {
   );
 }
 
-function Scoreboard({ teams, picking }) {
+export function Scoreboard({ teams, picking }) {
   const { t } = useLanguage();
   const best = Math.max(...teams.map(({ score }) => score));
   const alone = best > 0 && teams.filter(({ score }) => score === best).length === 1;
@@ -307,11 +307,11 @@ function RightTeams({ session, onAction }) {
 }
 
 // A bet locked in is felt as a buzz.
-const haptics = { buzz: 30, mark: 12, wrong: [30, 60, 30], right: 18, win: [40, 60, 40, 60, 140] };
+export const haptics = { buzz: 30, mark: 12, wrong: [30, 60, 30], right: 18, win: [40, 60, 40, 60, 140] };
 
 // Where an element lies on the page once it has settled: a card that is still turning over as it arrives is
 // measured where it will be, not where the animation has it for the moment.
-function pageTop(element) {
+export function pageTop(element) {
   let top = 0;
   for (let node = element; node; node = node.offsetParent) top += node.offsetTop;
   return top;

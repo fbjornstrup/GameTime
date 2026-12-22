@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { AccountProvider } from "./Account.jsx";
 import { App } from "./App.jsx";
+import { CrashGuard } from "./Crash.jsx";
 import { LanguageProvider, languageKey } from "./Language.jsx";
 import { loadLocale } from "./i18n/index.mjs";
 import { chooseLanguage, defaultLanguage } from "./i18n/languages.mjs";
@@ -20,9 +21,11 @@ loadLocale(language).then(() => language, () => defaultLanguage).then((initial) 
   createRoot(document.getElementById("root")).render(
     <React.StrictMode>
       <LanguageProvider initial={initial}>
-        <AccountProvider>
-          <App />
-        </AccountProvider>
+        <CrashGuard>
+          <AccountProvider>
+            <App />
+          </AccountProvider>
+        </CrashGuard>
       </LanguageProvider>
     </React.StrictMode>,
   );

@@ -10,7 +10,12 @@
 // truth-dare:mixed:en plays eight turns of Truth or Dare, each told the prompts before it, as the game does.
 //
 // --raw also prints every part as the model returned it, in the order it was asked for, with how long it took
-// and what a second try was told.
+// and what a second try was told. For a Top 10 round that is every entry with the figure it is ranked by.
+//
+// --check sends each trivia game on to the second reading, as the builder does, and prints what it would note
+// or change; with --raw also the figures and rivals the checker wrote down for a Top 10 list.
+//
+// --rounds 8 asks for a Top 10 game of that many rounds, one to ten, where the builder's stepper would.
 import { writeFileSync } from "node:fs";
 import { handleGenerate } from "../server/generate.mjs";
 import { boardSize } from "../src/game.mjs";
@@ -20,6 +25,10 @@ const outIndex = args.indexOf("--out");
 const out = outIndex >= 0 ? args.splice(outIndex, 2)[1] : null;
 const rawIndex = args.indexOf("--raw");
 const raw = rawIndex >= 0 && args.splice(rawIndex, 1).length > 0;
+const roundsIndex = args.indexOf("--rounds");
+const listRounds = roundsIndex >= 0 ? Number(args.splice(roundsIndex, 2)[1]) : undefined;
+const checkIndex = args.indexOf("--check");
+const checked = checkIndex >= 0 && args.splice(checkIndex, 1).length > 0;
 if (!args.length) {
   console.error("Give at least one case, such as board:mixed:en:Geography");
   process.exit(1);
@@ -45,6 +54,10 @@ function print(format, game) {
       `     ${options.map((option, place) => `${place === correct ? "*" : " "}${option}`).join("  |  ")}`));
   } else if (format === "connection") {
     game.items.forEach(({ clues, answer }, index) => lines.push(`  ${index + 1}. ${clues.join("  ·  ")}  →  ${answer}`));
+  } else if (format === "top10") {
+    game.items.forEach(({ question, source, answers, outside }, index) => lines.push("", `  ${index + 1}. ${question}`,
+      ...answers.map((entry, place) => `     ${String(place + 1).padStart(2)}  ${entry}`),
+      ...(outside.length ? [`     just outside: ${outside.join(", ")}`] : []), `     source: ${source || "(none)"}`));
   } else {
     game.items.forEach(({ prompt }, index) => lines.push(`  ${index + 1}. ${prompt}`));
   }
@@ -77,14 +90,27 @@ function recorder(notes) {
 function printRaw(notes) {
   const lines = ["", "  Parts as they were written:"];
   for (const { name, seconds, status, state, tokens, reasoning, input, draft } of notes) {
-    const told = ["side", "sides", "taken", "otherHalf"].filter((key) => input[key]?.length)
+    const told = ["subject", "kind", "area", "side", "sides", "taken", "otherHalf"].filter((key) => input[key]?.length)
       .map((key) => `${key}: ${[input[key]].flat().join(" / ")}`).join(" · ");
     lines.push("", `  [${name}] ${seconds} s · ${status} ${state ?? ""} · ${tokens ?? "?"} tokens, ${reasoning ?? "?"} of them reasoning${told ? ` · ${told}` : ""}`);
     if (!draft) continue;
     if (draft.title) lines.push(`    title: ${draft.title}`);
     if (draft.name) lines.push(`    name: ${draft.name}`);
     if (draft.final) lines.push(`    final (${draft.final.category}): ${draft.final.question}  →  ${draft.final.answer}`);
-    for (const item of draft.items ?? draft.results ?? []) {
+    // A Top 10 game's plan: the ranking named for every round, and the subject it is to stay on.
+    if (name?.endsWith("top10_plan")) lines.push(`    subjects: ${(draft.subjects ?? []).join(" · ")}`);
+    if (draft.round) {
+      const places = (list) => (list ?? []).map(({ entry, figure }) => `${entry} (${figure})`).join(" · ");
+      const listed = new Set((draft.round.ranked ?? []).map(({ entry }) => entry));
+      lines.push(`    subject: ${draft.subject ?? ""}`, `    ${draft.round.question}`, `      ${places(draft.round.ranked)}`,
+        `      rest of the field: ${places((draft.round.field ?? []).filter(({ entry }) => !listed.has(entry))) || "none"}`);
+    }
+    for (const result of name?.endsWith("top10_check") ? draft.results ?? [] : []) {
+      lines.push(`    ${result.verdict}: ${result.item?.question ?? ""}`, `      figures: ${(result.figures ?? []).join(" · ")}`,
+        `      rivals: ${(result.rivals ?? []).map(({ entry, figure }) => `${entry} (${figure})`).join(" · ") || "none"}`,
+        `      doubt: ${result.doubt ?? ""}`);
+    }
+    for (const item of name?.endsWith("top10_check") ? [] : draft.items ?? draft.results ?? []) {
       lines.push(`    ${item.knows === undefined ? "" : `knows ${String(item.knows).padStart(3)}  `}${item.question ?? item.clues?.join(" · ") ?? JSON.stringify(item)}  →  ${
         item.options ? item.options[item.correct] : item.answer}`);
     }
@@ -113,6 +139,25 @@ async function turns(difficulty, language, notes) {
   return lines.join("\n");
 }
 
+// The second reading of a finished game, as the builder asks for it.
+async function secondReading(format, game, language, notes, parts) {
+  const began = Date.now();
+  const reply = await handleGenerate(request({ format, check: { game }, notes, language }), {
+    apiKey: process.env.OPENAI_API_KEY || "added-by-the-proxy", model: process.env.OPENAI_MODEL,
+    ...(raw ? { fetcher: recorder(parts) } : {}),
+  });
+  const result = await reply.json();
+  if (!reply.ok) return `  Second reading FAILED ${reply.status}: ${result.code} · ${result.error}`;
+  const lines = [`  Second reading (${Math.round((Date.now() - began) / 1000)} s): read ${result.checked} of ${result.total}, ${result.fixes.length} noted`];
+  for (const { index, note, item } of result.fixes) {
+    lines.push(`    ${index + 1}: ${item ? "changed" : "note only"} — ${note}`);
+    if (item?.answers) lines.push(`       ${item.question}`, `       ${item.answers.map((entry, place) => `${place + 1} ${entry}`).join(" · ")}${
+      item.outside?.length ? ` ‖ ${item.outside.join(", ")}` : ""}`);
+    else if (item) lines.push(`       ${JSON.stringify(item)}`);
+  }
+  return lines.join("\n");
+}
+
 async function sample(spec) {
   const [head, notes = ""] = spec.split("::");
   const [format, difficulty = "mixed", language = "en", ...rest] = head.split(":");
@@ -124,7 +169,8 @@ async function sample(spec) {
   const topic = rest.join(":");
   const topics = topic.split("|").map((entry) => entry.trim()).filter(Boolean);
   const body = { format, difficulty, language, notes,
-    ...(format === "board" ? { topics, topic: topics.join(", ") } : { topic }) };
+    ...(format === "board" ? { topics, topic: topics.join(", ") } : { topic }),
+    ...(format === "top10" && listRounds !== undefined ? { rounds: listRounds } : {}) };
   const started = Date.now();
   let text;
   const parts = [];
@@ -135,6 +181,7 @@ async function sample(spec) {
     });
     const result = await reply.json();
     text = reply.ok && result.game ? print(format, result.game) : `FAILED ${reply.status}: ${result.code} · ${result.error}`;
+    if (checked && reply.ok && result.game) text += `\n\n${await secondReading(format, result.game, language, notes, parts)}`;
   } catch (issue) {
     text = `FAILED: ${issue?.message ?? issue}`;
   }

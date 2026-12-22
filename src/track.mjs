@@ -101,6 +101,11 @@ export function trackView(page, format) {
 // few are counted so a crash is known about even when nobody writes.
 const errors = [];
 let reported = 0;
+// A screen that failed to draw is caught on the page (src/Crash.jsx) and never reaches the window's own error
+// event, so it is reported from there.
+export function reportProblem(message) {
+  try { report(message); } catch { /* Not counted. */ }
+}
 function report(message) {
   const text = String(message ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
   // What an extension or another site's script threw says nothing about this site.

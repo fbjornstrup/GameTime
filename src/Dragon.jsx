@@ -73,7 +73,7 @@ export function DragonSetup({
           {!roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
           <Stepper label={t("dragon.rounds")} value={rounds} min={dragonRounds.min} max={dragonRounds.max}
             onChange={(value) => update({ rounds: value })} />
-          <DrinkLevel value={drinks} onChange={onDrinksChange} />
+          <DrinkLevel value={drinks} onChange={onDrinksChange} game="dragon" />
           <Segmented label={t("dragon.temper")} value={temper} onChange={(value) => update({ temper: value })}
             options={dragonTempers.map((value) => ({ value, label: t(`dragon.temper.${value}`) }))}
             hint={t(`dragon.temper.${temper}.hint`)} />
@@ -338,7 +338,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
           {canUndo(session, state) && <button className="text-button" disabled={Boolean(tug)} onKeyDown={once}
             onClick={() => act({ type: "undo" })}>{t("dragon.undo")}</button>}
           <SoundToggle muted={muted} onToggle={toggle} />
-          <DrinkLevelMenu value={level} onChange={onDrinksChange} />
+          <DrinkLevelMenu value={level} onChange={onDrinksChange} game="dragon" />
         </div>
       </div>
       <div className="chomp-stage" ref={stage} data-phase={state.phase}>

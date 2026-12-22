@@ -1,6 +1,7 @@
 import { answerKey, itemAnswer, sameAnswer } from "./answers.mjs";
 import { isPartyFormat, partyFormats } from "./party.mjs";
 import { truthDareFormat, truthDareInfo } from "./truth-dare.mjs";
+import { hasListShape, listContent, roundsOf, sameRanking, topTenFormat, topTenInfo, topTenRounds, validList } from "./top10.mjs";
 
 // `label` is the kind of item a format is made of; names, rules and all other
 // display text live in the language files under src/i18n/.
@@ -8,6 +9,8 @@ export const formats = {
   board: { label: "question", count: 25 },
   quiz: { label: "question", count: 10 },
   connection: { label: "round", count: 8 },
+  // Five rounds, each the ten highest places of a ranking: see src/top10.mjs.
+  [topTenFormat]: topTenInfo,
   ...partyFormats,
   [truthDareFormat]: truthDareInfo,
 };
@@ -51,9 +54,15 @@ export function boardSize(game) {
   return game?.categories?.length === 4 ? 4 : 5;
 }
 
-// How many items a game holds. Only a Jeopardy board depends on the game itself.
+// How many items a game holds. A Jeopardy board and a Top 10 game depend on the game itself: a board saved by an
+// earlier build is smaller, and the host sets how many rounds a Top 10 game has.
 export function itemCount(format, game) {
-  return format === "board" ? boardSize(game) ** 2 : formats[format].count;
+  return format === "board" ? boardSize(game) ** 2 : format === topTenFormat ? roundsOf(game?.items?.length) : formats[format].count;
+}
+
+// Whether a game has a number of items its format can have.
+function rightLength(format, length) {
+  return format === topTenFormat ? length >= topTenRounds.min && length <= topTenRounds.max : length === formats[format].count;
 }
 
 // The final clue is played as the round after the last tile; null when the game has none.
@@ -78,6 +87,7 @@ function partyPromptKey(value) {
 export function validItem(format, item) {
   if (!item || typeof item !== "object") return false;
   if (isPartyFormat(format)) return isText(item.prompt, 240);
+  if (format === topTenFormat) return validList(item);
   if (format === "connection") {
     return Array.isArray(item.clues) && item.clues.length === 3 &&
       item.clues.every((clue) => isText(clue, 100)) && distinct(item.clues) && isText(item.answer, 120);
@@ -128,7 +138,7 @@ export function canPlay(format, game) {
       distinct(game.categories.map(({ name }) => name)) &&
       (size === 5 ? validFinal(game.final) : game.final === undefined);
   }
-  return Array.isArray(game.items) && game.items.length === formats[format].count &&
+  return Array.isArray(game.items) && rightLength(format, game.items.length) &&
     game.items.every((item) => validItem(format, item)) &&
     (!isPartyFormat(format) || new Set(game.items.map(({ prompt }) => partyPromptKey(prompt))).size === game.items.length);
 }
@@ -140,6 +150,7 @@ function texts(value, count) {
 function hasItemShape(format, item) {
   if (!item || typeof item !== "object") return false;
   if (isPartyFormat(format)) return typeof item.prompt === "string";
+  if (format === topTenFormat) return hasListShape(item);
   if (format === "connection") return texts(item.clues, 3) && typeof item.answer === "string";
   if (typeof item.question !== "string") return false;
   if (format === "board") return typeof item.answer === "string";
@@ -159,7 +170,7 @@ export function hasGameShape(format, game) {
         category.items.every((item) => hasItemShape(format, item))) &&
       (size === 5 ? hasFinalShape(game.final) : game.final === undefined);
   }
-  return Array.isArray(game.items) && game.items.length === formats[format].count &&
+  return Array.isArray(game.items) && rightLength(format, game.items.length) &&
     game.items.every((item) => hasItemShape(format, item));
 }
 
@@ -167,6 +178,14 @@ export function hasGameShape(format, game) {
 // their place in the game with the final clue last. A game never plays one answer twice, so the builder marks
 // these and swaps them for new ones. Blank answers are left to `unfinishedItems`.
 export function repeatedItems(format, game) {
+  // A Top 10 game never asks for one ranking twice: a real game came back with the largest moons as round 2 and
+  // again as round 5.
+  if (format === topTenFormat && hasGameShape(format, game)) {
+    return game.items.flatMap((item, index) => {
+      const of = game.items.findIndex((other, place) => place < index && sameRanking(other, item));
+      return of < 0 ? [] : [{ index, of }];
+    });
+  }
   if (!["board", "quiz", "connection"].includes(format) || !hasGameShape(format, game)) return [];
   const final = finalIndex(format, game);
   const count = itemCount(format, game) + (final === null ? 0 : 1);
@@ -185,6 +204,7 @@ export function repeatedItems(format, game) {
 // Copies only the fields a game is made of. Call after hasGameShape.
 export function gameContent(format, game) {
   const item = (entry) => isPartyFormat(format) ? { prompt: entry.prompt }
+    : format === topTenFormat ? listContent(entry)
     : format === "connection" ? { clues: [...entry.clues], answer: entry.answer }
     : format === "board" ? { question: entry.question, answer: entry.answer }
     : { question: entry.question, options: [...entry.options], correct: entry.correct };

@@ -12,6 +12,8 @@ export default {
     "seo.quiz.description": "Skriv et emne, og få en quiz med ti spørgsmål og fire svarmuligheder, hvor fakta er tjekket. Alle svarer på én gang på én skærm, med ur hvis I vil. Gratis.",
     "seo.connection.title": "Gæt sammenhængen — tre ledetråde, ét svar · One More",
     "seo.connection.description": "Et quizspil til spilleaftenen: tre ledetråde fører til ét svar, og hver ekstra ledetråd koster point. Otte runder skrevet til jeres emne. Gratis, på én skærm.",
+    "seo.top10.title": "Top 10-quiz — ti svar, gå efter nummer ti · One More",
+    "seo.top10.description": "En quiz med quizmaster til spilleaftenen: alle siger et svar højt, og så afsløres top 10 fra nr. 1 til nr. 10. Pladsen er pointene. Lister om jeres emne. Gratis.",
     "seo.truth-dare.title": "Sandhed eller konsekvens — nye spørgsmål hver runde · One More",
     "seo.truth-dare.description": "Spil Sandhed eller konsekvens med vennerne på én telefon. Spillet vælger, hvem der er på, og skriver nye sandheder og konsekvenser hver runde. 18+.",
     "seo.likely.title": "Mest tilbøjelig til — spørgsmål skrevet til jeres venner · One More",
@@ -260,6 +262,9 @@ export default {
     "format.connection.name": "Gæt sammen\u00adhængen",
     "format.connection.tagline": "Tre ledetråde. Ét svar.",
     "format.connection.rules": "Lad alle gætte efter hver ledetråd; hver ekstra ledetråd koster 100 point. Vis så svaret, og sæt hak ved alle, der havde det.",
+    "format.top10.name": "Top 10",
+    "format.top10.tagline": "Ti svar. Gå efter nummer ti.",
+    "format.top10.rules": "Læs spørgsmålet op, og alle siger ét svar højt. Vis listen fra nr. 1 til nr. 10, og tryk så på en plads og på den, der sagde svaret. Pladsen er pointene: nr. 1 giver 1 point, nr. 10 giver 10, og et svar uden for listen giver ingenting.",
     "format.likely.name": "Mest tilbøjelig til",
     "format.likely.tagline": "Flertallet bestemmer.",
     "format.likely.rules": "Alle navne står på hvert kort: stem på den, kortet passer bedst på. Den, flertallet peger på, fortæller historien og drikker, hvis bordet drikker. I kan melde pas på alle kort.",
@@ -285,6 +290,14 @@ export default {
     "replace.start": "Start nyt spil",
     "replace.keep": "Behold nuværende spil",
     "replace.current": "I gang: {game}",
+    "lost.heading": "Et andet spil er startet",
+    "lost.replaced": "{game} er erstattet af et nyere spil på denne enhed og kan ikke fortsætte her. Intet er ændret i det nye spil.",
+    "lost.gone": "Dette spil er ikke længere gemt på denne enhed.",
+    "lost.now": "På bordet nu: {game}",
+    "lost.resume": "Fortsæt det aktuelle spil",
+    "lost.back": "Tilbage til spillene",
+    "crash.heading": "Det gik ikke",
+    "crash.text": "Noget gik galt på denne side. Dine spil er stadig gemt på denne enhed.",
     "setup.heading": "Hvem er med?",
     "setup.intro": "Vælg, hvor mange I er, og giv alle spillere et navn.",
     "setup.form": "Spillere",
@@ -295,6 +308,23 @@ export default {
     "setup.distinct": "Giv hver spiller sit eget navn.",
     "setup.named": "Giv alle spillere et navn.",
     "setup.full": "{count} spillere er det højeste i ét spil.",
+    "setup.useFriends": "Brug {names}",
+    "setup.friendsMore": "{count} til",
+    "setup.useFriends.hint": "Navnene fra vennelisten på denne enhed.",
+    "drinks.amount.dry": "Ingen slurke",
+    "drinks.amount.aperitif": "1 slurk",
+    "drinks.amount.house": "2 slurke",
+    "drinks.amount.last": "3 slurke",
+    "drinks.dragon.dry": "Ingen slurke. I kan stadig tilføje en straf.",
+    "drinks.dragon.aperitif": "Én slurk for et bid.",
+    "drinks.dragon.house": "To slurke for et bid.",
+    "drinks.dragon.last": "Tre slurke for et bid.",
+    "vibe.sample.likely.easy": "For eksempel: Hvem er mest tilbøjelig til at tage hjem før desserten?",
+    "vibe.sample.likely.mixed": "For eksempel: Hvem er mest tilbøjelig til at snige sig ud uden at sige farvel?",
+    "vibe.sample.likely.hard": "For eksempel: Hvem er mest tilbøjelig til at forlade sin egen fest og skrive ”Hvordan var det?” fra sengen?",
+    "vibe.sample.never.easy": "For eksempel: Jeg har aldrig nynnet med på en sang, jeg ikke kendte",
+    "vibe.sample.never.mixed": "For eksempel: Jeg har aldrig forladt en fest uden at sige farvel",
+    "vibe.sample.never.hard": "For eksempel: Jeg har aldrig forladt min egen fest og skrevet ”Hvordan var det?” fra sengen",
     "setup.penalty": "Forkerte svar koster point",
     "setup.penaltyHint": "Et forkert svar koster spørgsmålets point.",
     "setup.timers": "Spil mod uret",
@@ -352,6 +382,18 @@ export default {
     "editor.summary.board": "5 kategorier · 25 spørgsmål · en finalerunde",
     "editor.summary.quiz": "10 spørgsmål · 4 svarmuligheder til hvert",
     "editor.summary.connection": "8 runder · 3 ledetråde i hver",
+    "editor.summary.top10": {"one": "{count} runde · 10 svar", "other": "{count} runder · 10 svar i hver"},
+    "editor.rounds": "Runder",
+    "editor.list.source": "Kilde",
+    "editor.list.sourcePlaceholder": "FN’s befolkningstal, 2024",
+    "editor.list.answers": "Listen, fra nr. 1 til nr. 10",
+    "editor.list.place": "Plads {number}",
+    "editor.list.outside": "Lige uden for listen",
+    "editor.list.outsideHint": "Plads 11 til 13 vises efter afsløringen, så man kan se, hvor tæt et svar var på. De giver ingen point.",
+    "editor.list.check": "Ranglister ændrer sig, og AI’en kan tage fejl. Tjek en liste, der betyder noget, før I spiller.",
+    "editor.topicPlaceholder.top10": "Fodbold, Europa, 90’er-musik eller lidt af hvert",
+    "editor.notesPlaceholder.top10": "Vi følger alle Formel 1, og to af os er fra Aarhus.",
+    "editor.notesHint.top10": "En liste er altid en rigtig rangliste, aldrig om jer selv. Et faktum kan afgøre, hvad én af listerne handler om.",
     "editor.summary.party": "{count} kort · Alt i glasset dur",
     "editor.previewNote": "Jeres udkast dukker op her. I kan rette alle spørgsmål og svar, før I spiller.",
     "editor.writingGame": "Skriver jeres spil…",
@@ -387,6 +429,10 @@ export default {
     "editor.repeat.show": "Vis det andet",
     "editor.repeat.title": "Byttet ud med et nyt",
     "editor.repeat.swapped": "“{answer}” var allerede et svar i spillet.",
+    "editor.repeats.top10": {"one": "{count} runde spørger om samme rangliste som en anden, markeret med rødt.", "other": "{count} runder spørger om samme rangliste som en anden, markeret med rødt."},
+    "editor.repeats.fixing.top10": "Bytter en rangliste, der går igen, ud…",
+    "editor.repeat.same.top10": "Samme rangliste som {place}.",
+    "editor.repeat.swapped.top10": "En anden runde spurgte allerede om denne rangliste.",
     "editor.notice.ready": "Jeres udkast er klar til gennemsyn.",
     "editor.notice.shuffled": "En blandet bunke festkort er klar til gennemsyn.",
     "editor.notice.library": "Et spil med blandet sværhedsgrad fra vores spørgsmålsbank er klar.",
@@ -478,6 +524,29 @@ export default {
     "play.picksFirst": "{team} vælger først",
     "play.picks": "{team} vælger næste felt",
     "play.tileTaken": "{category}, {points} point, taget af {team}",
+    "top10.reveal": "Vis svarene",
+    "top10.revealRest": "Spring frem",
+    "top10.revealLast": "Vis nr. 10",
+    "top10.next": "Næste spørgsmål →",
+    "top10.previous": "Forrige spørgsmål",
+    "top10.undo": "Fortryd seneste point",
+    "top10.hint.ask": "Sig jeres svar højt, alle sammen. Gå efter nr. 10.",
+    "top10.hint.run": "Tryk på en plads og så på den, der sagde den.",
+    "top10.hint.hold": "Nu kommer nummer ti, og den giver 10 point.",
+    "top10.hint.full": "Tryk på en plads og så på den, der sagde den. Ikke på listen: ingen point.",
+    "top10.place.hidden": "Plads {place}, ikke vist endnu",
+    "top10.place.open": "Plads {place}: {answer}",
+    "top10.place.held": "Plads {place}: {answer}. Sagt af {teams}",
+    "top10.outside": "Lige udenfor",
+    "top10.source": "Kilde: {source}",
+    "top10.award.who": "Hvem sagde {answer}?",
+    "top10.award.close": "Luk",
+    "top10.award.move": "{team}: flyt hertil fra plads {place}",
+    "top10.award.has": "nu nr. {place}",
+    "top10.perRound": "Point runde for runde",
+    "top10.noPoints": "Ingen fik point",
+    "top10.noPointsHint": "Alle svar ramte ved siden af. Én til?",
+    "top10.backToLast": "← Tilbage til sidste runde",
     "sound.mute": "Slå lyde fra",
     "sound.unmute": "Slå lyde til",
     "turn.answer": "{team}, dit svar?",
@@ -1619,12 +1688,272 @@ export default {
         "matchet med en, jeg kender, på en datingapp og fået panik"
       ]
     },
+    "lists": [
+      {
+        "question": "Hvilke ti lande havde flest indbyggere i 2024 ifølge FN?",
+        "source": "FN, World Population Prospects 2024 (1. juli 2024)",
+        "answers": [
+          "Indien",
+          "Kina",
+          "USA",
+          "Indonesien",
+          "Pakistan",
+          "Nigeria",
+          "Brasilien",
+          "Bangladesh",
+          "Rusland",
+          "Etiopien"
+        ],
+        "outside": [
+          "Mexico",
+          "Japan",
+          "Egypten"
+        ]
+      },
+      {
+        "question": "Hvilke ti lande i Afrika er størst målt på samlet areal?",
+        "source": "FN’s statistikkontor, Demographic Yearbook (areal)",
+        "answers": [
+          "Algeriet",
+          "DR Congo",
+          "Sudan",
+          "Libyen",
+          "Tchad",
+          "Niger",
+          "Angola",
+          "Mali",
+          "Sydafrika",
+          "Etiopien"
+        ],
+        "outside": [
+          "Mauretanien",
+          "Egypten",
+          "Tanzania"
+        ]
+      },
+      {
+        "question": "Hvilke ti EU-lande er størst målt på samlet areal, når Frankrig tælles med sine oversøiske departementer?",
+        "source": "Eurostat, via EU’s landeprofiler (2026)",
+        "answers": [
+          "Frankrig",
+          "Spanien",
+          "Sverige",
+          "Tyskland",
+          "Finland",
+          "Polen",
+          "Italien",
+          "Rumænien",
+          "Grækenland",
+          "Bulgarien"
+        ],
+        "outside": [
+          "Ungarn",
+          "Portugal",
+          "Østrig"
+        ]
+      },
+      {
+        "question": "Hvilke ti amerikanske delstater er størst målt på samlet areal, land og vand tilsammen?",
+        "source": "US Census Bureau, State Area Measurements (2010)",
+        "answers": [
+          "Alaska",
+          "Texas",
+          "Californien",
+          "Montana",
+          "New Mexico",
+          "Arizona",
+          "Nevada",
+          "Colorado",
+          "Oregon",
+          "Wyoming"
+        ],
+        "outside": [
+          "Michigan",
+          "Minnesota",
+          "Utah"
+        ]
+      },
+      {
+        "question": "Hvilke ti lande producerede mest vin i 2024?",
+        "source": "OIV, State of the World Vine and Wine Sector in 2024 (april 2025)",
+        "answers": [
+          "Italien",
+          "Frankrig",
+          "Spanien",
+          "USA",
+          "Argentina",
+          "Australien",
+          "Chile",
+          "Sydafrika",
+          "Tyskland",
+          "Portugal"
+        ],
+        "outside": [
+          "Rusland",
+          "Rumænien",
+          "New Zealand"
+        ]
+      },
+      {
+        "question": "Hvilke ti lande lå øverst på medaljetabellen ved sommer-OL i 2024, rangeret efter guldmedaljer?",
+        "source": "IOC, medaljetabellen for Paris 2024 (guld, så sølv, så bronze)",
+        "answers": [
+          "USA",
+          "Kina",
+          "Japan",
+          "Australien",
+          "Frankrig",
+          "Holland",
+          "Storbritannien",
+          "Sydkorea",
+          "Italien",
+          "Tyskland"
+        ],
+        "outside": [
+          "New Zealand",
+          "Canada",
+          "Usbekistan"
+        ]
+      },
+      {
+        "question": "Hvilke ti objekter i solsystemet er størst målt på diameter, Solen medregnet?",
+        "source": "NASA’s planetfaktaark og JPL’s månedata",
+        "answers": [
+          "Solen",
+          "Jupiter",
+          "Saturn",
+          "Uranus",
+          "Neptun",
+          "Jorden",
+          "Venus",
+          "Mars",
+          "Ganymedes",
+          "Titan"
+        ],
+        "outside": [
+          "Merkur",
+          "Callisto",
+          "Io"
+        ]
+      },
+      {
+        "question": "Hvilke ti lande i Sydamerika er størst målt på samlet areal?",
+        "source": "FN’s statistikkontor og nationale tal (samlet areal)",
+        "answers": [
+          "Brasilien",
+          "Argentina",
+          "Peru",
+          "Colombia",
+          "Bolivia",
+          "Venezuela",
+          "Chile",
+          "Paraguay",
+          "Ecuador",
+          "Guyana"
+        ],
+        "outside": [
+          "Uruguay",
+          "Surinam"
+        ]
+      },
+      {
+        "question": "Hvilke byer var vært for de ti seneste sommer-OL, der var afholdt ved udgangen af 2024? Det seneste er nummer 1.",
+        "source": "IOC, liste over OL-værtsbyer",
+        "answers": [
+          "Paris",
+          "Tokyo",
+          "Rio de Janeiro",
+          "London",
+          "Beijing",
+          "Athen",
+          "Sydney",
+          "Atlanta",
+          "Barcelona",
+          "Seoul"
+        ],
+        "outside": [
+          "Los Angeles",
+          "Moskva",
+          "Montreal"
+        ]
+      },
+      {
+        "question": "Hvilke er de ti første grundstoffer i det periodiske system, efter atomnummer?",
+        "source": "IUPAC, det periodiske system",
+        "answers": [
+          "Brint",
+          "Helium",
+          "Lithium",
+          "Beryllium",
+          "Bor",
+          "Kulstof",
+          "Kvælstof",
+          "Ilt",
+          "Fluor",
+          "Neon"
+        ],
+        "outside": [
+          "Natrium",
+          "Magnesium",
+          "Aluminium"
+        ]
+      },
+      {
+        "question": "Hvilke er de ti første bogstaver i det græske alfabet?",
+        "source": "Det græske alfabet",
+        "answers": [
+          "Alfa",
+          "Beta",
+          "Gamma",
+          "Delta",
+          "Epsilon",
+          "Zeta",
+          "Eta",
+          "Theta",
+          "Iota",
+          "Kappa"
+        ],
+        "outside": [
+          "Lambda",
+          "My",
+          "Ny"
+        ]
+      },
+      {
+        "question": "Hvilke ti kunstnere blev streamet mest på Spotify i Danmark i 2024?",
+        "source": "Spotify Wrapped 2024, Danmark (december 2024)",
+        "answers": [
+          "Gilli",
+          "Lamin",
+          "Kesi",
+          "Taylor Swift",
+          "Benny Jamz",
+          "Artigeardit",
+          "Gobs",
+          "D1MA",
+          "Tobias Rahim",
+          "Kanye West"
+        ],
+        "outside": []
+      }
+    ],
+    "listTopics": [
+      "Lande, byer og verdenskortet",
+      "Sport: titler, medaljer og rekorder",
+      "Hitlister og bestsellere",
+      "Film og tv i tal",
+      "Rummet og naturen",
+      "Europa i tal",
+      "Mad og drikke verden rundt",
+      "Lidt af hvert"
+    ],
     "titles": {
       "likely": "Flokken har talt",
       "never": "Det skete faktisk",
       "board": "Kategoriroulette",
       "quiz": "Quiz på slump",
-      "connection": "Mystisk miks"
+      "connection": "Mystisk miks",
+      "top10": "Top 10-miks"
     }
   },
   "truthDare": {
