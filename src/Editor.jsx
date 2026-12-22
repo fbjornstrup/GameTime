@@ -15,7 +15,7 @@ import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex,
   repeatedItems, replaceItem, roundItem, unfinishedItems, validReplacement } from "./game.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
-import { isPartyFormat, partyPrefixes, readRoster, shuffle } from "./party.mjs";
+import { isPartyFormat, partyPrefixes, readRoster, shuffle, vibes } from "./party.mjs";
 import { ranOut, within } from "./request.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
 import { track } from "./track.mjs";
@@ -423,7 +423,7 @@ export function Editor({
     // Jeopardy is built from up to five topics; a surprise board draws its own from the ready-made list.
     const requestTopics = !board ? undefined : surprise ? shuffle(boardTopics, Math.random).slice(0, maxTopics) : topics;
     const requestTopic = board ? requestTopics.map(topicLabel).join(", ")
-      : surprise ? surpriseTopic(topic, Math.random, format, content.library)
+      : surprise ? surpriseTopic(topic, Math.random, format, content.library, difficulty === "naughty" ? content.naughty : undefined)
       : party && !topic.trim() ? t("editor.defaultTheme") : topic;
     // A new draft should not bring back what the host has just seen.
     const avoid = !replace && !party && game ? [
@@ -472,7 +472,7 @@ export function Editor({
     } catch (issue) {
       if (controller.signal.aborted) return;
       if (surprise) {
-        showDraft(surpriseGame(format, Math.random, content), party ? "editor.notice.shuffled" : "editor.notice.library");
+        showDraft(surpriseGame(format, Math.random, content, difficulty), party ? "editor.notice.shuffled" : "editor.notice.library");
         // A ready-made game stood in for the one the AI could not write.
         track("draft", { format, detail: { source: "library" } });
         return;
@@ -550,7 +550,8 @@ export function Editor({
                 {party && !roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
                 <Segmented label={t(party ? "common.vibe" : "editor.difficulty")} value={difficulty}
                   onChange={(value) => update({ difficulty: value })}
-                  options={difficulties.map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
+                  hint={party && difficulty === "naughty" ? t("vibe.naughty.hint") : undefined}
+                  options={(party ? vibes : difficulties).map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
               </div>
               {!party && <p className="field-note difficulty-hint">{t(`difficulty.hint.${difficulty}`)}</p>}
               {party && <DrinkLevel value={drinks} onChange={onDrinksChange} />}

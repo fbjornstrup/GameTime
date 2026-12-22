@@ -1,3 +1,4 @@
+import { naughty } from "../naughty.mjs";
 import { samples } from "../samples.mjs";
 import { library } from "../surprise.mjs";
 import { readyPrompts } from "../truth-dare.mjs";
@@ -259,6 +260,8 @@ const ui = {
   "vibe.easy": "Chill",
   "vibe.mixed": "Playful",
   "vibe.hard": "Chaotic",
+  "vibe.naughty": "Naughty",
+  "vibe.naughty.hint": "Adults only, 18+: sex, kinks and confessions. Nobody has to answer, any card can be passed.",
   "difficulty.easy": "Easy",
   "difficulty.mixed": "Medium",
   "difficulty.hard": "Hard",
@@ -1106,4 +1109,4 @@ const auction = [
   { kind: "line", text: "The internet address sex.com (2010)", story: "In the nineties it was stolen from its owner with a forged letter.", price: 13000000, currency: "USD" },
 ];
 
-export default { ui, samples, library, truthDare: readyPrompts, dragon: dragonForfeits, advent, auction };
+export default { ui, samples, library, truthDare: readyPrompts, naughty, dragon: dragonForfeits, advent, auction };

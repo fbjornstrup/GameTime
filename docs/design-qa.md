@@ -918,3 +918,15 @@ Left as it is:
 - "Jeopardy" now stands in page titles and addresses, as it did on the screens.
 
 Evidence: `qa/seo-library-en-1440.jpg`, `qa/seo-group-da-1440.jpg` ("/da/drinking-games"), `qa/seo-game-de-390.jpg` ("/de/jeopardy" opened directly), `qa/seo-plain-en-1440.jpg` and `qa/seo-plain-ja-390.jpg` (JavaScript off), and the link-preview picture itself, `public/brand/one-more-share.jpg`.
+
+## A Naughty vibe for the card games
+
+final result: passed in the browser, with the AI's answers refused by the test so that the ready-made prompts play. Still to do: read what the AI itself writes in this vibe, since this environment has no OpenAI key and cannot reach the API.
+
+The host asked for a dirty category, as sexual as the AI allows. Truth or Dare, Most Likely To and Never Have I Ever have a fourth vibe, Naughty, with its own brief for the AI, its own ready-made prompts in all five languages and a line under the switch that says adults only and that any card can be passed. The trivia games do not have it.
+
+What the checks found. Four words did not fit beside each other on a phone, so the switch stands two by two where it has 455 px or less. In Japanese "はちゃめちゃ" broke onto a second line at 430 px, so the switch may be 470 px wide.
+
+Checks. The two setup pages in all five languages at 320 × 568, 360 × 640, 390 × 844, 768 × 1024, 1024 × 768, 1440 × 900 and sideways at 667 × 375: every word on one line, the thumb on the picked choice, no sideways scroll, 44 px for a finger, and no Naughty in Quickfire Quiz. Played in English, Danish and Japanese with the AI refusing: a truth and both decks came from the naughty prompts, and a reload kept the vibe.
+
+Evidence: `qa/naughty-setup-en-1440.png`, `qa/naughty-setup-de-320.png`.
