@@ -836,6 +836,28 @@ test("the card games are written for adults, and the AI never hands out drinks",
   assert.match((await sent({ ...input, format: "likely" })).body.instructions, /recognisable type of friend/);
 });
 
+test("the Naughty vibe has a brief of its own in the card games, and no trivia game takes it", async () => {
+  const turn = { format: "truth-dare", difficulty: "naughty", notes: "", used: [] };
+  for (const data of [{ ...input, format: "never", difficulty: "naughty" }, { ...input, format: "likely", difficulty: "naughty" },
+    { ...turn, choice: "truth" }, { ...turn, choice: "dare" }]) {
+    const { instructions } = (await sent(data)).body;
+    assert.match(instructions, /This is about sex/, data.format);
+    assert.match(instructions, /Nothing sexual about anyone under 18/, data.format);
+    assert.match(instructions, /between adults who wanted it/, data.format);
+    assert.match(instructions, /never claim that a person it names/, data.format);
+    assert.match(instructions, /never write words such as consensual/, data.format);
+    assert.match(instructions, /the game decides who drinks/, data.format);
+    // The other vibes' rules would argue with it, and their angles speak of childhood and school.
+    assert.doesNotMatch(instructions, /sexually explicit|nothing sexual in explicit terms|Chaotic means|childhood memor|school trip|a harmless confession/, data.format);
+  }
+  assert.equal((await sent({ ...turn, choice: "truth" })).input.vibe, "Naughty");
+  assert.match((await sent({ ...turn, choice: "dare" })).body.instructions, /that person says yes first/);
+  assert.doesNotMatch((await sent({ ...input, format: "never", difficulty: "hard" })).body.instructions, /This is about sex/);
+  for (const format of ["board", "quiz", "connection"]) {
+    assert.equal((await sent({ ...input, format, difficulty: "naughty" })).response.status, 400, format);
+  }
+});
+
 test("trivia is asked for a way in, familiar answers and tempting wrong choices", async () => {
   const quiz = (await sent({ ...input, format: "quiz" })).bodies[0].instructions;
   assert.match(quiz, /a way in/);

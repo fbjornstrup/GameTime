@@ -40,7 +40,9 @@ export const partyExamples = {
 };
 
 // English names for the AI brief. The screens show the translated names.
-export const partyVibes = { easy: "Chill", mixed: "Playful", hard: "Chaotic" };
+// Naughty belongs to the card games alone: a trivia game's difficulty has the first three steps (`difficulties` in game.mjs).
+export const partyVibes = { easy: "Chill", mixed: "Playful", hard: "Chaotic", naughty: "Naughty" };
+export const vibes = Object.keys(partyVibes);
 
 export function isPartyFormat(format) {
   return Object.hasOwn(partyFormats, format);

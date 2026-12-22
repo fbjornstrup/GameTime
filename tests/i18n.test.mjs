@@ -149,6 +149,27 @@ for (const { code } of languages) {
       assert.equal(new Set(used).size, 24);
     }
 
+    // The Naughty vibe's own ready-made half: enough for a whole game without the AI, and nothing twice.
+    const { naughty } = content;
+    assert.equal(naughty.topics.length, english.naughty.topics.length);
+    for (const choice of ["truth", "dare"]) {
+      assert.equal(naughty[choice].length, 24, `naughty ${choice}`);
+      naughty[choice].forEach((prompt, index) =>
+        assert.ok(validTruthDarePrompt(prompt, naughty[choice].slice(0, index)), `naughty ${choice} ${index + 1}: ${prompt}`));
+    }
+    for (const format of ["likely", "never"]) {
+      assert.equal(naughty[format].length, english.naughty[format].length, `naughty ${format}`);
+      assert.equal(new Set(naughty[format].map((prompt) => prompt.toLowerCase())).size, naughty[format].length);
+      for (const prompt of naughty[format]) {
+        assert.ok(prompt.trim() === prompt && prompt.length <= 240 && !/[.!?。！？]$/u.test(prompt), prompt);
+        if (code === "ja" && format === "never") assert.match(prompt, /ことがない$/);
+      }
+      const deck = surpriseGame(format, sequence(5), content, "naughty");
+      assert.ok(canPlay(format, deck) && deck.title === naughty.titles[format], `naughty ${format} deck`);
+      assert.ok(deck.items.every(({ prompt }) => naughty[format].includes(prompt)));
+    }
+    assert.ok(naughty.topics.includes(surpriseTopic("", sequence(5), "never", library, naughty)));
+
     // Dragon's Teeth's ready-made forfeits: the same number in every language, each usable and different,
     // and a game started with them plans one for every round.
     assert.equal(content.dragon.length, english.dragon.length, "dragon forfeits");
