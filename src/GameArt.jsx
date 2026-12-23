@@ -12,6 +12,7 @@ const icons = {
   advent: Gift,
   auction: Gavel,
   fireworks: RocketLaunch,
+  year: NewspaperClipping,
 };
 
 // A game's picture: its icon on a tinted tile. Each icon has a small move of its own in the style sheet

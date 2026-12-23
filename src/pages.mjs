@@ -21,6 +21,7 @@ export const gameSlugs = {
   advent: "advent-calendar",
   auction: "under-the-hammer",
   fireworks: "light-the-fuse",
+  year: "quiz-of-the-year",
 };
 
 // The library showing one of its groups.
@@ -29,7 +30,7 @@ export const groupSlugs = { trivia: "trivia-games", party: "drinking-games" };
 // The games of each group, in the order the library lists them. A season's games (src/seasons.mjs) lead their
 // group and are listed in season only, but their addresses work all year.
 export const groupFormats = {
-  trivia: ["board", "quiz", "connection", "top10"],
+  trivia: ["year", "board", "quiz", "connection", "top10"],
   party: ["fireworks", "advent", "truth-dare", "likely", "never", "dragon", "auction"],
 };
 

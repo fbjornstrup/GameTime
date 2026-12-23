@@ -26,7 +26,7 @@ import { DragonGame, DragonSetup } from "./Dragon.jsx";
 import { pageIn, pagePath } from "./pages.mjs";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
-import { createSession, formats, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts } from "./game.mjs";
+import { createSession, formats, hasChoices, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts } from "./game.mjs";
 import { createPartySession, drinkLevel, isPartyFormat, partyAction, readRoster } from "./party.mjs";
 import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSeenLots, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
@@ -291,7 +291,7 @@ function Setup({ format, game, players, friends = [], onPlayersChange, onEdit, o
               onEdit();
               setTimers(event.target.checked);
             }} />
-            <span>{t("setup.timers")}<small>{t(format === "board" ? "setup.timersHint" : `setup.timersHint.${format}`)}</small></span>
+            <span>{t("setup.timers")}<small>{t(format === "board" ? "setup.timersHint" : `setup.timersHint.${hasChoices(format) ? "quiz" : format}`)}</small></span>
           </label>}
           <div className="go-dock">
             {/* What is missing is said beside the button it holds back. */}

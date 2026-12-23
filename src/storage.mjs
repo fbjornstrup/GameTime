@@ -17,6 +17,7 @@ import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, m
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists, vibes } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
 import { topTenFormat, topTenRounds, validTopTenSession } from "./top10.mjs";
+import { elsewhere, isYearCountry, maxPlace, yearAreas, yearFormat } from "./year.mjs";
 
 export function readSaved(key, fallback) {
   try {
@@ -256,6 +257,11 @@ export function savedDraft(format, value) {
     if (!Array.isArray(draft.tricks) || !draft.tricks.every((trick) => dragonTricks.includes(trick))) delete draft.tricks;
     if (typeof draft.forfeit !== "boolean") delete draft.forfeit;
     if (typeof draft.forfeitText !== "string" || draft.forfeitText.length > 4000) delete draft.forfeitText;
+  }
+  if (format === yearFormat) {
+    if (draft.country !== "" && draft.country !== elsewhere && !isYearCountry(draft.country)) delete draft.country;
+    if (typeof draft.place !== "string" || draft.place.length > maxPlace) delete draft.place;
+    if (!Array.isArray(draft.areas) || !draft.areas.every((area) => yearAreas.includes(area))) delete draft.areas;
   }
   if (format === topTenFormat && !wholeNumber(draft.rounds, topTenRounds.min, topTenRounds.max)) delete draft.rounds;
   if (format === auctionFormat) {

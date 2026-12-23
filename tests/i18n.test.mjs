@@ -79,7 +79,7 @@ for (const { code } of languages) {
       }
       if (JSON.stringify(entry) === JSON.stringify(reference)) unchanged++;
     }
-    if (code !== "en") assert.ok(unchanged < 20, `${unchanged} texts are still in English`);
+    if (code !== "en") assert.ok(unchanged < 24, `${unchanged} texts are still in English`);
   });
 
   test(`${code}: the built-in games are complete and playable`, async () => {

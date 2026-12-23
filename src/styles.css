@@ -3967,3 +3967,65 @@ button.advent-door { cursor: pointer; }
   /* The bursts stand still in the sky behind the line. */
   .fw-burst :is(b, i), .fw-sky--midnight .fw-burst :is(b, i) { animation: none; }
 }
+
+/* ---- Quiz of the Year, the New Year's special among the trivia games ----
+   Played like the Quickfire Quiz; what is its own is the calendar leaf that says which month is being asked
+   about, the story read out with an answer, and the builder's two questions: where from, and what about. */
+.game-art[data-format="year"] { --art-surface: #d9e2ff; --art-motion: art-paper; }
+@keyframes art-paper {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  22% { transform: rotate(-11deg) translateY(-4%); }
+  48% { transform: rotate(7deg) translateY(-9%); }
+  74% { transform: rotate(-3deg) translateY(-2%); }
+}
+
+/* Where the table is from: tiles like the topics', with a flag each, of which one is always picked. */
+.country-picker .topic-grid button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 5px 12px rgb(36 78 135 / .2); }
+.country-picker .topic-grid button[aria-checked="true"] > svg:first-child { color: inherit; }
+.country-flag { flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgb(17 26 78 / .16); }
+.topic-grid button[aria-checked="true"] > .country-flag { box-shadow: 0 0 0 1.5px #fffaf0; }
+.country-picker input { border-radius: 30px; padding-inline: 16px; animation: scene-arrive 420ms var(--ease-settle) backwards; }
+.area-picker .topic-grid button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@container (min-width: 600px) {
+  .country-picker .topic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .area-picker .topic-grid button:last-child:nth-child(odd) { grid-column: auto; }
+}
+@media (hover: hover) {
+  .country-picker .topic-grid button[aria-checked="true"]:hover { background: var(--accent); border-color: var(--accent); }
+}
+
+/* The twelve questions of a draft, by month: a small wall calendar. */
+.item-picker--year { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.item-picker--year button { min-width: 0; padding-inline: 2px; font-size: 15px; }
+@media (max-width: 480px) { .item-picker--year { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* A leaf torn off the calendar, a touch off straight, over the question it belongs to. */
+.month-leaf { display: inline-grid; flex: none; justify-items: center; min-width: 96px; margin: 0; overflow: hidden; border-radius: 9px; background: #fffdf6; box-shadow: 0 0 0 1px rgb(17 26 78 / .14), 0 5px 12px rgb(17 26 78 / .13); rotate: -2.4deg; }
+.month-leaf small { justify-self: stretch; padding: 2px 10px 3px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 750; line-height: 1.25; letter-spacing: .09em; text-align: center; }
+.month-leaf strong { padding: 4px 13px 6px; color: var(--ink); font: 800 clamp(18px, 1.9vw, 24px)/1.15 var(--display); white-space: nowrap; }
+.question-top:has(.month-leaf) { align-items: center; justify-content: flex-start; }
+.question-top:has(.month-leaf) .page-context { margin: 0; }
+.question-top:has(.month-leaf) .point-count { margin-left: auto; }
+.turn-enter .month-leaf { transform-origin: 50% 0; animation: month-turn 720ms var(--ease-settle) 120ms backwards; }
+@keyframes month-turn { from { opacity: 0; transform: perspective(500px) rotateX(-82deg); } }
+.month-leaf strong::first-letter { text-transform: uppercase; }
+.answer-row:has(.sold-story) { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 14px; margin-bottom: 17px; }
+.answer-row:has(.sold-story) .revealed-answer { margin: 0; }
+.answer-row .sold-story { flex: 1 1 340px; align-items: center; }
+.answer-row .sold-story > svg { margin-top: 0; }
+.turn-enter .revealed-answer + .sold-story { animation: scene-arrive 480ms var(--ease-settle) 260ms backwards; }
+.results .year-wish:not(.page-context) { color: var(--accent); font: 800 clamp(20px, 2.6vw, 30px)/1.2 var(--display); }
+@media (max-width: 480px) {
+  .question-top:has(.month-leaf) { gap: 11px; }
+  .month-leaf { min-width: 82px; }
+  .month-leaf strong { padding: 3px 10px 5px; font-size: 17px; }
+  .question-top:has(.month-leaf) .page-context { font-size: 14px; line-height: 1.25; }
+}
+/* Every question is worth the same, so on the smallest phones the points give their room to the question's number. */
+@media (max-width: 359px) { .question-top:has(.month-leaf) .point-count { display: none; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-page .month-leaf { display: inline-flex; align-items: center; min-width: 0; rotate: none; }
+  .play-page .month-leaf small { padding: 4px 8px; }
+  .play-page .month-leaf strong { padding: 2px 10px; font-size: 16px; }
+  .play-page .answer-row:has(.sold-story) { margin-bottom: 10px; }
+}

@@ -4,6 +4,8 @@ import { accountProblem, draftFromSaved, draftFromShared, gameStamp, goneGame, p
   savedGameRow, savedLink, shareLink, sharedCodeIn, sharedLinkIn, validEmail, validShareCode } from "../src/account.mjs";
 import { samples } from "../src/samples.mjs";
 import { surpriseGame } from "../src/surprise.mjs";
+import { dealYear } from "../src/year.mjs";
+import yearQuestions from "../src/i18n/year/en.mjs";
 import { savedDraft } from "../src/storage.mjs";
 
 const met = (password, repeat) => Object.fromEntries(passwordRules(password, repeat).map(({ id, met: ok }) => [id, ok]));
@@ -50,7 +52,7 @@ test("a refusal from Supabase becomes a text the panel can show", () => {
 });
 
 test("only the games written in the builder can be saved, with their brief and without anything else", () => {
-  assert.deepEqual(savableFormats, ["board", "quiz", "connection", "top10", "likely", "never"]);
+  assert.deepEqual(savableFormats, ["board", "quiz", "connection", "top10", "year", "likely", "never"]);
   const draft = { topic: "Movies", topics: ["movies", "Our trip to Rome"], notes: "Jamie hates pigeons.", difficulty: "hard",
     rounds: 7, game: { ...samples.board, language: "da", extra: "dropped" } };
   const row = savedGameRow("board", draft);
@@ -70,8 +72,10 @@ test("only the games written in the builder can be saved, with their brief and w
 
 test("a saved game opens as the same draft, linked to its copy in the account", () => {
   for (const format of savableFormats) {
-    // Top 10 has no sample game of its own: its ready-made rounds are in the Surprise me library.
-    const game = samples[format] ?? surpriseGame(format);
+    // Top 10 has no sample game of its own: its ready-made rounds are in the Surprise me library. The New Year's
+    // quiz is dealt from its own collection.
+    const game = samples[format] ?? (format === "year" ? { title: "That Was 2026", items: dealYear(yearQuestions, { country: "DK" }) }
+      : surpriseGame(format));
     const draft = { topic: "Ours", difficulty: "easy", game: { ...game, language: "fr" } };
     const opened = draftFromSaved(storedRow(format, draft));
     assert.equal(opened.format, format);
@@ -81,6 +85,10 @@ test("a saved game opens as the same draft, linked to its copy in the account", 
     // The builder keeps the whole draft across a reload, link included.
     assert.deepEqual(savedDraft(format, JSON.parse(JSON.stringify(opened.draft))), opened.draft);
   }
+  // Where the players of a New Year's quiz are from is kept too, so a rewrite still knows.
+  const year = { country: "other", place: "Norway", areas: ["sport", "odd"], difficulty: "hard", game: { title: "2026", language: "en", items: dealYear(yearQuestions) } };
+  const { country, place, areas } = draftFromSaved(storedRow("year", year)).draft;
+  assert.deepEqual({ country, place, areas }, { country: "other", place: "Norway", areas: ["sport", "odd"] });
   const broken = storedRow("quiz", { game: samples.quiz }, { game: { title: "Half a quiz", items: [] } });
   assert.equal(draftFromSaved(broken), null);
   assert.equal(draftFromSaved(storedRow("quiz", { game: samples.quiz }, { format: "dragon" })), null);

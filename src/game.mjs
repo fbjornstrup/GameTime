@@ -2,6 +2,7 @@ import { answerKey, itemAnswer, sameAnswer } from "./answers.mjs";
 import { isPartyFormat, partyFormats } from "./party.mjs";
 import { truthDareFormat, truthDareInfo } from "./truth-dare.mjs";
 import { hasListShape, listContent, roundsOf, sameRanking, topTenFormat, topTenInfo, topTenRounds, validList } from "./top10.mjs";
+import { maxStory, yearFormat, yearInfo } from "./year.mjs";
 
 // `label` is the kind of item a format is made of; names, rules and all other
 // display text live in the language files under src/i18n/.
@@ -11,6 +12,8 @@ export const formats = {
   connection: { label: "round", count: 8 },
   // Five rounds, each the ten highest places of a ranking: see src/top10.mjs.
   [topTenFormat]: topTenInfo,
+  // The New Year's quiz: twelve questions, one from each month of the year: see src/year.mjs.
+  [yearFormat]: yearInfo,
   ...partyFormats,
   [truthDareFormat]: truthDareInfo,
 };
@@ -39,6 +42,11 @@ export const playerCounts = Array.from({ length: 23 }, (_, index) => index + 2);
 // In a trivia game every player is a team of their own: one name and one score. Two play at least, and nine at most.
 export const minTeams = 2;
 export const maxTeams = 9;
+
+// The quizzes made of questions with four choices: the Quickfire Quiz and the New Year's quiz are played alike.
+export function hasChoices(format) {
+  return format === "quiz" || format === yearFormat;
+}
 
 function isText(value, limit) {
   return typeof value === "string" && value.trim().length > 0 && value.length <= limit;
@@ -94,9 +102,10 @@ export function validItem(format, item) {
   }
   if (!isText(item.question, 240)) return false;
   if (format === "board") return isText(item.answer, 120);
-  return format === "quiz" && Array.isArray(item.options) && item.options.length === 4 &&
+  return hasChoices(format) && Array.isArray(item.options) && item.options.length === 4 &&
     item.options.every((option) => isText(option, 100)) && distinct(item.options) &&
-    Number.isInteger(item.correct) && item.correct >= 0 && item.correct <= 3;
+    Number.isInteger(item.correct) && item.correct >= 0 && item.correct <= 3 &&
+    (item.story === undefined || (typeof item.story === "string" && item.story.length <= maxStory));
 }
 
 // One column of a Jeopardy board: a name and one clue per point value.
@@ -154,7 +163,7 @@ function hasItemShape(format, item) {
   if (format === "connection") return texts(item.clues, 3) && typeof item.answer === "string";
   if (typeof item.question !== "string") return false;
   if (format === "board") return typeof item.answer === "string";
-  return format === "quiz" && texts(item.options, 4) &&
+  return hasChoices(format) && texts(item.options, 4) && (item.story === undefined || typeof item.story === "string") &&
     Number.isInteger(item.correct) && item.correct >= 0 && item.correct <= 3;
 }
 
@@ -186,7 +195,7 @@ export function repeatedItems(format, game) {
       return of < 0 ? [] : [{ index, of }];
     });
   }
-  if (!["board", "quiz", "connection"].includes(format) || !hasGameShape(format, game)) return [];
+  if (!["board", "connection"].includes(format) && !hasChoices(format) || !hasGameShape(format, game)) return [];
   const final = finalIndex(format, game);
   const count = itemCount(format, game) + (final === null ? 0 : 1);
   const seen = [];
@@ -207,7 +216,8 @@ export function gameContent(format, game) {
     : format === topTenFormat ? listContent(entry)
     : format === "connection" ? { clues: [...entry.clues], answer: entry.answer }
     : format === "board" ? { question: entry.question, answer: entry.answer }
-    : { question: entry.question, options: [...entry.options], correct: entry.correct };
+    // A question of the New Year's quiz brings the story that is read out with its answer.
+    : { question: entry.question, options: [...entry.options], correct: entry.correct, ...(entry.story ? { story: entry.story } : {}) };
   if (format !== "board") return { title: game.title, items: game.items.map(item) };
   const { category, question, answer } = game.final ?? {};
   return {
@@ -338,7 +348,7 @@ export function rightTeams({ current, teams }) {
 // What is read aloud before the table answers: a board's clue, a quiz question with its four choices, or the
 // connection clue just shown (`clues` counts those showing).
 function readAloud(format, item, clues = 1) {
-  if (format === "quiz") return [item?.question, ...(item?.options ?? [])].join(" ");
+  if (hasChoices(format)) return [item?.question, ...(item?.options ?? [])].join(" ");
   if (format === "connection") return item?.clues?.[clues - 1] ?? "";
   return item?.question ?? "";
 }
