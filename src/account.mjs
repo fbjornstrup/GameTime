@@ -34,6 +34,19 @@ export function validEmail(value) {
   return typeof value === "string" && value.length <= 254 && /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(value.trim());
 }
 
+// "Forgot your password?" sends an email, and the project has no mail service of its own yet: Supabase's built-in one
+// writes to the project's own team only. So the link stays out of sight until a mail service is set up in Supabase
+// (docs/notes/accounts.md says how); then `true` here switches it on.
+export const passwordReset = import.meta.env?.VITE_PASSWORD_RESET === "on";
+
+// What the link in a password email brings with it in the address: "recovery" when it works, "expired" when it was
+// used before or is too old, and null for any other address.
+export function mailLinkIn(hash) {
+  const parts = new URLSearchParams(typeof hash === "string" ? hash.replace(/^#/, "") : "");
+  if (parts.get("type") === "recovery" && parts.get("access_token")) return "recovery";
+  return parts.get("error_code") === "otp_expired" ? "expired" : null;
+}
+
 // A Supabase refusal, by its code, as the name of the text the account panel shows.
 const authProblems = {
   invalid_credentials: "credentials",
@@ -41,7 +54,7 @@ const authProblems = {
   user_already_exists: "exists",
   email_exists: "exists",
   weak_password: "weak",
-  same_password: "weak",
+  same_password: "same",
   email_address_invalid: "email",
   validation_failed: "email",
   over_request_rate_limit: "busy",

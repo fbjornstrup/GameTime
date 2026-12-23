@@ -2540,11 +2540,14 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .password-rules li[data-met] { color: #20533c; }
 .password-rules li[data-met] .rule-mark { border-color: #2f7d58; background: #2f7d58; animation: rule-tick 380ms var(--ease-bounce); }
 @keyframes rule-tick { from { transform: scale(.55); } }
+.account-forgot { margin: 0 0 16px; color: var(--muted); }
+.account-forgot-link { display: block; min-height: 44px; margin: -8px 0 8px; padding: 0; text-align: left; }
+.account-submit + .account-forgot-link { margin: 6px auto 0; text-align: center; }
 .account-form .error { margin: 0 0 14px; }
 .account-form .error .text-button, .saved-games .error .text-button { min-height: 0; padding: 0 2px; color: inherit; }
 .account-submit { width: 100%; gap: 9px; }
 .account-privacy { margin: 13px 0 0; font-size: 14px; line-height: 1.4; }
-.account-sent .notice { margin-bottom: 16px; }
+.account-sent .notice { margin-bottom: 16px; overflow-wrap: anywhere; }
 .account-sent .button { width: 100%; }
 .account-who { margin: -8px 0 20px; color: var(--muted); overflow-wrap: anywhere; }
 .saved-games h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 11px; font: 850 19px/1.2 var(--display); letter-spacing: -.025em; }

@@ -14,7 +14,7 @@ export function cloud() {
   return pending;
 }
 
-// Whether this browser may have a session to restore: a stored one, or a link from a confirmation email.
+// Whether this browser may have a session to restore: a stored one, or a link from an email.
 export function mayBeSignedIn() {
   try {
     if (localStorage.getItem(accountKey)) return true;
@@ -42,6 +42,19 @@ export async function signUp(email, password) {
   const { auth } = await cloud();
   const data = check(await auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin } }));
   return { user: data.user, signedIn: Boolean(data.session) };
+}
+
+// Sends the link that lets someone choose a new password. Supabase answers the same whether the address has an
+// account or not, so nobody can find out who has one.
+export async function sendPasswordLink(email) {
+  const { auth } = await cloud();
+  check(await auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/` }));
+}
+
+// Gives the account signed in a new password.
+export async function changePassword(password) {
+  const { auth } = await cloud();
+  check(await auth.updateUser({ password }));
 }
 
 export async function signOut() {
