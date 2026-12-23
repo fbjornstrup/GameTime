@@ -603,8 +603,9 @@ export function Editor({
               <div className="game-settings">
                 {/* A trivia game is told who plays on its next page, so only a card game without a list of names asks here. */}
                 {party && !roster.trim() && <PlayerPicker value={playerCount} onChange={onPlayerCountChange} />}
-                {/* A Top 10 game is as long as the host likes: the number is for the next draft, like the difficulty. */}
-                {rounds && <Stepper label={t("editor.rounds")} value={rounds} min={topTenRounds.min} max={topTenRounds.max}
+                {/* A Top 10 game is as long as the host likes: the number is for the next draft, like the difficulty.
+                    The screens call a round a question: the host found "rounds" could be read as whole games. */}
+                {rounds && <Stepper label={t("editor.questions")} value={rounds} min={topTenRounds.min} max={topTenRounds.max}
                   onChange={(value) => update({ rounds: value })} />}
                 <Segmented label={t(party ? "common.vibe" : "editor.difficulty")} value={difficulty}
                   onChange={(value) => update({ difficulty: value })}

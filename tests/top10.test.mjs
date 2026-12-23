@@ -4,14 +4,16 @@ import { canPlay, formats, gameContent, hasGameShape, itemCount, repeatedItems }
 import { library, surpriseGame } from "../src/surprise.mjs";
 import { savedDraft, savedSession } from "../src/storage.mjs";
 import {
-  canUndoTopTen, createTopTenSession, heldPlace, listSize, placePoints, rankedBy, roundsOf, sameRanking, tidyList, topTenAction,
+  canUndoTopTen, createTopTenSession, listSize, offList, placePoints, rankedBy, roundsOf, sameRanking, tidyList, topTenAction,
   topTenFinished, topTenFormat, topTenRounds, topTenSoundFor, topTenState, validList, validTopTenSession,
 } from "../src/top10.mjs";
 
 const game = { title: "Top 10 Mix", items: library.lists.slice(0, 5) };
 const start = (names = ["Ben", "Mia", "Leo"]) => createTopTenSession(game, names);
 const play = (session, ...actions) => actions.reduce(topTenAction, session);
-const reveal = (session, to = listSize) => topTenAction(session, { type: "reveal", round: session.round, to });
+const reveal = (session) => topTenAction(session, { type: "reveal", round: session.round });
+// A round as an earlier build could save it, which showed the list a place at a time: only some places showing.
+const partShown = (session, count) => ({ ...session, shown: session.shown.map((shown, index) => index === session.round ? count : shown) });
 const pick = (session, team, place) => topTenAction(session, { type: "pick", round: session.round, team, place });
 const next = (session) => topTenAction(session, { type: "next", round: session.round });
 const scores = (session) => session.teams.map(({ score }) => score);
@@ -23,7 +25,7 @@ test("a place on the list is its points, and anything below tenth is nothing", (
 });
 
 test("a Top 10 game is five rounds of ten, and one of the games the builder makes", () => {
-  assert.deepEqual(formats[topTenFormat], { label: "round", count: 5 });
+  assert.deepEqual(formats[topTenFormat], { label: "question", count: 5 });
   assert.ok(canPlay(topTenFormat, game));
   const [first] = game.items;
   assert.ok(validList(first));
@@ -42,28 +44,56 @@ test("a Top 10 game is five rounds of ten, and one of the games the builder make
   assert.deepEqual(gameContent(topTenFormat, { ...game, extra: 1, items: game.items.map((item) => ({ ...item, more: true })) }), game);
 });
 
-test("a round is revealed from first place to tenth, and only then closed", () => {
+test("one press shows the whole list, and only then is a round scored and closed", () => {
   let session = start();
   assert.equal(topTenState(session).shown, 0);
-  assert.equal(pick(session, 0, 1), session, "nothing to tap before a place is showing");
+  assert.equal(pick(session, 0, 1), session, "nothing to tap before the list is out");
+  assert.equal(pick(session, 0, offList), session, "and nobody is off a list that is not out");
   assert.equal(next(session), session, "a round is not left before its list is out");
-  session = reveal(session, 1);
-  session = reveal(session, 2);
-  assert.equal(reveal(session, 2), session, "a late tick of the reveal does nothing");
-  assert.equal(reveal(session, 1), session);
-  assert.equal(reveal(session, 11), session);
+  session = reveal(session);
+  assert.deepEqual([topTenState(session).shown, topTenState(session).full], [listSize, true]);
+  assert.equal(reveal(session), session, "a second press does nothing");
+  session = next(pick(session, 0, 2));
+  assert.deepEqual([session.round, topTenState(session).shown, scores(session)], [1, 0, [2, 0, 0]]);
+  assert.equal(topTenAction(session, { type: "reveal", round: 0 }), session, "an action names the round it was made on");
+});
+
+test("a game saved while the list came a place at a time plays on: the same press shows the rest", () => {
+  let session = partShown(start(), 2);
+  assert.ok(validTopTenSession(copy(session)));
+  assert.ok(!topTenState(session).full);
   assert.equal(pick(session, 0, 3), session, "third place is not showing yet");
+  assert.equal(pick(session, 0, offList), session);
+  assert.equal(next(session), session);
   session = pick(session, 0, 2);
   assert.deepEqual(scores(session), [2, 0, 0]);
-  session = reveal(session, heldPlace);
-  assert.ok(!topTenState(session).full);
-  assert.equal(next(session), session);
+  assert.ok(validTopTenSession(copy(session)));
   session = reveal(session);
-  assert.ok(topTenState(session).full);
-  session = next(session);
-  assert.equal(session.round, 1);
-  assert.equal(topTenState(session).shown, 0);
-  assert.equal(topTenAction(session, { type: "reveal", round: 0, to: 5 }), session, "an action names the round it was made on");
+  assert.ok(topTenState(session).full && validTopTenSession(copy(session)));
+  assert.deepEqual(scores(session), [2, 0, 0]);
+});
+
+test("the game asks about one player at a time: a place, or an answer that was not on the list", () => {
+  let session = reveal(start());
+  assert.deepEqual(topTenState(session).waiting, [0, 1, 2], "in the order the players were entered");
+  session = pick(session, 0, 7);
+  assert.deepEqual(topTenState(session).waiting, [1, 2]);
+  session = pick(session, 1, offList);
+  assert.deepEqual([topTenState(session).waiting, scores(session), session.picks[0]], [[2], [7, 0, 0], [7, offList, null]]);
+  assert.ok(validTopTenSession(copy(session)), "an answer that was not on the list is saved as one");
+  assert.deepEqual(topTenState(session).holders.flat(), [0], "and holds no place");
+  session = pick(session, 2, 7);
+  assert.deepEqual([topTenState(session).waiting, topTenState(session).holders[6]], [[], [0, 2]]);
+  // Putting an answer right: off the list after all, on it after all, and taken back.
+  session = pick(session, 0, offList);
+  assert.deepEqual(scores(session), [0, 0, 7]);
+  session = pick(session, 1, 10);
+  assert.deepEqual(scores(session), [0, 10, 7]);
+  session = pick(session, 0, offList);
+  assert.deepEqual([session.picks[0][0], topTenState(session).waiting], [null, [0]], "the same tap again takes it back");
+  session = topTenAction(session, { type: "undo" });
+  assert.equal(session.picks[0][0], offList, "and Undo brings it back");
+  assert.ok(validTopTenSession(copy(session)));
 });
 
 test("the host taps a place and then a team: the place is the score, and several teams may share it", () => {
@@ -88,7 +118,7 @@ test("a correction never counts twice: the same tap takes a score back and anoth
   assert.deepEqual(session.picks[0], [9, null, null]);
   session = pick(session, 0, 9);
   assert.deepEqual(scores(session), [0, 0, 0], "the same tap again takes it back");
-  for (const bad of [{ team: 3, place: 1 }, { team: -1, place: 1 }, { team: 0, place: 0 }, { team: 0, place: 11 }, { team: 0.5, place: 2 }]) {
+  for (const bad of [{ team: 3, place: 1 }, { team: -1, place: 1 }, { team: 0, place: -1 }, { team: 0, place: 11 }, { team: 0.5, place: 2 }]) {
     assert.equal(topTenAction(session, { type: "pick", round: 0, ...bad }), session);
   }
 });
@@ -115,7 +145,7 @@ test("Undo takes the last score back, one at a time, and shows the round it was 
 
 test("the host can step back a round and forward again without losing anything", () => {
   let session = next(pick(reveal(start()), 2, 10));
-  session = pick(reveal(session, 4), 0, 3);
+  session = pick(partShown(session, 4), 0, 3);
   const there = session;
   assert.equal(topTenAction(start(), { type: "back", round: 0 }).round, 0, "no round before the first");
   session = topTenAction(session, { type: "back", round: 1 });
@@ -157,16 +187,9 @@ test("the game ends after the last round with every team's points, and all joint
   assert.deepEqual(scores(finished([[], [], [], [], []])), [0, 0, 0]);
 });
 
-test("skipping ahead gives the same game as watching the whole reveal", () => {
-  const steps = Array.from({ length: listSize }, (_, index) => index + 1).reduce((session, to) => reveal(session, to), start());
-  const jump = reveal(reveal(start(), 1), heldPlace);
-  assert.deepEqual(steps, reveal(jump));
-  assert.deepEqual(steps, reveal(start()), "and as showing the list at once, as with reduced motion");
-});
-
 test("a reload comes back to the same place in the game", () => {
   let session = next(pick(pick(reveal(start(["A", "B", "C", "D", "E", "F", "G", "H", "I"])), 0, 8), 8, 8));
-  session = pick(reveal(session, 6), 4, 6);
+  session = pick(partShown(session, 6), 4, 6);
   const saved = savedSession(copy(session));
   assert.deepEqual(saved, session);
   assert.equal(topTenState(saved).shown, 6);
@@ -183,6 +206,8 @@ test("a saved game that does not add up is not opened", () => {
     ["a pick on a place that was never shown", broken((value) => { value.picks[1][1] = 4; value.teams[1].score = 4; })],
     ["a round that was left before its list was out", broken((value) => { value.shown[0] = 7; })],
     ["a place past tenth", broken((value) => { value.picks[0][0] = 11; })],
+    ["an answer off a list that is not out", broken((value) => { value.picks[1][1] = offList; })],
+    ["a place before first", broken((value) => { value.picks[0][1] = -1; })],
     ["a list of nine", broken((value) => { value.game.items[2].answers.pop(); })],
     ["a round that does not exist", broken((value) => { value.round = 7; })],
     ["one team", broken((value) => { value.teams.length = 1; value.picks.forEach((entry) => { entry.length = 1; }); })],
@@ -231,13 +256,13 @@ test("a change in the game has its sound, and a reload, an undo and a step back 
   const first = start();
   assert.equal(topTenSoundFor(null, first), null);
   assert.equal(topTenSoundFor(first, first), null);
-  const one = reveal(first, 1);
-  assert.equal(topTenSoundFor(first, one), "open");
-  const nine = reveal(one, heldPlace);
-  const ten = reveal(nine);
-  assert.equal(topTenSoundFor(nine, ten), "bet", "tenth place has a sound of its own");
+  const ten = reveal(first);
+  assert.equal(topTenSoundFor(first, ten), "bet", "the list coming out has a sound of its own");
   const scored = pick(ten, 0, 10);
   assert.equal(topTenSoundFor(ten, scored), "right");
+  const missed = pick(scored, 1, offList);
+  assert.equal(topTenSoundFor(scored, missed), "wrong", "an answer that was not on the list");
+  assert.equal(topTenSoundFor(missed, pick(missed, 1, 4)), "right");
   const cleared = pick(scored, 0, 10);
   assert.equal(topTenSoundFor(scored, cleared), "pass");
   assert.equal(topTenSoundFor(cleared, topTenAction(cleared, { type: "undo" })), null);
