@@ -369,8 +369,6 @@ textarea { resize: vertical; }
 .game-create-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .game-create-actions .button { flex: 1 1 auto; }
 .draft-confirmation { margin-top: 12px; padding: 11px; border: 1px solid var(--line); border-radius: 7px; }
-.pending-session { padding-bottom: 12px; }
-.pending-session .action-row { margin-top: 8px; }
 /* A game another tab has replaced, and a screen that could not be drawn: one calm panel with the way on. */
 .lost-game .panel, .crash-page .panel { display: grid; gap: 14px; max-width: 680px; padding: clamp(18px, 2.4vw, 30px); }
 .lost-game .panel p, .crash-page .panel p { font-size: clamp(16px, 1.3vw, 19px); line-height: 1.45; overflow-wrap: break-word; }
@@ -939,7 +937,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .final-row > strong, .vote-names .button > span, .next-pick-names .button, .card-for-name, .picker-line, .results h1,
   .editor-category span, .page-context, .quiz-choices li, .segmented button, .saved-game h4, .setup-game-copy h2,
   .resume-card h3, .dragon-award strong, .advent-friends li, .advent-answer strong, .bid-name, .rank-name, .auction-turn strong,
-  .feedback-message, .place-answer, .award-title > span, .chip-name, .topten-outside > span, .friends-offer > .button > span) {
+  .feedback-message, .place-answer, .award-title > span, .chip-name, .topten-outside > span, .friends-offer > .button > span,
+  .running-game-name) {
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 9 4 3;
@@ -2109,8 +2108,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .game-card:active .card-cta:not(:disabled) { transform: translateY(1px) scale(.975); }
 
 /* The making and setup pages arrive in order: the heading, the intro, then the two panels. */
-.standard-page:not(.play-page, .party-play, .pending-session) > :is(h1, .intro) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
-.standard-page:not(.play-page, .party-play, .pending-session) > .intro { animation-delay: 90ms; }
+.standard-page:not(.play-page, .party-play) > :is(h1, .intro) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
+.standard-page:not(.play-page, .party-play) > .intro { animation-delay: 90ms; }
 :is(.editor-grid, .setup-grid) > * { animation: scene-arrive 760ms var(--ease-calm) 260ms backwards; }
 :is(.editor-grid, .setup-grid) > :nth-child(2) { animation-delay: 380ms; }
 /* A draft that has just been written is dealt in: its fields one after another, its questions tile by tile. */
@@ -2592,6 +2591,42 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .save-game[data-saved] svg { animation: save-game-pop 460ms var(--ease-bounce); }
 @keyframes save-game-pop { from { transform: scale(.5) rotate(-12deg); } }
 .draft-panel > .draft-keep + .error { margin-top: -4px; }
+
+/* The question asked before a new game ends the one in progress: a pop-up in the middle of the screen, on a
+   phone too, with the game that would end shown on a card of the resume card's kind. */
+.account-dialog.new-game-dialog { width: min(100% - 28px, 440px); max-height: calc(100% - 28px); margin: auto; -webkit-user-select: none; user-select: none; }
+.new-game-dialog::backdrop { background: rgb(17 26 78 / .52); }
+.new-game-sheet { display: grid; gap: 13px; padding: clamp(20px, 3.4vw, 30px); }
+.new-game-sheet h2 { font: 850 clamp(28px, 3vw, 35px)/1.06 var(--display); letter-spacing: -.045em; text-wrap: balance; }
+.new-game-sheet h2:focus { outline: none; }
+.new-game-about { color: var(--muted); font-size: clamp(16px, 1.3vw, 17.5px); line-height: 1.42; text-wrap: pretty; }
+.running-game { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px 15px 12px 13px; border: 1px solid var(--line); border-radius: 16px; background: var(--field); }
+.running-game .game-art { width: 56px; aspect-ratio: 1.2; border-radius: 6px 12px 8px 9px; rotate: -6deg; }
+.running-game-state { display: flex; align-items: center; gap: 9px; color: #a93a25; font-size: 11.5px; font-weight: 800; letter-spacing: .09em; line-height: 1.3; text-transform: uppercase; }
+.running-game-state::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e2573f; animation: live-dot 2600ms ease-out infinite; }
+:lang(ja) .running-game-state { letter-spacing: .03em; }
+.running-game-name { margin-top: 3px; font: 900 clamp(19px, 1.7vw, 22px)/1.1 var(--display); letter-spacing: -.035em; overflow-wrap: break-word; }
+.running-game-kind { margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.25; }
+.new-game-actions { display: grid; gap: 9px; margin-top: 5px; }
+.new-game-actions .button { width: 100%; min-height: 50px; gap: 8px; }
+/* A small phone: the picture is a little smaller, so "Game in progress" keeps to its one line. */
+@media (max-width: 380px) {
+  .new-game-sheet { padding: 20px 18px 18px; }
+  .running-game { gap: 12px; padding: 11px 12px; }
+  .running-game .game-art { width: 46px; }
+  .running-game .game-art svg { width: 26px; height: 26px; }
+  .running-game-state { gap: 7px; font-size: 11px; letter-spacing: .07em; }
+}
+/* A phone lying sideways is low: the question and the game stand beside the two buttons. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .account-dialog.new-game-dialog { width: min(100% - 28px, 640px); }
+  .new-game-sheet { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 8px 22px; padding: 18px 20px; }
+  .new-game-sheet h2 { grid-area: 1 / 1; align-self: end; font-size: 26px; }
+  .new-game-about { grid-area: 2 / 1; align-self: start; font-size: 15px; line-height: 1.35; }
+  .running-game { grid-area: 1 / 2; align-self: end; }
+  .new-game-actions { grid-area: 2 / 2; align-self: start; margin-top: 0; }
+  .new-game-actions .button { min-height: 46px; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .account-dialog[open] { animation: account-arrive 460ms var(--ease-settle); }

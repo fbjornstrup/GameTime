@@ -9,6 +9,7 @@ import { track, trackView } from "./track.mjs";
 import { sharedGame } from "./cloud.mjs";
 import { Editor } from "./Editor.jsx";
 import { GameArt } from "./GameArt.jsx";
+import { NewGameDialog } from "./NewGame.jsx";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { SiteHeader } from "./Header.jsx";
 import { showHead } from "./head.mjs";
@@ -401,7 +402,6 @@ export function App() {
   // False when the browser refused the last save. The game on screen is then the one to trust,
   // not the older one still in storage.
   const stored = useRef(true);
-  const startConfirmation = useRef(null);
   const confirmationOpener = useRef(null);
   const { page, game: setupGame } = screen;
   // A game on the table is drawn by its own screen, whatever page this tab was on: see src/table.mjs.
@@ -553,9 +553,6 @@ export function App() {
   useEffect(() => { save(rosterKey, roster); }, [roster]);
   useEffect(() => { save(drinksKey, drinks); }, [drinks]);
   useScreenAwake(page === "play" && Boolean(session) && !sessionIsFinished);
-  useEffect(() => {
-    if (nextSession) startConfirmation.current?.focus();
-  }, [nextSession]);
 
   // A change of page is one view transition where the browser has them: the old page fades into the new one
   // and the game's picture moves across. Elsewhere, and with motion reduced, the page simply changes.
@@ -703,7 +700,7 @@ export function App() {
     else if (active) setSession(active);
   }
 
-  // The replace prompt holds the game as it was set up, so any later change to that setup withdraws it.
+  // The question about a new game holds the game as it was set up, so any later change to that setup withdraws it.
   const withdrawStart = () => setNextSession(null);
   const changeRoster = (value) => { withdrawStart(); setRoster(value); };
   const changePlayerCount = (value) => { withdrawStart(); setPlayerCount(value); };
@@ -762,17 +759,6 @@ export function App() {
             <div className="action-row">
               {session && <button className="button" onClick={() => setDisplaced(null)}>{t("lost.resume")}</button>}
               <button className={session ? "button button-outline" : "button"} onClick={home}>{t("lost.back")}</button>
-            </div>
-          </section>
-        </div>}
-        {nextSession && <div className="standard-page pending-session">
-          <section className="panel" aria-label={t("replace.label")}>
-            <p ref={startConfirmation} tabIndex={-1}>{t("replace.question")}</p>
-            {session && <p className="field-note">{t("replace.current", { game: [t(`format.${session.format}.name`),
-              session.game?.title].filter(Boolean).join(" · ") })}</p>}
-            <div className="action-row">
-              <button className="button" onClick={() => launch(nextSession)}>{t("replace.start")}</button>
-              <button className="text-button" onClick={keepCurrentGame}>{t("replace.keep")}</button>
             </div>
           </section>
         </div>}
@@ -849,6 +835,9 @@ export function App() {
       </main>
       {/* The way to the feedback form: a speech bubble in the corner of the library, where it is in nobody's way. */}
       {page === "home" && <FeedbackButton open={feedbackOpen} onOpen={() => setFeedbackOpen(true)} />}
+      {/* A new game would end the one in progress: asked in a pop-up over the page, where it cannot be missed. */}
+      <NewGameDialog open={Boolean(nextSession)} current={session}
+        onStart={() => { if (nextSession) launch(nextSession); }} onKeep={keepCurrentGame} />
       <AccountPanel onOpen={openSaved} unsavedDraft={unsavedDraft} onFeedback={() => setFeedbackOpen(true)}
         onAdmin={() => setAdminPanel({ notice: null })} />
       <FeedbackPanel open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />

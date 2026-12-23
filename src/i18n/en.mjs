@@ -311,11 +311,10 @@ const ui = {
   "home.makeGame": "Create game: {game}",
 
   // Replacing a game in progress
-  "replace.label": "Replace current game",
-  "replace.question": "Replace your game in progress?",
+  "replace.question": "Start a new game?",
+  "replace.explain": "A game is still in progress. It ends when the new one starts, and can’t be resumed.",
   "replace.start": "Start new game",
   "replace.keep": "Keep current game",
-  "replace.current": "In progress: {game}",
   "lost.heading": "Another game was started",
   "lost.replaced": "{game} was replaced by a newer game on this device, so it can’t go on here. Nothing was changed in the new game.",
   "lost.gone": "This game is no longer saved on this device.",
