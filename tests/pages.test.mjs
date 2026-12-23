@@ -5,11 +5,12 @@ import { adventFormat } from "../src/advent.mjs";
 import { auctionFormat } from "../src/auction.mjs";
 import { dragonFormat } from "../src/dragon.mjs";
 import { formats } from "../src/game.mjs";
+import { loadLocale } from "../src/i18n/index.mjs";
 import { midnightFormat } from "../src/midnight.mjs";
 import { chooseLanguage, languages } from "../src/i18n/languages.mjs";
 import { gameSlugs, groupFormats, groupSlugs, pageIn, pageName, pagePath, plainClick, pressLink, site, sitePages } from "../src/pages.mjs";
 import { truthDareFormat } from "../src/truth-dare.mjs";
-import { pageFile, pageHead, pageHtml, pagePlain, pageText, robots, shareImage, sitemap } from "../scripts/site-pages.mjs";
+import { notFoundHtml, pageFile, pageHead, pageHtml, pagePlain, pageText, robots, shareImage, sitemap } from "../scripts/site-pages.mjs";
 
 const codes = languages.map(({ code }) => code);
 const template = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -156,4 +157,33 @@ test("the sitemap lists every address once, and robots.txt points to it", () => 
   assert.ok(robots.includes(`Sitemap: ${site}/sitemap.xml`) && robots.includes("Disallow: /api/"));
   assert.equal(pageFile("en", {}), "index.html");
   assert.equal(pageFile("da", { format: "board" }).replaceAll("\\", "/"), "da/jeopardy/index.html");
+});
+
+test("a game's example questions are whole, are not cards of the ready-made decks, and are in its plain words", async () => {
+  let guides = 0;
+  for (const language of codes) {
+    const content = await loadLocale(language);
+    for (const [format, guide] of Object.entries(content.guides ?? {})) {
+      guides++;
+      assert.ok(Object.hasOwn(gameSlugs, format));
+      assert.deepEqual(guide.lists.map(({ vibe }) => vibe), ["easy", "mixed", "hard"]);
+      const items = guide.lists.flatMap((list) => list.items);
+      assert.equal(items.length, 18);
+      assert.equal(new Set(items).size, items.length);
+      const deck = [...content.samples[format].items.map(({ prompt }) => prompt), ...content.library.party[format]];
+      for (const item of items) assert.ok(!deck.some((prompt) => item.endsWith(prompt)), item);
+      const plain = pagePlain(language, { format });
+      for (const [question, answer] of guide.faq) assert.ok(question && answer && plain.includes(`<h3>${question}</h3>`), question);
+      assert.equal(plain.match(/<li>(?!<a)/g).length, items.length);
+    }
+  }
+  assert.ok(guides >= 2);
+  assert.ok(!pagePlain("de", { format: "never" }).includes("undefined"));
+});
+
+test("an address that names nothing gets the app with a page search engines leave out, and nothing rewrites it to the library", () => {
+  const page = notFoundHtml(pageHtml(template, "en", {}));
+  assert.ok(page.includes('<meta name="robots" content="noindex" />') && page.includes('<div id="root"></div>'));
+  assert.ok(!/rel="(canonical|alternate)"/.test(page));
+  assert.equal(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url))).rewrites, undefined);
 });

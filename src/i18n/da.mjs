@@ -2425,5 +2425,64 @@ export default {
     { "kind": "line", "text": "Tracey Emins værk ‘My Bed’: hendes egen uredte seng (2014)", "story": "Med tomme vodkaflasker, cigaretskod og brugt undertøj. I 2000 havde det kostet 150.000 pund.", "price": 2546500, "currency": "GBP" },
     { "kind": "line", "text": "‘America’, Maurizio Cattelans fungerende toilet af massivt guld (2025)", "story": "101 kilo guld. Der kom ét eneste bud, kun lige over guldets værdi.", "price": 12110000, "currency": "USD" },
     { "kind": "line", "text": "Internetadressen sex.com (2010)", "story": "I 90’erne blev den stjålet fra sin ejer med et forfalsket brev.", "price": 13000000, "currency": "USD" },
-  ]
+  ],
+  "guides": {
+    "never": {
+      "title": "Jeg har aldrig-spørgsmål at starte med",
+      "intro": "Læs et højt. Alle, der har prøvet det, drikker eller tager en finger ned på en tør aften. Eller lad spillet skrive en ny bunke til netop jer.",
+      "lists": [
+        {
+          "vibe": "easy",
+          "items": [
+            "Jeg har aldrig vinket igen til en, der vinkede til personen bag mig",
+            "Jeg har aldrig svaret ”i lige måde”, da tjeneren sagde velbekomme",
+            "Jeg har aldrig set en serie færdig uden den, jeg havde lovet at se den med",
+            "Jeg har aldrig ladet, som om jeg kendte et band, fordi alle andre gjorde",
+            "Jeg har aldrig gemt de gode snacks, før gæsterne kom",
+            "Jeg har aldrig skrevet ”er der om fem minutter” hjemme fra sofaen"
+          ]
+        },
+        {
+          "vibe": "mixed",
+          "items": [
+            "Jeg har aldrig sendt en besked om en person til personen selv",
+            "Jeg har aldrig dukket op til en fest en dag for tidligt eller en dag for sent",
+            "Jeg har aldrig sagt ja til en date mere, kun fordi restauranten var god",
+            "Jeg har aldrig fået hele gruppechatten til at godkende en helt afslappet sms",
+            "Jeg har aldrig gemt mig i Netto for en, jeg engang har datet",
+            "Jeg har aldrig holdt en tale, ingen havde bedt om"
+          ]
+        },
+        {
+          "vibe": "hard",
+          "items": [
+            "Jeg har aldrig vågnet i en jakke, der ikke var min",
+            "Jeg har aldrig kysset to fra samme vennegruppe",
+            "Jeg har aldrig fået besked på at forlade en karaokebar",
+            "Jeg har aldrig bestilt en rejse efter midnat og først opdaget det på kvitteringen",
+            "Jeg har aldrig skrevet til en eks og givet autokorrektur skylden",
+            "Jeg har aldrig gemt mig for mine egne gæster til min egen fest"
+          ]
+        }
+      ],
+      "faq": [
+        [
+          "Hvordan spiller man Jeg har aldrig?",
+          "Skiftes til at læse en sætning, der begynder med ”Jeg har aldrig”. Alle, der har prøvet det, drikker eller tager en finger ned. Har ingen prøvet det, drikker oplæseren. Det bedste er historien bagefter."
+        ],
+        [
+          "Kan man spille uden alkohol?",
+          "Ja. Vælg Tør aften, før I går i gang, og tæl på fingrene i stedet. I kan også bruge alt muligt andet i glasset, også vand."
+        ],
+        [
+          "Hvad skal vi bruge?",
+          "Én telefon og jeres venner. Spillet kører i browseren: I skal ikke installere noget, oprette en konto eller betale."
+        ],
+        [
+          "Kan spørgsmålene handle om os?",
+          "Ja. Skriv et par fakta eller interne jokes, før I laver bunken, så bygger nogle af kortene på dem."
+        ]
+      ]
+    }
+  }
 };

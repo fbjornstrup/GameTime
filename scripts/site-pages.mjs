@@ -120,6 +120,19 @@ export function pageHead(language, page) {
   return lines.join("\n    ");
 }
 
+// A game's example questions and answers (`GameGuide` in src/GameGuide.jsx), where the language has them.
+function guidePlain(language, format) {
+  const guide = locales[language].guides?.[format];
+  if (!guide) return [];
+  return [
+    `<h2>${escape(guide.title)}</h2>`, `<p>${escape(guide.intro)}</p>`,
+    ...guide.lists.map(({ vibe, items }) => (
+      `<h3>${escape(pageText(language, `vibe.${vibe}`))}</h3><ul>${items.map((item) => `<li>${escape(item)}</li>`).join("")}</ul>`
+    )),
+    ...guide.faq.map(([question, answer]) => `<h3>${escape(question)}</h3><p>${escape(answer)}</p>`),
+  ];
+}
+
 // The page in plain words and links, for a reader that runs no JavaScript: some search engines, and the programs
 // that read pages for chat assistants. It says what the app shows: the game, its rules, and the way to the others.
 export function pagePlain(language, page) {
@@ -136,7 +149,7 @@ export function pagePlain(language, page) {
   if (page.format) {
     parts.push(`<h1>${t(`format.${page.format}.name`)}</h1>`, `<p>${t(`format.${page.format}.tagline`)}</p>`,
       `<p>${t(`seo.${name}.description`)}</p>`, `<h2>${t("common.rules")}</h2>`,
-      ...rules[page.format].map((key) => `<p>${t(key)}</p>`),
+      ...rules[page.format].map((key) => `<p>${t(key)}</p>`), ...guidePlain(language, page.format),
       `<p>${link({}, "One More")}</p>`, groups(Object.keys(groupSlugs)));
   } else {
     parts.push(`<h1>${page.group ? t(`header.${page.group}`) : "One More"}</h1>`, `<p>${t(`seo.${name}.description`)}</p>`,
@@ -160,6 +173,14 @@ export function pageHtml(template, language, page) {
     .replace(/<html lang="[^"]*">/, `<html lang="${language}">`)
     .replace(between("page:head"), (_, open, close) => `${open}\n    ${pageHead(language, page)}\n    ${close}`)
     .replace(between("page:plain"), (_, open, close) => `${open}\n    ${pagePlain(language, page)}\n    ${close}`);
+}
+
+// The page for an address that names nothing. A host serves it with "404 Not Found", so a search engine does not take
+// every mistyped address for a copy of the library. A visitor still gets the app, which shows the library.
+export function notFoundHtml(built) {
+  return built
+    .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex" />')
+    .replace(/\s*<link rel="(?:canonical|alternate)"[^>]*>/g, "");
 }
 
 // Every address, each with the same page in the other languages, for search engines to find them all.
@@ -220,6 +241,7 @@ export function sitePagesPlugin() {
           writeFileSync(file, pageHtml(built, language, page));
         }
       }
+      writeFileSync(path.join(options.dir, "404.html"), notFoundHtml(built));
       writeFileSync(path.join(options.dir, "sitemap.xml"), sitemap());
       writeFileSync(path.join(options.dir, "robots.txt"), robots);
     },

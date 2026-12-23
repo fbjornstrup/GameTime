@@ -17,7 +17,7 @@ These are the rules that hold everywhere. What the host decided about one game o
 | How any screen looks, moves or fits | `docs/notes/screens.md` |
 | Signing in, saved games, share links, passwords | `docs/notes/accounts.md` |
 | Feedback, visitor numbers, the admin panel | `docs/notes/feedback-and-numbers.md` |
-| Addresses, search engines, the Back button | `docs/notes/addresses-and-search.md` |
+| Addresses, search engines, the example questions under a game, the Back button | `docs/notes/addresses-and-search.md` |
 
 A new decision goes into the file it belongs to, and into this one only when it holds for the whole site: this file is read in full every time, so keep it short.
 
