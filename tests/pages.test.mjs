@@ -5,6 +5,7 @@ import { adventFormat } from "../src/advent.mjs";
 import { auctionFormat } from "../src/auction.mjs";
 import { dragonFormat } from "../src/dragon.mjs";
 import { formats } from "../src/game.mjs";
+import { midnightFormat } from "../src/midnight.mjs";
 import { chooseLanguage, languages } from "../src/i18n/languages.mjs";
 import { gameSlugs, groupFormats, groupSlugs, pageIn, pageName, pagePath, plainClick, pressLink, site, sitePages } from "../src/pages.mjs";
 import { truthDareFormat } from "../src/truth-dare.mjs";
@@ -14,7 +15,7 @@ const codes = languages.map(({ code }) => code);
 const template = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
 test("every game has an address, and each is in one of the library's two groups", () => {
-  const games = [...new Set([...Object.keys(formats), truthDareFormat, dragonFormat, adventFormat, auctionFormat])].sort();
+  const games = [...new Set([...Object.keys(formats), truthDareFormat, dragonFormat, adventFormat, auctionFormat, midnightFormat])].sort();
   assert.deepEqual(Object.keys(gameSlugs).sort(), games);
   assert.deepEqual(Object.values(groupFormats).flat().sort(), games);
   assert.deepEqual(Object.keys(groupFormats), Object.keys(groupSlugs));

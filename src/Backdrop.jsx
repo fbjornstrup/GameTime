@@ -1,5 +1,5 @@
 // Scenery behind the game: slow pools of light, with rising bubbles behind a party game, rising embers behind
-// the dragon and falling snow behind the Advent Calendar. Behind a trivia game it is the lamp of the library's
+// the dragon and New Year's Eve, and falling snow behind the Advent Calendar. Behind a trivia game it is the lamp of the library's
 // picture: warm light that breathes and falls in rays, colour that drifts, and the board's own suits and cards
 // afloat at the edges. It never takes a tap and stands still when motion is reduced.
 import { useEffect, useRef, useState } from "react";

@@ -19,17 +19,18 @@ export const gameSlugs = {
   never: "never-have-i-ever",
   dragon: "dragons-teeth",
   advent: "advent-calendar",
+  midnight: "countdown-to-midnight",
   auction: "under-the-hammer",
 };
 
 // The library showing one of its groups.
 export const groupSlugs = { trivia: "trivia-games", party: "drinking-games" };
 
-// The games of each group, in the order the library lists them. The Advent Calendar is listed in season only,
-// but its address works all year.
+// The games of each group, in the order the library lists them. The Advent Calendar and Countdown to Midnight are
+// listed in season only, but their addresses work all year.
 export const groupFormats = {
   trivia: ["board", "quiz", "connection", "top10"],
-  party: ["advent", "truth-dare", "likely", "never", "dragon", "auction"],
+  party: ["midnight", "advent", "truth-dare", "likely", "never", "dragon", "auction"],
 };
 
 // Every page with an address: the library, its two groups, then the games.
