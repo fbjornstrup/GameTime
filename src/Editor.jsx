@@ -6,6 +6,7 @@ import { gameStamp } from "./account.mjs";
 import { itemAnswer } from "./answers.mjs";
 import { BackButton, Segmented, Stepper } from "./Controls.jsx";
 import { GameArt } from "./GameArt.jsx";
+import { GameGuide } from "./GameGuide.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { DrinkLevel } from "./DrinkLevel.jsx";
@@ -775,6 +776,8 @@ export function Editor({
           </div>}
         </section>
       </div>
+      {/* For whoever came to read about the game. Once a game is being made, the page is the builder alone. */}
+      {!drafting && <GameGuide format={format} />}
     </div>
   );
 }

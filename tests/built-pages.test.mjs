@@ -25,6 +25,7 @@ test("the build leaves one HTML file per address, each the app with its own head
 test("the build leaves the sitemap, robots.txt and the link-preview picture", async () => {
   const map = await readFile(built("sitemap.xml"), "utf8");
   assert.equal(map.match(/<loc>/g).length, languages.length * sitePages.length);
+  assert.match(await readFile(built("404.html"), "utf8"), /noindex/);
   assert.match(await readFile(built("robots.txt"), "utf8"), /Sitemap: https:\/\/onemoreround\.site\/sitemap\.xml/);
   assert.ok((await stat(built(shareImage.path.slice(1)))).size > 20000);
 });

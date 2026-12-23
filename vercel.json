@@ -5,12 +5,5 @@
   "outputDirectory": "dist/client",
   "functions": {
     "api/generate.js": { "maxDuration": 60 }
-  },
-  "rewrites": [
-    {
-      "source": "/((?!api/).*)",
-      "has": [{ "type": "header", "key": "accept", "value": ".*text/html.*" }],
-      "destination": "/index.html"
-    }
-  ]
+  }
 }
