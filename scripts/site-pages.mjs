@@ -37,6 +37,7 @@ const rules = {
   dragon: ["dragon.rules", "dragon.rulesNote"],
   advent: ["advent.rules", "advent.rulesNote"],
   auction: ["auction.rules", "auction.rulesNote"],
+  fireworks: ["fireworks.rules", "fireworks.rulesNote"],
 };
 
 // A text in a language, without the soft hyphens that only help a narrow screen.

@@ -25,12 +25,6 @@ export const adventNeeds = { quiz: mix.quiz, task: mix.task, everyone: mix.every
 // How many times the table’s sip count a door is worth: a gift, coal and Christmas Eve count double.
 export const doorSips = { quiz: 1, task: 1, everyone: 1, gift: 2, coal: 2, nisse: 1, finale: 2 };
 
-// The calendar is in the library in season: from the first of November to Twelfth Night, the sixth of January.
-export function christmasSeason(date = new Date()) {
-  const month = date.getMonth();
-  return month >= 10 || (month === 0 && date.getDate() <= 6);
-}
-
 function shuffled(list, random) {
   const copy = [...list];
   for (let index = copy.length - 1; index > 0; index--) {

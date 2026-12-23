@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   adventAction, adventDoors, adventFinished, adventFormat, adventSoundFor, adventState, adventSummary, canUndo,
-  christmasSeason, createAdventSession, doorDrinkers, doorWinners, maxAdventPlayers, needsFriend, nextFriend, opener,
+  createAdventSession, doorDrinkers, doorWinners, maxAdventPlayers, needsFriend, nextFriend, opener,
   planDoors, planKinds,
 } from "../src/advent.mjs";
 import { adventCues, createAdventSounds } from "../src/advent-sounds.mjs";
@@ -33,15 +33,6 @@ function play(session, entry = {}) {
     : kind === "finale" ? { winners: [0] } : needsFriend(session.doors[door]) ? { target: (opener(session, door) + 1) % 3 } : {};
   return act(next, { type: "settle", ...settle, ...entry });
 }
-
-test("the calendar is in the library from the first of November to Twelfth Night", () => {
-  assert.equal(christmasSeason(new Date(2026, 10, 1)), true);
-  assert.equal(christmasSeason(new Date(2026, 11, 24)), true);
-  assert.equal(christmasSeason(new Date(2027, 0, 6)), true);
-  assert.equal(christmasSeason(new Date(2027, 0, 7)), false);
-  assert.equal(christmasSeason(new Date(2027, 9, 31)), false);
-  assert.equal(christmasSeason(new Date(2027, 6, 1)), false);
-});
 
 test("twenty-three doors before Christmas Eve hold the planned mix, gently at first and never coal or a prank twice in a row", () => {
   for (let seed = 1; seed <= 200; seed++) {

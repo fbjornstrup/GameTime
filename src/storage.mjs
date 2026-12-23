@@ -8,6 +8,9 @@ import {
   dragonFormat, dragonRounds, dragonState, dragonStings, dragonTeeth, dragonTempers, dragonTricks, lowerTeeth,
   maxForfeitLength, maxForfeits,
 } from "./dragon.mjs";
+import {
+  boxSizes, chosenKinds, fireworkKinds, fireworksFormat, fireworksState, lineKinds, maxFireworksPlayers, maxOwnLines, maxSkyLine,
+} from "./fireworks.mjs";
 import { savedLink } from "./account.mjs";
 import { isLanguage } from "./i18n/languages.mjs";
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
@@ -198,10 +201,29 @@ function auctionSession(value) {
   return usable && auctionState(value) !== null;
 }
 
+// A box of Light the Fuse holds what each firework is, with the line it writes or the friend it comes down on, and
+// the rockets that have been lit.
+function fireworksSession(value) {
+  const { players, drinks, size, kinds, ownLines, seen, plan, log, midnight } = value;
+  if (!names(players, 2) || players.length > maxFireworksPlayers || new Set(players).size !== players.length) return false;
+  const firework = (entry) => {
+    if (!entry || typeof entry !== "object" || !fireworkKinds.includes(entry.kind)) return false;
+    if (lineKinds.includes(entry.kind)) return typeof entry.text === "string" && entry.text.trim() !== "" && entry.text.length <= maxSkyLine;
+    return !["lands", "pair"].includes(entry.kind) || wholeNumber(entry.target, 0, players.length - 1);
+  };
+  const usable = isDrinkLevel(drinks) && isLanguage(value.language) && boxSizes.includes(size) &&
+    Array.isArray(kinds) && kinds.every((kind) => chosenKinds.includes(kind)) && texts(ownLines, maxOwnLines, maxSkyLine) &&
+    texts(seen, 200, maxSkyLine) && Array.isArray(plan) && plan.length === size && plan.every(firework) &&
+    Array.isArray(log) && typeof midnight === "boolean";
+  // The fireworks are lit once more: a rocket too many, or a midnight before the box is empty, is refused there.
+  return usable && fireworksState(value) !== null;
+}
+
 export function savedSession(value) {
   if (value?.format === dragonFormat) return dragonSession(value) ? value : null;
   if (value?.format === adventFormat) return adventSession(value) ? value : null;
   if (value?.format === auctionFormat) return auctionSession(value) ? value : null;
+  if (value?.format === fireworksFormat) return fireworksSession(value) ? value : null;
   // A Top 10 game keeps a place for every team in every round, and scores that are what those places add up to.
   if (value?.format === topTenFormat) {
     return hasGameShape(topTenFormat, value.game) && validTopTenSession(value, { maxTeams }) ? value : null;
@@ -240,6 +262,11 @@ export function savedDraft(format, value) {
     if (!wholeNumber(draft.rounds, auctionRounds.min, auctionRounds.max)) delete draft.rounds;
     if (!Array.isArray(draft.kinds) || !draft.kinds.every((kind) => lotKinds.includes(kind))) delete draft.kinds;
     if (!Array.isArray(draft.specials) || !draft.specials.every((twist) => auctionTwists.includes(twist))) delete draft.specials;
+    if (typeof draft.ownText !== "string" || draft.ownText.length > 4000) delete draft.ownText;
+  }
+  if (format === fireworksFormat) {
+    if (!boxSizes.includes(draft.size)) delete draft.size;
+    if (!Array.isArray(draft.kinds) || !draft.kinds.every((kind) => chosenKinds.includes(kind))) delete draft.kinds;
     if (typeof draft.ownText !== "string" || draft.ownText.length > 4000) delete draft.ownText;
   }
   return draft;

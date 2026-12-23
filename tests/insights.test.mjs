@@ -213,7 +213,8 @@ test("every game the library lists can be counted", async () => {
   const { dragonFormat } = await import("../src/dragon.mjs");
   const { adventFormat } = await import("../src/advent.mjs");
   const { auctionFormat } = await import("../src/auction.mjs");
-  for (const format of [...Object.keys(formats), ...Object.keys(partyFormats), truthDareFormat, dragonFormat, adventFormat, auctionFormat]) {
+  const { fireworksFormat } = await import("../src/fireworks.mjs");
+  for (const format of [...Object.keys(formats), ...Object.keys(partyFormats), truthDareFormat, dragonFormat, adventFormat, auctionFormat, fireworksFormat]) {
     assert.ok(eventFormats.includes(format), format);
   }
 });

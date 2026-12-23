@@ -1,4 +1,4 @@
-import { Cards, CheckCircle, Gavel, Gift, GridNine, Hourglass, PuzzlePiece, Question, Ranking, Tooth } from "@phosphor-icons/react";
+import { Cards, CheckCircle, Gavel, Gift, GridNine, Hourglass, NewspaperClipping, PuzzlePiece, Question, Ranking, RocketLaunch, Tooth } from "@phosphor-icons/react";
 
 const icons = {
   board: GridNine,
@@ -11,6 +11,7 @@ const icons = {
   dragon: Tooth,
   advent: Gift,
   auction: Gavel,
+  fireworks: RocketLaunch,
 };
 
 // A game's picture: its icon on a tinted tile. Each icon has a small move of its own in the style sheet

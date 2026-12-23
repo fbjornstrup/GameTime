@@ -3756,3 +3756,214 @@ button.advent-door { cursor: pointer; }
 @media (max-width: 560px) {
   .list-edit > ol, .list-edit--outside > ol { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Light the Fuse, the New Year's special among the drinking games. The whole game is one night sky: the hour at the
+   top, what the last firework said in the middle, and five rockets in their bottles at the foot. The sky is as tall
+   as the screen leaves room for, so the rockets are always under the thumb. */
+[data-party="fireworks"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
+.fw-sky {
+  position: relative; isolation: isolate; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-width: 0;
+  min-height: clamp(460px, calc(100dvh - 214px), 780px); padding: clamp(14px, 1.8vw, 24px) clamp(14px, 2.6vw, 36px) 0;
+  overflow: clip; border-radius: 26px; color: #fffaf1; text-align: center;
+  background:
+    radial-gradient(circle at 23% 31%, rgb(255 254 250 / .8) 0 1.2px, transparent 1.8px) 0 0 / 211px 173px,
+    radial-gradient(circle at 71% 64%, rgb(255 254 250 / .6) 0 1px, transparent 1.6px) 37px 12px / 157px 139px,
+    radial-gradient(circle at 44% 82%, rgb(255 254 250 / .45) 0 .9px, transparent 1.5px) 80px 53px / 113px 127px,
+    radial-gradient(circle at 12% 55%, rgb(255 230 170 / .7) 0 1.4px, transparent 2px) 19px 91px / 331px 269px,
+    radial-gradient(120% 70% at 50% 108%, rgb(255 138 107 / .34), transparent 62%),
+    linear-gradient(180deg, #050d4a, #0a1b86 62%, #2338ae);
+  box-shadow: 0 18px 40px rgb(17 26 78 / .22);
+}
+.fw-sky::after { content: ""; position: absolute; inset: 5px; border: 2px solid rgb(255 206 97 / .42); border-radius: 21px; pointer-events: none; }
+.fw-sky [data-tone="gold"] { --tone: #ffce61; }
+.fw-sky [data-tone="coral"] { --tone: #ff8a6b; }
+.fw-sky [data-tone="sky"] { --tone: #9fd0ff; }
+.fw-sky [data-tone="mint"] { --tone: #8fe3b6; }
+.fw-sky [data-tone="rose"] { --tone: #ffa3c7; }
+.fw-night, .fw-air { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.fw-town { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(96px, 21%, 160px); }
+.fw-town-back { fill: #0a1768; }
+.fw-town-front { fill: #060e47; }
+.fw-town-clock { fill: #ffe39a; }
+.fw-town-windows rect { fill: #ffce61; opacity: .8; animation: fw-window 9s ease-in-out infinite; animation-delay: calc(var(--order) * -1.7s); }
+@keyframes fw-window { 46%, 58% { opacity: .8; } 52% { opacity: .2; } }
+
+/* Other people's fireworks over the roofs. */
+.fw-far { position: absolute; width: clamp(34px, 5vw, 62px); translate: -50% -50%; opacity: 0; animation: fw-far ease-out infinite; }
+.fw-far line { stroke: var(--tone); stroke-width: 1.6; stroke-linecap: round; }
+@keyframes fw-far { 0% { transform: scale(.1); opacity: 0; } 4% { opacity: .85; } 15% { transform: scale(1); opacity: .6; } 24%, 100% { transform: scale(1.12) translateY(4px); opacity: 0; } }
+
+.fw-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding-bottom: 12px; font-size: 15px; font-weight: 700; }
+.fw-clock { display: inline-flex; align-items: center; gap: 7px; color: var(--gold); font: 800 clamp(18px, 1.9vw, 24px)/1 var(--display); font-variant-numeric: tabular-nums; }
+.fw-count { color: rgb(255 250 241 / .85); font-variant-numeric: tabular-nums; }
+.fw-progress { position: absolute; right: 0; bottom: 0; left: 0; display: block; width: 100%; height: 4px; overflow: hidden; appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; background: rgb(255 250 241 / .18); }
+.fw-progress::-webkit-progress-bar { background: transparent; }
+.fw-progress::-webkit-progress-value { border-radius: 4px; background: var(--gold); transition: width 700ms var(--ease-calm); }
+.fw-progress::-moz-progress-bar { border-radius: 4px; background: var(--gold); }
+
+/* The rule that holds, kept in sight until the next one. */
+.fw-rule { justify-self: center; display: inline-flex; align-items: center; gap: 9px; max-width: 100%; margin: 10px 0 0; padding: 6px 16px 6px 12px; border: 1px solid rgb(255 206 97 / .5); border-radius: 22px; background: rgb(5 13 74 / .72); font-size: 15px; font-weight: 650; line-height: 1.25; text-align: left; }
+.fw-rule svg { flex: none; color: var(--gold); }
+.fw-rule small { color: var(--gold); font-size: 13px; font-weight: 700; }
+
+/* What the firework says: in the sky, in letters the table can read. */
+.fw-verdict { grid-row: 3; display: grid; align-content: center; justify-items: center; gap: clamp(8px, 1.4vh, 16px); min-width: 0; padding: 12px 0; container-type: inline-size; }
+.fw-verdict > * { max-width: 100%; }
+.fw-kind { display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px 5px 11px; border-radius: 20px; background: rgb(5 13 74 / .7); box-shadow: inset 0 0 0 1px rgb(255 206 97 / .55); color: var(--gold); font-size: 15px; font-weight: 750; }
+.fw-sky .fw-line {
+  max-width: min(100%, 19ch); margin: 0; font: 900 clamp(34px, min(5.4vw, 9vh), 78px)/1.03 var(--display); letter-spacing: -.035em; text-wrap: balance;
+  text-shadow: 0 2px 18px rgb(5 13 74 / .8), 0 0 2px rgb(5 13 74 / .9); overflow-wrap: anywhere;
+}
+.fw-sky .fw-line[data-long] { max-width: min(100%, 24ch); font-size: clamp(28px, min(4.2vw, 7.4vh), 60px); }
+.fw-sky .fw-line:focus { outline: none; }
+.fw-verdict .drink-line { justify-content: center; flex-wrap: wrap; gap: 4px 9px; margin: 0; color: #fffaf1; font-size: clamp(19px, 2vw, 28px); font-weight: 700; text-shadow: 0 1px 12px rgb(5 13 74 / .9); text-wrap: balance; }
+.fw-verdict .sip-drops { color: var(--gold); }
+
+/* The way up. The rocket is drawn at the foot of a layer as tall as the sky, so it climbs by the layer's own height;
+   the line is written in the sky as it bursts. */
+.fw-flight { position: absolute; inset: 0; opacity: 0; animation: fw-climb 640ms cubic-bezier(.3, .1, .5, 1); }
+.fw-flight i { position: absolute; bottom: 70px; left: 50%; width: 7px; height: 26px; margin-left: -3.5px; border-radius: 6px 6px 3px 3px; background: var(--tone); box-shadow: 0 0 14px var(--tone); }
+.fw-flight i::after { content: ""; position: absolute; top: 90%; left: 50%; width: 4px; height: 92px; margin-left: -2px; border-radius: 4px; background: linear-gradient(180deg, #fff2c4, rgb(255 206 97 / .55) 30%, rgb(255 206 97 / 0)); }
+@keyframes fw-climb {
+  0% { transform: translate(calc(var(--from) * var(--pad, 84px)), 0); opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translate(0, -58%); opacity: 0; }
+}
+.fw-burst { --r: calc(clamp(120px, 21vw, 270px) * var(--size)); position: absolute; width: 0; height: 0; }
+.fw-burst b { position: absolute; inset: calc(var(--r) * -.9); border-radius: 50%; background: radial-gradient(closest-side, #fffaf1, color-mix(in srgb, var(--tone) 70%, transparent) 26%, transparent 72%); opacity: .13; animation: fw-flash 900ms ease-out var(--at) backwards; }
+.fw-burst i { --far: rotate(var(--turn)) translateY(calc(var(--r) * var(--reach) * -1)); position: absolute; top: calc(var(--long) / -2); left: -2.5px; --long: calc(var(--r) * .2); width: 5px; height: var(--long); transform: var(--far) scale(.7, 1); opacity: .34; animation: fw-spark 1700ms cubic-bezier(.12, .7, .3, 1) var(--at) backwards; }
+.fw-burst i::before { content: ""; position: absolute; inset: 0; border-radius: 5px; background: linear-gradient(180deg, #fffaf1, var(--tone) 34%, transparent); }
+.fw-burst i[data-inner] { --long: calc(var(--r) * .13); width: 4px; }
+.fw-air[data-still] .fw-burst :is(b, i) { animation: none; }
+@keyframes fw-flash { 0% { transform: scale(.05); opacity: 0; } 14% { opacity: 1; } 100% { transform: none; opacity: .13; } }
+@keyframes fw-spark {
+  0% { transform: rotate(var(--turn)) translateY(0) scale(.5, .3); opacity: 0; }
+  6% { opacity: 1; }
+  55% { transform: var(--far) scale(1, 1.25); opacity: 1; }
+  100% { transform: var(--far) scale(.7, 1); opacity: .34; }
+}
+/* A dud coughs a little smoke and falls back down. */
+.fw-puff { position: absolute; top: 38%; left: 50%; }
+.fw-puff i { position: absolute; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: radial-gradient(closest-side, rgb(214 220 240 / .7), rgb(214 220 240 / 0)); opacity: 0; animation: fw-puff 1300ms ease-out 620ms both; }
+.fw-puff i:nth-child(2) { --side: -26px; animation-delay: 700ms; }
+.fw-puff i:nth-child(3) { --side: 24px; animation-delay: 760ms; }
+@keyframes fw-puff { 0% { transform: scale(.3); opacity: 0; } 18% { opacity: .9; } 100% { transform: translate(var(--side, 0), -36px) scale(1.9); opacity: 0; } }
+
+.fw-verdict[data-flying] > * { animation: fw-written 420ms var(--ease-bounce) calc(600ms + var(--part, 0) * 90ms) backwards; }
+.fw-verdict[data-flying] > .fw-line { --part: 1; }
+.fw-verdict[data-flying] > .drink-line { --part: 3; }
+@keyframes fw-written { from { opacity: 0; transform: translateY(10px) scale(.86); } }
+/* A line in the air of a dud is as flat as the dud. */
+.fw-sky[data-kind="battery"] .fw-verdict[data-flying] { animation: fw-shake 700ms linear 620ms; }
+@keyframes fw-shake { 10%, 50%, 82% { transform: translate(-3px, 2px); } 26%, 66% { transform: translate(4px, -2px); } 40% { transform: translate(-2px, -3px); } }
+
+.fw-launch { grid-row: 4; display: grid; justify-items: center; gap: 4px; min-width: 0; padding-bottom: 14px; }
+.fw-turn { max-width: 100%; margin: 0; padding: 4px 18px 5px; border-radius: 24px; background: rgb(5 13 74 / .66); font-size: clamp(18px, 1.9vw, 25px); font-weight: 700; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.fw-turn strong { color: var(--gold); font-weight: 850; }
+.fw-turn[data-flying] { animation: scene-arrive 380ms var(--ease-settle) 1080ms backwards; }
+.fw-rockets { --pad: clamp(56px, 9vw, 96px); display: grid; grid-template-columns: repeat(5, minmax(0, var(--pad))); justify-content: center; width: 100%; }
+.fw-pad { position: relative; display: grid; justify-items: center; align-items: end; min-width: 44px; min-height: 108px; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; }
+.fw-pad > span { display: block; transition: transform 260ms var(--ease-bounce); }
+.fw-rocket { display: block; width: clamp(44px, 5vw, 56px); height: auto; overflow: visible; }
+.fw-tube { fill: var(--tone); }
+.fw-stripe { fill: rgb(255 250 241 / .8); }
+.fw-cone { fill: color-mix(in srgb, var(--tone) 74%, #7a1d10); }
+.fw-stick { fill: #d8b483; }
+.fw-fuse { fill: none; stroke: #e9dfc9; stroke-width: 1.6; stroke-linecap: round; }
+.fw-ember { fill: #ffe39a; opacity: 0; }
+.fw-bottle { fill: #2f7d55; stroke: #1d5a3b; stroke-width: 1; }
+.fw-foil { fill: #e2b04a; }
+.fw-label { fill: #fffaf1; opacity: .85; }
+.fw-rocket-body { transform-box: view-box; transform-origin: 24px 104px; }
+.fw-pad > [data-new] .fw-rocket-body { animation: fw-load 520ms var(--ease-bounce) 900ms backwards; }
+@keyframes fw-load { from { transform: translateY(-34px) scale(.7); opacity: 0; } }
+@media (hover: hover) {
+  .fw-pad:is(button):hover > span { transform: translateY(-6px) rotate(-3deg); }
+  .fw-pad:is(button):hover .fw-ember { opacity: 1; animation: fw-ember 340ms linear infinite; }
+}
+@keyframes fw-ember { 50% { opacity: .35; } }
+.fw-pad:is(button):active > span { transform: translateY(3px) scale(.96); }
+.fw-pad:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* The countdown is the table's: a number as large as the sky takes, and a way past it. */
+.fw-sky .fw-ten { margin: 0; color: var(--gold); font: 900 clamp(150px, min(34vw, 44vh), 380px)/.9 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.06em; text-shadow: 0 0 60px rgb(255 206 97 / .45); animation: fw-count 900ms var(--ease-settle); }
+.fw-sky .fw-ten[data-last] { color: #fffaf1; }
+@keyframes fw-count { from { transform: scale(1.5); opacity: 0; } }
+.fw-sky .fw-midnight { min-height: 56px; margin: 12px 0 24px; padding-inline: 30px; background-color: #f3c55f; color: #3f2804; font-size: clamp(18px, 1.6vw, 22px); font-weight: 850; box-shadow: 0 5px 0 #a06a12, 0 14px 26px rgb(5 13 74 / .5); }
+@media (hover: hover) { .fw-sky .fw-midnight:hover:not(:disabled) { background-color: #f9d27a; } }
+.fw-sky .fw-midnight:active { transform: translateY(3px); box-shadow: 0 2px 0 #a06a12, 0 8px 16px rgb(5 13 74 / .5); }
+.fw-sky .fw-skip.text-button, .fw-sky .fw-skip.text-button:hover:not(:disabled) { min-height: 48px; margin: 12px 0 24px; padding-inline: 18px; color: #fffaf1; text-decoration-color: rgb(255 250 241 / .6); }
+.fw-footer { margin: 12px 4px 0; color: var(--muted); font-size: 14px; text-align: center; }
+
+/* Midnight, and the evening's tally under it. */
+.fw-sky--midnight { grid-template-rows: minmax(0, 1fr); min-height: clamp(380px, 62dvh, 620px); padding-bottom: clamp(70px, 12vh, 130px); }
+.fw-sky--midnight .fw-verdict { grid-row: 1; }
+.fw-year { margin: 0; color: var(--gold); font: 900 clamp(76px, min(17vw, 26vh), 210px)/.86 var(--display); letter-spacing: -.05em; text-shadow: 0 0 50px rgb(255 206 97 / .5); animation: name-land 900ms var(--ease-bounce) backwards; }
+.fw-sky--midnight .fw-burst :is(b, i) { animation-duration: 3.2s; animation-iteration-count: infinite; animation-fill-mode: both; }
+.fw-sky--midnight .fw-burst b { animation-name: fw-flash-again; }
+.fw-sky--midnight .fw-burst i { animation-name: fw-spark-again; }
+@keyframes fw-flash-again { 0% { transform: scale(.05); opacity: 0; } 3% { opacity: .8; } 20%, 100% { transform: scale(1.1); opacity: 0; } }
+@keyframes fw-spark-again {
+  0% { transform: rotate(var(--turn)) translateY(0) scale(.5, .3); opacity: 0; }
+  3% { opacity: 1; }
+  30% { transform: var(--far) scale(1, 1.25); opacity: 1; }
+  54%, 100% { transform: var(--far) scale(.6, 1); opacity: 0; }
+}
+.fireworks-results { margin-top: 18px; }
+.fireworks-results h2 { font: 850 clamp(22px, 2.4vw, 32px)/1.1 var(--display); letter-spacing: -.02em; }
+.fireworks-results .dragon-awards { justify-content: flex-start; margin: 12px 0 4px; }
+.fireworks-standings li { --team-color: var(--accent); }
+.fireworks-standings strong { color: var(--ink); font-size: clamp(17px, 1.9vw, 23px); }
+
+/* The setup page's sky is a picture. */
+.fireworks-preview .fw-sky { display: block; min-height: 0; height: clamp(230px, 24vw, 330px); margin: clamp(12px, 2vw, 20px); padding: 0; border-radius: 20px; }
+.fireworks-preview .fw-burst { --r: calc(94px * var(--size)); }
+.fireworks-preview .fw-burst :is(b, i) { animation: none; }
+.fireworks-preview .fw-burst b { opacity: .3; transform: scale(.7); }
+.fireworks-preview .fw-burst i { opacity: .95; }
+.fireworks-preview .fw-rockets { --pad: 58px; position: absolute; right: 0; bottom: 8px; left: 0; }
+.fireworks-preview .fw-pad { min-height: 0; }
+.fireworks-preview .fw-rocket { width: 40px; }
+.fireworks-kinds .dragon-trick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.game-art[data-format="fireworks"] { --art-surface: #d9e2ff; --art-motion: art-rocket; }
+@keyframes art-rocket { 22% { transform: translate(-3px, 4px); } 30% { transform: translate(-3px, 5px) rotate(-4deg); } 55% { transform: translate(9px, -12px) scale(.94); } 80%, 100% { transform: none; } }
+.game-card .season-badge[data-season="newYear"] { background: #ffefc4; color: #6b4108; }
+
+@media (max-width: 700px) {
+  .fw-sky { min-height: clamp(430px, calc(100dvh - 176px), 720px); border-radius: 20px; }
+  .fw-sky .fw-line { font-size: clamp(30px, 10vw, 46px); }
+  .fw-sky .fw-line[data-long] { font-size: clamp(24px, 7.6vw, 36px); }
+  .fw-top { padding-bottom: 10px; }
+  .fw-rockets { --pad: 64px; }
+  .fw-sky--midnight { min-height: min(56dvh, 460px); }
+  .fireworks-results .dragon-awards { justify-content: center; }
+  .fw-burst { --r: calc(clamp(110px, 38vw, 170px) * var(--size)); }
+}
+/* A phone lying sideways: the sky takes the screen, the line stands to the left and the rockets to the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .fw-sky { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); column-gap: 16px; min-height: max(236px, calc(100dvh - 92px)); padding: 10px 16px 0; }
+  .fw-top { grid-column: 1 / -1; padding-bottom: 8px; }
+  .fw-rule { grid-column: 1; margin-top: 6px; font-size: 14px; }
+  .fw-verdict { grid-row: 3; grid-column: 1; gap: 6px; padding: 4px 0 26px; }
+  .fw-launch { grid-row: 2 / span 2; grid-column: 2; align-content: end; max-width: 290px; padding-bottom: 6px; }
+  .fw-rockets { --pad: 54px; }
+  .fw-pad { min-height: 92px; }
+  .fw-rocket { width: 38px; }
+  .fw-sky .fw-line { font-size: clamp(24px, 5vw, 40px); }
+  .fw-sky .fw-line[data-long] { font-size: clamp(20px, 3.8vw, 30px); }
+  .fw-verdict .drink-line { font-size: 17px; }
+  .fw-turn { font-size: 17px; }
+  .fw-sky .fw-ten { font-size: min(46vh, 190px); }
+  .fw-footer { margin-top: 6px; font-size: 13px; }
+  .fw-sky--midnight { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding-bottom: 60px; }
+  .fw-sky--midnight .fw-verdict { grid-row: 1; padding-bottom: 0; }
+  .fw-year { font-size: min(30vh, 120px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fw-air .fw-flight, .fw-puff, .fw-far { display: none; }
+  .fw-verdict > *, .fw-verdict[data-flying] > *, .fw-sky[data-kind] .fw-verdict[data-flying], .fw-turn[data-flying], .fw-ten, .fw-year,
+  .fw-town-windows rect, .fw-pad > [data-new] .fw-rocket-body { animation: none; }
+  /* The bursts stand still in the sky behind the line. */
+  .fw-burst :is(b, i), .fw-sky--midnight .fw-burst :is(b, i) { animation: none; }
+}

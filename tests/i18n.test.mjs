@@ -10,6 +10,7 @@ import { surpriseGame, surpriseTopic } from "../src/surprise.mjs";
 import { fallbackTruthDarePrompt, validTruthDarePrompt } from "../src/truth-dare.mjs";
 import { createDragonSession, dragonRounds, readForfeits } from "../src/dragon.mjs";
 import { adventDoors, adventNeeds, createAdventSession, maxDoorAnswer, maxDoorText } from "../src/advent.mjs";
+import { createFireworksSession, fireworksNeeds, maxSkyLine } from "../src/fireworks.mjs";
 import { auctionRounds, createAuctionSession, lotKey, lotKinds, validLot } from "../src/auction.mjs";
 import { savedSession } from "../src/storage.mjs";
 import { createTopTenSession, sameRanking, topTenFormat, validList } from "../src/top10.mjs";
@@ -246,6 +247,20 @@ for (const { code } of languages) {
       const sale = createAuctionSession(["A", "B", "C"], { rounds: auctionRounds.max, language: code }, content.auction, sequence(seed));
       assert.equal(sale.lots.length, auctionRounds.max);
       assert.ok(savedSession(JSON.parse(JSON.stringify(sale))), `a sale in ${code} is saved and opened again`);
+    }
+
+    // Light the Fuse's lines: as many of each kind as in English, enough for the largest box, short enough for the
+    // sky, none twice. Any box planned from them can be saved and opened again.
+    for (const kind of Object.keys(fireworksNeeds)) {
+      const lines = content.fireworks[kind];
+      assert.equal(lines.length, english.fireworks[kind].length, `fireworks ${kind}`);
+      assert.ok(lines.length >= fireworksNeeds[kind], `enough ${kind} fireworks`);
+      assert.equal(new Set(lines).size, lines.length, `no ${kind} firework twice`);
+      for (const line of lines) assert.ok(line.trim() === line && line.length <= maxSkyLine && !/[{}]/.test(line), line);
+    }
+    for (let seed = 1; seed <= 10; seed++) {
+      const box = createFireworksSession(["A", "B", "C"], { size: 36, language: code }, content.fireworks, sequence(seed));
+      assert.ok(savedSession(JSON.parse(JSON.stringify(box))), `a box in ${code} is saved and opened again`);
     }
 
     for (let seed = 1; seed <= 25; seed++) {

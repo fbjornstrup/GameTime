@@ -20,16 +20,17 @@ export const gameSlugs = {
   dragon: "dragons-teeth",
   advent: "advent-calendar",
   auction: "under-the-hammer",
+  fireworks: "light-the-fuse",
 };
 
 // The library showing one of its groups.
 export const groupSlugs = { trivia: "trivia-games", party: "drinking-games" };
 
-// The games of each group, in the order the library lists them. The Advent Calendar is listed in season only,
-// but its address works all year.
+// The games of each group, in the order the library lists them. A season's games (src/seasons.mjs) lead their
+// group and are listed in season only, but their addresses work all year.
 export const groupFormats = {
   trivia: ["board", "quiz", "connection", "top10"],
-  party: ["advent", "truth-dare", "likely", "never", "dragon", "auction"],
+  party: ["fireworks", "advent", "truth-dare", "likely", "never", "dragon", "auction"],
 };
 
 // Every page with an address: the library, its two groups, then the games.
