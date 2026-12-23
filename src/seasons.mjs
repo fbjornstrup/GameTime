@@ -5,7 +5,7 @@
 // from the 27th of December to Twelfth Night, the sixth of January, so the library never shows both.
 
 // The year the New Year's quiz looks back on. Its facts (server/year-facts.mjs) and its ready-made questions
-// (`year` in each language file) are about this year, so a new year needs new ones before this is changed.
+// (src/i18n/year/) are about this year, so a new year needs new ones before this is changed.
 export const reviewYear = 2026;
 
 export const seasonalFormats = { advent: "christmas", year: "newYear", fireworks: "newYear" };

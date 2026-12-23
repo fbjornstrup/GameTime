@@ -82,7 +82,8 @@ export function DrinkLevel({ value, onChange, game }) {
       <span id={name} className="field-label">{t("drinks.heading")}</span>
       <Glasses value={value} onChange={onChange} labelledBy={name} />
       <p className="drink-hint" aria-live="polite">{t(hintKey(value, game))}</p>
-      <p className="field-note">{t("drinks.note")}</p>
+      {/* A game without cards says "Any card can be passed" in its own words. */}
+      <p className="field-note">{t(game === "fireworks" ? "drinks.fireworks.note" : "drinks.note")}</p>
     </div>
   );
 }

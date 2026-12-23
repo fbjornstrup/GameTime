@@ -930,3 +930,20 @@ What the checks found. Four words did not fit beside each other on a phone, so t
 Checks. The two setup pages in all five languages at 320 × 568, 360 × 640, 390 × 844, 768 × 1024, 1024 × 768, 1440 × 900 and sideways at 667 × 375: every word on one line, the thumb on the picked choice, no sideways scroll, 44 px for a finger, and no Naughty in Quickfire Quiz. Played in English, Danish and Japanese with the AI refusing: a truth and both decks came from the naughty prompts, and a reload kept the vibe.
 
 Evidence: `qa/naughty-setup-en-1440.png`, `qa/naughty-setup-de-320.png`.
+
+## New Year's Eve: Quiz of the Year and Light the Fuse
+
+final result: passed in the browser and in the unit tests, with the quiz also written, checked and rewritten by the real AI. The database change for both games is written and not applied.
+
+The host asked for the Christmas special to become a New Year's Eve special with two games: a quiz about 2026 that leans towards the country the players are from, and a drinking game without quizzes or dares, easy and "mostly drinking". Both stand first in their group with a "New Year's special" badge from the 27th of December to the sixth of January.
+
+What the checks found. Seven of the 147 ready-made questions were wrong or unsure when a separate reader looked each one up again; all are put right. On a 320 px phone the month's leaf and the points left the question's number a letter a line, so the smallest phones leave the points out: every question is worth the same. The story under the answer pushed the players' ticks below a laptop's screen, so it stands beside the answer where there is room. In a quiz for Japan one question asked which country Japan's own prime minister leads, so that one is never dealt there. In about one Japanese quiz in twenty a world question took a home question's answer first, which left four from home, not five: home questions are dealt first. During the countdown "Skip" lay on the lit window of the town's clock tower and has a dark ground now. The drinking note spoke of cards in a game that has none.
+
+Checks. The quiz from its address to the last question at 390 × 844 in Danish, 1440 × 900 in English, 320 × 568 in German and sideways at 844 × 390 in French, and a question with its answer in Japanese and with reduced motion: no error, no sideways scroll. "Somewhere else" empty (the button is off and says why), filled in, and dealt from our own questions (it says it is about the world). With the real AI in Danish with two notes about the group: written, checked, June about the group, June rewritten as sport. Eight more AI quizzes for Denmark, Germany, France, Japan, Norway and the world were read, and the second reading found all twelve wrong answers and all three broken stories planted in three more. Light the Fuse in all five languages, with three to six friends, long names, 320 px, sideways at 740 × 360, a dry night, reduced motion, the countdown and the end. The answer screens of Jeopardy, the Quickfire Quiz and Guess the Connection were measured before and after at five sizes: nothing moved, but for a connection question on a 390 px phone, which scrolls 35 px further so its button clears the screen's edge.
+
+Left as it is:
+- The Japanese spelling of a few foreign names could not be confirmed in a Japanese source (Shana Mendes, Moyin Odeniran, Moe Mahir, Viktor Hald Thorup, Cherie DeVaux, Claire Tabouret).
+- The translations were written by AI, as in the rest of the app, and have not been read by a native speaker.
+- The news of the last days of December is not in the facts, which were gathered before Christmas.
+
+Evidence: `qa/new-year-library-en-1440.jpg`, `qa/new-year-library-da-390.jpg`, `qa/year-setup-en-1440.jpg`, `qa/year-setup-da-390.jpg`, `qa/year-setup-de-320.jpg`, `qa/year-players-en-1440.jpg`, `qa/year-question-en-1440.jpg`, `qa/year-question-da-390.jpg`, `qa/year-question-de-320.jpg`, `qa/year-answer-en-1440.jpg`, `qa/year-answer-da-390.jpg`, `qa/year-answer-de-320.jpg`, `qa/fuse-setup-en-1440.jpg`, `qa/fuse-setup-da-390.jpg`, `qa/fuse-sky-en-1440.jpg`, `qa/fuse-sky-da-390.jpg`.

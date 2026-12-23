@@ -358,6 +358,7 @@ const ui = {
   "drinks.fireworks.aperitif": "One sip a firework.",
   "drinks.fireworks.house": "Two sips a firework.",
   "drinks.fireworks.last": "Three sips a firework.",
+  "drinks.fireworks.note": "A sip is of whatever is in your glass, and water always counts. Anyone can pass. For adults of legal drinking age.",
   "vibe.sample.likely.easy": "For example: who’s most likely to head home before dessert?",
   "vibe.sample.likely.mixed": "For example: who’s most likely to sneak out without saying goodbye?",
   "vibe.sample.likely.hard": "For example: who’s most likely to leave their own party and text “How was it?” from bed?",

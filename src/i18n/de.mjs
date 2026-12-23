@@ -330,6 +330,7 @@ export default {
     "drinks.fireworks.aperitif": "Ein Schluck pro Rakete.",
     "drinks.fireworks.house": "Zwei Schlucke pro Rakete.",
     "drinks.fireworks.last": "Drei Schlucke pro Rakete.",
+    "drinks.fireworks.note": "Getrunken wird, was im Glas ist – Wasser zählt immer. Passen geht immer. Für Erwachsene, die Alkohol trinken dürfen.",
     "vibe.sample.likely.easy": "Zum Beispiel: Wer würde am ehesten vor dem Nachtisch nach Hause gehen?",
     "vibe.sample.likely.mixed": "Zum Beispiel: Wer würde sich am ehesten davonschleichen, ohne Tschüss zu sagen?",
     "vibe.sample.likely.hard": "Zum Beispiel: Wer würde am ehesten die eigene Party verlassen und aus dem Bett „Wie war’s?“ schreiben?",

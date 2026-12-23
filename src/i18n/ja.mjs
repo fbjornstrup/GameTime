@@ -330,6 +330,7 @@ export default {
     "drinks.fireworks.aperitif": "花火1発につき1口。",
     "drinks.fireworks.house": "花火1発につき2口。",
     "drinks.fireworks.last": "花火1発につき3口。",
+    "drinks.fireworks.note": "飲むのはグラスの中身。お水でももちろんOK。いつでもパスできます。お酒は20歳になってから。",
     "vibe.sample.likely.easy": "例：デザートの前に帰りそうなのは誰？",
     "vibe.sample.likely.mixed": "例：何も言わずにこっそり帰りそうなのは誰？",
     "vibe.sample.likely.hard": "例：自分のパーティーを抜けて、ベッドから「どうだった？」と送りそうなのは誰？",

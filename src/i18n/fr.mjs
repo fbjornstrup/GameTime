@@ -330,6 +330,7 @@ export default {
     "drinks.fireworks.aperitif": "Une gorgée par fusée.",
     "drinks.fireworks.house": "Deux gorgées par fusée.",
     "drinks.fireworks.last": "Trois gorgées par fusée.",
+    "drinks.fireworks.note": "On boit une gorgée de ce qu’on a dans son verre, et l’eau compte toujours. On peut toujours passer. Réservé aux adultes en âge de boire de l’alcool.",
     "vibe.sample.likely.easy": "Par exemple : qui serait le plus du genre à rentrer avant le dessert ?",
     "vibe.sample.likely.mixed": "Par exemple : qui serait le plus du genre à filer sans dire au revoir ?",
     "vibe.sample.likely.hard": "Par exemple : qui serait le plus du genre à quitter sa propre fête et à écrire « C’était comment ? » depuis son lit ?",

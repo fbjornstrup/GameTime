@@ -50,11 +50,11 @@ Every page a search can lead to has an address of its own, in each language:
 | --- | --- |
 | `/` | The library |
 | `/trivia-games`, `/drinking-games` | The library showing one group |
-| `/jeopardy`, `/quickfire-quiz`, `/guess-the-connection` | The trivia games |
-| `/truth-or-dare`, `/most-likely-to`, `/never-have-i-ever`, `/dragons-teeth`, `/advent-calendar`, `/under-the-hammer` | The drinking games |
+| `/jeopardy`, `/quickfire-quiz`, `/guess-the-connection`, `/top-10`, `/quiz-of-the-year` | The trivia games |
+| `/truth-or-dare`, `/most-likely-to`, `/never-have-i-ever`, `/dragons-teeth`, `/advent-calendar`, `/light-the-fuse`, `/under-the-hammer` | The drinking games |
 | `/da/…`, `/de/…`, `/fr/…`, `/ja/…` | The same pages in Danish, German, French and Japanese |
 
-The build writes one HTML file for each of the sixty addresses: the same app, with that page's own title, description, link-preview card and facts for search engines, and the page in plain words for readers that run no JavaScript. It also writes `sitemap.xml` and `robots.txt`. The titles and descriptions are the `seo.…` texts in the language files; the addresses are in `src/pages.mjs`; the writing is done by `scripts/site-pages.mjs`.
+The build writes one HTML file for each of the seventy-five addresses: the same app, with that page's own title, description, link-preview card and facts for search engines, and the page in plain words for readers that run no JavaScript. It also writes `sitemap.xml` and `robots.txt`. The titles and descriptions are the `seo.…` texts in the language files; the addresses are in `src/pages.mjs`; the writing is done by `scripts/site-pages.mjs`.
 
 Two things are not in the repository and are worth doing once for a site of your own:
 

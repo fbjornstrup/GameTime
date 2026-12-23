@@ -330,6 +330,7 @@ export default {
     "drinks.fireworks.aperitif": "Én slurk per raket.",
     "drinks.fireworks.house": "To slurke per raket.",
     "drinks.fireworks.last": "Tre slurke per raket.",
+    "drinks.fireworks.note": "Du drikker af det, du har i glasset, og vand tæller altid. Du må altid melde pas. For voksne, der må drikke alkohol.",
     "vibe.sample.likely.easy": "For eksempel: Hvem er mest tilbøjelig til at tage hjem før desserten?",
     "vibe.sample.likely.mixed": "For eksempel: Hvem er mest tilbøjelig til at snige sig ud uden at sige farvel?",
     "vibe.sample.likely.hard": "For eksempel: Hvem er mest tilbøjelig til at forlade sin egen fest og skrive ”Hvordan var det?” fra sengen?",

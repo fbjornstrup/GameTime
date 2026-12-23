@@ -3892,7 +3892,7 @@ button.advent-door { cursor: pointer; }
 .fw-sky .fw-midnight { min-height: 56px; margin: 12px 0 24px; padding-inline: 30px; background-color: #f3c55f; color: #3f2804; font-size: clamp(18px, 1.6vw, 22px); font-weight: 850; box-shadow: 0 5px 0 #a06a12, 0 14px 26px rgb(5 13 74 / .5); }
 @media (hover: hover) { .fw-sky .fw-midnight:hover:not(:disabled) { background-color: #f9d27a; } }
 .fw-sky .fw-midnight:active { transform: translateY(3px); box-shadow: 0 2px 0 #a06a12, 0 8px 16px rgb(5 13 74 / .5); }
-.fw-sky .fw-skip.text-button, .fw-sky .fw-skip.text-button:hover:not(:disabled) { min-height: 48px; margin: 12px 0 24px; padding-inline: 18px; color: #fffaf1; text-decoration-color: rgb(255 250 241 / .6); }
+.fw-sky .fw-skip.text-button, .fw-sky .fw-skip.text-button:hover:not(:disabled) { min-height: 48px; margin: 12px 0 24px; padding-inline: 18px; border-radius: 999px; background: #0a1560; color: #fffaf1; text-decoration-color: rgb(255 250 241 / .6); }
 .fw-footer { margin: 12px 4px 0; color: var(--muted); font-size: 14px; text-align: center; }
 
 /* Midnight, and the evening's tally under it. */
