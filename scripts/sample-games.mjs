@@ -43,7 +43,8 @@ function request(body) {
   });
 }
 
-function print(format, game) {
+// `steps` is how hard each question of a New Year's quiz was planned to be, 1 to 3, when the reply says so.
+function print(format, game, steps) {
   const lines = [`Title: ${game.title}`];
   if (format === "board") {
     const size = boardSize(game);
@@ -53,7 +54,7 @@ function print(format, game) {
     }
     if (game.final) lines.push("", `  Final (${game.final.category})  ${game.final.question}  →  ${game.final.answer}`);
   } else if (format === "quiz" || format === "year") {
-    game.items.forEach(({ question, options, correct, story }, index) => lines.push(`  ${index + 1}. ${question}`,
+    game.items.forEach(({ question, options, correct, story }, index) => lines.push(`  ${index + 1}. ${steps ? `[step ${steps[index]}] ` : ""}${question}`,
       `     ${options.map((option, place) => `${place === correct ? "*" : " "}${option}`).join("  |  ")}`, ...(story ? [`     ${story}`] : [])));
   } else if (format === "connection") {
     game.items.forEach(({ clues, answer }, index) => lines.push(`  ${index + 1}. ${clues.join("  ·  ")}  →  ${answer}`));
@@ -183,7 +184,7 @@ async function sample(spec) {
       ...(raw ? { fetcher: recorder(parts) } : {}),
     });
     const result = await reply.json();
-    text = reply.ok && result.game ? print(format, result.game) : `FAILED ${reply.status}: ${result.code} · ${result.error}`;
+    text = reply.ok && result.game ? print(format, result.game, result.steps) : `FAILED ${reply.status}: ${result.code} · ${result.error}`;
     if (checked && reply.ok && result.game) text += `\n\n${await secondReading(format, result.game, language, notes, parts, body.country)}`;
   } catch (issue) {
     text = `FAILED: ${issue?.message ?? issue}`;

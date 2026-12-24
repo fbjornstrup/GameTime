@@ -933,7 +933,7 @@ Evidence: `qa/naughty-setup-en-1440.png`, `qa/naughty-setup-de-320.png`.
 
 ## New Year's Eve: Quiz of the Year and Light the Fuse
 
-final result: passed in the browser and in the unit tests, with the quiz also written, checked and rewritten by the real AI. The database change for both games is written and not applied.
+final result: passed in the browser and in the unit tests, with the quiz also written, checked and rewritten by the real AI. The database change for both games is applied to the project, with the host's yes.
 
 The host asked for the Christmas special to become a New Year's Eve special with two games: a quiz about 2026 that leans towards the country the players are from, and a drinking game without quizzes or dares, easy and "mostly drinking". Both stand first in their group with a "New Year's special" badge from the 27th of December to the sixth of January.
 
@@ -947,3 +947,25 @@ Left as it is:
 - The news of the last days of December is not in the facts, which were gathered before Christmas.
 
 Evidence: `qa/new-year-library-en-1440.jpg`, `qa/new-year-library-da-390.jpg`, `qa/year-setup-en-1440.jpg`, `qa/year-setup-da-390.jpg`, `qa/year-setup-de-320.jpg`, `qa/year-players-en-1440.jpg`, `qa/year-question-en-1440.jpg`, `qa/year-question-da-390.jpg`, `qa/year-question-de-320.jpg`, `qa/year-answer-en-1440.jpg`, `qa/year-answer-da-390.jpg`, `qa/year-answer-de-320.jpg`, `qa/fuse-setup-en-1440.jpg`, `qa/fuse-setup-da-390.jpg`, `qa/fuse-sky-en-1440.jpg`, `qa/fuse-sky-da-390.jpg`.
+
+## Quiz of the Year: questions with steps, after the Jeopardy board
+
+final result: passed in the unit tests and against real output of the AI in five languages; the screens are as they were.
+
+The host asked for the questions of the New Year's quiz to be made better, "maybe take something from the Jeopardy logic". Nothing on screen changed: this is about what is asked.
+
+What reading the quizzes found. Five real quizzes and the 147 ready-made questions were read against the rules the Jeopardy brief has. Every question of a quiz was about as hard as the next: the brief gave one range for the whole quiz. Wrong choices were often jokes that left one serious choice, and some questions told the whole story and asked for the one part anybody could supply. A quiz for Denmark had six sport questions of twelve. A hard quiz, read for the first time, was hard by being dull: it asked for the square, the runner-up and the count.
+
+What changed. Every month's question has a step, 1 to 3: four gifts, five that take a moment, three the table argues about, January a gift and never two of the hardest running. The brief says how many players in a hundred should pick the right choice at each step, per difficulty, and what each step is in words; the year is planned before it is written or dealt, so a month's fact or ready-made question is as well known as its step asks for, no subject has more than its share and the same subject seldom comes two months running. The brief has the Jeopardy rules in the quiz's own words (one way in is enough; the first famous name that comes to mind is an easy answer; an answer nobody has heard of is a blank; harder is never a smaller detail), and wrong choices have to be real candidates. A quarter writes four questions and not six. Seventeen ready-made questions were rewritten in all five languages, three had their level put right, one dull fact was taken out and one marked as less well known.
+
+Checks.
+- Unit tests: the steps of a plan, the mix of levels and subjects over 300 ready-made quizzes, the plan's rules, and what the AI is sent (a step with every question, the numbers in the brief, better-known facts at the lower steps, five months planned from home).
+- Real output: seventeen quizzes while the brief was worked on, the last ten with the brief as it is (Medium in English for the United Kingdom, Danish, French and English for Norway; Hard in German and in English for the world; Easy in French and Japanese). All ten came back whole, in 26 to 37 seconds, 48 with a country that is looked up. The second reading read all sixty questions of five of them and changed one, rightly: a wrong choice that the month's fact made half right.
+- Before the quarters were cut to four questions, the longer brief took 39 to 55 seconds and one quiz of four ran out of time.
+- The builder with the real AI in the browser, and a ready-made quiz from its address to the results, as before the change.
+
+Left as it is:
+- Now and then a question still asks for a number or a small detail where its fact has little else, and a hard quiz may ask for a name few kept.
+- The look-up for a country the facts do not cover was slow on the day of the check: with five searches it was not back in time in five tries of five, with the old brief too. It has three searches now, which was back in 42 seconds in the one try; when it is late the quiz is about the world and says so, as before.
+- Every question is worth the same. Harder questions worth more, as on a board, is a change to the game and was not built.
+- The second reading's brief was not changed, so its planted-error check was not run again.

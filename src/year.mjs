@@ -75,48 +75,85 @@ export function mixChoices(item, random = Math.random) {
   return { ...item, options, correct: options.indexOf(answer) };
 }
 
-// How far a question's level (1 to 3) is from what a difficulty asks for: an easy quiz keeps to what everyone
-// heard about and a hard one leaves that out, as long as there is something else to ask.
-const distance = { easy: [0, 1, 4], mixed: [0, 0, 0], hard: [4, 1, 0] };
+// A quiz is laid out the way a Jeopardy board is. A board's values promise how hard a clue is, and its categories
+// keep the subjects apart; here every month's question has a step, and the subjects are spread over the year.
+// Step 1 is a gift, step 2 takes a moment and step 3 is the one the table argues about. A quiz of twelve has
+// four, five and three of them. Left to chance, a quiz for Denmark was half sport and had its hard questions in a row.
+const stepMix = [4, 5, 3];
+// The plan when chance finds none, and the step of a question that is written again by itself, by its month.
+export const steadySteps = [1, 2, 3, 2, 1, 2, 3, 1, 2, 2, 3, 1];
 
-// Deals a quiz from the ready-made questions: one from each month, some from home, never one answer twice and
-// never two about the same thing. `texts` are the questions in a language (src/i18n/year/), by id, and `avoid` the
-// questions the host has just seen, which come back only when a month has nothing else.
-export function dealYear(texts, { country = "", areas, difficulty = "mixed", avoid = [] } = {}, random = Math.random) {
-  const wanted = areasOf(areas);
-  const steps = distance[difficulty] ?? distance.mixed;
-  const entries = yearBank.filter(({ id, notAt }) => Array.isArray(texts?.[id]) && (!notAt || notAt !== country)).map((entry) => {
-    const [question, options, story] = texts[entry.id];
-    return { ...entry, item: { question, options, correct: 0, story }, key: answerKey(options[0]),
-      // What the host asked for comes first and the level second; chance decides between equals.
-      cost: (wanted.includes(entry.area) ? 0 : 10) + steps[entry.level - 1] + (avoid.includes(question) ? 6 : 0) + random() * 1.5 };
-  });
-  const months = Array.from({ length: yearInfo.count }, (_, index) => index + 1);
-  // The months a question from home is asked in: up to `homeShare` of those that have one, the best suited first.
-  const local = entries.filter(({ from }) => from === country);
-  const best = (month) => Math.min(...local.filter((entry) => entry.month === month).map(({ cost }) => cost));
-  const home = new Set(months.filter((month) => local.some((entry) => entry.month === month))
-    .map((month) => ({ month, cost: best(month) + random() * 2 })).sort((one, other) => one.cost - other.cost)
-    .slice(0, homeShare).map(({ month }) => month));
-  const choices = months.map((month) => entries
-    .filter((entry) => entry.month === month && (entry.from === "world" || entry.from === country))
-    .map((entry) => ({ ...entry, cost: entry.cost + ((entry.from === country) === home.has(month) ? 0 : 30) }))
-    .sort((one, other) => one.cost - other.cost));
+// The step of each month's question. January opens on a gift, the hardest never come two in a row, and no step
+// comes three times running.
+export function planSteps(random = Math.random) {
+  const rest = stepMix.flatMap((count, index) => Array(index ? count : count - 1).fill(index + 1));
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const steps = [1, ...shuffle(rest, random)];
+    if (steps.every((step, index) => !(step === 3 && steps[index - 1] === 3) &&
+      !(step === steps[index - 1] && step === steps[index - 2]))) return steps;
+  }
+  return steadySteps;
+}
+
+// How well known the thing to ask about should be for each step, 1 (everyone heard of it) to 3 (only those who
+// follow such things), in a quiz of each difficulty. The ready-made questions carry such a level each.
+export const stepLevels = { easy: [1, 1, 2], mixed: [1, 2, 3], hard: [2, 2.5, 3] };
+
+// Chooses what each month asks about. `choices` holds, for each month, what there is: entries with an `area`, a
+// `level`, whether they are from `home`, and optionally a `cost` of their own, an `about` and an answer's `key`,
+// neither of which a quiz has twice, and the `names` they speak of. Up to `homeShare` months ask about home, the
+// best suited first, and the host's areas come before all others. Then a month takes what suits its step, unless
+// that gives one area more than its share of the year; where there is a choice left, the same area does not come
+// two months running, and the same names (one person, one tournament) do not come again and again. Returns one entry for each month, or null when the months
+// cannot all be filled.
+export function spreadYear(choices, { areas = yearAreas, steps, levels = stepLevels.mixed }, random = Math.random) {
+  const months = choices.map((_, index) => index);
+  const most = Math.ceil(months.length / areas.length);
+  const listed = choices.map((list, index) => list.map((entry) => ({ entry, month: index,
+    // What the host asked for comes first and the step second; chance decides between equals.
+    cost: (areas.includes(entry.area) ? 0 : 20) + Math.abs(entry.level - levels[steps[index] - 1]) * 4 + (entry.cost ?? 0) + random() * 1.5 })));
+  const best = (index) => Math.min(...listed[index].filter(({ entry }) => entry.home).map(({ cost }) => cost));
+  const home = new Set(months.filter((index) => listed[index].some(({ entry }) => entry.home))
+    .map((index) => ({ index, cost: best(index) + random() * 2 })).sort((one, other) => one.cost - other.cost)
+    .slice(0, homeShare).map(({ index }) => index));
   // The questions from home are dealt first, so one from the world never takes their answer, and then the months
   // with the fewest choices. A choice that leaves a later month with nothing is taken back.
-  const order = months.map((_, index) => index).sort((one, other) =>
-    home.has(other + 1) - home.has(one + 1) || choices[one].length - choices[other].length);
+  const order = [...months].sort((one, other) => home.has(other) - home.has(one) || listed[one].length - listed[other].length);
   const picked = [];
+  const weight = ({ entry, month, cost }) => {
+    const same = picked.filter((other) => other.entry.area === entry.area);
+    const shared = entry.names ? picked.filter((other) => other.entry.names?.some((name) => entry.names.includes(name))).length : 0;
+    return cost + (entry.home === home.has(month) ? 0 : 100) + (same.length >= most ? 8 : same.length * 1.2) +
+      (same.some((other) => Math.abs(other.month - month) === 1) ? 2.5 : 0) + shared * 1.5;
+  };
+  const clash = (one, other) => (one.about !== undefined && one.about === other.about) ||
+    (one.key !== undefined && other.key !== undefined && sameAnswer(one.key, other.key));
   const deal = (place) => {
     if (place === order.length) return true;
-    for (const entry of choices[order[place]]) {
-      if (picked.some((other) => other.about === entry.about || sameAnswer(other.key, entry.key))) continue;
-      picked.push(entry);
+    const open = listed[order[place]].map((choice) => ({ choice, weight: weight(choice) })).sort((one, other) => one.weight - other.weight);
+    for (const { choice } of open) {
+      if (picked.some((other) => clash(other.entry, choice.entry))) continue;
+      picked.push(choice);
       if (deal(place + 1)) return true;
       picked.pop();
     }
     return false;
   };
   if (!deal(0)) return null;
-  return [...picked].sort((one, other) => one.month - other.month).map(({ item }) => mixChoices(item, random));
+  return [...picked].sort((one, other) => one.month - other.month).map(({ entry }) => entry);
+}
+
+// Deals a quiz from the ready-made questions: one from each month, some from home, never one answer twice and
+// never two about the same thing. `texts` are the questions in a language (src/i18n/year/), by id, and `avoid` the
+// questions the host has just seen, which come back only when a month has nothing else.
+export function dealYear(texts, { country = "", areas, difficulty = "mixed", avoid = [] } = {}, random = Math.random) {
+  const entries = yearBank.filter(({ id, notAt }) => Array.isArray(texts?.[id]) && (!notAt || notAt !== country)).map((entry) => {
+    const [question, options, story] = texts[entry.id];
+    return { ...entry, home: entry.from === country, item: { question, options, correct: 0, story }, key: answerKey(options[0]),
+      cost: avoid.includes(question) ? 6 : 0 };
+  });
+  const choices = Array.from({ length: yearInfo.count }, (_, index) =>
+    entries.filter((entry) => entry.month === index + 1 && (entry.from === "world" || entry.home)));
+  const picked = spreadYear(choices, { areas: areasOf(areas), steps: planSteps(random), levels: stepLevels[difficulty] ?? stepLevels.mixed }, random);
+  return picked && picked.map(({ item }) => mixChoices(item, random));
 }
