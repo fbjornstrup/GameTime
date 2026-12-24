@@ -1,10 +1,11 @@
--- Countdown to Midnight (format `midnight`), the New Year's Eve special, joined the drinking games, and is counted
+-- Countdown to Midnight (format `midnight`), a New Year's Eve special, joined the drinking games, and is counted
 -- like them. The events table and the function that fills it each list the games they take, and both learn the new
--- one here; the function is the one from the `top_ten` migration with the longer list, and keeps who may call it.
+-- one here; the function is the one from the `new_year` migration with the longer list (it brought `fireworks` and
+-- `year`, which stay), and keeps who may call it.
 -- Nothing else changes: the game has no draft, so there is nothing of it to save to an account.
 alter table public.site_events drop constraint site_events_format_check;
 alter table public.site_events add constraint site_events_format_check
-  check (format in ('board', 'quiz', 'connection', 'likely', 'never', 'truth-dare', 'dragon', 'advent', 'auction', 'top10', 'midnight'));
+  check (format in ('board', 'quiz', 'connection', 'likely', 'never', 'truth-dare', 'dragon', 'advent', 'auction', 'top10', 'fireworks', 'year', 'midnight'));
 
 create or replace function public.track(batch jsonb)
 returns void
@@ -33,7 +34,7 @@ begin
   insert into public.site_events (visitor, visit, name, page, format, language, device, source, country, detail)
   select who, batch ->> 'visit', entry ->> 'name',
     case when entry ->> 'page' in ('home', 'edit', 'setup', 'play', 'done') then entry ->> 'page' end,
-    case when entry ->> 'format' in ('board', 'quiz', 'connection', 'likely', 'never', 'truth-dare', 'dragon', 'advent', 'auction', 'top10', 'midnight')
+    case when entry ->> 'format' in ('board', 'quiz', 'connection', 'likely', 'never', 'truth-dare', 'dragon', 'advent', 'auction', 'top10', 'fireworks', 'year', 'midnight')
       then entry ->> 'format' end,
     case when batch ->> 'language' in ('en', 'da', 'de', 'fr', 'ja') then batch ->> 'language' end,
     case when batch ->> 'device' in ('phone', 'tablet', 'desktop') then batch ->> 'device' end,
