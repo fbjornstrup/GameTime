@@ -19,6 +19,7 @@ export const gameSlugs = {
   never: "never-have-i-ever",
   dragon: "dragons-teeth",
   advent: "advent-calendar",
+  midnight: "countdown-to-midnight",
   auction: "under-the-hammer",
   fireworks: "light-the-fuse",
   year: "quiz-of-the-year",
@@ -31,7 +32,7 @@ export const groupSlugs = { trivia: "trivia-games", party: "drinking-games" };
 // group and are listed in season only, but their addresses work all year.
 export const groupFormats = {
   trivia: ["year", "board", "quiz", "connection", "top10"],
-  party: ["fireworks", "advent", "truth-dare", "likely", "never", "dragon", "auction"],
+  party: ["midnight", "fireworks", "advent", "truth-dare", "likely", "never", "dragon", "auction"],
 };
 
 // Every page with an address: the library, its two groups, then the games.

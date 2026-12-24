@@ -7,7 +7,7 @@ import { isPartyFormat, partyExamples, partyPrefixes, partyVibes, shuffle, vibes
 import { listSize, maxOutside, rankedBy, roundsOf, sameRanking, tidyList, topTenFormat, topTenRounds, validList } from "../src/top10.mjs";
 import { cleanTruthDarePrompt, maxTruthDareTurns, truthDareChoices, truthDareFormat, validTruthDarePrompt } from "../src/truth-dare.mjs";
 import { yearFormat } from "../src/year.mjs";
-import { deadline, error, firstGood, hedged, object, provider, text, timeForAnother, tuple, withinTime } from "./ask.mjs";
+import { busy, deadline, error, firstGood, hedged, object, provider, text, timeForAnother, tuple, withinTime } from "./ask.mjs";
 import { factsOf, handleYear, tidyYearItem, unknownCountry, validYearBrief, yearCheck, yearChecks, yearItem } from "./year.mjs";
 
 const promptCard = object({ prompt: text });
@@ -503,6 +503,19 @@ function levelOf(format, game, index, difficulty) {
   return Math.round(steps[0] + (hardest - steps[0]) * Math.min(1, index / last));
 }
 
+// About how many calls to the AI one request leads to, second tries counted in: what it takes from the allowance.
+// The check of a finished game counts its parts itself.
+export function requestCost(format, { replace, rounds } = {}) {
+  if (format === truthDareFormat) return 1;
+  if (replace || isPartyFormat(format)) return 2;
+  if (format === "board") return 8;
+  // The New Year's quiz is four quarters, a look-up for a country its facts do not cover, and a second try.
+  if (format === yearFormat) return 6;
+  if (format !== topTenFormat) return 3;
+  const count = roundsOf(rounds);
+  return 2 + count + spareLists(count);
+}
+
 async function readJson(request) {
   const maxBytes = 48_000;
   if (!request.body || Number(request.headers.get("content-length")) > maxBytes) throw new Error("Invalid body");
@@ -631,7 +644,7 @@ function settleFixes(format, game, fixes) {
 
 // Checks the facts of a finished trivia game. The reply lists what to change, by item; it never fails a
 // game, and a part that could not be checked is simply left out of `checked`.
-async function checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, now }) {
+async function checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, now, allow }) {
   const { format, check, notes = "", language = defaultLanguage, country } = input;
   if (typeof format !== "string" || !Object.hasOwn(halves, format) && !["board", topTenFormat, yearFormat].includes(format) ||
       !validYearBrief({ country }) || !check || typeof check !== "object" ||
@@ -641,6 +654,7 @@ async function checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, n
   }
   if (!apiKey) return error("AI needs an OpenAI API key on the server. Surprise me still works.", 503, "key");
   const game = gameContent(format, check.game);
+  if (!await allow(request, checkParts(format, game).length)) return busy();
   const signal = deadline(request, timeoutMs ?? 45_000);
   const ask = provider({ apiKey, model, fetcher, signal });
   const today = now().toISOString().slice(0, 10);
@@ -685,6 +699,8 @@ export async function handleGenerate(request, {
   fetcher = fetch,
   random = Math.random,
   now = () => new Date(),
+  // Whether whoever asks may have this many AI calls: the live site asks its allowance (server/allowance.mjs).
+  allow = async () => true,
 } = {}) {
   if (request.method !== "POST") return error("Use POST to create a game.", 405, "method");
   if (request.headers.get("sec-fetch-site") === "cross-site") {
@@ -700,7 +716,7 @@ export async function handleGenerate(request, {
   } catch {
     return error("The game request is invalid or too large.", 400, "body");
   }
-  if (input?.check !== undefined) return checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, now });
+  if (input?.check !== undefined) return checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, now, allow });
   const { format, topic = "", topics, avoid, notes, difficulty, replace, choice, used = [], round, rounds, country, areas,
     language = defaultLanguage } = input ?? {};
   const truthTurn = format === truthDareFormat;
@@ -743,6 +759,7 @@ export async function handleGenerate(request, {
   // Only the draft's own fields travel to the provider.
   const rewrite = replace && { game: gameContent(format, replace.game), index: replace.index, instruction: replace.instruction };
   if (!apiKey) return error("AI needs an OpenAI API key on the server. Surprise me still works.", 503, "key");
+  if (!await allow(request, requestCost(format, { replace, rounds }))) return busy();
   if (format === yearFormat) {
     return handleYear(request, { country, areas, difficulty, notes, avoid, rewrite, apiKey, model, fetcher, timeoutMs, random,
       // The same second reading a rewritten item of any other trivia game gets.

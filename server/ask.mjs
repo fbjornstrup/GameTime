@@ -15,6 +15,9 @@ export function error(message, status, code) {
   return Response.json({ error: message, code }, { status });
 }
 
+// What a host is told when the AI has no room: the service says so, or the visitor's allowance is used up.
+export const busy = () => error("AI is busy or has reached its limit. Try again shortly.", 429, "busy");
+
 // One request to the AI service: what it wrote, or the refusal to pass on to the host.
 export function provider({ apiKey, model, fetcher, signal }) {
   return async ({ instructions: task, input: content, name, schema, limit, effort, search }) => {
@@ -38,7 +41,7 @@ export function provider({ apiKey, model, fetcher, signal }) {
         text: { format: { type: "json_schema", name, strict: true, schema } },
       }),
     });
-    if (response.status === 429) return { refusal: error("AI is busy or has reached its limit. Try again shortly.", 429, "busy") };
+    if (response.status === 429) return { refusal: busy() };
     if (!response.ok) return { refusal: error("AI is unavailable right now. Try again or use Surprise me.", 502, "unavailable") };
     const payload = await response.json();
     const output = payload.output?.flatMap((entry) => entry.content ?? [])

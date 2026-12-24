@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accountProblem, draftFromSaved, draftFromShared, gameStamp, goneGame, passwordRules, savableFormats, savedGameEntry,
-  savedGameRow, savedLink, shareLink, sharedCodeIn, sharedLinkIn, validEmail, validShareCode } from "../src/account.mjs";
+import { accountProblem, draftFromSaved, draftFromShared, gameStamp, goneGame, mailLinkIn, passwordReset, passwordRules,
+  savableFormats, savedGameEntry, savedGameRow, savedLink, shareLink, sharedCodeIn, sharedLinkIn, validEmail, validShareCode } from "../src/account.mjs";
 import { samples } from "../src/samples.mjs";
 import { surpriseGame } from "../src/surprise.mjs";
 import { dealYear, planSteps } from "../src/year.mjs";
@@ -49,6 +49,17 @@ test("a refusal from Supabase becomes a text the panel can show", () => {
   assert.equal(accountProblem({ name: "AuthRetryableFetchError", status: 0 }), "account.error.offline");
   assert.equal(accountProblem({ code: "something_new" }), "account.error.generic");
   assert.equal(accountProblem(undefined), "account.error.generic");
+});
+
+test("a link from a password email is told from other addresses", () => {
+  assert.equal(mailLinkIn("#access_token=abc&expires_in=3600&refresh_token=def&token_type=bearer&type=recovery"), "recovery");
+  assert.equal(mailLinkIn("#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired"), "expired");
+  // A link that confirms an email signs in as it always did, and no other address says anything.
+  assert.equal(mailLinkIn("#access_token=abc&refresh_token=def&type=signup"), null);
+  for (const hash of ["", "#", "#type=recovery", "#top", undefined, null]) assert.equal(mailLinkIn(hash), null);
+  assert.equal(accountProblem({ code: "same_password" }), "account.error.same");
+  // Nobody is offered a link before the project can send one.
+  assert.equal(passwordReset, false);
 });
 
 test("only the games written in the builder can be saved, with their brief and without anything else", () => {
