@@ -3,7 +3,6 @@ import {
   ArrowCounterClockwise, ArrowDown, ArrowLineUp, ArrowUp, Backspace, ChatCircleText, Check, Diamond, GameController, Gavel, Ghost,
   Lightning, Package, Pepper, Sparkle, Star, Sword, Target, Trophy,
 } from "@phosphor-icons/react";
-import { listed } from "./Advent.jsx";
 import { BackButton, Stepper } from "./Controls.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Celebration, RoundProgress } from "./GameFeedback.jsx";
@@ -19,7 +18,7 @@ import {
   playableTwists, pressKey, readBid, readLots, seatOf, spellNumber,
 } from "./auction.mjs";
 import { createAuctionSounds } from "./auction-sounds.mjs";
-import { gameLanguage } from "./i18n/languages.mjs";
+import { gameLanguage, listed } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
 import { drinkLevel, readRoster, sips } from "./party.mjs";
 

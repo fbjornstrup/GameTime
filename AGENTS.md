@@ -8,7 +8,6 @@ These are the rules that hold everywhere. What the host decided about one game o
 | Top 10 | `docs/notes/top-10.md` |
 | Truth or Dare, Most Likely To, Never Have I Ever, or the drinking levels | `docs/notes/card-games.md` |
 | Dragon's Teeth | `docs/notes/dragons-teeth.md` |
-| Advent Calendar | `docs/notes/advent-calendar.md` |
 | Countdown to Midnight | `docs/notes/countdown-to-midnight.md` |
 | Light the Fuse | `docs/notes/light-the-fuse.md` |
 | Quiz of the Year | `docs/notes/quiz-of-the-year.md` |

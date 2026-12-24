@@ -24,8 +24,6 @@ export default {
     "seo.never.description": "友達との夜にぴったりの「今まで一度も」の新しいカード。まったりからはちゃめちゃまで。飲み会ゲームとしても、飲まなくても、スマホ1台で。20歳以上。",
     "seo.dragon.title": "ドラゴンの歯 — 歯を抜いていく飲み会ゲーム · One More",
     "seo.dragon.description": "順番にドラゴンの歯を抜いていきます。ほとんどは無事ですが、一本がかみつき、抜いた人が飲みます。スマホ1台ですぐ遊べる飲み会ゲーム。20歳以上。",
-    "seo.advent.title": "アドベントカレンダーの飲み会ゲーム — 24の扉 · One More",
-    "seo.advent.description": "2〜12人で遊ぶクリスマスのパーティーゲーム。クイズ、お題、サプライズが入った24の扉を順番に開けます。お酒あり・なしで。20歳以上。",
     "seo.midnight.title": "大晦日の飲み会ゲーム — 年越しカウントダウン · One More",
     "seo.midnight.description": "2〜12人で遊ぶ大晦日のパーティーゲーム。今年を振り返り、約束をして、来年を予言しながら、カード1枚ずつ年越しへ。お酒あり・なしで。20歳以上。",
     "seo.auction.title": "落札！ — 値段を当てる飲み会ゲーム · One More",
@@ -303,7 +301,6 @@ export default {
     "home.resume.live": "プレイ中のゲーム",
     "home.resume.done": "終わったゲーム",
     "home.group.party": "飲まなくてもOK・20歳以上",
-    "home.christmas": "クリスマス特別版",
     "home.newYear": "年越しスペシャル",
     "home.make": "ゲームを作る",
     "home.makeGame": "ゲームを作る：「{game}」",
@@ -743,8 +740,8 @@ export default {
     "truthDare.twist.pick.text": "終わったら、次の人をあなたが指名します。",
     "format.dragon.name": "ドラゴンの歯",
     "format.dragon.tagline": "歯を一本抜こう。当たりじゃありませんように。",
+    // The Advent Calendar was taken out of the site. Its name is kept for the numbers it left in the admin panel.
     "format.advent.name": "アドベントカレンダー",
-    "format.advent.tagline": "クイズにお題にサプライズ、24の扉。",
     "format.midnight.name": "年越しカウントダウン",
     "format.midnight.tagline": "今年最後の1時間を、カード1枚ずつ。",
     "format.auction.name": "落札！",
@@ -934,81 +931,7 @@ export default {
     "fireworks.hits": { one: "{count}回", other: "{count}回" },
     "fireworks.litCount": "花火{count}発、打ち上げ完了",
 
-    "advent.intro": "24の扉を、ひとつずつ順番に。扉の向こうには、クリスマスクイズ、ちょっとしたお題、みんなで遊ぶゲーム、プレゼント、石炭、それにいたずら好きのこびとが待っています。",
-    "advent.setup": "アドベントカレンダーの準備",
-    "advent.many": "カレンダーで遊べるのは12人までです。",
-    "advent.start": "カレンダーを開く →",
-    "advent.preview": "24番の扉が金色のアドベントカレンダー",
-    "advent.rulesHeading": "遊び方",
-    "advent.rules": "1から24まで、交代で順番に扉を開けます。正解やお題クリアなら誰かに飲ませる側、不正解やパスなら自分で飲みます。",
-    "advent.rulesNote": "プレゼントは2倍飲ませて、石炭は2倍飲みます。24番はみんなで当てる問題。いちばん多く扉を勝ち取った人が今夜のサンタです。",
-    "advent.label": "アドベントカレンダー",
-    "advent.find": "{name}、{door}番の扉を開けて！",
-    "advent.findLast": "{name}、最後の扉を開けて！",
-    "advent.findHint": "カレンダーから{door}番を探そう。",
-    "advent.notThat": "それは{number}番の扉。{door}番はまだ閉まっています。",
-    "advent.door": "{number}番の扉",
-    "advent.doorDone": "{number}番の扉（開いた）",
-    "advent.progress": "扉 {number}／{total}",
-    "advent.kind.quiz": "クリスマスクイズ",
-    "advent.kind.task": "お題",
-    "advent.kind.everyone": "みんなで",
-    "advent.kind.gift": "プレゼント",
-    "advent.kind.coal": "石炭",
-    "advent.kind.nisse": "こびとのいたずら",
-    "advent.kind.finale": "クリスマス・イブ",
-    "advent.for": "{name}の番",
-    "advent.reveal": "答えを見る",
-    "advent.answer": "答え",
-    "advent.didRight": "{name}は正解？",
-    "advent.right": "正解",
-    "advent.wrong": "不正解",
-    "advent.didTask": "{name}はできた？",
-    "advent.done": "できた",
-    "advent.pass": "パス",
-    "advent.stuck": "詰まったのは誰？",
-    "advent.nobody": "誰もいない",
-    "advent.gift.text": "ホッホッホー！{name}にプレゼント。",
-    "advent.coal.text": "石炭！サンタのリストによると、{name}は今年悪い子だったみたい。",
-    "advent.coal.dry": "石炭！{name}は今年いちばんのいたずらを白状しよう。",
-    "advent.nisse.toast": "こびとがテーブルのみんなに乾杯！",
-    "advent.nisse.toast.dry": "こびとが乾杯したいって。みんなでグラスを上げて「メリークリスマス！」",
-    "advent.nisse.buddy": "こびとが{name}と誰かを結びつけた。相手は誰？",
-    "advent.nisse.buddy.dry": "こびとが{name}と誰かを結びつけた。ふたりでみんなに「メリークリスマス」を。相手は誰？",
-    "advent.nisse.left": "こびとが{next}のところへぴょん。",
-    "advent.nisse.left.dry": "こびとが{next}のところへぴょん。最高の「ホッホッホー！」をどうぞ。",
-    "advent.finale.hint": "みんなで声に出して当てよう。いちばん近い人の勝ち。",
-    "advent.closest": "いちばん近かったのは誰？当てはまる人全員にチェック。",
-    "advent.continue": "次の扉 →",
-    "advent.finish": "結果を見る →",
-    "advent.drink.quiz": { one: "正解なら誰かに{count}口飲ませる。不正解なら自分で飲む。", other: "正解なら誰かに{count}口飲ませる。不正解なら自分で飲む。" },
-    "advent.drink.task": { one: "やったら誰かに{count}口飲ませる。パスしたら自分で飲む。", other: "やったら誰かに{count}口飲ませる。パスしたら自分で飲む。" },
-    "advent.drink.everyone": { one: "最初に詰まった人が{count}口飲む。", other: "最初に詰まった人が{count}口飲む。" },
-    "advent.drink.gift": { one: "{name}が誰かに{count}口飲ませる。", other: "{name}が誰かに{count}口飲ませる。" },
-    "advent.drink.coal": { one: "{name}が{count}口飲む。", other: "{name}が{count}口飲む。" },
-    "advent.drink.toast": { one: "全員が{count}口飲む。", other: "全員が{count}口飲む。" },
-    "advent.drink.buddy": { one: "{name}と選ばれた人が{count}口ずつ飲む。", other: "{name}と選ばれた人が{count}口ずつ飲む。" },
-    "advent.drink.left": { one: "{next}が{count}口飲む。", other: "{next}が{count}口飲む。" },
-    "advent.drink.finale": { one: "いちばん近かった人が誰かに{count}口飲ませる。", other: "いちばん近かった人が誰かに{count}口飲ませる。" },
-    "advent.dry.quiz": "正解すればこの扉を勝ち取れる。",
-    "advent.dry.task": "やればこの扉を勝ち取れる。パスもOK。",
-    "advent.dry.everyone": "今夜はお酒なし。詰まった人はおじぎをひとつ。",
-    "advent.dry.gift": "この扉は{name}のもの。",
-    "advent.dry.finale": "いちばん近かった人が最後の扉を勝ち取る。",
-    "advent.last.give": { one: "{names}：誰かに{count}口飲ませて。", other: "{names}：誰かに{count}口飲ませて。" },
-    "advent.last.drink": { one: "{names}：{count}口飲んで。", other: "{names}：{count}口飲んで。" },
-    "advent.last.won": "{number}番の扉は{names}のもの。",
-    "advent.everyone": "全員",
-    "advent.over": "メリークリスマス！",
-    "advent.santa": "今夜のサンタ：{name}",
-    "advent.santas": "今夜のサンタ：{name}",
-    "advent.sooty": "石炭コレクター：{name}",
-    "advent.tally": "勝ち取った扉",
-    "advent.wonCount": { one: "扉{count}つ", other: "扉{count}つ" },
-    "advent.opened": "24の扉がすべて開きました",
-    "advent.undo": "取り消す",
-
-    // Countdown to Midnight, the New Year's Eve special. It borrows the calendar's words for right, wrong and pass.
+    // Countdown to Midnight, the New Year's Eve special.
     "midnight.intro": "今年最後の1時間を、カード1枚ずつ。今年を振り返り、みんなが信じる約束をして、来年何かやりそうな人を指さします。カード1枚で時計が5分進み、0時に近づきます。",
     "midnight.setup": "カウントダウンの準備",
     "midnight.many": "カウントダウンで遊べるのは12人までです。",
@@ -1049,6 +972,23 @@ export default {
     "midnight.foretold": "みんなが予言した{year}年",
     "midnight.tally": "勝ち取ったカード",
     "midnight.wonCount": { one: "{count}枚", other: "{count}枚" },
+    "midnight.rulesHeading": "遊び方",
+    "midnight.undo": "取り消す",
+    "midnight.reveal": "答えを見る",
+    "midnight.answer": "答え",
+    "midnight.didRight": "{name}は正解？",
+    "midnight.right": "正解",
+    "midnight.wrong": "不正解",
+    "midnight.pass": "パス",
+    "midnight.stuck": "詰まったのは誰？",
+    "midnight.nobody": "誰もいない",
+    "midnight.everyone": "全員",
+    "midnight.drink.quiz": { one: "正解なら誰かに{count}口飲ませる。不正解なら自分で飲む。", other: "正解なら誰かに{count}口飲ませる。不正解なら自分で飲む。" },
+    "midnight.drink.everyone": { one: "最初に詰まった人が{count}口飲む。", other: "最初に詰まった人が{count}口飲む。" },
+    "midnight.drink.toast": { one: "全員が{count}口飲む。", other: "全員が{count}口飲む。" },
+    "midnight.dry.everyone": "今夜はお酒なし。詰まった人はおじぎをひとつ。",
+    "midnight.last.give": { one: "{names}：誰かに{count}口飲ませて。", other: "{names}：誰かに{count}口飲ませて。" },
+    "midnight.last.drink": { one: "{names}：{count}口飲んで。", other: "{names}：{count}口飲んで。" },
     "auction.intro": "ティラノサウルス、映画スターの革ジャン、チキンナゲット。どれも実際に売れた品。買い手が払ったと思う額を全員が入札。いちばん近い人が落札、いちばん遠い人が飲む。",
     "auction.setup": "オークションの準備",
     "auction.many": "会場は12席までです。リストから何人か外してください。",
@@ -2359,124 +2299,6 @@ export default {
       "左隣の人に乾杯。その人の今年のよかったところをひとつ伝えよう。",
       "去っていく今年に乾杯。{name}がひと言でお別れを。",
       "スローモーションで乾杯。最初の「かんぱい」から最後の音まで。"
-    ]
-  },
-  "advent": {
-    "quiz": [
-      {
-        "question": "サンタクロースのトナカイのうち、赤く光る鼻を持つのは？",
-        "answer": "ルドルフ"
-      },
-      {
-        "question": "日本でクリスマスにフライドチキンを食べる習慣は、どのチェーンの広告から広まった？",
-        "answer": "ケンタッキー・フライド・チキン"
-      },
-      {
-        "question": "日本の定番クリスマスケーキといえば、何がのったショートケーキ？",
-        "answer": "いちご"
-      },
-      {
-        "question": "山下達郎の『クリスマス・イブ』で、雨は夜更け過ぎに何へと変わる？",
-        "answer": "雪"
-      },
-      {
-        "question": "サンタクロースのモデルになった聖人は誰？",
-        "answer": "聖ニコラウス"
-      },
-      {
-        "question": "『ホーム・アローン』で、ケビンの家族が飛行機で向かった都市は？",
-        "answer": "パリ"
-      },
-      {
-        "question": "毎年ロンドンのトラファルガー広場に大きなクリスマスツリーを贈っている国は？",
-        "answer": "ノルウェー"
-      },
-      {
-        "question": "バレエ『くるみ割り人形』の音楽を作曲したのは誰？",
-        "answer": "チャイコフスキー"
-      },
-      {
-        "question": "1818年にオーストリアの村の教会で初めて歌われたクリスマスの歌は？",
-        "answer": "きよしこの夜"
-      },
-      {
-        "question": "ヤドリギの実は何色？",
-        "answer": "白"
-      },
-      {
-        "question": "スウェーデンのイェヴレで、何度も燃やされることで有名な、わらでできた巨大な動物は？",
-        "answer": "ヤギ"
-      },
-      {
-        "question": "『ジングル・ベル』で、そりを引く馬は何頭？",
-        "answer": "1頭"
-      },
-      {
-        "question": "映画『エルフ 〜サンタの国からやってきた〜』で、エルフに育てられた人間の名前は？",
-        "answer": "バディ"
-      },
-      {
-        "question": "ドイツでクリスマスまでに少しずつ切って食べる、粉砂糖をまぶした菓子パンは？",
-        "answer": "シュトーレン"
-      },
-      {
-        "question": "赤い葉のクリスマスの植物ポインセチアの名前は、どの国の外交官から？",
-        "answer": "アメリカ"
-      },
-      {
-        "question": "サンタのそりを引くトナカイは、歌で有名な一頭を入れて全部で何頭？",
-        "answer": "9頭"
-      },
-      {
-        "question": "フィンランドの「サンタクロース村」がある町は？",
-        "answer": "ロヴァニエミ"
-      },
-      {
-        "question": "『グリンチ』で、グリンチの飼い犬の名前は？",
-        "answer": "マックス"
-      }
-    ],
-    "task": [
-      "ヘヴィメタルの歌手になりきって、クリスマスソングの最初の一行を歌おう。",
-      "サンタのトナカイの名前を15秒で4頭言おう。みんなで数えてね。",
-      "今までもらった最悪のプレゼントを、3語で説明しよう。",
-      "クリスマスソングをハミングしよう。20秒以内に誰かが当てたら成功。",
-      "3つの違う言語で、みんなに「メリークリスマス」と言おう。",
-      "つるつるの氷の上のトナカイになりきって、部屋を横切ろう。",
-      "本当は大嫌いなプレゼントを開けるところを、みんなに見せよう。",
-      "サンタがどうやって煙突を通り抜けるのか、30秒で、真顔で説明しよう。",
-      "右隣の人について、2行のクリスマスの詩を作ろう。",
-      "ここが会社の忘年会だと思って、乾杯のスピーチをしよう。"
-    ],
-    "everyone": [
-      "{name}から順番に、クリスマス映画をひとつずつ言おう。最初に詰まった人の負け。",
-      "{name}から順番に、クリスマスソングをひとつずつ言おう。最初に詰まった人の負け。",
-      "{name}から順番に、クリスマスツリーに飾るものを言おう。最初に詰まった人の負け。",
-      "{name}から順番に、クリスマスの食べ物やお菓子を言おう。最初に詰まった人の負け。",
-      "せーので、クリスマスのごちそうのあとソファで寝落ちしそうな人を指さそう。いちばん多く指された人の負け。",
-      "{name}から順番に、まだ誰も使っていない言語で「メリークリスマス」と言おう。最初に詰まった人の負け。"
-    ],
-    "finale": [
-      {
-        "question": "ワム!の『ラスト・クリスマス』が発売されたのは何年？",
-        "answer": "1984年"
-      },
-      {
-        "question": "山下達郎の『クリスマス・イブ』が初めて発表されたのは何年？",
-        "answer": "1983年"
-      },
-      {
-        "question": "映画『ホーム・アローン』がアメリカで公開されたのは何年？",
-        "answer": "1990年"
-      },
-      {
-        "question": "マライア・キャリーの『恋人たちのクリスマス』が発売されたのは何年？",
-        "answer": "1994年"
-      },
-      {
-        "question": "チャールズ・ディケンズの『クリスマス・キャロル』が出版されたのは何年？",
-        "answer": "1843年"
-      }
     ]
   },
   "auction": [

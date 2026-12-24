@@ -24,8 +24,6 @@ export default {
     "seo.never.description": "En ny bunke Jeg har aldrig-spørgsmål til en aften med vennerne, fra afslappet til kaotisk. Som drukleg eller uden alkohol, på én telefon. 18+.",
     "seo.dragon.title": "Dragens tænder — druklegen, hvor én tand bider · One More",
     "seo.dragon.description": "Skiftes til at trække dragens tænder ud. De fleste kommer sikkert ud, men én bider, og den, der trak den, drikker. En hurtig drukleg på én telefon. 18+.",
-    "seo.advent.title": "Julekalender som drukleg — 24 låger · One More",
-    "seo.advent.description": "Et julespil til 2 til 12 venner: 24 låger med spørgsmål, udfordringer og overraskelser, som I åbner på skift. Med eller uden alkohol, på én skærm. 18+.",
     "seo.midnight.title": "Drukleg til nytårsaften — Nedtælling til midnat · One More",
     "seo.midnight.description": "Et nytårsspil til 2 til 12 venner: se tilbage på året, giv løfter, og spå om det næste, kort for kort frem til midnat. Med eller uden alkohol, på én skærm. 18+.",
     "seo.auction.title": "Under hammeren — druklegen, hvor I gætter prisen · One More",
@@ -303,7 +301,6 @@ export default {
     "home.resume.live": "Spil i gang",
     "home.resume.done": "Færdigt spil",
     "home.group.party": "Spil også uden alkohol · 18+",
-    "home.christmas": "Julespecial",
     "home.newYear": "Nytårsspecial",
     "home.make": "Lav et spil",
     "home.makeGame": "Lav et spil: {game}",
@@ -743,8 +740,8 @@ export default {
     "truthDare.twist.pick.text": "Når du er færdig, vælger du, hvem der er den næste.",
     "format.dragon.name": "Dragens tænder",
     "format.dragon.tagline": "Træk en tand. Håb, det ikke er den.",
+    // The Advent Calendar was taken out of the site. Its name is kept for the numbers it left in the admin panel.
     "format.advent.name": "Julekalender",
-    "format.advent.tagline": "24 låger med spørgsmål, udfordringer og overraskelser.",
     "format.midnight.name": "Nedtælling til midnat",
     "format.midnight.tagline": "Årets sidste time, ét kort ad gangen.",
     "format.auction.name": "Under hammeren",
@@ -934,81 +931,7 @@ export default {
     "fireworks.hits": { one: "{count} gang", other: "{count} gange" },
     "fireworks.litCount": "{count} raketter fyret af",
 
-    "advent.intro": "Fireogtyve låger, der åbnes én efter én. Bag hver af dem venter et julespørgsmål, en lille udfordring, en leg for hele bordet, en gave, kul eller en nisse med ballade i sinde.",
-    "advent.setup": "Sæt julekalenderen op",
-    "advent.many": "Kalenderen har plads til højst 12 venner.",
-    "advent.start": "Åbn kalenderen →",
-    "advent.preview": "En julekalender med låge 24 i guld",
-    "advent.rulesHeading": "Sådan spiller I",
-    "advent.rules": "Skiftes til at åbne lågerne i rækkefølge, fra 1 til 24. Svarer du rigtigt eller klarer udfordringen, deler du slurke ud; svarer du forkert eller melder pas, drikker du dem selv.",
-    "advent.rulesNote": "En gave deler dobbelt ud, og kul drikker dobbelt. Låge 24 er et gæt for alle, og den, der vinder flest låger, er aftenens julemand.",
-    "advent.label": "Julekalenderen",
-    "advent.find": "{name}, åbn låge {door}!",
-    "advent.findLast": "{name}, åbn den sidste låge!",
-    "advent.findHint": "Find nummer {door} i kalenderen.",
-    "advent.notThat": "Det er låge {number}. Låge {door} er stadig lukket.",
-    "advent.door": "Låge {number}",
-    "advent.doorDone": "Låge {number}, åbnet",
-    "advent.progress": "Låge {number} af {total}",
-    "advent.kind.quiz": "Julespørgsmål",
-    "advent.kind.task": "Udfordring",
-    "advent.kind.everyone": "Hele bordet",
-    "advent.kind.gift": "En gave",
-    "advent.kind.coal": "Kul",
-    "advent.kind.nisse": "Nissestreg",
-    "advent.kind.finale": "Juleaften",
-    "advent.for": "Til {name}",
-    "advent.reveal": "Vis svaret",
-    "advent.answer": "Svar",
-    "advent.didRight": "Fik {name} den?",
-    "advent.right": "Rigtigt",
-    "advent.wrong": "Forkert",
-    "advent.didTask": "Klarede {name} den?",
-    "advent.done": "Klaret",
-    "advent.pass": "Meld pas",
-    "advent.stuck": "Hvem gik i stå?",
-    "advent.nobody": "Ingen",
-    "advent.gift.text": "Ho ho ho! En gave til {name}.",
-    "advent.coal.text": "Kul! Julemandens liste siger, at {name} har været uartig i år.",
-    "advent.coal.dry": "Kul! {name} tilstår årets frækkeste streg for bordet.",
-    "advent.nisse.toast": "Nissen hæver glasset for hele bordet.",
-    "advent.nisse.toast.dry": "Nissen vil have en skål: alle hæver glasset og siger “Glædelig jul!”",
-    "advent.nisse.buddy": "Nissen binder {name} sammen med en ven denne gang. Hvem bliver det?",
-    "advent.nisse.buddy.dry": "Nissen binder {name} sammen med en ven, og sammen ønsker de bordet glædelig jul. Hvem bliver det?",
-    "advent.nisse.left": "Nissen hopper videre til {next}.",
-    "advent.nisse.left.dry": "Nissen hopper videre til {next}, der giver bordet sit bedste “Ho ho ho!”",
-    "advent.finale.hint": "Alle gætter højt. Det tætteste gæt vinder.",
-    "advent.closest": "Hvem var tættest på? Sæt flueben ved alle, der var.",
-    "advent.continue": "Næste låge →",
-    "advent.finish": "Se, hvem der vandt →",
-    "advent.drink.quiz": { one: "Rigtigt: del {count} slurk ud. Forkert: drik den selv.", other: "Rigtigt: del {count} slurke ud. Forkert: drik dem selv." },
-    "advent.drink.task": { one: "Gør det, og del {count} slurk ud. Melder du pas, drikker du den selv.", other: "Gør det, og del {count} slurke ud. Melder du pas, drikker du dem selv." },
-    "advent.drink.everyone": { one: "Den, der går i stå, drikker {count} slurk.", other: "Den, der går i stå, drikker {count} slurke." },
-    "advent.drink.gift": { one: "{name} deler {count} slurk ud.", other: "{name} deler {count} slurke ud." },
-    "advent.drink.coal": { one: "{name} drikker {count} slurk.", other: "{name} drikker {count} slurke." },
-    "advent.drink.toast": { one: "Alle drikker {count} slurk.", other: "Alle drikker {count} slurke." },
-    "advent.drink.buddy": { one: "{name} og den valgte ven drikker {count} slurk hver.", other: "{name} og den valgte ven drikker {count} slurke hver." },
-    "advent.drink.left": { one: "{next} drikker {count} slurk.", other: "{next} drikker {count} slurke." },
-    "advent.drink.finale": { one: "Det tætteste gæt deler {count} slurk ud.", other: "Det tætteste gæt deler {count} slurke ud." },
-    "advent.dry.quiz": "Svar rigtigt for at vinde lågen.",
-    "advent.dry.task": "Gør det for at vinde lågen, eller meld pas.",
-    "advent.dry.everyone": "Ingen drinks i aften: den, der går i stå, bukker for bordet.",
-    "advent.dry.gift": "{name} vinder denne låge.",
-    "advent.dry.finale": "Det tætteste gæt vinder den sidste låge.",
-    "advent.last.give": { one: "{names}: del {count} slurk ud.", other: "{names}: del {count} slurke ud." },
-    "advent.last.drink": { one: "{names}: drik {count} slurk.", other: "{names}: drik {count} slurke." },
-    "advent.last.won": "Låge {number} går til {names}.",
-    "advent.everyone": "Alle",
-    "advent.over": "Glædelig jul!",
-    "advent.santa": "Aftenens julemand: {name}",
-    "advent.santas": "Aftenens julemænd: {name}",
-    "advent.sooty": "Kulsamler: {name}",
-    "advent.tally": "Vundne låger",
-    "advent.wonCount": { one: "{count} låge", other: "{count} låger" },
-    "advent.opened": "Alle 24 låger er åbne",
-    "advent.undo": "Fortryd",
-
-    // Countdown to Midnight, the New Year's Eve special. It borrows the calendar's words for right, wrong and pass.
+    // Countdown to Midnight, the New Year's Eve special.
     "midnight.intro": "Årets sidste time, ét kort ad gangen. Se tilbage, giv et løfte, bordet skal tro på, og peg på, hvem der gør hvad næste år. Hvert kort rykker uret fem minutter tættere på midnat.",
     "midnight.setup": "Gør nedtællingen klar",
     "midnight.many": "Nedtællingen har plads til højst 12 venner.",
@@ -1049,6 +972,23 @@ export default {
     "midnight.foretold": "Bordets spådomme for {year}",
     "midnight.tally": "Vundne kort",
     "midnight.wonCount": { one: "{count} kort", other: "{count} kort" },
+    "midnight.rulesHeading": "Sådan spiller I",
+    "midnight.undo": "Fortryd",
+    "midnight.reveal": "Vis svaret",
+    "midnight.answer": "Svar",
+    "midnight.didRight": "Fik {name} den?",
+    "midnight.right": "Rigtigt",
+    "midnight.wrong": "Forkert",
+    "midnight.pass": "Meld pas",
+    "midnight.stuck": "Hvem gik i stå?",
+    "midnight.nobody": "Ingen",
+    "midnight.everyone": "Alle",
+    "midnight.drink.quiz": { one: "Rigtigt: del {count} slurk ud. Forkert: drik den selv.", other: "Rigtigt: del {count} slurke ud. Forkert: drik dem selv." },
+    "midnight.drink.everyone": { one: "Den, der går i stå, drikker {count} slurk.", other: "Den, der går i stå, drikker {count} slurke." },
+    "midnight.drink.toast": { one: "Alle drikker {count} slurk.", other: "Alle drikker {count} slurke." },
+    "midnight.dry.everyone": "Ingen drinks i aften: den, der går i stå, bukker for bordet.",
+    "midnight.last.give": { one: "{names}: del {count} slurk ud.", other: "{names}: del {count} slurke ud." },
+    "midnight.last.drink": { one: "{names}: drik {count} slurk.", other: "{names}: drik {count} slurke." },
     "auction.intro": "En T. rex, en filmstjernes jakke, en chicken nugget: alt sammen solgt i virkeligheden. Alle byder på, hvad de tror, køberen betalte. Tættest på får hammerslag, længst fra drikker.",
     "auction.setup": "Sæt auktionen op",
     "auction.many": "Der er plads til tolv i salen. Fjern et par navne fra listen.",
@@ -2376,124 +2316,6 @@ export default {
       "En skål for din sidemand til venstre. Sig én god ting om deres år.",
       "En skål for året, der går. {name} siger farvel til det med én sætning.",
       "En skål i slowmotion, fra det første “skål” til det sidste klink."
-    ]
-  },
-  "advent": {
-    "quiz": [
-      {
-        "question": "Hvilket af julemandens rensdyr har en lysende rød tud?",
-        "answer": "Rudolf"
-      },
-      {
-        "question": "Hvad skal man finde i risalamanden for at vinde mandelgaven?",
-        "answer": "En hel mandel"
-      },
-      {
-        "question": "Hvem flettede det ældste kendte julehjerte, som i dag ligger på Det Kgl. Bibliotek?",
-        "answer": "H.C. Andersen"
-      },
-      {
-        "question": "Hvor bor julemanden ifølge danske børn?",
-        "answer": "I Grønland"
-      },
-      {
-        "question": "Hvilket land sender hvert år London det store juletræ til Trafalgar Square?",
-        "answer": "Norge"
-      },
-      {
-        "question": "Hvilken by flyver Kevins familie til i ‘Alene hjemme’?",
-        "answer": "Paris"
-      },
-      {
-        "question": "Hvem skal ifølge gammel skik have en skål risengrød på loftet juleaften?",
-        "answer": "Nissen"
-      },
-      {
-        "question": "Fra hvilket naboland kom skikken med juletræet til Danmark?",
-        "answer": "Tyskland"
-      },
-      {
-        "question": "Hvad hedder de små runde kager, man bager i en pande med huller og spiser med syltetøj og flormelis?",
-        "answer": "Æbleskiver"
-      },
-      {
-        "question": "I hvilket land spiser mange familier KFC til jul, en vane der begyndte med en reklame i 1970’erne?",
-        "answer": "Japan"
-      },
-      {
-        "question": "Hvilken farve har bærrene på misteltenen?",
-        "answer": "Hvide"
-      },
-      {
-        "question": "I hvilken svensk by er en kæmpe julebuk af halm blevet brændt ned så tit, at det er blevet en tradition?",
-        "answer": "Gävle"
-      },
-      {
-        "question": "Hvad hedder mennesket, der er opdraget af nisser på Nordpolen, i filmen ‘Elf’?",
-        "answer": "Buddy"
-      },
-      {
-        "question": "Hvem skrev julesangen ‘Højt fra træets grønne top’?",
-        "answer": "Peter Faber"
-      },
-      {
-        "question": "Sankt Nikolaus, biskoppen bag julemanden, levede i det, der i dag er hvilket land?",
-        "answer": "Tyrkiet"
-      },
-      {
-        "question": "Hvor mange heste trækker kanen i ‘Jingle Bells’?",
-        "answer": "Én"
-      },
-      {
-        "question": "Hvem komponerede musikken til balletten ‘Nøddeknækkeren’?",
-        "answer": "Tjajkovskij"
-      },
-      {
-        "question": "Hvilken julesang blev sunget første gang juleaften 1818 i en lille østrigsk landsbykirke?",
-        "answer": "Glade jul (Stille Nacht)"
-      }
-    ],
-    "task": [
-      "Syng første linje af en julesang, som en heavy metal-sanger ville gøre det.",
-      "Nævn fire af julemandens rensdyr på femten sekunder. Bordet tæller.",
-      "Beskriv den værste gave, du nogensinde har fået, med tre ord.",
-      "Nyn en julesang. Nogen skal gætte den inden for tyve sekunder.",
-      "Ønsk bordet glædelig jul på tre forskellige sprog.",
-      "Gå tværs gennem stuen som et rensdyr på nyslebet is.",
-      "Vis bordet, hvordan du pakker en gave op, som du i al hemmelighed hader.",
-      "Forklar på tredive sekunder og med helt alvorlig mine, hvordan julemanden kommer ned gennem skorstenen.",
-      "Find på et juledigt på to linjer om vennen til højre for dig.",
-      "Hold den tale, du ville holde, hvis det her bord var julefrokosten på dit arbejde."
-    ],
-    "everyone": [
-      "Bordet rundt, startende med {name}: nævn en julefilm. Den første, der går i stå, taber.",
-      "Bordet rundt, startende med {name}: nævn en julesang. Den første, der går i stå, taber.",
-      "Bordet rundt, startende med {name}: nævn noget, man kan hænge på et juletræ. Den første, der går i stå, taber.",
-      "Bordet rundt, startende med {name}: nævn noget, der står på julebordet. Den første, der går i stå, taber.",
-      "På tre peger alle på den, der nok falder i søvn på sofaen efter julemiddagen. Flest fingre taber.",
-      "Bordet rundt, startende med {name}: sig “glædelig jul” på et sprog, ingen har brugt endnu. Den første, der går i stå, taber."
-    ],
-    "finale": [
-      {
-        "question": "Hvilket år udkom ‘Last Christmas’ med Wham!?",
-        "answer": "1984"
-      },
-      {
-        "question": "Hvilket år havde ‘Alene hjemme’ premiere i USA?",
-        "answer": "1990"
-      },
-      {
-        "question": "Hvilket år blev det første julemærke solgt i Danmark?",
-        "answer": "1904"
-      },
-      {
-        "question": "Hvilket år udkom Mariah Careys ‘All I Want for Christmas Is You’?",
-        "answer": "1994"
-      },
-      {
-        "question": "Hvilket år udkom Charles Dickens’ ‘Et juleeventyr’?",
-        "answer": "1843"
-      }
     ]
   },
   "auction": [

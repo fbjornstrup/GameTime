@@ -9,6 +9,9 @@ export const eventNames = ["visit", "view", "draft", "draft_failed", "start", "f
   "signup", "language", "feedback", "error"];
 export const eventPages = ["home", "edit", "setup", "play", "done"];
 export const eventFormats = ["board", "quiz", "connection", "likely", "never", "truth-dare", "dragon", "advent", "auction", "top10", "fireworks", "year", "midnight"];
+// A game that was taken out of the site: the Advent Calendar, the Christmas special. Nothing counts it any more,
+// but the numbers it left behind are still shown, under its name, for as long as the period looked at has any.
+export const retiredFormats = ["advent"];
 export const deviceKinds = ["phone", "tablet", "desktop"];
 
 const detailBytes = 600;

@@ -36,7 +36,6 @@ const rules = {
   never: ["format.never.rules"],
   "truth-dare": ["truthDare.rules", "truthDare.rulesNote"],
   dragon: ["dragon.rules", "dragon.rulesNote"],
-  advent: ["advent.rules", "advent.rulesNote"],
   midnight: ["midnight.rules", "midnight.rulesNote"],
   auction: ["auction.rules", "auction.rulesNote"],
   fireworks: ["fireworks.rules", "fireworks.rulesNote"],

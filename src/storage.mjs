@@ -1,7 +1,4 @@
 import {
-  adventDoors, adventFormat, adventState, doorKinds, maxAdventPlayers, maxDoorAnswer, maxDoorText, nisseTricks,
-} from "./advent.mjs";
-import {
   cardKinds, cardsPerHour, maxCardAnswer, maxCardText, maxMidnightPlayers, midnightFormat, midnightHours, midnightState,
 } from "./midnight.mjs";
 import {
@@ -167,29 +164,6 @@ function dragonSession(value) {
   return usable && dragonState(value) !== null;
 }
 
-// A door of the Advent Calendar holds what is behind it: a question and its answer, a text, or a nisse's prank.
-function adventDoor(door, index) {
-  if (!door || typeof door !== "object" || !doorKinds.includes(door.kind)) return false;
-  if ((door.kind === "finale") !== (index === adventDoors - 1)) return false;
-  const text = (value, most) => typeof value === "string" && value.trim() !== "" && value.length <= most;
-  if (door.kind === "quiz" || door.kind === "finale") return text(door.question, maxDoorText) && text(door.answer, maxDoorAnswer);
-  if (door.kind === "task" || door.kind === "everyone") return text(door.text, maxDoorText);
-  if (door.kind === "nisse") return nisseTricks.includes(door.trick);
-  return true;
-}
-
-function adventSession(value) {
-  const { players, drinks, doors, layout, log, open, revealed } = value;
-  const usable = names(players, 2) && players.length <= maxAdventPlayers && new Set(players).size === players.length &&
-    isDrinkLevel(drinks) && isLanguage(value.language) &&
-    Array.isArray(doors) && doors.length === adventDoors && doors.every(adventDoor) &&
-    Array.isArray(layout) && layout.length === adventDoors && new Set(layout).size === adventDoors &&
-    layout.every((door) => wholeNumber(door, 0, adventDoors - 1)) &&
-    Array.isArray(log) && log.length <= adventDoors && typeof open === "boolean" && typeof revealed === "boolean";
-  // The doors that are done are played through once more: an entry that does not fit its door is refused there.
-  return usable && adventState(value) !== null;
-}
-
 // A card of Countdown to Midnight holds a text, or a question and its answer. The last one is midnight itself.
 function midnightCard(card, index, cards) {
   if (!card || typeof card !== "object" || !cardKinds.includes(card.kind)) return false;
@@ -242,9 +216,10 @@ function fireworksSession(value) {
   return usable && fireworksState(value) !== null;
 }
 
+// A game of a format the site no longer has is not opened: the Advent Calendar was taken out, and a calendar left
+// on a device from before is simply not there any more.
 export function savedSession(value) {
   if (value?.format === dragonFormat) return dragonSession(value) ? value : null;
-  if (value?.format === adventFormat) return adventSession(value) ? value : null;
   if (value?.format === auctionFormat) return auctionSession(value) ? value : null;
   if (value?.format === fireworksFormat) return fireworksSession(value) ? value : null;
   if (value?.format === midnightFormat) return midnightSession(value) ? value : null;

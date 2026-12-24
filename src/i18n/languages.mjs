@@ -21,6 +21,15 @@ export function gameLanguage(game) {
   return isLanguage(game?.language) ? game.language : defaultLanguage;
 }
 
+// A few names as one phrase in a language: "Mads and Sofie".
+export function listed(names, language) {
+  try {
+    return new Intl.ListFormat(language, { style: "long", type: "conjunction" }).format(names);
+  } catch {
+    return names.join(", ");
+  }
+}
+
 // A saved choice wins. Otherwise a page in a language's own folder ("/da/jeopardy", what a search in that
 // language finds) is in that language, and everything else starts in English, whatever the browser's
 // language: the host asked for the whole app to start in English.

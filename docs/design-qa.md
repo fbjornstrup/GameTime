@@ -688,59 +688,25 @@ Left as it is. In an English or Japanese screen a German compound typed as a pla
 
 Evidence: `qa/turns-clue-en-390.jpg`, `qa/turns-answer-da-390.jpg`, `qa/turns-time-up-de-320.jpg`, `qa/turns-answer-de-320.jpg`, `qa/turns-bet-en-390.jpg`, `qa/turns-bet-locked-fr-390.jpg`, `qa/turns-answer-fr-1440.jpg`, `qa/turns-clue-de-sideways-568.jpg`, `qa/repeats-swapped-en-390.jpg` and `qa/repeats-left-en-1440.jpg`.
 
-## The clock in the other quizzes, and the Advent Calendar
+## The clock in the other quizzes
 
 final result: passed
 
-The host asked for what had changed in Jeopardy to be brought to the other quizzes where it makes sense, and only there, then for a Christmas special ("be fun, creative"), and then for the Christmas special to be a drinking game.
+The host asked for what had changed in Jeopardy to be brought to the other quizzes where it makes sense, and only there. The same work added a Christmas special, the Advent Calendar; the host later had it taken out of the site (see "New Year's Eve: three specials, and no Christmas special"), so what was recorded about it here is gone with it.
 
 What was brought to the other quizzes, and what was not. Quickfire Quiz and Guess the Connection already never have the same answer twice: the same rule and the same swap in the builder cover them. They never had buzzers. The turns, "Wrong answers lose points" and the hidden bet stay Jeopardy's own. In those games everyone answers at once, so there is no one player whose turn it is. A penalty would hit every player who guessed, and a bet needs one player to make it. What they gained is "Play against the clock": the same switch on the same page, off by default. A question's clock is the time to read it and its four choices aloud, then ten seconds for everyone to pick. In a connection game each clue starts the clock again, with the time to read that clue. The clock stands on a line under the question that speaks to the whole table, "Everyone, your answers?" or "Everyone, your guess?", with a mark of three people where Jeopardy has the player's animal. The line leaves once the answer is shown. When the time is up the line says so, and between two clues it says to show the next clue or reveal the answer. As in Jeopardy, the clock never scores or moves on by itself.
 
-The Advent Calendar. A Christmas drinking game for two to twelve friends.
+Checks. The quiz and the connection game were opened with the clock on in five languages at 320 × 568, 390 × 844, 1440 × 900 and sideways at 667 × 375, with the clock running, the time up and the answer shown: 140 states, nothing out of its box and no sideways scroll. The unit tests (193), the build and the build tests (5) pass.
 
-The calendar:
-- It is in the library only from the first of November to Twelfth Night, first among the drinking games, with a "Christmas special" badge and a gift that hops.
-- Twenty-four ivory doors hang in a jumbled order on a night-blue calendar under a gold star and a string of lights. Door 24 is gold with a star.
-- The friends open the doors in order, 1 to 24, one each in turn. Finding the number is half the fun: a wrong door shakes and the line under the heading says which door it was. The door in turn starts to glow after a few seconds.
+Evidence: `qa/clock-quiz-en-390.jpg` and `qa/clock-connection-time-up-de-320.jpg`.
 
-Behind the doors:
-- The twenty-three doors before Christmas Eve hold Christmas questions, challenges, games for the whole table, gifts, lumps of coal and elf's pranks.
-- Door 24 is Christmas Eve: a year for everyone to guess, and the host ticks whoever was closest.
-
-Who drinks, by the drinking level as in the other drinking games:
-- A right answer or a challenge done hands out sips; a wrong answer or a pass drinks them.
-- A gift hands out double and coal drinks double.
-- A prank is a toast, a drinking buddy or sips for the friend after.
-- On a dry night coal is a confession of the year's naughtiest moment and a prank is a toast or a "Ho ho ho!".
-
-The end of the night:
-- The night ends with "Merry Christmas!" and names tonight's Santa, who won the most doors.
-- It names the coal collector when one friend found both lumps.
-- It shows a bar of doors won for each friend.
-
-Each language has doors of its own, written for that country's Christmas: risalamande and the first julemærke in Danish, Stollen and the Christkind in German, the bûche and the thirteen desserts in French, Christmas cake and Tatsuro Yamashita in Japanese. Snow falls behind the game's pages.
-
-What the checks found. On a laptop the calendar's heading came out at the size of a page title, four lines beside the calendar, because the general heading rule won. It now has a size of its own. On a phone lying sideways the docked Right and Wrong covered the answer once it was shown: the answer now scrolls into view above them. On a laptop the calendar's footer floated in the middle of its column, and now stands under the calendar. On a phone lying sideways the doors lay over each other. Each door kept its shape while it grew to a finger's height, so it got wider than its place in the row, and on a 568 × 320 phone the last one ran out of the calendar. There a door is now as wide as its place and a finger high, and below 660 px a row has six doors, not eight. In the same narrow column the line about what the last door left the table with ran a word or two a line beside its drops and the door's badge. Now the drops keep one line and the words take the next. In German and Japanese a prank's dry-night line named the next friend twice; it names them once.
-
-Checks. The quiz and the connection game were opened with the clock on in five languages at 320 × 568, 390 × 844, 1440 × 900 and sideways at 667 × 375, with the clock running, the time up and the answer shown: 140 states, nothing out of its box and no sideways scroll. The Advent Calendar was put in fourteen states in five languages, with six friends (two with long names) and the longest text of each kind behind its doors: the setup page, the calendar, a question and its answer, a challenge, a game for the table, a gift, coal on a normal and a dry night, the three pranks, Christmas Eve and the results. Each was shown at 320 × 568, 360 × 640, 390 × 844, 768 × 1024, 1280 × 720, 1440 × 900 and sideways at 667 × 375 and 568 × 320: 560 states. A script measured every button and text in each state. It found nothing out of its box or off the screen, no doors lying over each other, every button a finger's size and no page scrolling sideways, once the places above were put right. After the fixes the sideways sizes, the phones, a tablet and a laptop were measured again in all five languages. A Danish game was played by tapping, on a phone and a laptop: a wrong door, the doors in order, a double tap on "Rigtigt", six doors settled, Undo and a reload with a door open. The unit tests (193), the build and the build tests (5) pass.
-
-Left as it is:
-- Each language has eighteen questions for nine question doors, so a second calendar in the same season meets some of the same questions.
-- The doors are ready-made, not written by the AI, so a calendar opens at once and plays without a network.
-
-Evidence: `qa/advent-library-en-1440.jpg`, `qa/advent-setup-da-390.jpg`, `qa/advent-calendar-en-1440.jpg`, `qa/advent-calendar-de-390.jpg`, `qa/advent-answer-fr-390.jpg`, `qa/advent-everyone-ja-390.jpg`, `qa/advent-prank-da-320.jpg`, `qa/advent-finale-en-1440.jpg`, `qa/advent-calendar-en-sideways-667.jpg`, `qa/advent-results-da-1440.jpg`, `qa/clock-quiz-en-390.jpg` and `qa/clock-connection-time-up-de-320.jpg`.
-
-## English first, and the Advent Calendar's line
+## English first
 
 final result: passed
 
 The host asked for the whole app to start in English. Until now a first visit followed the browser's language, so a Danish phone opened the site in Danish. Now a first visit is in English whatever the browser's language. A language picked in the globe menu is still saved and kept on the next visit, so anyone who chose a language keeps it.
 
-On the live site the Advent Calendar's row said "Christmas special" twice: once on its badge and again at the start of its line. The line now starts with the doors ("24 doors of questions, challenges and surprises."), in all five languages.
-
 Checks. Browsers set to Danish, German and Japanese opened the library in English with nothing saved, and in Danish once Danish was picked; no errors. The unit tests, the build and the build tests pass.
-
-Evidence: `qa/advent-library-en-1440.jpg` and `qa/advent-calendar-en-sideways-667.jpg` (taken again, the second with the recap line wrapped under its drops).
 
 ## Under the Hammer
 
@@ -935,7 +901,7 @@ Evidence: `qa/naughty-setup-en-1440.png`, `qa/naughty-setup-de-320.png`.
 
 final result: passed in the browser and in the unit tests, with the quiz also written, checked and rewritten by the real AI. The database change for both games is applied to the project, with the host's yes.
 
-The host asked for the Christmas special to become a New Year's Eve special with two games: a quiz about 2026 that leans towards the country the players are from, and a drinking game without quizzes or dares, easy and "mostly drinking". Both stand first in their group with a "New Year's special" badge from the 27th of December to the sixth of January.
+The host asked for the Christmas special to become a New Year's Eve special with two games: a quiz about 2026 that leans towards the country the players are from, and a drinking game without quizzes or dares, easy and "mostly drinking". Both stand first in their group with a "New Year's special" badge in their season (from the 26th of December; see "New Year's Eve: three specials, and no Christmas special" for the days).
 
 What the checks found. Seven of the 147 ready-made questions were wrong or unsure when a separate reader looked each one up again; all are put right. On a 320 px phone the month's leaf and the points left the question's number a letter a line, so the smallest phones leave the points out: every question is worth the same. The story under the answer pushed the players' ticks below a laptop's screen, so it stands beside the answer where there is room. In a quiz for Japan one question asked which country Japan's own prime minister leads, so that one is never dealt there. In about one Japanese quiz in twenty a world question took a home question's answer first, which left four from home, not five: home questions are dealt first. During the countdown "Skip" lay on the lit window of the town's clock tower and has a dark ground now. The drinking note spoke of cards in a game that has none.
 
@@ -991,3 +957,37 @@ Left as it is:
 - The Quickfire Quiz still gives 100 points a question.
 
 Evidence: `qa/year-worth-builder-en-1440.jpg`, `qa/year-worth-builder-de-320.jpg`, `qa/year-worth-question-en-1440.jpg`, `qa/year-worth-question-de-320.jpg`, `qa/year-worth-answer-da-390.jpg`; `qa/year-players-en-1440.jpg` and `qa/year-question-de-320.jpg` were taken again.
+
+## New Year's Eve: three specials, and no Christmas special
+
+final result: passed in the unit tests, the build and the browser. Countdown to Midnight was compared element by element with how it was before, and nothing in it changed.
+
+Two things happened to this branch on its way to a pull request. The host had Countdown to Midnight made for the same night, and it went live first. And with the New Year's games on their way the host said "lets delete the christms one", so the Advent Calendar was taken out of the site.
+
+The three New Year's games together. Countdown to Midnight had a season of its own and its own badge colours; Quiz of the Year and Light the Fuse had another. There is one rule now (`src/seasons.mjs`) and one badge, the yellow one with the champagne glass that Countdown to Midnight had on the live site:
+- All three come on the 26th of December, the day after Christmas Day, which was Countdown to Midnight's day.
+- Countdown to Midnight and Light the Fuse, the two drinking games, leave after New Year's Day. They stand first among the drinking games, side by side.
+- Quiz of the Year stays until the sixth of January and stands first among the trivia games. It is about 2026 and does not come back next winter; the two drinking games do.
+
+The Advent Calendar is gone: its screens, rules and sounds, its doors in five languages, its snow, its pictures in `qa/` and its page for search engines. The site has seventy-five addresses, where it had eighty.
+- "/advent-calendar" names nothing any more. It is served as not found and shows the library, as any mistyped address does.
+- A calendar that was in progress on a device is not opened. The library opens, with nothing to resume.
+- Before the 26th of December the library has no special at all.
+- Its name and its gift picture are kept for one place: the admin panel, which still lists the numbers the game had, for as long as the days looked at have any. Nothing counts it any more. The database is left as it is.
+
+Countdown to Midnight was built on the calendar's words and styles: "Reveal answer", "Right", "Wrong", "Pass", "Undo", who drinks, and the look of the answer, the recap strip and the friends' row. They are the game's own now, under its own names, in all five languages.
+
+Checks.
+- Countdown to Midnight, before and after, on built copies of both: the same seeded game from the game's first page through all twelve cards to the results, at 1440 × 900 in English, 390 × 844 in Danish, sideways at 844 × 390 in German, 320 × 568 in Japanese and 768 × 1024 in French. Every element's box and every computed style were compared in each of seventeen states: 15,790 elements, none different, no errors.
+- The built site by date: no special on the 15th of November, the 24th and the 25th of December; all three with three badges from the 26th of December to New Year's Day; Quiz of the Year alone from the second to the sixth of January; none on the seventh; on the 31st of December 2027 the two drinking games and no quiz.
+- "/advent-calendar" and "/da/advent-calendar" opened the library in English and in Danish. A device with a calendar in progress opened the library with nothing to resume. No errors.
+- The drinking games' list with both badges at 320 px in German, 360 px in French and 390 px in Japanese: no badge cut off and no sideways scroll.
+- Every text a screen asks for exists in all five languages, and each language has the same 1,040 texts.
+- The unit tests (325), the build and the build tests (7) pass.
+
+Left as it is:
+- There are two New Year's drinking games in the library at once, each made at the host's asking.
+- The database's list of games still has `advent`, so the numbers it holds stay valid. Taking it out would be a database change of its own.
+- The live library has no seasonal game between this going live and the 26th of December.
+
+Evidence: `qa/new-year-library-en-1440.jpg` and `qa/new-year-library-da-390.jpg` (taken again, with the three games), `qa/new-year-drinking-en-1440.jpg`, `qa/midnight-setup-en-1440.jpg`, `qa/midnight-setup-da-390.jpg`, `qa/midnight-card-en-1440.jpg` and `qa/midnight-card-da-390.jpg`.

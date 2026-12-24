@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowRight, Champagne, LinkSimple, Snowflake, X } from "@phosphor-icons/react";
+import { ArrowRight, Champagne, LinkSimple, X } from "@phosphor-icons/react";
 import { letterWidth } from "./DragonArt.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { FeedbackFoot } from "./Feedback.jsx";
@@ -10,14 +10,14 @@ import { groupFormats, pagePath, plainClick, pressLink } from "./pages.mjs";
 import { inSeason, seasonalFormats } from "./seasons.mjs";
 
 // The library lists the trivia games first and the drinking games after them, each under its own label. A game
-// made for a season leads its group while the season lasts (src/seasons.mjs): the Advent Calendar at Christmas,
-// and at New Year the quiz of the year, Countdown to Midnight and Light the Fuse.
+// made for a season leads its group while the season lasts (src/seasons.mjs): at New Year the quiz of the year,
+// Countdown to Midnight and Light the Fuse.
 function catalogGroups(date = new Date()) {
   return Object.entries(groupFormats).map(([id, formats]) => ({ id, formats: formats.filter((format) => inSeason(format, date)) }));
 }
 
 // What the badge on a season's game says, and its little picture.
-const seasonBadges = { christmas: { text: "home.christmas", icon: Snowflake }, newYear: { text: "home.newYear", icon: Champagne } };
+const seasonBadges = { newYear: { text: "home.newYear", icon: Champagne } };
 
 function SeasonBadge({ format }) {
   const { t } = useLanguage();

@@ -33,8 +33,6 @@ const ui = {
   "seo.never.description": "A new deck of Never Have I Ever questions for a night with friends, from chill to chaotic. As a drinking game or dry, on one phone, with nothing to install. 18+.",
   "seo.dragon.title": "Dragon’s Teeth — a pull-a-tooth drinking game · One More",
   "seo.dragon.description": "Take turns pulling the dragon’s teeth. Most come out safely, but one bites, and whoever pulled it drinks. A quick drinking game on one phone, or play it dry. 18+.",
-  "seo.advent.title": "Advent Calendar drinking game — 24 doors · One More",
-  "seo.advent.description": "A Christmas party game for 2 to 12 friends: 24 doors of questions, challenges and surprises, opened in turn. With drinks or without, on one screen. 18+.",
   "seo.midnight.title": "New Year’s Eve drinking game — Countdown to Midnight · One More",
   "seo.midnight.description": "A New Year’s Eve party game for 2 to 12 friends: look back, make promises and predict the year ahead, card by card until midnight. With drinks or without. 18+.",
   "seo.auction.title": "Under the Hammer — a guess-the-price drinking game · One More",
@@ -327,7 +325,6 @@ const ui = {
   "home.resume.live": "Game in progress",
   "home.resume.done": "Finished game",
   "home.group.party": "Play it dry · 18+",
-  "home.christmas": "Christmas special",
   "home.newYear": "New Year’s special",
   "home.make": "Create game",
   "home.makeGame": "Create game: {game}",
@@ -612,7 +609,6 @@ const ui = {
   "sound.mute": "Mute sounds",
   "sound.unmute": "Turn sounds on",
 
-
   // Jeopardy: the tile that hides a bet
   // A Jeopardy clue is answered by the player whose turn it is
   "turn.answer": "{team}, your answer?",
@@ -762,8 +758,8 @@ const ui = {
   // Dragon's Teeth
   "format.dragon.name": "Dragon’s Teeth",
   "format.dragon.tagline": "Pull a tooth. Hope it’s not the one.",
+  // The Advent Calendar was taken out of the site. Its name is kept for the numbers it left in the admin panel.
   "format.advent.name": "Advent Calendar",
-  "format.advent.tagline": "24 doors of questions, challenges and surprises.",
   "format.midnight.name": "Countdown to Midnight",
   "format.midnight.tagline": "The last hour of the year, one card at a time.",
   "format.auction.name": "Under the Hammer",
@@ -954,82 +950,7 @@ const ui = {
   "fireworks.hits": { one: "{count} hit", other: "{count} hits" },
   "fireworks.litCount": "{count} fireworks lit",
 
-  // The Advent Calendar, the Christmas special among the drinking games.
-  "advent.intro": "Twenty-four doors, opened one after another. Behind each one is a Christmas question, a little challenge, a game for the table, a gift, coal or an elf up to no good.",
-  "advent.setup": "Set up the Advent Calendar",
-  "advent.many": "The calendar takes up to 12 friends.",
-  "advent.start": "Open the calendar →",
-  "advent.preview": "An advent calendar with door 24 in gold",
-  "advent.rulesHeading": "How it works",
-  "advent.rules": "Take turns opening the doors in order, from 1 to 24. Answer right or do the challenge and you hand out sips; get it wrong or pass and you drink them.",
-  "advent.rulesNote": "A gift hands out double and coal drinks double. Door 24 is a guess for everyone, and whoever wins the most doors is the night’s Santa.",
-  "advent.label": "The advent calendar",
-  "advent.find": "{name}, open door {door}!",
-  "advent.findLast": "{name}, open the last door!",
-  "advent.findHint": "Find number {door} in the calendar.",
-  "advent.notThat": "That’s door {number}. Door {door} is still shut.",
-  "advent.door": "Door {number}",
-  "advent.doorDone": "Door {number}, opened",
-  "advent.progress": "Door {number} of {total}",
-  "advent.kind.quiz": "Christmas question",
-  "advent.kind.task": "Challenge",
-  "advent.kind.everyone": "The whole table",
-  "advent.kind.gift": "A gift",
-  "advent.kind.coal": "Coal",
-  "advent.kind.nisse": "Elf’s prank",
-  "advent.kind.finale": "Christmas Eve",
-  "advent.for": "For {name}",
-  "advent.reveal": "Reveal answer",
-  "advent.answer": "Answer",
-  "advent.didRight": "Did {name} get it?",
-  "advent.right": "Right",
-  "advent.wrong": "Wrong",
-  "advent.didTask": "Did {name} do it?",
-  "advent.done": "Done it",
-  "advent.pass": "Pass",
-  "advent.stuck": "Who got stuck?",
-  "advent.nobody": "Nobody",
-  "advent.gift.text": "Ho ho ho! A present for {name}.",
-  "advent.coal.text": "Coal! Santa’s list says {name} has been naughty this year.",
-  "advent.coal.dry": "Coal! {name} confesses their naughtiest moment of the year.",
-  "advent.nisse.toast": "The elf raises a glass to the whole table.",
-  "advent.nisse.toast.dry": "The elf wants a toast: everyone raises a glass and says “Merry Christmas!”",
-  "advent.nisse.buddy": "The elf ties {name} to a friend for this one. Who is it?",
-  "advent.nisse.buddy.dry": "The elf ties {name} to a friend, and together they wish the table a merry Christmas. Who is it?",
-  "advent.nisse.left": "The elf hops over to {next}.",
-  "advent.nisse.left.dry": "The elf hops over to {next}, who gives the table their best “Ho ho ho!”",
-  "advent.finale.hint": "Everyone guesses out loud. The closest guess wins.",
-  "advent.closest": "Who was closest? Tick everyone who was.",
-  "advent.continue": "Next door →",
-  "advent.finish": "See who won →",
-  "advent.drink.quiz": { one: "Right: hand out {count} sip. Wrong: drink it.", other: "Right: hand out {count} sips. Wrong: drink them." },
-  "advent.drink.task": { one: "Do it and hand out {count} sip. Pass and drink it.", other: "Do it and hand out {count} sips. Pass and drink them." },
-  "advent.drink.everyone": { one: "Whoever gets stuck drinks {count} sip.", other: "Whoever gets stuck drinks {count} sips." },
-  "advent.drink.gift": { one: "{name} hands out {count} sip.", other: "{name} hands out {count} sips." },
-  "advent.drink.coal": { one: "{name} drinks {count} sip.", other: "{name} drinks {count} sips." },
-  "advent.drink.toast": { one: "Everyone drinks {count} sip.", other: "Everyone drinks {count} sips." },
-  "advent.drink.buddy": { one: "{name} and the friend picked drink {count} sip each.", other: "{name} and the friend picked drink {count} sips each." },
-  "advent.drink.left": { one: "{next} drinks {count} sip.", other: "{next} drinks {count} sips." },
-  "advent.drink.finale": { one: "The closest guess hands out {count} sip.", other: "The closest guess hands out {count} sips." },
-  "advent.dry.quiz": "Answer right to win the door.",
-  "advent.dry.task": "Do it to win the door, or pass.",
-  "advent.dry.everyone": "No drinks tonight: whoever gets stuck takes a bow.",
-  "advent.dry.gift": "{name} wins this door.",
-  "advent.dry.finale": "The closest guess wins the last door.",
-  "advent.last.give": { one: "{names}: hand out {count} sip.", other: "{names}: hand out {count} sips." },
-  "advent.last.drink": { one: "{names}: drink {count} sip.", other: "{names}: drink {count} sips." },
-  "advent.last.won": "Door {number} goes to {names}.",
-  "advent.everyone": "Everyone",
-  "advent.over": "Merry Christmas!",
-  "advent.santa": "Tonight’s Santa: {name}",
-  "advent.santas": "Tonight’s Santas: {name}",
-  "advent.sooty": "Coal collector: {name}",
-  "advent.tally": "Doors won",
-  "advent.wonCount": { one: "{count} door", other: "{count} doors" },
-  "advent.opened": "All 24 doors open",
-  "advent.undo": "Undo",
-
-  // Countdown to Midnight, the New Year's Eve special. It borrows the calendar's words for right, wrong and pass.
+  // Countdown to Midnight, the New Year's Eve special.
   "midnight.intro": "The last hour of the year, one card at a time. Look back, make a promise the table has to believe, and point out who’ll do what next year. Every card moves the clock five minutes closer to midnight.",
   "midnight.setup": "Set up the countdown",
   "midnight.many": "The countdown takes up to 12 friends.",
@@ -1070,6 +991,23 @@ const ui = {
   "midnight.foretold": "What the table says about {year}",
   "midnight.tally": "Cards won",
   "midnight.wonCount": { one: "{count} card", other: "{count} cards" },
+  "midnight.rulesHeading": "How it works",
+  "midnight.undo": "Undo",
+  "midnight.reveal": "Reveal answer",
+  "midnight.answer": "Answer",
+  "midnight.didRight": "Did {name} get it?",
+  "midnight.right": "Right",
+  "midnight.wrong": "Wrong",
+  "midnight.pass": "Pass",
+  "midnight.stuck": "Who got stuck?",
+  "midnight.nobody": "Nobody",
+  "midnight.everyone": "Everyone",
+  "midnight.drink.quiz": { one: "Right: hand out {count} sip. Wrong: drink it.", other: "Right: hand out {count} sips. Wrong: drink them." },
+  "midnight.drink.everyone": { one: "Whoever gets stuck drinks {count} sip.", other: "Whoever gets stuck drinks {count} sips." },
+  "midnight.drink.toast": { one: "Everyone drinks {count} sip.", other: "Everyone drinks {count} sips." },
+  "midnight.dry.everyone": "No drinks tonight: whoever gets stuck takes a bow.",
+  "midnight.last.give": { one: "{names}: hand out {count} sip.", other: "{names}: hand out {count} sips." },
+  "midnight.last.drink": { one: "{names}: drink {count} sip.", other: "{names}: drink {count} sips." },
   "auction.intro": "A T. rex, a film star’s jacket, a chicken nugget: all really sold. Everyone bids what they think the buyer paid. Closest takes the lot, furthest off drinks.",
   "auction.setup": "Set up the sale",
   "auction.many": "The saleroom seats twelve. Take a few names off the list.",
@@ -1180,127 +1118,6 @@ const dragonForfeits = [
   "Swap seats with a friend of your choice.",
   "Pay every friend at the table a compliment, one sentence each.",
 ];
-
-// The Advent Calendar's doors: Christmas questions with one short answer, little challenges, games for the
-// whole table ({name} is whoever opened the door) and closest-guess questions for door 24, each a year.
-const advent = {
-  "quiz": [
-    {
-      "question": "Which of Santa’s reindeer has a glowing red nose?",
-      "answer": "Rudolph"
-    },
-    {
-      "question": "In Charles Dickens’s ‘A Christmas Carol’, what is Scrooge’s first name?",
-      "answer": "Ebenezer"
-    },
-    {
-      "question": "Which country has sent London the big Christmas tree for Trafalgar Square every year since 1947?",
-      "answer": "Norway"
-    },
-    {
-      "question": "In ‘Home Alone’, which city is Kevin’s family flying to when they leave him behind?",
-      "answer": "Paris"
-    },
-    {
-      "question": "Which carol was first sung on Christmas Eve 1818 in a village church in Austria?",
-      "answer": "Silent Night"
-    },
-    {
-      "question": "In ‘It’s a Wonderful Life’, what is the angel Clarence trying to earn?",
-      "answer": "His wings"
-    },
-    {
-      "question": "What does ‘my true love’ give on the first day of Christmas in the song?",
-      "answer": "A partridge in a pear tree"
-    },
-    {
-      "question": "In which country do many families eat KFC for Christmas dinner, a habit that began with an advert in the 1970s?",
-      "answer": "Japan"
-    },
-    {
-      "question": "What colour are the berries of mistletoe?",
-      "answer": "White"
-    },
-    {
-      "question": "In which Swedish town has a giant straw Christmas goat been burned down so often that it is a running joke?",
-      "answer": "Gävle"
-    },
-    {
-      "question": "Which red-leaved Christmas plant is named after the first American envoy to Mexico?",
-      "answer": "Poinsettia"
-    },
-    {
-      "question": "In the film ‘Elf’, what is the name of the human raised by elves at the North Pole?",
-      "answer": "Buddy"
-    },
-    {
-      "question": "Saint Nicholas, the bishop behind Santa Claus, lived in what is now which country?",
-      "answer": "Turkey"
-    },
-    {
-      "question": "In ‘Jingle Bells’, how many horses pull the open sleigh?",
-      "answer": "One"
-    },
-    {
-      "question": "In ‘Die Hard’, which tower do thieves take over during a Christmas party?",
-      "answer": "Nakatomi Plaza"
-    },
-    {
-      "question": "Who composed the music for the ballet ‘The Nutcracker’?",
-      "answer": "Tchaikovsky"
-    },
-    {
-      "question": "What is the name of the Grinch’s dog?",
-      "answer": "Max"
-    },
-    {
-      "question": "In the Netherlands, what do children leave in their shoe for Sinterklaas’s horse?",
-      "answer": "A carrot"
-    }
-  ],
-  "task": [
-    "Sing the first line of a Christmas song the way a heavy-metal singer would.",
-    "Name four of Santa’s reindeer in fifteen seconds. The table counts.",
-    "Describe the worst present you have ever been given, in three words.",
-    "Hum a Christmas song. Someone has to guess it within twenty seconds.",
-    "Wish the table a merry Christmas in three different languages.",
-    "Cross the room like a reindeer on fresh ice.",
-    "Show the table how you would unwrap a present you secretly hate.",
-    "Explain in thirty seconds, with a straight face, how Santa fits down a chimney.",
-    "Make up a two-line Christmas rhyme about the friend on your right.",
-    "Give the speech you would make if this table were your office Christmas party."
-  ],
-  "everyone": [
-    "Going round, starting with {name}: name a Christmas film. The first one stuck loses.",
-    "Going round, starting with {name}: name a Christmas song. The first one stuck loses.",
-    "Going round, starting with {name}: name something that hangs on a Christmas tree. The first one stuck loses.",
-    "Going round, starting with {name}: name a Christmas food or sweet. The first one stuck loses.",
-    "On three, everyone points at the friend most likely to fall asleep on the sofa after Christmas dinner. Most fingers loses.",
-    "Going round, starting with {name}: say “merry Christmas” in a language nobody has used yet. The first one stuck loses."
-  ],
-  "finale": [
-    {
-      "question": "In what year was ‘Last Christmas’ by Wham! released?",
-      "answer": "1984"
-    },
-    {
-      "question": "In what year did ‘Home Alone’ come out in the United States?",
-      "answer": "1990"
-    },
-    {
-      "question": "In what year was ‘A Christmas Carol’ by Charles Dickens first published?",
-      "answer": "1843"
-    },
-    {
-      "question": "In what year was ‘All I Want for Christmas Is You’ by Mariah Carey released?",
-      "answer": "1994"
-    },
-    {
-      "question": "In what year was ‘Jingle Bells’ first published?",
-      "answer": "1857"
-    }
-  ]
-};
 
 // Countdown to Midnight's cards: looks back at the year, promises the table has to believe, New Year questions,
 // predictions everyone points at, games for the table and toasts. A prediction has to read well beside a name.
@@ -1556,4 +1373,4 @@ const guides = {
   },
 };
 
-export default { ui, guides, samples, library, truthDare: readyPrompts, naughty, dragon: dragonForfeits, advent, midnight, auction, fireworks };
+export default { ui, guides, samples, library, truthDare: readyPrompts, naughty, dragon: dragonForfeits, midnight, auction, fireworks };

@@ -3,7 +3,6 @@ import {
   ArrowCounterClockwise, ArrowsHorizontal, ArrowUUpLeft, Champagne, Check, Clock, Confetti, Crosshair, Drop, Eye, Gift, Lightning, Scroll, Sparkle, Timer,
   UsersThree,
 } from "@phosphor-icons/react";
-import { listed } from "./Advent.jsx";
 import { BackButton, Segmented } from "./Controls.jsx";
 import { letterWidth, longestWord } from "./DragonArt.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
@@ -18,7 +17,7 @@ import {
   fireworkSips, lighter, lineKinds, maxFireworksPlayers, maxSkyLine, readOwnLines, rocketCount,
 } from "./fireworks.mjs";
 import { createFireworksSounds } from "./fireworks-sounds.mjs";
-import { gameLanguage } from "./i18n/languages.mjs";
+import { gameLanguage, listed } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
 import { drinkLevel, readRoster, sips } from "./party.mjs";
 import { comingYear } from "./seasons.mjs";

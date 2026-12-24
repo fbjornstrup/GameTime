@@ -936,7 +936,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 :is(.team-score .team-name, .turn-callout strong, .team-tick > span:not(.mascot), .standing-name,
   .final-row > strong, .vote-names .button > span, .next-pick-names .button, .card-for-name, .picker-line, .results h1,
   .editor-category span, .page-context, .quiz-choices li, .segmented button, .saved-game h4, .setup-game-copy h2,
-  .resume-card h3, .dragon-award strong, .advent-friends li, .advent-answer strong, .bid-name, .rank-name, .auction-turn strong,
+  .resume-card h3, .dragon-award strong, .midnight-friends li, .midnight-answer strong, .bid-name, .rank-name, .auction-turn strong,
   .feedback-message, .place-answer, .award-title > span, .chip-name, .topten-outside > span, .friends-offer > .button > span,
   .running-game-name, .midnight-foretold strong) {
   -webkit-hyphens: auto;
@@ -2802,176 +2802,33 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .step-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 14px; }
 @media (hover: hover) { .step-link:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; } }
 
-/* The Advent Calendar, the Christmas special. The calendar is a night-blue panel, the hero's own sky, under a gold
-   star and a string of lights; its twenty-four ivory doors hang a touch off straight in a jumbled order, door 24 in
-   gold. An opened door stays open on its hinge and shows what was behind it. */
-[data-party="advent"] { --party-accent: #b3402f; --party-card: #fcfbf7; }
-.advent-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.advent-head { display: grid; justify-items: start; gap: 10px; min-width: 0; }
-.advent-play .advent-heading { margin: 0; font: 900 clamp(32px, min(4.6vw, 7vh), 64px)/1.04 var(--display); letter-spacing: -.04em; overflow-wrap: anywhere; text-wrap: balance; animation: prompt-arrive 430ms var(--ease-settle); }
-.advent-play .advent-heading .turn-name { animation: name-land 640ms var(--ease-bounce); }
-.advent-play .advent-heading .turn-name::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: .02em; height: .09em; border-radius: 4px; background: var(--gold); transform-origin: left center; animation: name-underline 520ms var(--ease-settle) 120ms backwards; }
-.advent-play .advent-heading .turn-name[data-tail]::after { right: calc(2px + .26em); }
-.advent-play .advent-heading .turn-name[data-tail="wide"]::after { right: calc(2px + .9em); }
-.advent-hint { margin: 0; color: var(--muted); font-size: clamp(16px, 1.6vw, 19px); }
-.advent-hint[data-miss] { color: #8a3a2a; font-weight: 650; animation: advent-hint-nudge 380ms var(--ease-settle); }
-@keyframes advent-hint-nudge { 30% { translate: -4px 0; } 60% { translate: 3px 0; } }
-.advent-friends { margin: 0; }
-.advent-won { display: inline-flex; align-items: center; gap: 2px; color: var(--gold-deep); font-size: 12px; font-weight: 800; }
-.turn-order li[data-state="lit"] .advent-won { color: var(--gold); }
-.advent-recap { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 16px 6px 6px; border: 1px solid #e7cf9c; border-radius: 24px; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; animation: result-arrive 560ms var(--ease-bounce) backwards; }
+/* The badge a season's game carries over its name in the library. */
+.game-card .season-badge { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 5px; padding: 3px 10px 3px 8px; border-radius: 20px; background: var(--yellow-wash); color: #5b3a05; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; line-height: 1.2; }
+
+/* Parts of a card of Countdown to Midnight: the row of friends with the cards each has won, what the last card left
+   the table with, the card's kind, its answer and the question the host answers. */
+.midnight-friends { margin: 0; }
+.midnight-won { display: inline-flex; align-items: center; gap: 2px; color: var(--gold-deep); font-size: 12px; font-weight: 800; }
+.turn-order li[data-state="lit"] .midnight-won { color: var(--gold); }
+.midnight-recap { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 16px 6px 6px; border: 1px solid #e7cf9c; border-radius: 24px; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; animation: result-arrive 560ms var(--ease-bounce) backwards; }
 /* In a narrow column the drops keep one line and the words take the next, never a word a line beside them. */
-.advent-recap .drink-line { flex-wrap: wrap; row-gap: 2px; margin: 0; color: #56380a; font-size: clamp(15px, 1.4vw, 18px); }
-.advent-recap-door { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 5px 10px 5px 8px; border-radius: 20px; background: #0d1f7a; color: var(--gold); font: 800 14px/1 var(--display); }
-.advent-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0; color: var(--muted); font-size: 14px; }
-
-.advent-calendar {
-  position: relative; min-width: 0; padding: clamp(8px, 1.4vw, 16px) clamp(10px, 2vw, 22px) clamp(12px, 2vw, 22px);
-  border-radius: 22px; color: var(--ink);
-  background:
-    radial-gradient(circle at 30% 40%, rgb(255 254 250 / .7) 0 1.2px, transparent 1.8px) 0 0 / 53px 47px,
-    radial-gradient(circle at 70% 70%, rgb(255 254 250 / .45) 0 1px, transparent 1.5px) 11px 19px / 37px 41px,
-    linear-gradient(180deg, #0620aa, #0b1a72);
-  box-shadow: inset 0 0 0 4px #0d1f7a, inset 0 0 0 6px rgb(255 206 97 / .5), 0 18px 40px rgb(17 26 78 / .2);
-}
-.advent-top { position: relative; display: grid; justify-items: center; margin-bottom: clamp(4px, 1vw, 10px); pointer-events: none; }
-.advent-star { color: var(--gold); filter: drop-shadow(0 0 9px rgb(255 206 97 / .75)); animation: advent-twinkle 5s ease-in-out infinite; }
-@keyframes advent-twinkle { 50% { scale: 1.12; rotate: 8deg; filter: drop-shadow(0 0 14px rgb(255 206 97 / .95)); } }
-.advent-lights { position: relative; display: flex; justify-content: space-around; width: 100%; height: 16px; margin-top: -10px; }
-.advent-lights::before { content: ""; position: absolute; inset: -6px 2% 6px; border-bottom: 1.5px solid rgb(255 254 250 / .3); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
-.advent-lights i { --bulb: var(--gold); position: relative; width: 7px; height: 10px; border-radius: 50% 50% 45% 45%; background: var(--bulb); box-shadow: 0 0 8px var(--bulb); translate: 0 calc((4 - var(--from-middle, 4)) * 1.6px); animation: advent-bulb 3.2s ease-in-out infinite; animation-delay: calc(var(--light) * -.43s); }
-.advent-lights i:nth-child(3n + 2) { --bulb: #ff8a6b; }
-.advent-lights i:nth-child(3n) { --bulb: #9fd0ff; }
-@keyframes advent-bulb { 50% { opacity: .45; box-shadow: 0 0 2px var(--bulb); } }
-.advent-doors { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(7px, 1.1vw, 12px); margin: 0; padding: 0; list-style: none; }
-.advent-doors > li { display: grid; min-width: 0; rotate: var(--tilt); perspective: 600px; }
-.advent-door {
-  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1.12; min-height: 44px; padding: 0;
-  border: 0; border-radius: 9px; color: var(--ink); font: 900 clamp(20px, 2.4vw, 34px)/1 var(--display); letter-spacing: -.03em;
-  background: linear-gradient(160deg, #fffefa, #f2e6cd);
-  box-shadow: inset 0 0 0 2px rgb(186 132 31 / .45), inset 0 0 0 5px #fffaf1, inset 0 0 0 6px rgb(186 132 31 / .22), 0 4px 0 #a98c55, 0 8px 14px rgb(4 12 60 / .35);
-  transform-origin: left center; transition: transform 260ms var(--ease-settle), filter 260ms;
-}
-button.advent-door { cursor: pointer; }
-.advent-door::after { content: ""; position: absolute; top: calc(50% - 3px); right: 9%; width: 6px; height: 6px; border-radius: 50%; background: var(--gold-deep); box-shadow: 0 1px 0 rgb(255 254 250 / .7); }
-.advent-doors > li[data-last] .advent-door { color: #4a2f05; background: linear-gradient(160deg, #ffe39a, #e5ad45); box-shadow: inset 0 0 0 2px #fff3cc, inset 0 0 0 5px rgb(255 243 204 / .35), inset 0 0 0 6px rgb(120 78 8 / .3), 0 4px 0 #a06a12, 0 8px 16px rgb(4 12 60 / .4); }
-.advent-doors > li[data-last] .advent-door::after { background: #7a4d07; }
-.advent-door-star { position: absolute; top: 7%; left: 8%; color: #fffaf1; }
-.advent-doors > li[data-done] .advent-door { color: var(--gold); background: radial-gradient(circle at 50% 45%, #1d3ec9, #081662 78%); box-shadow: inset 0 3px 9px rgb(0 0 0 / .5), inset 0 0 0 2px rgb(255 206 97 / .32); }
-.advent-doors > li[data-done][data-kind="coal"] .advent-door { color: #c9cfdf; background: radial-gradient(circle at 50% 45%, #3a4058, #151827 78%); }
-.advent-doors > li[data-done] .advent-door::after { display: none; }
-/* The door itself, swung open on its hinge. */
-.advent-doors > li[data-done] .advent-door::before { content: ""; position: absolute; inset: 0; border-radius: 9px; background: linear-gradient(160deg, #fffefa, #eadcbd); box-shadow: inset 0 0 0 2px rgb(186 132 31 / .4); transform-origin: left center; transform: rotateY(-72deg); pointer-events: none; }
-.advent-doors > li[data-done][data-last] .advent-door::before { background: linear-gradient(160deg, #ffe39a, #e5ad45); }
-.advent-door small { position: absolute; right: 8%; bottom: 7%; color: rgb(255 254 250 / .6); font: 800 11px/1 var(--display); letter-spacing: 0; }
-.advent-door > svg { width: clamp(20px, 2.6vw, 30px); height: auto; }
-/* The door in turn starts to glow when nobody has found it after a few seconds; a wrong door shakes its head. */
-.advent-doors > li[data-next] button.advent-door { animation: advent-glow 2.6s ease-in-out 5s infinite; }
-@keyframes advent-glow { 50% { filter: drop-shadow(0 0 10px rgb(255 206 97 / .95)) brightness(1.04); } }
-.advent-doors button.advent-door[data-miss] { animation: advent-shake 440ms var(--ease-settle); }
-@keyframes advent-shake { 20% { translate: -5px 0; rotate: -3deg; } 45% { translate: 4px 0; rotate: 2deg; } 70% { translate: -2px 0; rotate: 0deg; } }
-@media (hover: hover) {
-  .advent-doors button.advent-door:hover { transform: rotateY(-18deg); filter: brightness(1.03); }
-}
-.advent-doors button.advent-door:active { transform: rotateY(-26deg) scale(.98); }
-.advent-doors button.advent-door:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-
-@media (min-width: 1000px) {
-  .advent-play .advent-heading { font-size: clamp(34px, 3.3vw, 54px); }
-  .advent-stage { grid-template-columns: minmax(260px, .75fr) minmax(0, 1.5fr); grid-template-rows: auto 1fr; align-items: start; column-gap: clamp(24px, 3vw, 48px); row-gap: 16px; }
-  .advent-stage > .advent-calendar { grid-column: 2; grid-row: 1 / span 2; }
-  .advent-stage > .advent-footer { grid-column: 1; grid-row: 2; flex-direction: column; }
-}
-
-/* An opened door: the card behind it, with the door swinging away on its hinge as it comes up. */
-.advent-deck { perspective: 1800px; }
-.advent-leaf {
-  position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; border-radius: 20px; pointer-events: none;
-  color: var(--ink); font: 900 clamp(64px, 11vw, 140px)/1 var(--display); letter-spacing: -.05em;
-  background: linear-gradient(160deg, #fffefa, #f1e4c8);
-  box-shadow: inset 0 0 0 3px rgb(186 132 31 / .45), inset 0 0 0 11px #fffaf1, inset 0 0 0 13px rgb(186 132 31 / .25);
-  transform-origin: left center; backface-visibility: hidden;
-  animation: advent-swing 1000ms var(--ease-calm) 120ms forwards;
-}
-.advent-leaf > span { display: grid; justify-items: center; gap: 4px; }
-.advent-leaf svg { width: .3em; height: .3em; color: var(--gold-deep); }
-.advent-card[data-kind="finale"] + .advent-leaf { color: #4a2f05; background: linear-gradient(160deg, #ffe39a, #e5ad45); }
-@keyframes advent-swing { 18% { transform: rotateY(9deg); } 100% { transform: rotateY(96deg); opacity: 0; visibility: hidden; } }
-.advent-card > :not(.card-watermark) { position: relative; z-index: 1; }
-.advent-card[data-kind="finale"] { background: linear-gradient(170deg, #fffaf0, #fdf0cf); }
-.advent-card .advent-number { color: var(--party-accent); }
-.advent-kind { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 10px; border-radius: 20px; background: #fbefd6; color: #6b4108; font-weight: 750; }
-.advent-card[data-kind="coal"] .advent-kind { background: #2a2f45; color: #f4efe4; }
-.advent-card[data-kind="gift"] .advent-kind, .advent-card[data-kind="nisse"] .advent-kind { background: #fbe3dc; color: #8f2f20; }
-.advent-answer { scroll-margin-block: 24px 170px; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 18px 0 0; padding: 10px 18px; border-radius: 14px; background: var(--blue-wash); animation: result-arrive 520ms var(--ease-bounce); }
-.advent-answer span { color: var(--muted); font-size: 13px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
-.advent-answer strong { color: var(--accent); font: 900 clamp(24px, 3vw, 38px)/1.1 var(--display); overflow-wrap: anywhere; }
-.advent-note { margin: 10px 0 0; color: var(--muted); }
-.advent-decide { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
-.advent-decide > .advent-ask { flex: 1 1 100%; margin: 0; color: var(--ink); font-weight: 700; text-align: right; }
-.advent-card .party-card-footer > .card-go:last-child { margin-left: auto; }
-.advent-closest .button { gap: 6px; }
-.advent-closest .button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); border-color: transparent; }
-.advent-results .result-illustration { color: #2f7d55; }
-.advent-results .standings li { --team-color: var(--accent); }
-.advent-results .standings strong { color: var(--ink); font-size: clamp(17px, 1.9vw, 23px); }
-.advent-awards { justify-content: flex-start; margin-bottom: 4px; }
-.advent-sooty svg { color: #b3402f; }
-
-/* Its row in the library carries a little badge in season, and its gift hops. */
-.game-card .season-badge { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 5px; padding: 3px 10px 3px 8px; border-radius: 20px; background: #fbe3dc; color: #8f2f20; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; line-height: 1.2; }
-.game-art[data-format="advent"] { --art-surface: #ffd9ca; --art-motion: art-gift; }
-@keyframes art-gift { 20% { transform: translateY(-6px) rotate(-9deg); } 40% { transform: translateY(0) rotate(5deg) scaleY(.9); } 62% { transform: translateY(-3px) rotate(-3deg); } 80% { transform: none; } }
-
-/* Snow behind the calendar, falling where the other games' bubbles rise. */
-.backdrop-flake { position: absolute; top: -16px; border: 1px solid rgb(36 78 135 / .14); border-radius: 50%; background: radial-gradient(circle, #fffefa 0 38%, rgb(176 199 232 / .75) 64%, rgb(176 199 232 / 0) 74%); opacity: 0; animation: flake-fall linear infinite; }
-@keyframes flake-fall {
-  0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  8% { opacity: .9; }
-  50% { transform: translate3d(var(--sway), 56vh, 0); }
-  92% { opacity: .8; }
-  100% { transform: translate3d(calc(var(--sway) * -.5), 112vh, 0); opacity: 0; }
-}
-
+.midnight-recap .drink-line { flex-wrap: wrap; row-gap: 2px; margin: 0; color: #56380a; font-size: clamp(15px, 1.4vw, 18px); }
+.midnight-kind { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 10px; border-radius: 20px; background: #fbefd6; color: #6b4108; font-weight: 750; }
+.midnight-answer { scroll-margin-block: 24px 170px; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 18px 0 0; padding: 10px 18px; border-radius: 14px; background: var(--blue-wash); animation: result-arrive 520ms var(--ease-bounce); }
+.midnight-answer span { color: var(--muted); font-size: 13px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.midnight-answer strong { color: var(--accent); font: 900 clamp(24px, 3vw, 38px)/1.1 var(--display); overflow-wrap: anywhere; }
+.midnight-note { margin: 10px 0 0; color: var(--muted); }
+.midnight-decide { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.midnight-decide > .midnight-ask { flex: 1 1 100%; margin: 0; color: var(--ink); font-weight: 700; text-align: right; }
+.midnight-awards { justify-content: flex-start; margin-bottom: 4px; }
 @media (max-width: 740px) {
-  .advent-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .advent-door { aspect-ratio: 1.25; font-size: clamp(20px, 6.4vw, 28px); }
-  .advent-play .advent-heading { font-size: clamp(28px, 8.6vw, 40px); }
-  .advent-calendar { border-radius: 18px; }
-  .advent-star { width: 24px; height: 24px; }
-  .advent-stage { gap: 12px; }
-  .advent-decide > .advent-ask { text-align: left; }
+  .midnight-decide > .midnight-ask { text-align: left; }
 }
-/* The setup page's calendar is a picture: six across at every size, so it stays short on a phone. */
-.advent-preview .advent-calendar { margin: clamp(12px, 2vw, 20px); }
-.advent-preview .advent-doors { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.advent-preview .advent-door { min-height: 0; aspect-ratio: 1.1; font-size: clamp(14px, 1.6vw, 20px); border-radius: 7px; }
-.advent-preview .advent-door > svg { width: 18px; }
 @media (orientation: landscape) and (max-height: 500px) {
-  .advent-stage { grid-template-columns: minmax(190px, .7fr) minmax(0, 1.7fr); grid-template-rows: auto 1fr; align-items: start; column-gap: 18px; row-gap: 8px; }
-  .advent-stage > .advent-calendar { grid-column: 2; grid-row: 1 / span 2; padding: 6px 12px 10px; }
-  .advent-stage > .advent-footer { grid-column: 1; grid-row: 2; flex-direction: column; font-size: 13px; }
-  .advent-doors { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
-  /* A door here is about a finger wide: a ratio would make the finger's height widen it into the next one. */
-  .advent-stage .advent-door { aspect-ratio: auto; height: 46px; font-size: 20px; }
-  .advent-stage .advent-door::after { right: 4px; width: 5px; height: 5px; }
-  .advent-play .advent-heading { font-size: clamp(22px, 4.4vw, 32px); }
-  .advent-star { width: 20px; height: 20px; }
-  .advent-lights { height: 12px; margin-top: -8px; }
-  .advent-recap { padding-block: 4px; }
-}
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 659px) {
-  /* Eight doors a row would leave each less than a finger's width. */
-  .advent-doors { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .advent-stage .advent-door { font-size: 18px; }
+  .midnight-recap { padding-block: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .advent-leaf { display: none; }
-  .advent-play .advent-heading, .advent-play .advent-heading .turn-name, .advent-play .advent-heading .turn-name::after, .advent-hint[data-miss], .advent-recap,
-  .advent-answer, .advent-star, .advent-lights i, .advent-doors button.advent-door[data-miss] { animation: none; }
-  .advent-doors > li[data-next] button.advent-door { animation: none; filter: drop-shadow(0 0 7px rgb(255 206 97 / .9)); }
-  .advent-doors button.advent-door, .advent-doors button.advent-door:hover, .advent-doors button.advent-door:active { transform: none; transition: none; }
-  .backdrop-flake { top: var(--rest); opacity: .7; }
+  .midnight-recap, .midnight-answer { animation: none; }
 }
 
 /* Countdown to Midnight, the New Year's Eve special. A clock hangs in a night sky over a row of rooftops, and its
@@ -3017,10 +2874,10 @@ button.advent-door { cursor: pointer; }
 @media (min-width: 900px) and (min-height: 501px) {
   .midnight-card.party-card.question-panel { padding-block: clamp(18px, 3.4vh, 38px); }
   .midnight-card.party-card.question-panel h1 { font-size: clamp(27px, min(3.9vw, 5.6vh), 60px); }
-  .midnight-card .advent-answer { margin-top: clamp(8px, 1.8vh, 18px); padding-block: 7px; }
+  .midnight-card .midnight-answer { margin-top: clamp(8px, 1.8vh, 18px); padding-block: 7px; }
   .midnight-card :is(.party-card-footer, .party-instruction) { margin-top: clamp(10px, 2.2vh, 26px); }
 }
-.midnight-card .advent-kind { margin-left: auto; }
+.midnight-card .midnight-kind { margin-left: auto; }
 /* One colour, not a sweep of two: the button docked at a phone's foot stands on a strip of the same. */
 .midnight-card[data-kind="midnight"] { --party-card: #fdf3da; }
 /* The count gives way before the kind of card takes a row of its own. */
@@ -3081,9 +2938,9 @@ button.advent-door { cursor: pointer; }
   .midnight-stage .midnight-clock { width: 104px; }
   .midnight-card.party-card.question-panel { padding-top: 12px; }
   /* The question stands beside its two answers, so the dock is one row and the card is read above it. */
-  .midnight-card .advent-decide { flex-wrap: nowrap; align-items: center; width: 100%; }
-  .midnight-card .advent-decide > .advent-ask { flex: 1 1 0; min-width: 0; line-height: 1.2; }
-  .midnight-card .advent-decide > .button { flex: 0 1 auto; }
+  .midnight-card .midnight-decide { flex-wrap: nowrap; align-items: center; width: 100%; }
+  .midnight-card .midnight-decide > .midnight-ask { flex: 1 1 0; min-width: 0; line-height: 1.2; }
+  .midnight-card .midnight-decide > .button { flex: 0 1 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .clock-hand { transition: none; }
@@ -4047,7 +3904,6 @@ button.advent-door { cursor: pointer; }
 
 .game-art[data-format="fireworks"] { --art-surface: #d9e2ff; --art-motion: art-rocket; }
 @keyframes art-rocket { 22% { transform: translate(-3px, 4px); } 30% { transform: translate(-3px, 5px) rotate(-4deg); } 55% { transform: translate(9px, -12px) scale(.94); } 80%, 100% { transform: none; } }
-.game-card .season-badge[data-season="newYear"] { background: var(--yellow-wash); color: #5b3a05; }
 
 @media (max-width: 700px) {
   .fw-sky { min-height: clamp(430px, calc(100dvh - 176px), 720px); border-radius: 20px; }
