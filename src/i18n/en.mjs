@@ -1388,4 +1388,45 @@ const fireworks = {
   ],
 };
 
-export default { ui, samples, library, truthDare: readyPrompts, naughty, dragon: dragonForfeits, advent, auction, fireworks };
+// Words under a game's first page for whoever came from a search: example questions, and answers to what people
+// ask about the game (`GameGuide` in src/GameGuide.jsx). A game without them in a language shows no such section.
+const guides = {
+  never: {
+    title: "Never Have I Ever questions to start with",
+    intro: "Read one out loud. Everyone who has done it drinks, or puts a finger down on a dry night. Or let the game write a new deck for your group.",
+    lists: [
+      { vibe: "easy", items: [
+        "Never have I ever waved back at someone who was waving at the person behind me",
+        "Never have I ever said “you too” when the waiter told me to enjoy my meal",
+        "Never have I ever finished a series without the person I promised to watch it with",
+        "Never have I ever pretended to know a band because everyone else did",
+        "Never have I ever hidden the good snacks before guests came round",
+        "Never have I ever said “I’m five minutes away” from my own sofa",
+      ] },
+      { vibe: "mixed", items: [
+        "Never have I ever sent a message about someone to that very person",
+        "Never have I ever turned up at a party a day early or a day late",
+        "Never have I ever gone on a second date just for the restaurant",
+        "Never have I ever rehearsed a casual text with the whole group chat",
+        "Never have I ever hidden in a supermarket aisle from someone I used to date",
+        "Never have I ever made a speech nobody had asked for",
+      ] },
+      { vibe: "hard", items: [
+        "Never have I ever woken up wearing somebody else’s jacket",
+        "Never have I ever kissed two people in the same friend group",
+        "Never have I ever been asked to leave a karaoke bar",
+        "Never have I ever booked a trip after midnight and found out from the receipt",
+        "Never have I ever texted an ex and blamed autocorrect",
+        "Never have I ever hidden from my own guests at my own party",
+      ] },
+    ],
+    faq: [
+      ["How do you play Never Have I Ever?", "Take turns reading a line that starts with “Never have I ever”. Everyone who has done it drinks or puts a finger down. If nobody has, the reader drinks. The best part is the story that follows."],
+      ["Can you play without alcohol?", "Yes. Choose Dry night before you start and count on your fingers instead. Any drink works too, water included."],
+      ["What do you need to play?", "One phone and your friends. The game runs in the browser: there is nothing to install, no account to make and nothing to pay."],
+      ["Can the questions be about us?", "Yes. Write a few facts or inside jokes before you create the deck, and a few of the cards will build on them."],
+    ],
+  },
+};
+
+export default { ui, guides, samples, library, truthDare: readyPrompts, naughty, dragon: dragonForfeits, advent, auction, fireworks };
