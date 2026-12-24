@@ -967,5 +967,27 @@ Checks.
 Left as it is:
 - Now and then a question still asks for a number or a small detail where its fact has little else, and a hard quiz may ask for a name few kept.
 - The look-up for a country the facts do not cover was slow on the day of the check: with five searches it was not back in time in five tries of five, with the old brief too. It has three searches now, which was back in 42 seconds in the one try; when it is late the quiz is about the world and says so, as before.
-- Every question is worth the same. Harder questions worth more, as on a board, is a change to the game and was not built.
+- Every question was still worth the same when this was written. The host then asked for harder questions to be worth more: see the next section.
 - The second reading's brief was not changed, so its planted-error check was not run again.
+
+## Quiz of the Year: harder questions are worth more
+
+final result: passed in the unit tests and in the browser at seven sizes in five languages, and once from a quiz written by the real AI.
+
+The host said yes to harder questions being worth more points, as on a Jeopardy board. A question is worth 100, 200 or 300 points by its step, so a quiz has four questions of 100, five of 200 and three of 300, 2,300 in all. The game keeps its plan of steps, so a reload, a saved copy and a shared link all give the same points, and a question that is corrected or written again is worth what its month was.
+
+What the screens show. The gold token over a question and the line over the ticks say what the question is worth, as they said 100 before. In the builder every month has its worth under its name, with one line that says why. The rules on the players page and on the game's first screen say that the harder the question, the more it is worth. On a 320 px phone the token used to be hidden, because every question was worth the same; it is shown now, and the question's number gives it its room there.
+
+Checks.
+- Unit tests: the points of every step, a whole game played with Undo, the plan a dealt quiz keeps, saved and shared copies, a rewrite told its month's step, the rules text in five languages, and a quiz without steps or with broken ones (100 a question, as before).
+- In the browser: the builder, the players page, the first screen, all twelve questions and the results at 1440 × 900 (English), 1280 × 650 (French), 768 × 1024 and 320 × 568 (German), 390 × 844 (Danish), 360 × 740 (Japanese) and sideways at 844 × 390 (French). Every question showed the worth the builder had said, the twelve months were four, five and three, a player who got everything ended on 2,300, nothing ran out of its box and nothing scrolled sideways.
+- A draft with its steps taken out, and with broken ones, at 390 × 844: no worth under the months, the rules say 100 points each, and all twelve questions showed and gave 100.
+- One quiz written by the real AI for Denmark, in 42 seconds: it came with its steps, a 300-point month written again kept its 300 and was told its step, and three questions gave 100, 200 and 300.
+- An earlier test of mine turned out to depend on chance (about one run in twelve failed): it compared how well known the facts of one sport quiz were. It now counts twenty quizzes with fixed dice.
+
+Left as it is:
+- The host cannot change what a month is worth. A question the host makes easier by hand keeps its points.
+- A question about the group is worth what its month is worth, which may be 300 for something the whole table knows.
+- The Quickfire Quiz still gives 100 points a question.
+
+Evidence: `qa/year-worth-builder-en-1440.jpg`, `qa/year-worth-builder-de-320.jpg`, `qa/year-worth-question-en-1440.jpg`, `qa/year-worth-question-de-320.jpg`, `qa/year-worth-answer-da-390.jpg`; `qa/year-players-en-1440.jpg` and `qa/year-question-de-320.jpg` were taken again.

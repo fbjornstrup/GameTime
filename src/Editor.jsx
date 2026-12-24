@@ -21,7 +21,7 @@ import { ranOut, within } from "./request.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
 import { listSize, maxEntry, maxOutside, maxSource, roundsOf, topTenFormat, topTenRounds } from "./top10.mjs";
 import { track } from "./track.mjs";
-import { areasOf, countryCode, dealYear, elsewhere, guessCountry, maxStory, monthName, yearFormat } from "./year.mjs";
+import { areasOf, countryCode, dealYear, elsewhere, guessCountry, maxStory, monthName, planSteps, yearFormat, yearPoints, yearSteps } from "./year.mjs";
 import { yearTexts } from "./year-texts.mjs";
 
 const letters = ["A", "B", "C", "D"];
@@ -493,9 +493,11 @@ export function Editor({
     setNotice("");
     try {
       const texts = await yearTexts(language);
-      const items = dealYear(texts, { ...settings, country: known, difficulty, avoid: game ? game.items.map(({ question }) => question) : [] });
+      // The quiz is dealt to a plan of steps and keeps it: a harder question is worth more.
+      const steps = planSteps();
+      const items = dealYear(texts, { ...settings, country: known, difficulty, steps, avoid: game ? game.items.map(({ question }) => question) : [] });
       if (!items) throw problem("editor.error.draft");
-      showDraft({ title: t("year.title"), items }, origin && !known ? "year.notice.world" : "year.notice.ready");
+      showDraft({ title: t("year.title"), items, steps }, origin && !known ? "year.notice.world" : "year.notice.ready");
       track("draft", { format, detail: { source: "library", difficulty } });
     } catch (issue) {
       setError({ target: "game", key: issue.key ?? "editor.error.offline", message: issue.message });
@@ -611,6 +613,8 @@ export function Editor({
     ? t("editor.tile", { category: categoryName(Math.floor(index / size)), points: boardPoints[index % size] })
     : `${t(`${kind}.numbered`, { number: index + 1 })}${year ? ` (${monthName(index, language)})` : ""}`;
   const markKind = (index) => marks[index] ? marks[index].changed ? "corrected" : "unsure" : undefined;
+  // A New Year's quiz with a plan of steps: its harder questions are worth more, and the picker says what each is worth.
+  const worth = year && Boolean(yearSteps(game));
   // A save links the draft to its saved copy, unless a new draft has arrived since Save was pressed: `arrival` is the
   // draft that was on screen then.
   const linkSaved = (link) => {
@@ -757,12 +761,17 @@ export function Editor({
                 )) : items.map((_, index) => (
                   <button type="button" key={index} aria-pressed={picked === index} data-fact={markKind(index)}
                     data-missing={unfinished.includes(index) || repeated.includes(index) || undefined}
-                    aria-label={placeName(index) + markLabel(index)} onClick={() => pick(index)}>{year ? monthName(index, language, "short") : index + 1}</button>
+                    aria-label={(worth ? t("editor.tile", { category: placeName(index), points: yearPoints(game, index) }) : placeName(index)) + markLabel(index)}
+                    onClick={() => pick(index)}>
+                    {/* A month of the New Year's quiz shows what its question is worth, as a board's tile does. */}
+                    {year ? <>{monthName(index, language, "short")}{worth && <small>{yearPoints(game, index)}</small>}</> : index + 1}
+                  </button>
                 ))}
                 {final !== null && <button type="button" className="final-tile" aria-pressed={picked === final}
                   data-fact={markKind(final)} data-missing={unfinished.includes(final) || repeated.includes(final) || undefined} aria-label={marks[final] ? t("final.name") + markLabel(final) : undefined}
                   onClick={() => pick(final)}>{t("final.name")}</button>}
               </div>
+              {worth && <p className="field-note worth-note">{t("year.worthHint")}</p>}
               {board && picked !== final && <label><span>{t("editor.categoryName")}</span>
                 <input maxLength={28} value={game.categories[categoryIndex].name}
                   onChange={(event) => update({ game: {

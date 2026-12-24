@@ -4,7 +4,7 @@ import { accountProblem, draftFromSaved, draftFromShared, gameStamp, goneGame, p
   savedGameRow, savedLink, shareLink, sharedCodeIn, sharedLinkIn, validEmail, validShareCode } from "../src/account.mjs";
 import { samples } from "../src/samples.mjs";
 import { surpriseGame } from "../src/surprise.mjs";
-import { dealYear } from "../src/year.mjs";
+import { dealYear, planSteps } from "../src/year.mjs";
 import yearQuestions from "../src/i18n/year/en.mjs";
 import { savedDraft } from "../src/storage.mjs";
 
@@ -89,6 +89,14 @@ test("a saved game opens as the same draft, linked to its copy in the account", 
   const year = { country: "other", place: "Norway", areas: ["sport", "odd"], difficulty: "hard", game: { title: "2026", language: "en", items: dealYear(yearQuestions) } };
   const { country, place, areas } = draftFromSaved(storedRow("year", year)).draft;
   assert.deepEqual({ country, place, areas }, { country: "other", place: "Norway", areas: ["sport", "odd"] });
+  // And so is what each of its questions is worth: the steps go with the game into the account and a shared link.
+  const steps = planSteps(() => 0.4);
+  const worth = { game: { ...year.game, steps } };
+  assert.deepEqual(savedGameRow("year", worth).game.steps, steps);
+  assert.deepEqual(draftFromSaved(storedRow("year", worth)).draft.game.steps, steps);
+  assert.deepEqual(draftFromShared({ format: "year", language: "en", game: savedGameRow("year", worth).game }).draft.game.steps, steps);
+  assert.notEqual(gameStamp("year", worth.game), gameStamp("year", year.game), "a quiz with steps is not the same game as one without");
+  assert.equal("steps" in savedGameRow("year", { game: { ...year.game, steps: [3, 3, 3] } }).game, false, "steps that cannot be read are left out");
   const broken = storedRow("quiz", { game: samples.quiz }, { game: { title: "Half a quiz", items: [] } });
   assert.equal(draftFromSaved(broken), null);
   assert.equal(draftFromSaved(storedRow("quiz", { game: samples.quiz }, { format: "dragon" })), null);

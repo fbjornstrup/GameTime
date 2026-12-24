@@ -26,7 +26,7 @@ import { DragonGame, DragonSetup } from "./Dragon.jsx";
 import { pageIn, pagePath } from "./pages.mjs";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
-import { createSession, formats, hasChoices, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts } from "./game.mjs";
+import { createSession, formats, hasChoices, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts, rulesKey } from "./game.mjs";
 import { createPartySession, drinkLevel, isPartyFormat, partyAction, readRoster } from "./party.mjs";
 import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSeenLots, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
@@ -304,7 +304,7 @@ function Setup({ format, game, players, friends = [], onPlayersChange, onEdit, o
           <GameArt format={format} size={86} />
           <div className="setup-game-copy">
             <h2 lang={gameLanguage(game)}>{game.title}</h2>
-            <p>{t(`format.${format}.rules`)}</p>
+            <p>{t(rulesKey(format, game))}</p>
             {game.final && <p>{t("format.board.rulesExtra")}</p>}
           </div>
         </aside>

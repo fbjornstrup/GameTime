@@ -43,8 +43,9 @@ function request(body) {
   });
 }
 
-// `steps` is how hard each question of a New Year's quiz was planned to be, 1 to 3, when the reply says so.
-function print(format, game, steps) {
+// A New Year's quiz says how hard each question was planned to be, 1 to 3 (`steps`), which is what it is worth.
+function print(format, game) {
+  const steps = game.steps;
   const lines = [`Title: ${game.title}`];
   if (format === "board") {
     const size = boardSize(game);
@@ -184,7 +185,7 @@ async function sample(spec) {
       ...(raw ? { fetcher: recorder(parts) } : {}),
     });
     const result = await reply.json();
-    text = reply.ok && result.game ? print(format, result.game, result.steps) : `FAILED ${reply.status}: ${result.code} · ${result.error}`;
+    text = reply.ok && result.game ? print(format, result.game) : `FAILED ${reply.status}: ${result.code} · ${result.error}`;
     if (checked && reply.ok && result.game) text += `\n\n${await secondReading(format, result.game, language, notes, parts, body.country)}`;
   } catch (issue) {
     text = `FAILED: ${issue?.message ?? issue}`;

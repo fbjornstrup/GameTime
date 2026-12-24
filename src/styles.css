@@ -3997,6 +3997,11 @@ button.advent-door { cursor: pointer; }
 /* The twelve questions of a draft, by month: a small wall calendar. */
 .item-picker--year { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .item-picker--year button { min-width: 0; padding-inline: 2px; font-size: 15px; }
+/* Under each month stands what its question is worth: the harder ones are worth more. */
+.item-picker--year button:has(small) { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 48px; line-height: 1.1; }
+.item-picker--year button small { font-size: 12px; font-weight: 700; opacity: .72; }
+.item-picker--year:has(small) { margin-bottom: 8px; }
+.draft-fields .worth-note { margin: 0 0 16px; }
 @media (max-width: 480px) { .item-picker--year { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* A leaf torn off the calendar, a touch off straight, over the question it belongs to. */
@@ -4021,8 +4026,11 @@ button.advent-door { cursor: pointer; }
   .month-leaf strong { padding: 3px 10px 5px; font-size: 17px; }
   .question-top:has(.month-leaf) .page-context { font-size: 14px; line-height: 1.25; }
 }
-/* Every question is worth the same, so on the smallest phones the points give their room to the question's number. */
-@media (max-width: 359px) { .question-top:has(.month-leaf) .point-count { display: none; } }
+/* A harder question is worth more, so on the smallest phones the question's number gives its room to the points:
+   the month says where in the year the game is. It is still read out. */
+@media (max-width: 359px) {
+  .question-top:has(.month-leaf) .page-context { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 @media (orientation: landscape) and (max-height: 500px) {
   .play-page .month-leaf { display: inline-flex; align-items: center; min-width: 0; rotate: none; }
   .play-page .month-leaf small { padding: 4px 8px; }

@@ -99,6 +99,18 @@ export function planSteps(random = Math.random) {
 // follow such things), in a quiz of each difficulty. The ready-made questions carry such a level each.
 export const stepLevels = { easy: [1, 1, 2], mixed: [1, 2, 3], hard: [2, 2.5, 3] };
 
+// What a question is worth: a hundred points for each step, as a clue's value on a board says how hard it is. A
+// game keeps the steps it was planned with (`steps`, one for each month), so a question that is written again, or
+// corrected, is worth what its month was. A quiz without them is worth 100 points a question.
+export const stepPoints = [100, 200, 300];
+export function yearSteps(game) {
+  const steps = game?.steps;
+  return Array.isArray(steps) && steps.length === yearInfo.count && steps.every((step) => step === 1 || step === 2 || step === 3) ? steps : null;
+}
+export function yearPoints(game, index) {
+  return stepPoints[(yearSteps(game)?.[index] ?? 1) - 1];
+}
+
 // Chooses what each month asks about. `choices` holds, for each month, what there is: entries with an `area`, a
 // `level`, whether they are from `home`, and optionally a `cost` of their own, an `about` and an answer's `key`,
 // neither of which a quiz has twice, and the `names` they speak of. Up to `homeShare` months ask about home, the
@@ -145,8 +157,9 @@ export function spreadYear(choices, { areas = yearAreas, steps, levels = stepLev
 
 // Deals a quiz from the ready-made questions: one from each month, some from home, never one answer twice and
 // never two about the same thing. `texts` are the questions in a language (src/i18n/year/), by id, and `avoid` the
-// questions the host has just seen, which come back only when a month has nothing else.
-export function dealYear(texts, { country = "", areas, difficulty = "mixed", avoid = [] } = {}, random = Math.random) {
+// questions the host has just seen, which come back only when a month has nothing else. `steps` is the plan the
+// game is dealt to and then keeps, so that its harder questions are worth more.
+export function dealYear(texts, { country = "", areas, difficulty = "mixed", avoid = [], steps } = {}, random = Math.random) {
   const entries = yearBank.filter(({ id, notAt }) => Array.isArray(texts?.[id]) && (!notAt || notAt !== country)).map((entry) => {
     const [question, options, story] = texts[entry.id];
     return { ...entry, home: entry.from === country, item: { question, options, correct: 0, story }, key: answerKey(options[0]),
@@ -154,6 +167,6 @@ export function dealYear(texts, { country = "", areas, difficulty = "mixed", avo
   });
   const choices = Array.from({ length: yearInfo.count }, (_, index) =>
     entries.filter((entry) => entry.month === index + 1 && (entry.from === "world" || entry.home)));
-  const picked = spreadYear(choices, { areas: areasOf(areas), steps: planSteps(random), levels: stepLevels[difficulty] ?? stepLevels.mixed }, random);
+  const picked = spreadYear(choices, { areas: areasOf(areas), steps: steps ?? planSteps(random), levels: stepLevels[difficulty] ?? stepLevels.mixed }, random);
   return picked && picked.map(({ item }) => mixChoices(item, random));
 }

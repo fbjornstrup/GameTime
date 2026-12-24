@@ -2,7 +2,7 @@ import { itemAnswer, answerKey, sameAnswer } from "../src/answers.mjs";
 import { canPlay, validItem } from "../src/game.mjs";
 import { noteFacts } from "../src/lore.mjs";
 import { shuffle } from "../src/party.mjs";
-import { areasOf, countryCode, homeShare, maxPlace, maxStory, mixChoices, planSteps, spreadYear, steadySteps, stepLevels, yearAreas, yearFormat, yearInfo } from "../src/year.mjs";
+import { areasOf, countryCode, homeShare, maxPlace, maxStory, mixChoices, planSteps, spreadYear, steadySteps, stepLevels, yearAreas, yearFormat, yearInfo, yearSteps } from "../src/year.mjs";
 import { deadline, error, hedged, object, provider, text, timeForAnother, tuple, withinTime } from "./ask.mjs";
 import { yearFacts } from "./year-facts.mjs";
 
@@ -209,10 +209,11 @@ export async function handleYear(request, { country = "", areas: picked, difficu
     for (const { month: number, item } of group) written[number - 1].push({ from: "group", cost: 0, item });
 
     const items = pickMonths(written, random);
-    const game = { title: parts[0].draft.title.trim(), items: items.map((item) => mixChoices(item, random)) };
+    // The game keeps its plan: a month's step is what its question is worth.
+    const game = { title: parts[0].draft.title.trim(), items: items.map((item) => mixChoices(item, random)), steps };
     if (!canPlay(yearFormat, game)) return error("AI returned an incomplete game. Try again to get a fresh draft.", 502, "incomplete-game");
     // The builder says so when nothing from the host's own country could be found in time.
-    return Response.json({ game, steps, ...(abroad && !found?.length ? { abroad: false } : {}) });
+    return Response.json({ game, ...(abroad && !found?.length ? { abroad: false } : {}) });
   }
 
   // Questions from a country the facts do not cover, looked up on the web, each with the month it happened in.
@@ -236,6 +237,8 @@ export async function handleYear(request, { country = "", areas: picked, difficu
   async function rewriteItem() {
     const { game, index, instruction } = rewrite;
     const others = game.items.filter((_, place) => place !== index).map(itemAnswer).filter((answer) => answer.trim());
+    // The month keeps its step, and with it what the question is worth; a quiz from before the steps has none.
+    const step = yearSteps(game)?.[index] ?? steadySteps[index];
     let taken = null;
     for (let round = 0; round < 2; round++) {
       const spare = round ? timeForAnother(started, budget) : 1;
@@ -243,7 +246,7 @@ export async function handleYear(request, { country = "", areas: picked, difficu
       const [{ facts }] = factsOf([index], code);
       const { draft, refusal } = await attempt({
         instructions: [brief.role, brief.facts, brief.craft, stepsNote(difficulty), brief.giveaway, brief.choices, brief.story, brief.tone,
-          `Write one new question for ${months[index]} to take the place of the one in the input. By its place in the year it is a step ${steadySteps[index]} question: write it for that step, whatever the step of the question it replaces, unless the host's instruction asks for an easier or a harder one. Follow the host's instruction. Use one of the facts, one that no other question of the game is about, and another one than the question you replace unless the instruction is about that question.`,
+          `Write one new question for ${months[index]} to take the place of the one in the input. By its place in the year it is a step ${step} question: write it for that step, whatever the step of the question it replaces, unless the host's instruction asks for an easier or a harder one. Follow the host's instruction. Use one of the facts, one that no other question of the game is about, and another one than the question you replace unless the instruction is about that question.`,
           ...(homeName ? [homeNote(homeName)] : []),
           ...(abroad ? [`The players are from the place in the input's country. When the instruction asks for something from there, or for something the facts do not cover, look it up on the web: it must have happened in ${months[index]} 2026, and a source must say so.`] : []),
           brief.avoid, brief.data, brief.limits, "Return the item.", ...say].join(" "),

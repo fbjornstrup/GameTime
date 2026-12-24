@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { answerKey, itemAnswer, sameAnswer } from "../src/answers.mjs";
-import { canPlay, createSession, formats, gameContent, hostAction, isOver, itemCount, repeatedItems, validItem } from "../src/game.mjs";
+import { canPlay, canUndo, createSession, formats, gameContent, hostAction, isOver, itemCount, repeatedItems, roundPoints, rulesKey, validItem } from "../src/game.mjs";
+import { loadLocale, translator } from "../src/i18n/index.mjs";
 import { languages } from "../src/i18n/languages.mjs";
 import { reviewYear } from "../src/seasons.mjs";
 import { savedDraft, savedSession } from "../src/storage.mjs";
 import { areasOf, countryCode, dealYear, elsewhere, guessCountry, homeShare, maxStory, monthName, monthOf, planSteps, spreadYear, steadySteps,
-  stepLevels, yearAreas, yearCountries, yearFormat } from "../src/year.mjs";
+  stepLevels, stepPoints, yearAreas, yearCountries, yearFormat, yearPoints, yearSteps } from "../src/year.mjs";
 import { yearBank } from "../src/year-bank.mjs";
 import { yearTexts } from "../src/year-texts.mjs";
 import { yearFacts } from "../server/year-facts.mjs";
@@ -166,6 +167,68 @@ test("the quiz is played like the Quickfire Quiz, month by month, and a reload k
   assert.deepEqual(session.teams.map(({ score }) => score), [1200, 0, 600]);
 });
 
+// The host asked for harder questions to be worth more, as on a Jeopardy board.
+test("a harder question is worth more: 100, 200 or 300 points by its step", async () => {
+  assert.deepEqual(stepPoints, [100, 200, 300]);
+  const steps = planSteps(sequence(5));
+  const game = { title: "That Was 2026", language: "en", steps, items: dealYear(english, { country: "GB", steps }, sequence(8)) };
+  assert.equal(yearSteps(game), steps);
+  assert.deepEqual(steps.map((_, index) => roundPoints(yearFormat, { index }, game)), steps.map((step) => step * 100));
+  assert.equal(rulesKey(yearFormat, game), "format.year.rules");
+
+  // Ann gets every question and Ben only the hardest three; the last question is taken back and given again.
+  let session = { ...createSession(yearFormat, game, ["Ann", "Ben"]), id: "worth" };
+  session = hostAction(session, { type: "open", index: 0 });
+  for (let index = 0; index < 12; index += 1) {
+    session = hostAction(session, { type: "reveal" });
+    session = hostAction(session, { type: "mark", team: 0, index });
+    if (steps[index] === 3) session = hostAction(session, { type: "mark", team: 1, index });
+    const before = session.teams[0].score;
+    assert.ok(savedSession(JSON.parse(JSON.stringify(session))), "a reload keeps a quiz with steps");
+    session = hostAction(session, { type: "tally", next: true, index });
+    assert.equal(session.teams[0].score - before, steps[index] * 100, `question ${index + 1} gives what its step is worth`);
+  }
+  assert.ok(isOver(session));
+  assert.deepEqual(session.teams.map(({ score }) => score), [4 * 100 + 5 * 200 + 3 * 300, 3 * 300]);
+  assert.ok(canUndo(session));
+  const undone = hostAction(session, { type: "undo" });
+  assert.equal(session.teams[0].score - undone.teams[0].score, steps[11] * 100, "Undo takes back what the question gave");
+
+  // The plan the quiz keeps is the one it was dealt to: what is worth most is what fewest have heard of.
+  const levels = [[], [], []];
+  for (let seed = 1; seed <= 120; seed += 1) {
+    const plan = planSteps(sequence(seed * 7));
+    dealYear(english, { steps: plan }, sequence(seed * 31)).forEach(({ question }, index) => levels[plan[index] - 1].push(byQuestion.get(question).level));
+  }
+  const mean = (list) => list.reduce((sum, value) => sum + value, 0) / list.length;
+  assert.ok(mean(levels[0]) + 0.5 < mean(levels[1]) && mean(levels[1]) + 0.5 < mean(levels[2]), levels.map(mean).join());
+
+  // The steps go where the game goes: into a saved or shared copy, and no other game takes them.
+  assert.deepEqual(gameContent(yearFormat, game).steps, steps);
+  assert.notEqual(gameContent(yearFormat, game).steps, steps, "a copy, not the same list");
+  assert.equal("steps" in gameContent("quiz", { ...game, items: game.items.slice(0, formats.quiz.count) }), false);
+
+  // A quiz from before the steps, or one whose steps cannot be read, is worth 100 points a question and says so.
+  for (const broken of [undefined, null, [1, 2, 3], Array(12).fill(4), Array(12).fill(0), Array(12).fill(1.5), Array(12).fill("2"), "123212312231", { 0: 1 }]) {
+    const flat = { ...game, steps: broken };
+    assert.equal(yearSteps(flat), null);
+    assert.deepEqual(steps.map((_, index) => yearPoints(flat, index)), Array(12).fill(100));
+    assert.equal(roundPoints(yearFormat, { index: 2 }, flat), 100);
+    assert.equal("steps" in gameContent(yearFormat, flat), false);
+    assert.equal(rulesKey(yearFormat, flat), "format.year.rules.flat");
+    assert.ok(savedSession(JSON.parse(JSON.stringify({ ...createSession(yearFormat, flat, ["Ann", "Ben"]), id: "flat" }))));
+  }
+  assert.equal(rulesKey("quiz", {}), "format.quiz.rules");
+
+  // Every language says what the three steps are worth, in the rules and in the builder.
+  for (const { code } of languages) {
+    await loadLocale(code);
+    const t = translator(code);
+    for (const key of ["format.year.rules", "year.worthHint"]) for (const points of stepPoints) assert.ok(t(key).includes(String(points)), `${code}: ${key} names ${points}`);
+    assert.ok(t("format.year.rules.flat").includes("100") && !t("format.year.rules.flat").includes("300"), code);
+  }
+});
+
 test("a story is kept with its question, and one that is too long is refused", () => {
   const [item] = dealYear(english);
   assert.equal(validItem(yearFormat, { ...item, story: undefined }), true);
@@ -219,10 +282,13 @@ function writer(sent, change = {}) {
 test("the AI writes the year a quarter at a time, from the facts of each month and nothing else", async () => {
   const sent = [];
   const response = await handleGenerate(send({ format: "year", difficulty: "mixed", language: "da", country: "DK", areas: ["sport"] }), { ...settings, fetcher: writer(sent) });
-  const { game, steps } = await response.json();
+  const { game } = await response.json();
   assert.equal(response.status, 200);
   assert.ok(canPlay(yearFormat, game));
   assert.equal(game.title, "2026 and All That");
+  // The game keeps the plan it was written to: a month's step is what its question is worth.
+  const steps = yearSteps(game);
+  assert.ok(steps, "the quiz comes with its steps");
   assert.deepEqual(sent.map(({ name }) => name).sort(), ["year_quarter_1", "year_quarter_2", "year_quarter_3", "year_quarter_4"]);
   const known = new Map(yearFacts.map((entry) => [entry.fact, entry]));
   for (const { input, tools, instructions } of sent) {
@@ -239,8 +305,16 @@ test("the AI writes the year a quarter at a time, from the facts of each month a
   // Every question is sent with its step, and what a step is worth is said in numbers.
   const asked = sent.flatMap(({ input }) => input.questions);
   assert.ok(sent.every(({ instructions }) => instructions.includes(`about ${shares.mixed[0]} should pick the right choice of a step 1 question`)));
-  const fame = (step) => { const list = asked.filter((entry) => entry.step === step).map(({ facts }) => known.get(facts[0]).fame); return list.reduce((sum, value) => sum + value, 0) / list.length; };
-  assert.ok(fame(1) < fame(3), "what everybody heard of is asked at the first step");
+  // What everybody heard of is asked at the first step. One quiz about sport alone has too few facts to show it,
+  // so it is counted over the questions of twenty quizzes about everything.
+  const fames = [[], [], []];
+  for (let seed = 1; seed <= 20; seed += 1) {
+    const many = [];
+    await handleGenerate(send({ format: "year", difficulty: "mixed", language: "en", country: "DK" }), { ...settings, random: sequence(seed * 97), fetcher: writer(many) });
+    for (const { step, facts } of many.flatMap(({ input }) => input.questions)) fames[step - 1].push(known.get(facts[0]).fame);
+  }
+  const mean = (list) => list.reduce((sum, value) => sum + value, 0) / list.length;
+  assert.ok(mean(fames[0]) + 0.4 < mean(fames[1]) && mean(fames[1]) + 0.4 < mean(fames[2]), fames.map(mean).join());
   assert.deepEqual(steps.length, 12);
   for (const { month, step } of asked) assert.equal(step, steps[new Date(`${month} 1, 2026`).getMonth()]);
   assert.equal(asked.filter(({ place }, index) => place === "home" && asked.findIndex((entry) => entry.month === asked[index].month) === index).length, homeShare, "five months are planned to be from home");
@@ -348,6 +422,13 @@ test("a rewritten question stays in its month, takes no answer the quiz has, and
   assert.ok(sent[1].input.avoid.includes(taken));
   assert.deepEqual(new Set(sent[0].input.facts), new Set(factsOf([4], "DK")[0].facts));
   assert.match(sent[0].instructions, new RegExp(`it is a step ${steadySteps[4]} question`));
+  // A quiz with steps has the question written for the step its month has in that game, which is what it is worth.
+  for (const step of [1, 2, 3]) {
+    sent.length = 0;
+    const planned = { ...game, steps: steadySteps.map((value, index) => index === 4 ? step : value) };
+    await handleGenerate(send({ format: "year", difficulty: "mixed", language: "en", country: "DK", replace: { game: planned, index: 4, instruction: "" } }), { ...settings, fetcher });
+    assert.match(sent.find(({ name }) => name === "year_item").instructions, new RegExp(`it is a step ${step} question`));
+  }
 });
 
 test("a request with a country or an area that cannot be is refused", async () => {

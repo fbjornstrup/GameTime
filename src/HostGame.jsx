@@ -6,7 +6,7 @@ import {
 import { Celebration, Mascot, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { answeringTeam, betLimit, boardPoints, boardSize, canUndo, finalIndex, finalLimit, finalSeconds, formats, hasChoices, isOver, itemCount,
-  pickingTeam, rightTeams, roundItem, roundPoints, tileClaim, winners } from "./game.mjs";
+  pickingTeam, rightTeams, roundItem, roundPoints, rulesKey, tileClaim, winners } from "./game.mjs";
 import { createGameSounds, soundFor, soundMuteKey } from "./game-sounds.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
@@ -659,7 +659,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
             </div>
           ) : (
             <div className="panel between-rounds">
-              <p>{t(`format.${format}.rules`)}</p>
+              <p>{t(rulesKey(format, game))}</p>
               <button className="button" onClick={() => act({ type: "open", index: completed.length })}>
                 {t(`kind.${details.label}.${completed.length ? "next" : "first"}`)}
               </button>

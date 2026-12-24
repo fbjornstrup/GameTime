@@ -2,7 +2,7 @@ import { answerKey, itemAnswer, sameAnswer } from "./answers.mjs";
 import { isPartyFormat, partyFormats } from "./party.mjs";
 import { truthDareFormat, truthDareInfo } from "./truth-dare.mjs";
 import { hasListShape, listContent, roundsOf, sameRanking, topTenFormat, topTenInfo, topTenRounds, validList } from "./top10.mjs";
-import { maxStory, yearFormat, yearInfo } from "./year.mjs";
+import { maxStory, yearFormat, yearInfo, yearPoints, yearSteps } from "./year.mjs";
 
 // `label` is the kind of item a format is made of; names, rules and all other
 // display text live in the language files under src/i18n/.
@@ -218,7 +218,8 @@ export function gameContent(format, game) {
     : format === "board" ? { question: entry.question, answer: entry.answer }
     // A question of the New Year's quiz brings the story that is read out with its answer.
     : { question: entry.question, options: [...entry.options], correct: entry.correct, ...(entry.story ? { story: entry.story } : {}) };
-  if (format !== "board") return { title: game.title, items: game.items.map(item) };
+  // A New Year's quiz keeps the step of each month's question, which is what the question is worth.
+  if (format !== "board") return { title: game.title, items: game.items.map(item), ...(format === yearFormat && yearSteps(game) ? { steps: [...game.steps] } : {}) };
   const { category, question, answer } = game.final ?? {};
   return {
     title: game.title,
@@ -283,9 +284,17 @@ export function pickBetTile(game, random = Math.random) {
   return column * size + row;
 }
 
+// The text that says how a game is played. A New Year's quiz from before its questions had steps gives 100 points
+// for every question, and says so.
+export function rulesKey(format, game) {
+  return format === yearFormat && !yearSteps(game) ? "format.year.rules.flat" : `format.${format}.rules`;
+}
+
 export function roundPoints(format, round, game) {
   if (format === "board") return round.index === finalIndex(format, game) ? 0 : boardPoints[round.index % boardSize(game)];
   if (format === "connection") return (4 - round.clues) * 100;
+  // In the New Year's quiz a harder question is worth more, as a clue further down a board is.
+  if (format === yearFormat) return yearPoints(game, round.index);
   return 100;
 }
 
