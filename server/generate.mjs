@@ -511,6 +511,19 @@ function levelOf(format, game, index, difficulty) {
   return Math.round(steps[0] + (hardest - steps[0]) * Math.min(1, index / last));
 }
 
+const busy = () => error("AI is busy or has reached its limit. Try again shortly.", 429, "busy");
+
+// About how many calls to the AI one request leads to, second tries counted in: what it takes from the allowance.
+// The check of a finished game counts its parts itself.
+export function requestCost(format, { replace, rounds } = {}) {
+  if (format === truthDareFormat) return 1;
+  if (replace || isPartyFormat(format)) return 2;
+  if (format === "board") return 8;
+  if (format !== topTenFormat) return 3;
+  const count = roundsOf(rounds);
+  return 2 + count + spareLists(count);
+}
+
 // One request to the AI service: what it wrote, or the refusal to pass on to the host.
 function provider({ apiKey, model, fetcher, signal }) {
   return async ({ instructions: task, input: content, name, schema, limit, effort }) => {
@@ -531,7 +544,7 @@ function provider({ apiKey, model, fetcher, signal }) {
         text: { format: { type: "json_schema", name, strict: true, schema } },
       }),
     });
-    if (response.status === 429) return { refusal: error("AI is busy or has reached its limit. Try again shortly.", 429, "busy") };
+    if (response.status === 429) return { refusal: busy() };
     if (!response.ok) return { refusal: error("AI is unavailable right now. Try again or use Surprise me.", 502, "unavailable") };
     const payload = await response.json();
     const output = payload.output?.flatMap((entry) => entry.content ?? [])
@@ -714,7 +727,7 @@ function settleFixes(format, game, fixes) {
 
 // Checks the facts of a finished trivia game. The reply lists what to change, by item; it never fails a
 // game, and a part that could not be checked is simply left out of `checked`.
-async function checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, now }) {
+async function checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, now, allow }) {
   const { format, check, notes = "", language = defaultLanguage } = input;
   if (typeof format !== "string" || !Object.hasOwn(halves, format) && format !== "board" && format !== topTenFormat || !check || typeof check !== "object" ||
       !hasGameShape(format, check.game) || !canPlay(format, gameContent(format, check.game)) ||
@@ -723,6 +736,7 @@ async function checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, n
   }
   if (!apiKey) return error("AI needs an OpenAI API key on the server. Surprise me still works.", 503, "key");
   const game = gameContent(format, check.game);
+  if (!await allow(request, checkParts(format, game).length)) return busy();
   const signal = deadline(request, timeoutMs ?? 45_000);
   const ask = provider({ apiKey, model, fetcher, signal });
   const today = now().toISOString().slice(0, 10);
@@ -767,6 +781,8 @@ export async function handleGenerate(request, {
   fetcher = fetch,
   random = Math.random,
   now = () => new Date(),
+  // Whether whoever asks may have this many AI calls: the live site asks its allowance (server/allowance.mjs).
+  allow = async () => true,
 } = {}) {
   if (request.method !== "POST") return error("Use POST to create a game.", 405, "method");
   if (request.headers.get("sec-fetch-site") === "cross-site") {
@@ -782,7 +798,7 @@ export async function handleGenerate(request, {
   } catch {
     return error("The game request is invalid or too large.", 400, "body");
   }
-  if (input?.check !== undefined) return checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, now });
+  if (input?.check !== undefined) return checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, now, allow });
   const { format, topic = "", topics, avoid, notes, difficulty, replace, choice, used = [], round, rounds,
     language = defaultLanguage } = input ?? {};
   const truthTurn = format === truthDareFormat;
@@ -823,6 +839,7 @@ export async function handleGenerate(request, {
   // Only the draft's own fields travel to the provider.
   const rewrite = replace && { game: gameContent(format, replace.game), index: replace.index, instruction: replace.instruction };
   if (!apiKey) return error("AI needs an OpenAI API key on the server. Surprise me still works.", 503, "key");
+  if (!await allow(request, requestCost(format, { replace, rounds }))) return busy();
 
   const party = isPartyFormat(format);
   // A Truth or Dare turn is built on at most one fact about the group. The game sends one fact on about one turn

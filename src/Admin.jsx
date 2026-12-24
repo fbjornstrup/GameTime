@@ -172,11 +172,11 @@ function Overview({ data, span, formats }) {
   const nothing = !totals.visits && !before.visits;
   const visits = data.languages.reduce((sum, { count }) => sum + count, 0);
   const sum = (rows) => rows.reduce((total, { count }) => total + count, 0);
-  // Every game has a row, the ones nobody opened too: a game nobody picks is worth knowing about. The Christmas
-  // special is listed when it was played. The most opened game comes first.
+  // Every game has a row, the ones nobody opened too: a game nobody picks is worth knowing about. The games
+  // of a season are listed when they were played. The most opened game comes first.
   const games = eventFormats.map((format) => data.games.find((row) => row.format === format)
     ?? { format, opened: 0, drafts: 0, started: 0, finished: 0 })
-    .filter(({ format, opened, started }) => format !== "advent" || opened || started)
+    .filter(({ format, opened, started }) => !["advent", "midnight"].includes(format) || opened || started)
     .sort((a, b) => b.opened - a.opened || b.started - a.started);
   const written = draftSources.map((name) => ({ name, label: t(`admin.written.${name}`), count: drafts[name] }));
   return (

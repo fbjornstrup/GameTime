@@ -3,10 +3,10 @@ import { BookmarkSimple, ChartLineUp, ChatCircleDots, Check, CircleNotch, Copy, 
 import { Segmented } from "./Controls.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
-import { accountProblem, draftFromSaved, gameStamp, goneGame, passwordLength, passwordRules, savedGameEntry, savedGameRow,
-  shareLink, validEmail } from "./account.mjs";
-import { claimAdmin, deleteAccount, isAdmin, listGames, loadGame, mayBeSignedIn, onAccountChange, removeGame, shareGame, signIn,
-  signOut, signUp, stopSharing, storeGame } from "./cloud.mjs";
+import { accountProblem, draftFromSaved, gameStamp, goneGame, mailLinkIn, passwordLength, passwordReset, passwordRules,
+  savedGameEntry, savedGameRow, shareLink, validEmail } from "./account.mjs";
+import { changePassword, claimAdmin, deleteAccount, isAdmin, listGames, loadGame, mayBeSignedIn, onAccountChange, removeGame, sendPasswordLink,
+  shareGame, signIn, signOut, signUp, stopSharing, storeGame } from "./cloud.mjs";
 import { track } from "./track.mjs";
 
 const AccountContext = createContext(null);
@@ -28,8 +28,12 @@ export function AccountProvider({ children }) {
   const [listing, setListing] = useState(0);
   // Whether the account signed in may open the admin panel: asked once for each account, and false until answered.
   const [admin, setAdmin] = useState(false);
-  // The account panel when it is open: { reason } names the text that says why it was opened, if anything did.
-  const [panel, setPanel] = useState(null);
+  // What a password email's link brought: "recovery" until a new password is chosen, "expired" for a link that no
+  // longer works. Read before Supabase takes it out of the address.
+  const [mailLink, setMailLink] = useState(() => mailLinkIn(window.location.hash));
+  // The account panel when it is open: { reason } names the text that says why it was opened, if anything did. A link
+  // from a password email opens it by itself.
+  const [panel, setPanel] = useState(() => mailLink ? { reason: null } : null);
   const afterSignIn = useRef(null);
   const connected = useRef(null);
   const listed = useRef(games);
@@ -54,7 +58,10 @@ export function AccountProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (mayBeSignedIn()) void connect().catch(() => {});
+    const link = mailLinkIn(window.location.hash);
+    if (link || mayBeSignedIn()) void connect().catch(() => {});
+    // What a spent link says is told once: it leaves the address, so a reload does not tell it again.
+    if (link === "expired") history.replaceState(history.state, "", window.location.pathname + window.location.search);
     return () => {
       const listening = connected.current;
       connected.current = null;
@@ -118,8 +125,11 @@ export function AccountProvider({ children }) {
     function closePanel() {
       afterSignIn.current = null;
       setPanel(null);
+      setMailLink(null);
     }
     return {
+      // A link that signed nobody in was no good either.
+      mailLink: mailLink === "recovery" && known && !user ? "expired" : mailLink, endMailLink: () => setMailLink(null),
       known, user, games, gamesProblem, panel, openPanel, closePanel, admin,
       // Makes the account signed in an admin with the code from an invite link. False for a code that is spent.
       async claimAdmin(code) {
@@ -185,7 +195,7 @@ export function AccountProvider({ children }) {
       signOut,
       deleteAccount,
     };
-  }, [connect, known, user, games, gamesProblem, panel, admin]);
+  }, [connect, known, user, games, gamesProblem, panel, admin, mailLink]);
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }
@@ -222,11 +232,87 @@ function PasswordInput({ id, value, onChange, shown, onShow, autoComplete, descr
   );
 }
 
-// Signing in, and making an account: an email, a password, and the password once more with a few simple rules.
-function SignInForm({ reason, onSignedIn }) {
+// The rules a new password follows, each ticked as it is met.
+function PasswordRules({ id, rules }) {
+  const { t } = useLanguage();
+  return (
+    <ul className="password-rules" id={id}>
+      {rules.map(({ id: rule, met }) => (
+        <li key={rule} data-met={met ? "" : undefined}>
+          <span className="rule-mark" aria-hidden="true">{met && <Check size={12} weight="bold" />}</span>
+          <span>{t(`account.rule.${rule}`)}</span>
+          <span className="visually-hidden">{t(met ? "account.rule.met" : "account.rule.unmet")}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// A form's button, off until the form is filled in and saying what it does while it works.
+function SubmitButton({ ready, busy, children }) {
+  return (
+    <button type="submit" className="button account-submit" disabled={!ready || busy}>
+      {busy && <CircleNotch size={18} className="loading-icon" aria-hidden="true" />}
+      {children}
+    </button>
+  );
+}
+
+// After the link in a password email: the new password, typed twice. Whoever opened the link is signed in already.
+function NewPasswordForm({ onDone }) {
   const { t } = useLanguage();
   const ids = useId();
-  const [mode, setMode] = useState("signin");
+  const [password, setPassword] = useState("");
+  const [repeat, setRepeat] = useState("");
+  const [shown, setShown] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState(null);
+  const [changed, setChanged] = useState(false);
+  const rules = passwordRules(password, repeat);
+  const ready = rules.every(({ met }) => met);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      await changePassword(password);
+      setChanged(true);
+    } catch (issue) {
+      setProblem(accountProblem(issue));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (changed) {
+    return (
+      <div className="account-sent">
+        <p role="status" className="notice">{t("account.passwordChanged")}</p>
+        <button type="button" className="button" onClick={onDone}>{t("account.myGames")}</button>
+      </div>
+    );
+  }
+  return (
+    <form className="account-form" onSubmit={submit} noValidate>
+      <PasswordInput id={`${ids}-password`} label={t("account.newPassword")} value={password} onChange={setPassword}
+        shown={shown} onShow={() => setShown((previous) => !previous)} autoComplete="new-password" describedBy={`${ids}-rules`} />
+      <PasswordInput id={`${ids}-repeat`} label={t("account.repeat")} value={repeat} onChange={setRepeat} shown={shown}
+        autoComplete="new-password" describedBy={`${ids}-rules`} />
+      <PasswordRules id={`${ids}-rules`} rules={rules} />
+      {problem && <p role="alert" className="error">{t(problem)}</p>}
+      <SubmitButton ready={ready} busy={busy}>{t(busy ? "account.saving" : "account.savePassword")}</SubmitButton>
+    </form>
+  );
+}
+
+// Signing in, and making an account: an email, a password, and the password once more with a few simple rules.
+// Whoever has forgotten the password asks for a link by email instead (`forgot`), where that is switched on.
+function SignInForm({ reason, expired, onForgot, onSignedIn }) {
+  const { t } = useLanguage();
+  const ids = useId();
+  const [mode, setMode] = useState(expired && passwordReset ? "forgot" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
@@ -236,11 +322,17 @@ function SignInForm({ reason, onSignedIn }) {
   const [sentTo, setSentTo] = useState(null);
   const [left, setLeft] = useState(false);
   const creating = mode === "signup";
+  const forgot = mode === "forgot";
   const rules = passwordRules(password, repeat);
-  const ready = validEmail(email) && (creating ? rules.every(({ met }) => met) : password.length > 0);
+  const ready = validEmail(email) && (forgot || (creating ? rules.every(({ met }) => met) : password.length > 0));
   // The button stays off for an address that is not one, so the field says so once it has been left or the
   // password is being typed.
   const badEmail = email.trim().length > 0 && !validEmail(email) && (left || password.length > 0);
+
+  useEffect(() => {
+    onForgot(forgot);
+    return () => onForgot(false);
+  }, [forgot, onForgot]);
 
   function switchTo(next) {
     setMode(next);
@@ -254,6 +346,11 @@ function SignInForm({ reason, onSignedIn }) {
     setBusy(true);
     setProblem(null);
     try {
+      if (forgot) {
+        await sendPasswordLink(email);
+        setSentTo(email.trim());
+        return;
+      }
       if (creating) {
         const { signedIn } = await signUp(email, password);
         track("signup");
@@ -275,7 +372,7 @@ function SignInForm({ reason, onSignedIn }) {
   if (sentTo) {
     return (
       <div className="account-sent">
-        <p role="status" className="notice">{t("account.confirmSent", { email: sentTo })}</p>
+        <p role="status" className="notice">{t(forgot ? "account.linkSent" : "account.confirmSent", { email: sentTo })}</p>
         <button type="button" className="button" onClick={() => {
           setSentTo(null);
           switchTo("signin");
@@ -286,9 +383,10 @@ function SignInForm({ reason, onSignedIn }) {
 
   return (
     <form className="account-form" onSubmit={submit} noValidate>
-      {reason && <p className="account-reason">{t(`account.reason.${reason}`)}</p>}
-      <Segmented label={t("account.mode")} value={mode} onChange={switchTo}
-        options={[{ value: "signin", label: t("account.signIn") }, { value: "signup", label: t("account.create") }]} />
+      {(reason || expired) && <p className="account-reason">{t(expired ? "account.linkExpired" : `account.reason.${reason}`)}</p>}
+      {forgot ? <p className="account-forgot">{t("account.forgotHint")}</p>
+        : <Segmented label={t("account.mode")} value={mode} onChange={switchTo}
+          options={[{ value: "signin", label: t("account.signIn") }, { value: "signup", label: t("account.create") }]} />}
       <div className="account-field">
         <label htmlFor={`${ids}-email`}>{t("account.email")}</label>
         <input id={`${ids}-email`} type="email" value={email} required autoComplete="email" inputMode="email"
@@ -297,32 +395,27 @@ function SignInForm({ reason, onSignedIn }) {
           onChange={(event) => setEmail(event.target.value)} onBlur={() => setLeft(true)} />
         {badEmail && <p id={`${ids}-email-note`} className="field-note field-problem" role="status">{t("account.error.email")}</p>}
       </div>
-      <PasswordInput id={`${ids}-password`} label={t("account.password")} value={password} onChange={setPassword}
+      {!forgot && <PasswordInput id={`${ids}-password`} label={t("account.password")} value={password} onChange={setPassword}
         shown={shown} onShow={() => setShown((previous) => !previous)}
-        autoComplete={creating ? "new-password" : "current-password"} describedBy={creating ? `${ids}-rules` : undefined} />
+        autoComplete={creating ? "new-password" : "current-password"} describedBy={creating ? `${ids}-rules` : undefined} />}
+      {mode === "signin" && passwordReset && <button type="button" className="text-button account-forgot-link" onClick={() => switchTo("forgot")}>
+        {t("account.forgot")}</button>}
       {creating && <>
         <PasswordInput id={`${ids}-repeat`} label={t("account.repeat")} value={repeat} onChange={setRepeat} shown={shown}
           autoComplete="new-password" describedBy={`${ids}-rules`} />
-        <ul className="password-rules" id={`${ids}-rules`}>
-          {rules.map(({ id, met }) => (
-            <li key={id} data-met={met ? "" : undefined}>
-              <span className="rule-mark" aria-hidden="true">{met && <Check size={12} weight="bold" />}</span>
-              <span>{t(`account.rule.${id}`)}</span>
-              <span className="visually-hidden">{t(met ? "account.rule.met" : "account.rule.unmet")}</span>
-            </li>
-          ))}
-        </ul>
+        <PasswordRules id={`${ids}-rules`} rules={rules} />
       </>}
       {problem && <p role="alert" className="error">
         {t(problem)}
         {problem === "account.error.exists" && <> <button type="button" className="text-button" onClick={() => switchTo("signin")}>
           {t("account.toSignIn")}</button></>}
       </p>}
-      <button type="submit" className="button account-submit" disabled={!ready || busy}>
-        {busy && <CircleNotch size={18} className="loading-icon" aria-hidden="true" />}
-        {t(busy ? creating ? "account.creating" : "account.signingIn" : creating ? "account.create" : "account.signIn")}
-      </button>
-      <p className="field-note account-privacy">{t(creating ? "account.privacy" : "account.optional")}</p>
+      <SubmitButton ready={ready} busy={busy}>
+        {t(forgot ? busy ? "account.sendingLink" : "account.sendLink"
+          : busy ? creating ? "account.creating" : "account.signingIn" : creating ? "account.create" : "account.signIn")}
+      </SubmitButton>
+      {forgot ? <button type="button" className="text-button account-forgot-link" onClick={() => switchTo("signin")}>{t("account.toSignIn")}</button>
+        : <p className="field-note account-privacy">{t(creating ? "account.privacy" : "account.optional")}</p>}
     </form>
   );
 }
@@ -519,7 +612,10 @@ function Profile({ onOpen, onAdmin, unsavedDraft }) {
 // `onAdmin` and `onFeedback` open the admin panel and the feedback form in this panel's place.
 export function AccountPanel({ onOpen, onAdmin, onFeedback, unsavedDraft }) {
   const { t } = useLanguage();
-  const { known, user, panel, closePanel, signedIn } = useAccount();
+  const { known, user, panel, closePanel, signedIn, mailLink, endMailLink } = useAccount();
+  const choosing = Boolean(user) && mailLink === "recovery";
+  // Whether the form under the heading asks for the email address of a forgotten password.
+  const [forgot, setForgot] = useState(false);
   const dialog = useRef(null);
   const heading = useId();
 
@@ -545,13 +641,14 @@ export function AccountPanel({ onOpen, onAdmin, onFeedback, unsavedDraft }) {
       onClick={(event) => { if (event.target === event.currentTarget) closePanel(); }}>
       {panel && <div className="account-sheet">
         <div className="account-top">
-          <h2 id={heading}>{t(user ? "account.title.profile" : "account.title.signIn")}</h2>
+          <h2 id={heading}>{t(choosing ? "account.title.password" : user ? "account.title.profile" : forgot ? "account.forgot" : "account.title.signIn")}</h2>
           <button type="button" className="icon-button" aria-label={t("account.close")} onClick={closePanel}>
             <X size={20} weight="bold" aria-hidden="true" />
           </button>
         </div>
-        {user ? <Profile onOpen={open} onAdmin={instead(onAdmin)} unsavedDraft={unsavedDraft} />
-          : known ? <SignInForm reason={panel.reason} onSignedIn={signedIn} />
+        {choosing ? <NewPasswordForm onDone={endMailLink} />
+          : user ? <Profile onOpen={open} onAdmin={instead(onAdmin)} unsavedDraft={unsavedDraft} />
+          : known ? <SignInForm reason={panel.reason} expired={mailLink === "expired"} onForgot={setForgot} onSignedIn={signedIn} />
           : <p className="loading-state" role="status"><CircleNotch size={22} className="loading-icon" aria-hidden="true" />
             <span>{t("account.checking")}</span></p>}
         {/* The feedback form's second door, for a page without the library's speech bubble. */}

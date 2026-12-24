@@ -20,6 +20,7 @@ import { PartyGame } from "./PartyGame.jsx";
 import { Backdrop } from "./Backdrop.jsx";
 import { BackButton } from "./Controls.jsx";
 import { AdventGame, AdventSetup } from "./Advent.jsx";
+import { MidnightGame, MidnightSetup } from "./Midnight.jsx";
 import { AuctionGame, AuctionSetup } from "./Auction.jsx";
 import { DragonGame, DragonSetup } from "./Dragon.jsx";
 import { pageIn, pagePath } from "./pages.mjs";
@@ -31,6 +32,7 @@ import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSeenLot
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
 import { createDragonSession, dragonAction, dragonFinished, dragonFormat } from "./dragon.mjs";
 import { adventAction, adventFinished, adventFormat, createAdventSession } from "./advent.mjs";
+import { createMidnightSession, midnightAction, midnightFinished, midnightFormat } from "./midnight.mjs";
 import {
   auctionAction, auctionFinished, auctionFormat, createAuctionSession, seenLots, unsoldOwnLots,
 } from "./auction.mjs";
@@ -51,7 +53,7 @@ const seenLotsKey = "roundcraft.lots-seen.1";
 const draftKey = (format) => `roundcraft.draft.1.${format}`;
 
 // The drinking games with screens of their own and no builder: a reload or Forward finds their setup page.
-const ownFormats = [dragonFormat, adventFormat, auctionFormat];
+const ownFormats = [dragonFormat, adventFormat, auctionFormat, midnightFormat];
 
 function readSession(fallback) {
   return savedSession(readSaved(sessionKey, fallback));
@@ -117,6 +119,7 @@ function finishedSession(session) {
   if (!session) return false;
   if (session.format === dragonFormat) return dragonFinished(session);
   if (session.format === adventFormat) return adventFinished(session);
+  if (session.format === midnightFormat) return midnightFinished(session);
   if (session.format === auctionFormat) return auctionFinished(session);
   if (session.format === topTenFormat) return topTenFinished(session);
   if (session.turnOrder) return session.completed.length === session.turnOrder.length;
@@ -413,13 +416,14 @@ export function App() {
   const dragon = format === dragonFormat;
   const advent = format === adventFormat;
   const auction = format === auctionFormat;
+  const midnight = format === midnightFormat;
   // Top 10 is made in the builder like the other trivia games and has a play screen of its own.
   const topTen = format === topTenFormat;
   // The drinking games without a deck: each has its own setup and play screens.
-  const ownScreens = truthDare || dragon || advent || auction;
-  // Dragon's Teeth, the Advent Calendar and Under the Hammer move the focus and the page themselves between
-  // rounds, doors and lots.
-  const round = page === "play" && session && !lost && !dragon && !advent && !auction
+  const ownScreens = truthDare || dragon || advent || auction || midnight;
+  // Dragon's Teeth, the Advent Calendar, Countdown to Midnight and Under the Hammer move the focus and the page
+  // themselves between rounds, doors, cards and lots.
+  const round = page === "play" && session && !lost && !dragon && !advent && !midnight && !auction
     ? (topTen ? session.round : party || truthDare ? session.completed.length : session.current?.index) : null;
   const sessionIsFinished = finishedSession(session);
   const finished = page === "play" && !lost && sessionIsFinished;
@@ -746,7 +750,7 @@ export function App() {
           // On the team page the step already done is the way back to it. In a game the steps only show the way come.
           onMake: page === "setup" ? () => setScreen({ page: "edit", format }) : undefined,
         }} />
-      {page !== "home" && <Backdrop kind={lost ? "quiet" : advent ? "snow" : page !== "play" || !session ? "quiet" : dragon ? "embers"
+      {page !== "home" && <Backdrop kind={lost ? "quiet" : advent ? "snow" : midnight ? "embers" : page !== "play" || !session ? "quiet" : dragon ? "embers"
         : party || ownScreens ? "party" : "trivia"} session={session} />}
       <main ref={main} key={lost ? "lost" : `${page}-${format ?? "catalog"}`} className="page-scene" data-arrives={arrives ? "" : undefined}>
         {/* The game that was here has been replaced from another tab: say so, and offer the game that is on the table. */}
@@ -777,6 +781,8 @@ export function App() {
           onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks, language }, content.dragon))} />}
         {page === "edit" && advent && <AdventSetup {...rosterProps} onBack={home}
           onStart={(names) => start(createAdventSession(names, { drinks, language }, content.advent))} />}
+        {page === "edit" && midnight && <MidnightSetup {...rosterProps} onBack={home}
+          onStart={(names, settings) => start(createMidnightSession(names, { ...settings, drinks, language }, content.midnight))} />}
         {page === "edit" && auction && <AuctionSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(auctionSession(names, { ...settings, drinks }))} />}
@@ -815,6 +821,12 @@ export function App() {
           onDrinksChange={changeDrinksInPlay(adventAction)}
           onReplay={() => replay((previous) => createAdventSession(previous.players, { drinks: drinkLevel(previous), language },
             content.advent))}
+          onExit={home} />}
+        {page === "play" && !lost && midnight && <MidnightGame session={session}
+          onAction={(action) => updateSession((previous) => midnightAction(previous, action))}
+          onDrinksChange={changeDrinksInPlay(midnightAction)}
+          onReplay={() => replay((previous) => createMidnightSession(previous.players,
+            { hours: previous.hours, drinks: drinkLevel(previous), language }, content.midnight))}
           onExit={home} />}
         {page === "play" && !lost && auction && <AuctionGame session={session}
           onAction={(action) => updateSession((previous) => auctionAction(previous, action))}

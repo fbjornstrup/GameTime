@@ -1,20 +1,35 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowRight, LinkSimple, Snowflake, X } from "@phosphor-icons/react";
+import { ArrowRight, Champagne, LinkSimple, Snowflake, X } from "@phosphor-icons/react";
 import { letterWidth } from "./DragonArt.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { FeedbackFoot } from "./Feedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { adventFormat, christmasSeason } from "./advent.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
+import { midnightFormat, newYearSeason } from "./midnight.mjs";
 import { motionOff } from "./motion.mjs";
 import { groupFormats, pagePath, plainClick, pressLink } from "./pages.mjs";
 
 // The library lists the trivia games first and the drinking games after them, each under its own label. From
-// November to Twelfth Night the Advent Calendar, the Christmas special, leads the drinking games.
+// November to Twelfth Night the Advent Calendar, the Christmas special, leads the drinking games, and between
+// Christmas and New Year Countdown to Midnight stands before it.
+const seasons = {
+  [adventFormat]: { on: christmasSeason, badge: "home.christmas", icon: Snowflake },
+  [midnightFormat]: { on: newYearSeason, badge: "home.newYear", icon: Champagne },
+};
+
 function catalogGroups(date = new Date()) {
   return Object.entries(groupFormats).map(([id, formats]) => (
-    { id, formats: formats.filter((format) => format !== adventFormat || christmasSeason(date)) }
+    { id, formats: formats.filter((format) => !seasons[format] || seasons[format].on(date)) }
   ));
+}
+
+// The badge a game of the season carries over its name.
+function SeasonBadge({ format }) {
+  const { t } = useLanguage();
+  if (!seasons[format]) return null;
+  const { badge, icon: Icon } = seasons[format];
+  return <p className="season-badge" data-format={format}><Icon size={15} weight="bold" aria-hidden="true" />{t(badge)}</p>;
 }
 
 // A heading's words one by one, so they can arrive one after another. A language written without spaces
@@ -243,9 +258,7 @@ export function Catalog({ onCreate, onGroup, group, morph, resume, onResume, sha
                   }}>
                   <GameArt format={format} morph={morph === format} />
                   <div className="game-card-body">
-                    {format === adventFormat && <p className="season-badge">
-                      <Snowflake size={15} weight="bold" aria-hidden="true" />{t("home.christmas")}
-                    </p>}
+                    <SeasonBadge format={format} />
                     <h4>{name}</h4>
                     <p>{t(`format.${format}.tagline`)}</p>
                   </div>

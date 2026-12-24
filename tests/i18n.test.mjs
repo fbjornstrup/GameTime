@@ -9,6 +9,7 @@ import { partyPrefixes } from "../src/party.mjs";
 import { surpriseGame, surpriseTopic } from "../src/surprise.mjs";
 import { fallbackTruthDarePrompt, validTruthDarePrompt } from "../src/truth-dare.mjs";
 import { createDragonSession, dragonRounds, readForfeits } from "../src/dragon.mjs";
+import { createMidnightSession, maxCardAnswer, maxCardText, midnightNeeds } from "../src/midnight.mjs";
 import { adventDoors, adventNeeds, createAdventSession, maxDoorAnswer, maxDoorText } from "../src/advent.mjs";
 import { auctionRounds, createAuctionSession, lotKey, lotKinds, validLot } from "../src/auction.mjs";
 import { savedSession } from "../src/storage.mjs";
@@ -221,6 +222,27 @@ for (const { code } of languages) {
       const calendar = createAdventSession(["A", "B", "C"], { language: code }, content.advent, sequence(seed));
       assert.equal(calendar.doors.length, adventDoors);
       assert.ok(savedSession(JSON.parse(JSON.stringify(calendar))), `a calendar in ${code} is saved and opened again`);
+    }
+
+    // Countdown to Midnight's cards: as many of each kind in every language as in English, short enough to be saved,
+    // none twice, a game for the table that names who starts it, and any game planned from them can be saved.
+    for (const kind of Object.keys(midnightNeeds)) {
+      assert.equal(content.midnight[kind].length, english.midnight[kind].length, `midnight ${kind}`);
+      assert.ok(content.midnight[kind].length >= midnightNeeds[kind], `enough ${kind} cards`);
+    }
+    const nightTexts = Object.values(content.midnight).flat().map((card) => card.question ?? card);
+    assert.equal(new Set(nightTexts).size, nightTexts.length, "no card twice");
+    for (const text of nightTexts) {
+      assert.ok(text.trim() === text && text && text.length <= maxCardText, text);
+      assert.doesNotMatch(text.replaceAll("{name}", ""), /[{}]/, text);
+    }
+    for (const text of content.midnight.crowd) assert.ok(text.includes("{name}"), text);
+    const nightAnswers = content.midnight.quiz.map(({ answer }) => answer);
+    nightAnswers.forEach((answer, index) => assert.ok(answer && answer.length <= maxCardAnswer &&
+      !nightAnswers.slice(0, index).some((other) => sameAnswer(other, answer)), `${answer} is an answer twice`));
+    for (let seed = 1; seed <= 10; seed++) {
+      const night = createMidnightSession(["A", "B", "C"], { hours: 2, language: code }, content.midnight, sequence(seed));
+      assert.ok(savedSession(JSON.parse(JSON.stringify(night))), `a countdown in ${code} is saved and opened again`);
     }
 
     // Under the Hammer's lots: the same lots in the same order as English, so a price is checked once and a lot
