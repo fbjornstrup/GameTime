@@ -20,6 +20,8 @@ export const busy = () => error("AI is busy or has reached its limit. Try again 
 
 // How many times a request that looks a list up may search the web or open a page. Most Top 10 rounds take two or
 // three; the few that took six or eight were also the ones that took most of a minute, and every search is paid for.
+// Two was tried, to save money: a round on the Eurovision final then could not read the places below tenth, and
+// wrote the final of 2024 from memory instead.
 export const maxSearches = 4;
 
 // One request to the AI service: what it wrote, or the refusal to pass on to the host.
