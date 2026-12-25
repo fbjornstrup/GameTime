@@ -276,10 +276,27 @@ test("a game is written in the language the players chose", async () => {
       fetcher: async (url, requestOptions) => {
         const { instructions } = JSON.parse(requestOptions.body);
         assert.equal(instructions.includes(`idiomatic ${name}`), code !== "en", code);
+        // English is said too, or a game about Denmark comes back half in Danish.
+        assert.match(instructions, new RegExp(`output is always in ${name}`), code);
         return writer("quiz")(url, requestOptions);
       },
     });
     assert.equal(response.status, 200, code);
+  }
+});
+
+test("an English game says so to every writer, and to whoever plans the night and gives it a title", async () => {
+  for (const format of ["board", "quiz", "connection", "top10", "likely", "never"]) {
+    const told = [];
+    await handleGenerate(request({ ...input, format, language: "en", ...(format === "board" ? { topics: ["Dansk film"] } : {}) }), {
+      ...settings,
+      fetcher: async (_url, { body }) => {
+        told.push(JSON.parse(body).instructions);
+        return new Response("{}", { status: 500 });
+      },
+    });
+    assert.ok(told.length > 0, format);
+    for (const instructions of told) assert.match(instructions, /output is always in English|Write the title in natural English/, format);
   }
 });
 
