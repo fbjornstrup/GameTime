@@ -1520,17 +1520,24 @@ test("a quiz, a connection game and a board look up what they say about the pres
       // and a topic that lives in the present gets one item of this year.
       assert.match(body.instructions, /whatever an item says about the present has to be true today/);
       assert.match(body.instructions, /every item is about that topic itself and comes from what you read/);
-      assert.match(body.instructions, /make one of your items, two at most, about something from 2026 that the whole table has heard of/);
-      assert.match(body.instructions, /only when that finds nothing worth asking take 2025/);
       // Everything else is written from memory: a history quiz costs no search.
       assert.match(body.instructions, /Nothing else is searched for/);
       assert.doesNotMatch(body.instructions, /present nothing as current unless you are sure it still is/);
     }
+    // The halves cannot see each other, and both asked who won the year's World Cup: so the first half brings in
+    // the year and the second leaves it alone.
+    const [first, second] = ["_first_", "_second_"].map((name) => bodies.find((body) => body.text.format.name.includes(name)));
+    assert.match(first.instructions, /make one of your items, two at most, about something from 2026 that the whole table has heard of/);
+    assert.match(first.instructions, /only when that finds nothing worth asking take 2025/);
+    assert.match(second.instructions, /another part of this game brings in what happened in 2026/);
+    assert.match(second.instructions, /add nothing of 2026 or 2025 yourself, unless the topic itself is of those years/);
+    assert.doesNotMatch(second.instructions, /make one of your items/);
   }
   // Early in a year the table still thinks of last year.
   const spring = await sent(input, { now: () => new Date("2027-03-04T12:00:00Z"), timeoutMs: 5_000 });
-  assert.match(spring.body.instructions, /about something from 2026 that the whole table has heard of/);
-  assert.match(spring.body.instructions, /take 2027/);
+  const opening = spring.bodies.find((body) => body.text.format.name.includes("_first_"));
+  assert.match(opening.instructions, /about something from 2026 that the whole table has heard of/);
+  assert.match(opening.instructions, /take 2027/);
 
   // A board's categories may search; its title and final clue are written from what the model knows.
   const board = await sent({ ...input, format: "board" }, { now, timeoutMs: 5_000 });
@@ -1543,6 +1550,11 @@ test("a quiz, a connection game and a board look up what they say about the pres
     assert.equal(body.max_output_tokens, 8_000);
     assert.match(body.instructions, /it is there for three things only/);
   }
+  // Five categories on one topic: the first brings in the year. With a topic each, every category does.
+  assert.deepEqual(categories.map((body) => /make one of your items/.test(body.instructions)), [true, false, false, false, false]);
+  const topics = ["Sport", "Music", "Film", "History", "Food"];
+  const five = await sent({ ...input, format: "board", topics, topic: topics.join(", ") }, { now, timeoutMs: 5_000 });
+  assert.ok(partsAsked(five.bodies, "board_category").every((body) => /make one of your items/.test(body.instructions)));
   const [frame] = partsAsked(board.bodies, "board_frame");
   assert.equal(frame.tools, undefined);
   assert.equal(frame.max_output_tokens, 6_000);
