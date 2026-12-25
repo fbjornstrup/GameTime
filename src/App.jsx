@@ -4,6 +4,7 @@ import { UsersThree, X } from "@phosphor-icons/react";
 import { AccountPanel, useAccount } from "./Account.jsx";
 import { draftFromShared, gameStamp, sharedLinkIn } from "./account.mjs";
 import { FeedbackButton, FeedbackPanel } from "./Feedback.jsx";
+import { SeasonPromo, promoOpened } from "./Promo.jsx";
 import { adminLinkIn } from "./insights.mjs";
 import { track, trackView } from "./track.mjs";
 import { sharedGame } from "./cloud.mjs";
@@ -772,7 +773,7 @@ export function App() {
           resume={session && { format: session.format, game: session.game, finished: sessionIsFinished }}
           onResume={() => setScreen({ page: "play", format: session.format })}
           onFeedback={() => setFeedbackOpen(true)} onGroup={showLibrary}
-          onCreate={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
+          onCreate={(selectedFormat) => { promoOpened(selectedFormat); setScreen({ page: "edit", format: selectedFormat }); }} />}
         {page === "edit" && truthDare && <TruthDareSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(createTruthDareSession(names, { ...settings, drinks }))} />}
@@ -849,6 +850,9 @@ export function App() {
       </main>
       {/* The way to the feedback form: a speech bubble in the corner of the library, where it is in nobody's way. */}
       {page === "home" && <FeedbackButton open={feedbackOpen} onOpen={() => setFeedbackOpen(true)} />}
+      {/* A season's game says it is there, in a little pop-up over the library. A visitor who came for a game a friend
+          shared is left to it. */}
+      {page === "home" && !shared && <SeasonPromo onOpen={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
       {/* A new game would end the one in progress: asked in a pop-up over the page, where it cannot be missed. */}
       <NewGameDialog open={Boolean(nextSession)} current={session}
         onStart={() => { if (nextSession) launch(nextSession); }} onKeep={keepCurrentGame} />

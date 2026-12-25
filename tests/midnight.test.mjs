@@ -23,9 +23,9 @@ const play = (session, { won = true, target = 0 } = {}) => {
 };
 const kindOf = (session) => session.cards[midnightState(session).card].kind;
 
-test("the game is in the library between Christmas and the end of New Year's Day", () => {
-  for (const day of [[2026, 11, 26], [2026, 11, 31], [2027, 0, 1]]) assert.equal(newYearSeason(new Date(...day)), true, String(day));
-  for (const day of [[2026, 11, 25], [2027, 0, 2], [2027, 5, 31], [2026, 10, 30]]) assert.equal(newYearSeason(new Date(...day)), false, String(day));
+test("the game is in the library from the first of December to the end of New Year's Day", () => {
+  for (const day of [[2026, 11, 1], [2026, 11, 25], [2026, 11, 31], [2027, 0, 1]]) assert.equal(newYearSeason(new Date(...day)), true, String(day));
+  for (const day of [[2026, 10, 30], [2027, 0, 2], [2027, 5, 31]]) assert.equal(newYearSeason(new Date(...day)), false, String(day));
   assert.equal(comingYear(eve), 2027);
   // Played on after midnight, it is still the same new year.
   assert.equal(comingYear(new Date(2027, 0, 1, 0, 30)), 2027);

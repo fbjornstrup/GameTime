@@ -1,7 +1,8 @@
 // The games that are in the library for a few weeks a year. Each has its season; the rest of the year it is not
 // listed, but its address works and a game in progress still opens.
 //
-// The New Year's games come the day after Christmas Day. The two drinking games for the night itself leave after
+// The New Year's games are there for the whole of December: a New Year's Eve is planned before Christmas is over,
+// and the host asked for them to be in the library then. The two drinking games for the night itself leave after
 // New Year's Day; the quiz of the year stays until Twelfth Night, the sixth of January, since a year is still looked
 // back on in its first week. There is no Christmas special: the host had the Advent Calendar taken out.
 
@@ -11,11 +12,10 @@ export const reviewYear = 2026;
 
 export const seasonalFormats = { year: "newYear", midnight: "newYear", fireworks: "newYear" };
 
-// The days of Countdown to Midnight and Light the Fuse: from the day after Christmas Day to the end of New Year's Day.
+// The days of Countdown to Midnight and Light the Fuse: from the first of December to the end of New Year's Day.
 export function newYearSeason(date = new Date()) {
   const month = date.getMonth();
-  const day = date.getDate();
-  return (month === 11 && day >= 26) || (month === 0 && day === 1);
+  return month === 11 || (month === 0 && date.getDate() === 1);
 }
 
 // The days of the quiz of the year: the same, and on to Twelfth Night.
@@ -39,4 +39,10 @@ export function comingYear(date = new Date()) {
 export function inSeason(format, date = new Date(), preview = early) {
   if (!Object.hasOwn(days, format)) return true;
   return preview || (days[format](date) && (format !== "year" || comingYear(date) === reviewYear + 1));
+}
+
+// The game the library's pop-up points at, if the season has one: the quiz of the year while it is listed. `id`
+// names the pop-up, so one a visitor closed stays closed for this quiz and the next year's quiz gets its own.
+export function seasonPromo(date = new Date(), preview = early) {
+  return inSeason("year", date, preview) ? { format: "year", id: `year-${reviewYear}` } : null;
 }

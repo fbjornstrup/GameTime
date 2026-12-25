@@ -13,9 +13,9 @@ Make and host a custom party game on one shared screen.
 | **Truth or Dare** | The game picks the next friend, who picks Truth, Dare, or Surprise me. |
 | **Dragon's Teeth** | Take turns pulling one of the dragon's eleven teeth, upper or lower. Most come out quietly; one bites, and whoever pulled it drinks. Now and then a bite stings a little extra. A turn can always be passed. |
 | **Under the Hammer** | Guess what surprising things were sold for. The closest guess takes the lot. |
-| **Countdown to Midnight** | The last hour of the year, one card at a time. In the library from 26 December to New Year's Day. |
-| **Light the Fuse** | Take turns lighting a rocket; the sky says who drinks. No questions and no dares. In the library from 26 December to New Year's Day. |
-| **Quiz of the Year** | Twelve questions about 2026, one from each month, a little more about the country the table is from. Harder questions are worth more. In the library from 26 December to 6 January. |
+| **Countdown to Midnight** | The last hour of the year, one card at a time. In the library from 1 December to New Year's Day. |
+| **Light the Fuse** | Take turns lighting a rocket; the sky says who drinks. No questions and no dares. In the library from 1 December to New Year's Day. |
+| **Quiz of the Year** | Twelve questions about 2026, one from each month, a little more about the country the table is from. Harder questions are worth more. In the library from 1 December to 6 January, with a little pop-up that points at it. |
 
 Choose **Create game** to build a round around your topic and your group’s inside jokes. Custom generation uses AI and needs an API key. The builder’s **Surprise me** action can also fill an editable draft from the built-in library when AI is unavailable.
 

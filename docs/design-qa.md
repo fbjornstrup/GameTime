@@ -901,7 +901,7 @@ Evidence: `qa/naughty-setup-en-1440.png`, `qa/naughty-setup-de-320.png`.
 
 final result: passed in the browser and in the unit tests, with the quiz also written, checked and rewritten by the real AI. The database change for both games is applied to the project, with the host's yes.
 
-The host asked for the Christmas special to become a New Year's Eve special with two games: a quiz about 2026 that leans towards the country the players are from, and a drinking game without quizzes or dares, easy and "mostly drinking". Both stand first in their group with a "New Year's special" badge in their season (from the 26th of December; see "New Year's Eve: three specials, and no Christmas special" for the days).
+The host asked for the Christmas special to become a New Year's Eve special with two games: a quiz about 2026 that leans towards the country the players are from, and a drinking game without quizzes or dares, easy and "mostly drinking". Both stand first in their group with a "New Year's special" badge in their season (see "The New Year's games from the first of December, and a pop-up for the quiz" for the days).
 
 What the checks found. Seven of the 147 ready-made questions were wrong or unsure when a separate reader looked each one up again; all are put right. On a 320 px phone the month's leaf and the points left the question's number a letter a line, so the smallest phones leave the points out: every question is worth the same. The story under the answer pushed the players' ticks below a laptop's screen, so it stands beside the answer where there is room. In a quiz for Japan one question asked which country Japan's own prime minister leads, so that one is never dealt there. In about one Japanese quiz in twenty a world question took a home question's answer first, which left four from home, not five: home questions are dealt first. During the countdown "Skip" lay on the lit window of the town's clock tower and has a dark ground now. The drinking note spoke of cards in a game that has none.
 
@@ -965,14 +965,14 @@ final result: passed in the unit tests, the build and the browser. Countdown to 
 Two things happened to this branch on its way to a pull request. The host had Countdown to Midnight made for the same night, and it went live first. And with the New Year's games on their way the host said "lets delete the christms one", so the Advent Calendar was taken out of the site.
 
 The three New Year's games together. Countdown to Midnight had a season of its own and its own badge colours; Quiz of the Year and Light the Fuse had another. There is one rule now (`src/seasons.mjs`) and one badge, the yellow one with the champagne glass that Countdown to Midnight had on the live site:
-- All three come on the 26th of December, the day after Christmas Day, which was Countdown to Midnight's day.
+- All three come on the 26th of December, the day after Christmas Day, which was Countdown to Midnight's day. (Since then they come on the first of December: see "The New Year's games from the first of December, and a pop-up for the quiz".)
 - Countdown to Midnight and Light the Fuse, the two drinking games, leave after New Year's Day. They stand first among the drinking games, side by side.
 - Quiz of the Year stays until the sixth of January and stands first among the trivia games. It is about 2026 and does not come back next winter; the two drinking games do.
 
 The Advent Calendar is gone: its screens, rules and sounds, its doors in five languages, its snow, its pictures in `qa/` and its page for search engines. The site has seventy-five addresses, where it had eighty.
 - "/advent-calendar" names nothing any more. It is served as not found and shows the library, as any mistyped address does.
 - A calendar that was in progress on a device is not opened. The library opens, with nothing to resume.
-- Before the 26th of December the library has no special at all.
+- Before the 26th of December the library has no special at all. (Changed since: see the next section.)
 - Its name and its gift picture are kept for one place: the admin panel, which still lists the numbers the game had, for as long as the days looked at have any. Nothing counts it any more. The database is left as it is.
 
 Countdown to Midnight was built on the calendar's words and styles: "Reveal answer", "Right", "Wrong", "Pass", "Undo", who drinks, and the look of the answer, the recap strip and the friends' row. They are the game's own now, under its own names, in all five languages.
@@ -988,6 +988,34 @@ Checks.
 Left as it is:
 - There are two New Year's drinking games in the library at once, each made at the host's asking.
 - The database's list of games still has `advent`, so the numbers it holds stay valid. Taking it out would be a database change of its own.
-- The live library has no seasonal game between this going live and the 26th of December.
+- The live library has no seasonal game between this going live and the 26th of December. (Put right in the next section.)
 
 Evidence: `qa/new-year-library-en-1440.jpg` and `qa/new-year-library-da-390.jpg` (taken again, with the three games), `qa/new-year-drinking-en-1440.jpg`, `qa/midnight-setup-en-1440.jpg`, `qa/midnight-setup-da-390.jpg`, `qa/midnight-card-en-1440.jpg` and `qa/midnight-card-da-390.jpg`.
+
+## The New Year's games from the first of December, and a pop-up for the quiz
+
+final result: passed in the unit tests, the build and the browser.
+
+On Christmas Day the host opened the live site and did not find the New Year's games: they were set to come the day after. The host asked for them to be in the list ("Men det skal jo komme op her") and for a little pop-up, "have you tried our New Year's quiz", since people would otherwise not know it is there.
+
+The season. The three New Year's games are in the library from the first of December. Countdown to Midnight and Light the Fuse still leave after New Year's Day and Quiz of the Year after the sixth of January.
+
+The pop-up. A small cream card with the "New Year's special" badge, "Have you tried our New Year's quiz?", the quiz's line and "Try the quiz":
+- On a wide window it stands on the picture, at the foot of its column. It covers no game and not the feedback bubble.
+- On a phone it lies along the foot of the screen, the question beside its button; on the smallest phones the button is under the question.
+- It rises in once the library has arrived, and does not move with reduced motion.
+- The whole card opens the quiz, and × closes it. After either, or after the quiz was opened from its row, that device does not get it again.
+- It shows in the library only, and only while the quiz is listed.
+
+Checks.
+- The pop-up at twelve sizes in five languages, from 320 × 568 to 1440 × 900 and sideways at 844 × 390 and 568 × 320: nothing out of its card or cut off, every button a finger's size on touch screens, no sideways scroll, never there before the library had arrived. On wide windows it lay on no "Create game" and not on the feedback bubble.
+- Sixteen things it has to do, by clicking and tapping: it comes; a click on the card opens the quiz; it stays away after that, after a reload and in another language; × closes it for good; opening the quiz from its row retires it; it is not on a game's page and comes again after another game; taps in its first moment do nothing; Enter on its button opens the quiz; it does not move with reduced motion; broken saved data does not break it.
+- The built site by date: nothing on the 30th of November; the three games, their badges and the pop-up from the first of December to New Year's Day; the quiz and the pop-up to the sixth of January; nothing on the seventh or in July; on the 31st of December 2027 the two drinking games and no pop-up.
+- The unit tests (326), the build and the build tests (7) pass.
+
+Left as it is:
+- On a phone the pop-up lies on a row of the list until it is closed or followed. A floating feedback bubble was taken off touch screens for that reason; this one goes away at the first tap on it and does not come back.
+- Nothing counts how often it is shown or followed. That would need a database change.
+- A winter without a quiz of its own has no pop-up.
+
+Evidence: `qa/promo-en-1440.jpg`, `qa/promo-fr-800.jpg`, `qa/promo-da-390.jpg`, `qa/promo-de-320.jpg` and `qa/promo-ja-sideways-667.jpg`.
