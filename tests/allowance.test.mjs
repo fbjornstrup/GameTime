@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { takeAllowance, visitorAddress } from "../server/allowance.mjs";
 import { handleGenerate, requestCost } from "../server/generate.mjs";
+import english from "../src/i18n/en.mjs";
 import { samples } from "../src/samples.mjs";
 
 const from = (address, data = {}) => new Request("http://localhost/api/generate", {
@@ -51,8 +52,10 @@ test("a request costs about as many AI calls as it leads to", () => {
   assert.equal(requestCost("board"), 8);
   assert.equal(requestCost("board", { replace: {} }), 2);
   assert.equal(requestCost("quiz"), 3);
-  assert.equal(requestCost("top10"), 9);
-  assert.equal(requestCost("top10", { rounds: 10 }), 16);
+  // A Top 10 round may search the web, and every search is paid for apiece: such a request counts as two.
+  assert.equal(requestCost("top10"), 16);
+  assert.equal(requestCost("top10", { rounds: 10 }), 30);
+  assert.equal(requestCost("top10", { replace: {} }), 4);
 });
 
 test("a spent allowance is told as a busy AI, before the AI is asked", async () => {
@@ -67,6 +70,10 @@ test("a spent allowance is told as a busy AI, before the AI is asked", async () 
   }
   assert.equal(asked[0], 3);
   assert.ok(asked[1] >= 2, "a check costs its parts");
+  // The check of a Top 10 game reads every list against a source, so each of its five lists counts as two.
+  const lists = { title: english.library.titles.top10, items: english.library.lists.slice(0, 5) };
+  assert.equal((await handleGenerate(from("203.0.113.7", { format: "top10", check: { game: lists }, notes: "" }), { apiKey: "test-key", fetcher, allow })).status, 429);
+  assert.equal(asked.pop(), 10);
   // A request that is refused anyway takes nothing.
   assert.equal((await handleGenerate(from("203.0.113.7", { ...game, topic: "" }), { apiKey: "test-key", fetcher, allow })).status, 400);
   assert.equal((await handleGenerate(from("203.0.113.7", game), { apiKey: "", fetcher, allow })).status, 503);

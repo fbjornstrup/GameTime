@@ -39,8 +39,8 @@ function serverProblem(response, data) {
   return data?.error ? new Error(data.error) : problem("editor.error.offline");
 }
 
-// The server answers within a minute or not at all.
-const requestLimit = 90_000;
+// The server answers within a minute, or for a Top 10 game that looks its lists up within 80 seconds, or not at all.
+const requestLimit = 100_000;
 
 // Sends one request to the game's AI address. A phone that locks while waiting drops the connection,
 // so a request that failed while the page was hidden is sent once more when the page is back.
