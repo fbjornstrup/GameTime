@@ -1,4 +1,5 @@
-import { Atom, Bank, Check, FilmSlate, GlobeHemisphereWest, MapPin, SmileyWink, SoccerBall } from "@phosphor-icons/react";
+import { Atom, Bank, ChartBar, Check, FilmSlate, GlobeHemisphereWest, MapPin, SmileyWink, SoccerBall, Stack } from "@phosphor-icons/react";
+import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
 import { areasOf, elsewhere, maxPlace, yearAreas, yearCountries } from "./year.mjs";
 
@@ -59,7 +60,11 @@ export function YearSettings({ country, place, areas, onChange }) {
         <p className="field-note" role="status">{t(country === "" ? "year.countryHint.world" : country === elsewhere ? "year.countryHint.other" : "year.countryHint")}</p>
       </div>
       <div className="topic-picker area-picker" role="group" aria-labelledby="year-areas">
-        <span id="year-areas" className="field-label">{t("year.areas")}</span>
+        <div className="topic-picker-top">
+          <span id="year-areas" className="field-label">{t("year.areas")}</span>
+          <button type="button" className="text-button" disabled={!none && on.length === yearAreas.length}
+            onClick={() => onChange({ areas: yearAreas })}>{t("year.selectAll")}</button>
+        </div>
         <div className="topic-grid">
           {yearAreas.map((area) => {
             const picked = on.includes(area) && !none;
@@ -74,6 +79,30 @@ export function YearSettings({ country, place, areas, onChange }) {
         </div>
         <p className="field-note" role="status">{t(none ? "year.areas.none" : on.length === yearAreas.length ? "year.areas.all" : "year.areas.some")}</p>
       </div>
+    </>
+  );
+}
+
+// A live summary of the next quiz. The editor replaces it with the actual questions once they are ready.
+export function YearPreview({ country, place, areas, difficulty, busy, headingRef }) {
+  const { t } = useLanguage();
+  const location = country === elsewhere && place.trim() ? place.trim() : t(`year.country.${country || "world"}`);
+  return (
+    <>
+      <div className="preview-placeholder year-preview" data-busy={busy ? "" : undefined}>
+        <div className="year-preview-title">
+          <GameArt format="year" size={40} />
+          <h2 ref={headingRef} tabIndex={-1}>{t("year.title")}</h2>
+        </div>
+        <ul>
+          <li><MapPin size={22} aria-hidden="true" />{location}</li>
+          <li><Stack size={22} aria-hidden="true" />{areas.map((area) => t(`year.area.${area}`)).join(" · ")}</li>
+          <li><ChartBar size={22} aria-hidden="true" />{t("editor.difficulty")} · {t(`difficulty.${difficulty}`)}</li>
+        </ul>
+      </div>
+      <h3 className="year-how">{t("common.rules")}</h3>
+      <p>{t("year.howTo")}</p>
+      <p className="field-note">{t("year.worthHint")}</p>
     </>
   );
 }

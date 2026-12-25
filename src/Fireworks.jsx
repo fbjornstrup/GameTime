@@ -8,6 +8,7 @@ import { letterWidth, longestWord } from "./DragonArt.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Burst, FarFireworks, RocketArt, tones, Town } from "./FireworksArt.jsx";
 import { useLanguage } from "./Language.jsx";
+import { NewYearHeading } from "./NewYearHeading.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { nameTail, withName } from "./TruthDare.jsx";
@@ -57,8 +58,7 @@ export function FireworksSetup({
   const update = (patch) => onUpdate((previous) => ({ ...previous, ...patch }));
   return (
     <div className="standard-page setup-page fireworks-setup" data-party={fireworksFormat}>
-      <h1 tabIndex={-1} data-page-heading>{t("format.fireworks.name")}</h1>
-      <p className="intro">{t("fireworks.intro")}</p>
+      <NewYearHeading format={fireworksFormat} intro={t("fireworks.intro")} />
       <div className="setup-grid">
         <form className="panel" aria-label={t("fireworks.setup")} onSubmit={(event) => {
           event.preventDefault();
@@ -69,7 +69,22 @@ export function FireworksSetup({
           {!roster.trim() && <PlayerPicker value={Math.min(playerCount, maxFireworksPlayers)} max={maxFireworksPlayers}
             onChange={onPlayerCountChange} />}
           <Segmented label={t("fireworks.size")} value={size} onChange={(value) => update({ size: value })}
-            options={boxSizes.map((value) => ({ value, label: value }))} hint={t("fireworks.size.hint", { minutes: size / 12 * 5 })} />
+            options={boxSizes.map((value) => ({
+              value,
+              label: <>{value}<small>{t("fireworks.minutes", { minutes: value / 12 * 5 })}</small></>,
+            }))} />
+          <label className="dragon-forfeits fireworks-own">
+            <span>{t("fireworks.own")} <small>{t("common.optional")}</small></span>
+            <textarea rows={3} maxLength={2000} value={ownText} placeholder={t("fireworks.own.placeholder")} aria-describedby={ownHelp}
+              onChange={(event) => update({ ownText: event.target.value })} />
+            {/* What the box made of the lines, so nobody waits all evening for one that did not fit. */}
+            <small id={ownHelp} aria-live="polite">
+              {own.lines.length ? <>
+                <span>{t("fireworks.own.read", { count: own.lines.length })} </span>
+                {own.left > 0 && <span className="roster-error">{t("fireworks.own.left", { count: own.left })}</span>}
+              </> : t("fireworks.own.hint", { length: maxSkyLine })}
+            </small>
+          </label>
           <DrinkLevel value={drinks} onChange={onDrinksChange} game="fireworks" />
           <fieldset className="dragon-tricks fireworks-kinds">
             <legend className="field-label">{t("fireworks.kinds")}</legend>
@@ -87,18 +102,6 @@ export function FireworksSetup({
             </div>
             <p className="field-note">{t(kinds.length ? "fireworks.kinds.hint" : "fireworks.kinds.none")}</p>
           </fieldset>
-          <label className="dragon-forfeits fireworks-own">
-            <span>{t("fireworks.own")} <small>{t("common.optional")}</small></span>
-            <textarea rows={3} maxLength={2000} value={ownText} placeholder={t("fireworks.own.placeholder")} aria-describedby={ownHelp}
-              onChange={(event) => update({ ownText: event.target.value })} />
-            {/* What the box made of the lines, so nobody waits all evening for one that did not fit. */}
-            <small id={ownHelp} aria-live="polite">
-              {own.lines.length ? <>
-                <span>{t("fireworks.own.read", { count: own.lines.length })} </span>
-                {own.left > 0 && <span className="roster-error">{t("fireworks.own.left", { count: own.left })}</span>}
-              </> : t("fireworks.own.hint", { length: maxSkyLine })}
-            </small>
-          </label>
           <div className="go-dock">
             {error && <p className="dock-note" role="status">{error}</p>}
             <BackButton label={t("common.allGames")} onClick={onBack} />
@@ -251,6 +254,10 @@ export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onE
       </div>
       <section ref={sky} className="fw-sky" data-kind={kind ?? undefined} data-counting={counting ? "" : undefined} aria-label={t("format.fireworks.name")}>
         <Night late={state.lit / session.plan.length} />
+        {state.lit === 0 && <span className="fw-air fw-opening" aria-hidden="true">
+          <Burst x={19} y={24} tone="gold" size={0.75} />
+          <Burst x={84} y={32} tone="coral" size={0.58} at={300} />
+        </span>}
         {/* The one that has just been lit: up from the spot it stood on, and out where it bursts. What is left of it
             glows on behind the words until the next one, after a reload as well. */}
         {kind && !counting && <span className="fw-air" key={`air-${state.lit}`} data-kind={kind} data-still={flying ? undefined : ""} aria-hidden="true">
@@ -278,7 +285,7 @@ export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onE
               data-long={letterWidth(text.line) > 34 ? "" : undefined} style={{ "--word": longestWord(text.line) }}>{text.line}</h1>
             <DrinkLine sips={text.amount}>{text.drink}</DrinkLine>
           </> : <>
-            <span className="fw-kind"><Sparkle size={17} weight="bold" aria-hidden="true" />{t("fireworks.box", { count: session.plan.length })}</span>
+            <span className="fw-kind"><Sparkle size={17} weight="bold" aria-hidden="true" />{t("fireworks.pick")}</span>
             <h1 tabIndex={-1} data-page-heading className="fw-line">{t("fireworks.opening")}</h1>
           </>}
         </div>}

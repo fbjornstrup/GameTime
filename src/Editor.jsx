@@ -10,9 +10,10 @@ import { GameGuide } from "./GameGuide.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { DrinkLevel } from "./DrinkLevel.jsx";
+import { NewYearHeading } from "./NewYearHeading.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
-import { YearSettings } from "./YearSettings.jsx";
+import { YearPreview, YearSettings } from "./YearSettings.jsx";
 import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex, formats, formatItems, maxTopics,
   repeatedItems, replaceItem, roundItem, unfinishedItems, validReplacement } from "./game.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
@@ -181,6 +182,10 @@ function ItemFields({ format, item, writtenIn, onChange }) {
     );
   }
 
+  function changeOption(index, value) {
+    write("options", item.options.map((entry, position) => position === index ? value : entry));
+  }
+
   return (
     <>
       <label><span>{t("editor.question")}</span>
@@ -195,9 +200,9 @@ function ItemFields({ format, item, writtenIn, onChange }) {
           <div className="answer-edit-grid">
             {item.options.map((option, index) => (
               <label key={index}><span>{t("editor.choice", { letter: letters[index] })}</span>
-                <input maxLength={100} value={option} onChange={(event) => {
-                  write("options", item.options.map((entry, position) => position === index ? event.target.value : entry));
-                }} />
+                {format === yearFormat
+                  ? <textarea maxLength={100} rows={2} value={option} onChange={(event) => changeOption(index, event.target.value.replace(/\n/g, " "))} />
+                  : <input maxLength={100} value={option} onChange={(event) => changeOption(index, event.target.value)} />}
               </label>
             ))}
           </div>
@@ -623,10 +628,23 @@ export function Editor({
     onUpdate((previous) => previous?.game ? { ...previous, saved: link } : previous);
   };
 
+  const createLabel = t(game ? "editor.newDraft" : party ? "editor.createDeck" : "editor.createGame");
+  const notesField = (
+    <label><span>{t(year ? "year.memories" : "editor.notes")} <small>{t("common.optional")}</small></span>
+      <textarea maxLength={1500} rows={party || year ? 2 : 3} value={notes}
+        placeholder={t(party ? "editor.notesPlaceholder.party" : year ? "year.notesPlaceholder" : format === topTenFormat ? "editor.notesPlaceholder.top10" : "editor.notesPlaceholder.trivia")}
+        onChange={(event) => update({ notes: event.target.value })} />
+      <small>{year ? t("year.notesHint", { create: createLabel, surprise: t("common.surprise") })
+        : t(format === topTenFormat ? "editor.notesHint.top10" : "editor.notesHint")}</small>
+    </label>
+  );
+
   return (
-    <div className="standard-page" data-party={party ? format : undefined}>
-      <h1 tabIndex={-1} data-page-heading>{t(`format.${format}.name`)}</h1>
-      <p className="intro">{t(party ? "editor.intro.party" : "editor.intro.trivia")}</p>
+    <div className="standard-page" data-party={party ? format : undefined} data-year={year ? "" : undefined}>
+      {year ? <NewYearHeading format={format} intro={t("editor.summary.year")} /> : <>
+        <h1 tabIndex={-1} data-page-heading>{t(`format.${format}.name`)}</h1>
+        <p className="intro">{t(party ? "editor.intro.party" : "editor.intro.trivia")}</p>
+      </>}
       <div className="editor-grid">
         <aside className="panel brief-panel" aria-label={t("editor.details")}>
           <form onSubmit={(event) => {
@@ -634,7 +652,8 @@ export function Editor({
             create("game");
           }}>
             <fieldset disabled={Boolean(pending)}>
-              <legend>{t(party ? "editor.legend.party" : "editor.legend.trivia")}</legend>
+              <legend>{t(year ? "year.customize" : party ? "editor.legend.party" : "editor.legend.trivia")}</legend>
+              {year && notesField}
               {party && <PartyRoster value={roster} onChange={onRosterChange} error={partyRoster.error} />}
               {board ? <TopicPicker topics={topics} onChange={(next) => update({ topics: next })} />
                 : year ? <YearSettings country={country} place={place} areas={draft?.areas} onChange={update} />
@@ -660,20 +679,14 @@ export function Editor({
               {/* Naughty has no sample card: picking it shows its own line, which says who it is for. */}
               {party && difficulty !== "naughty" && <p className="field-note difficulty-hint vibe-sample" aria-live="polite">{t(`vibe.sample.${format}.${difficulty}`)}</p>}
               {party && <DrinkLevel value={drinks} onChange={onDrinksChange} />}
-              <label><span>{t("editor.notes")} <small>{t("common.optional")}</small></span>
-                <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}
-                  placeholder={t(party ? "editor.notesPlaceholder.party" : year ? "year.notesPlaceholder" : format === topTenFormat ? "editor.notesPlaceholder.top10" : "editor.notesPlaceholder.trivia")}
-                  onChange={(event) => update({ notes: event.target.value })} />
-                <small>{t(year ? "year.notesHint" : format === topTenFormat ? "editor.notesHint.top10" : "editor.notesHint")}</small>
-              </label>
+              {!year && notesField}
               {/* Until there is a draft, these stay at the foot of the screen while the form is filled in. */}
               <div className="game-create-actions" data-docked={game ? undefined : ""}>
                 {needsTopic && !pending && <p className="dock-note dock-note--hint">
                   {t(board ? "editor.needsTopic.board" : year ? "year.needsPlace" : "editor.needsTopic.text")}</p>}
                 {!drafting && <BackButton label={t("common.allGames")} onClick={onBack} />}
                 <button type="submit" className="button" disabled={needsTopic}>
-                  {t(pending === "game" ? "editor.creating" : game ? "editor.newDraft"
-                    : party ? "editor.createDeck" : "editor.createGame")}
+                  {pending === "game" ? t("editor.creating") : createLabel}
                 </button>
                 <button type="button" className="button button-outline" onClick={() => create("surprise")}>
                   {t(pending === "surprise" ? "editor.picking" : "common.surprise")}
@@ -695,11 +708,13 @@ export function Editor({
           </form>
         </aside>
         <section className="panel draft-panel" ref={draftPanel} aria-label={t("editor.draft")} aria-busy={Boolean(pending)}>
-          <div className="section-top">
-            <h2 ref={draftHeading} tabIndex={-1}>
-              {t(game ? party ? "editor.reviewDeck" : "editor.reviewGame" : "editor.preview")}
-            </h2>
-          </div>
+          {!game && year
+            ? <YearPreview country={country} place={place} areas={settings.areas} difficulty={difficulty} busy={pending} headingRef={draftHeading} />
+            : <div className="section-top">
+              <h2 ref={draftHeading} tabIndex={-1}>
+                {t(game ? party ? "editor.reviewDeck" : "editor.reviewGame" : "editor.preview")}
+              </h2>
+            </div>}
           {/* Keeping the game and sending it to friends: both ask for an account the first time. */}
           {game && <div className="draft-keep">
             <SaveGameButton format={format} draft={draft} disabled={Boolean(pending)} onProblem={setSaveProblem}
@@ -714,7 +729,7 @@ export function Editor({
               await unshare(draft.saved.id);
               setShareCode(null);
             }} />}
-          {!game && <div className="preview-placeholder" data-busy={pending ? "" : undefined}>
+          {!game && !year && <div className="preview-placeholder" data-busy={pending ? "" : undefined}>
             <GameArt format={format} size={86} />
             <div>
               <p className="preview-format">
