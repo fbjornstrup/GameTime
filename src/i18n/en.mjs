@@ -331,6 +331,7 @@ const ui = {
   // The pop-up in the library that points at the New Year’s quiz.
   "promo.year.title": "Have you tried our New Year’s quiz?",
   "promo.try": "Try the quiz",
+  "promo.later": "Not now",
   "promo.close": "Close",
 
   // Replacing a game in progress

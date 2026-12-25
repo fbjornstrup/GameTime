@@ -38,7 +38,7 @@ test("the library's pop-up points at the quiz of the year for as long as the qui
   // What the pop-up says is there in every language.
   for (const { code } of languages) {
     const { ui } = await loadLocale(code);
-    for (const key of [`promo.${promo.format}.title`, "promo.try", "promo.close", `format.${promo.format}.tagline`]) assert.ok(ui[key]?.trim(), `${code} ${key}`);
+    for (const key of [`promo.${promo.format}.title`, "promo.try", "promo.later", "promo.close", `format.${promo.format}.tagline`]) assert.ok(ui[key]?.trim(), `${code} ${key}`);
   }
 });
 

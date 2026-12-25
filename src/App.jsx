@@ -850,8 +850,8 @@ export function App() {
       </main>
       {/* The way to the feedback form: a speech bubble in the corner of the library, where it is in nobody's way. */}
       {page === "home" && <FeedbackButton open={feedbackOpen} onOpen={() => setFeedbackOpen(true)} />}
-      {/* A season's game says it is there, in a little pop-up over the library. A visitor who came for a game a friend
-          shared is left to it. */}
+      {/* A season's game says it is there, in a little pop-up in the middle of the library, once on a device. A visitor
+          who came for a game a friend shared is left to it. */}
       {page === "home" && !shared && <SeasonPromo onOpen={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
       {/* A new game would end the one in progress: asked in a pop-up over the page, where it cannot be missed. */}
       <NewGameDialog open={Boolean(nextSession)} current={session}
