@@ -930,6 +930,8 @@ test("a half leaves out what the other half asks as well, and is written once mo
     const response = await handleGenerate(request({ ...input, format: "connection" }), {
       ...settings,
       timeoutMs: 5_000,
+      // Written without the web, so a half that fails is asked for once, not once with a search and once without.
+      search: false,
       fetcher: async (_url, requestOptions) => {
         const body = JSON.parse(requestOptions.body);
         const part = body.text.format.name.includes("_first_") ? 0 : 1;
@@ -1131,6 +1133,35 @@ test("a finished trivia game gets a second reading, a few items per request", as
     { ...settings, fetcher: checker("board", legacyBoard, {}, bodies) });
   assert.deepEqual(await older.json(), { fixes: [], checked: 16, total: 16 });
   assert.deepEqual(bodies.map((body) => body.input.items.length), [4, 4, 4, 4]);
+});
+
+test("the second reading looks up an item that is newer than what it remembers, and judges the rest as before", async () => {
+  // The writer may have searched: read from memory, this year's winner looks like a mistake and was put back
+  // to the last one the checker knew.
+  const now = () => new Date("2026-12-25T12:00:00Z");
+  for (const format of ["board", "quiz", "connection"]) {
+    const bodies = [];
+    const response = await handleGenerate(request({ format, check: { game: samples[format] } }),
+      { ...settings, now, timeoutMs: 5_000, fetcher: checker(format, samples[format], {}, bodies) });
+    assert.equal(response.status, 200, format);
+    for (const body of bodies) {
+      assert.deepEqual(body.tools, [{ type: "web_search", search_context_size: "low" }]);
+      assert.equal(body.max_tool_calls, 2);
+      assert.equal(body.max_output_tokens, 10_000);
+      assert.match(body.instructions, /Such an item is never wrong because you do not know of it or remember an earlier holder, winner or record/);
+      assert.match(body.instructions, /Search only for an item of that kind, one about 2025 or later or about what holds today/);
+      assert.match(body.instructions, /Every other item you judge from what you know, as you always have, without a search/);
+    }
+    const plain = [];
+    await handleGenerate(request({ format, check: { game: samples[format] } }),
+      { ...settings, now, timeoutMs: 5_000, search: false, fetcher: checker(format, samples[format], {}, plain) });
+    assert.equal(plain.length, bodies.length);
+    for (const body of plain) {
+      assert.equal(body.tools, undefined);
+      assert.equal(body.max_output_tokens, 8_000);
+      assert.doesNotMatch(body.instructions, /search the web/);
+    }
+  }
 });
 
 test("the second reading returns what to change, and never a correction that cannot be played", async () => {
@@ -1469,11 +1500,96 @@ test("a Top 10 round that cannot search the web is written from what the model k
   assert.equal(busy.status, 429);
   assert.equal((await busy.json()).code, "busy");
 
-  // No other game searches: a quiz is written from what the model knows.
-  const halves = [];
-  const quiz = await handleGenerate(request(input), { ...settings, timeoutMs: 5_000, fetcher: halfWriter(samples.quiz, halves) });
-  assert.equal(quiz.status, 200);
-  for (const body of halves) assert.equal(body.tools, undefined);
+});
+
+test("a quiz, a connection game and a board look up what they say about the present, and nothing else", async () => {
+  // The model knows the world up to the middle of 2024. A sports quiz at Christmas 2026 never mentioned that
+  // year's World Cup, and a quiz on "the news of 2026" ran out of its time.
+  const now = () => new Date("2026-12-25T12:00:00Z");
+  const web = [{ type: "web_search", search_context_size: "low" }];
+  for (const format of ["quiz", "connection"]) {
+    const { response, bodies } = await sent({ ...input, format }, { now, timeoutMs: 5_000 });
+    assert.equal(response.status, 200);
+    assert.equal(bodies.length, 2);
+    for (const body of bodies) {
+      assert.deepEqual(body.tools, web);
+      assert.equal(body.max_tool_calls, 3);
+      assert.equal(body.max_output_tokens, 10_000);
+      assert.match(body.instructions, /Today's date is 2026-12-25\. What you know by heart ends about two years before that/);
+      // What is said about the present is looked up, a topic the model cannot know is written from what it reads,
+      // and a topic that lives in the present gets one item of this year.
+      assert.match(body.instructions, /whatever an item says about the present has to be true today/);
+      assert.match(body.instructions, /every item is about that topic itself and comes from what you read/);
+      assert.match(body.instructions, /make one of your items, two at most, about something from 2026 that the whole table has heard of/);
+      assert.match(body.instructions, /only when that finds nothing worth asking take 2025/);
+      // Everything else is written from memory: a history quiz costs no search.
+      assert.match(body.instructions, /Nothing else is searched for/);
+      assert.doesNotMatch(body.instructions, /present nothing as current unless you are sure it still is/);
+    }
+  }
+  // Early in a year the table still thinks of last year.
+  const spring = await sent(input, { now: () => new Date("2027-03-04T12:00:00Z"), timeoutMs: 5_000 });
+  assert.match(spring.body.instructions, /about something from 2026 that the whole table has heard of/);
+  assert.match(spring.body.instructions, /take 2027/);
+
+  // A board's categories may search; its title and final clue are written from what the model knows.
+  const board = await sent({ ...input, format: "board" }, { now, timeoutMs: 5_000 });
+  assert.equal(board.response.status, 200);
+  const categories = partsAsked(board.bodies, "board_category");
+  assert.equal(categories.length, 5);
+  for (const body of categories) {
+    assert.deepEqual(body.tools, web);
+    assert.equal(body.max_tool_calls, 3);
+    assert.equal(body.max_output_tokens, 8_000);
+    assert.match(body.instructions, /it is there for three things only/);
+  }
+  const [frame] = partsAsked(board.bodies, "board_frame");
+  assert.equal(frame.tools, undefined);
+  assert.equal(frame.max_output_tokens, 6_000);
+  assert.match(frame.instructions, /present nothing as current unless you are sure it still is/);
+
+  // One rewritten item is made recent only when the host asks for it.
+  const replace = { game: samples.quiz, index: 2, instruction: "Ask about this year's final" };
+  const rewritten = [];
+  const item = await handleGenerate(request({ ...input, replace }), { ...settings, now, timeoutMs: 5_000, search: true,
+    fetcher: async (_url, requestOptions) => {
+      const body = JSON.parse(requestOptions.body);
+      rewritten.push(body);
+      return body.text.format.name === "quiz_item" ? reply({ question: "Which film opened the night?", options: ["Up", "Jaws", "Heat", "Big"], correct: 0 })
+        : reply({ results: JSON.parse(body.input).items.map(({ marked, ...kept }) => ({ verdict: "ok", note: "", item: kept })) });
+    } });
+  assert.equal(item.status, 200);
+  const [asked] = rewritten;
+  assert.deepEqual(asked.tools, web);
+  assert.equal(asked.max_output_tokens, 5_000);
+  assert.match(asked.instructions, /when the requested change asks for something from 2026 or 2025, search for it/);
+  assert.doesNotMatch(asked.instructions, /make one of your items/);
+
+  // Without the web everything is written as before, and so it is when the service turns the search down.
+  const plain = await sent(input, { now, timeoutMs: 5_000, search: false });
+  for (const body of plain.bodies) {
+    assert.equal(body.tools, undefined);
+    assert.equal(body.max_output_tokens, 8_000);
+    assert.match(body.instructions, /present nothing as current unless you are sure it still is/);
+  }
+  const refused = [];
+  const without = await handleGenerate(request(input), { ...settings, now, timeoutMs: 5_000, fetcher: async (url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    refused.push(body);
+    return body.tools ? new Response("{}", { status: 400 }) : halfWriter(samples.quiz)(url, requestOptions);
+  } });
+  assert.equal(without.status, 200);
+  assert.ok(refused.some((body) => body.tools));
+  assert.equal(refused.filter((body) => !body.tools).length, 2);
+
+  // The cards are about the people in the room and never search.
+  for (const format of ["likely", "never"]) {
+    assert.equal((await sent({ ...input, format }, { now, timeoutMs: 5_000 })).body.tools, undefined);
+  }
+  const turn = await sent({ format: "truth-dare", choice: "truth", difficulty: "mixed", notes: "", used: [] },
+    { now, timeoutMs: 5_000, draft: { prompt: "Which film do you only pretend to like?" } });
+  assert.equal(turn.response.status, 200);
+  assert.equal(turn.body.tools, undefined);
 });
 
 test("a round its writer does not stand by is left out, and a spare takes its place", async () => {
