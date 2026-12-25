@@ -306,6 +306,7 @@ export default {
     "home.makeGame": "Spiel erstellen: {game}",
     "promo.year.title": "Schon unser Silvesterquiz probiert?",
     "promo.try": "Zum Quiz",
+    "promo.later": "Nicht jetzt",
     "promo.close": "Schließen",
     "replace.question": "Neues Spiel starten?",
     "replace.explain": "Ein Spiel läuft noch. Es endet, sobald das neue startet, und lässt sich nicht fortsetzen.",

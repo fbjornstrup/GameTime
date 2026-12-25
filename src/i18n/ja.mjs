@@ -306,6 +306,7 @@ export default {
     "home.makeGame": "ゲームを作る：「{game}」",
     "promo.year.title": "年忘れクイズ、もう試した？",
     "promo.try": "クイズを試す",
+    "promo.later": "また今度",
     "promo.close": "閉じる",
     "replace.question": "新しいゲームを始めますか？",
     "replace.explain": "まだ進行中のゲームがあります。新しく始めるとそのゲームは終了し、再開できません。",

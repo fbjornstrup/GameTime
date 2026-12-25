@@ -306,6 +306,7 @@ export default {
     "home.makeGame": "Créer un jeu : {game}",
     "promo.year.title": "Déjà essayé notre quiz du Nouvel An ?",
     "promo.try": "Voir le quiz",
+    "promo.later": "Plus tard",
     "promo.close": "Fermer",
     "replace.question": "Lancer une nouvelle partie ?",
     "replace.explain": "Une partie est encore en cours. Elle s’arrête dès que la nouvelle commence, sans reprise possible.",

@@ -306,6 +306,7 @@ export default {
     "home.makeGame": "Lav et spil: {game}",
     "promo.year.title": "Har I prøvet vores nytårsquiz?",
     "promo.try": "Prøv quizzen",
+    "promo.later": "Ikke nu",
     "promo.close": "Luk",
     "replace.question": "Start et nyt spil?",
     "replace.explain": "Der er stadig et spil i gang. Det slutter, når det nye starter, og kan ikke fortsættes.",

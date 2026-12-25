@@ -1000,7 +1000,7 @@ On Christmas Day the host opened the live site and did not find the New Year's g
 
 The season. The three New Year's games are in the library from the first of December. Countdown to Midnight and Light the Fuse still leave after New Year's Day and Quiz of the Year after the sixth of January.
 
-The pop-up. A small cream card with the "New Year's special" badge, "Have you tried our New Year's quiz?", the quiz's line and "Try the quiz":
+The pop-up. A small cream card with the "New Year's special" badge, "Have you tried our New Year's quiz?", the quiz's line and "Try the quiz" (its place and its buttons have changed since: see "The quiz's pop-up in the middle of the screen"):
 - On a wide window it stands on the picture, at the foot of its column. It covers no game and not the feedback bubble.
 - On a phone it lies along the foot of the screen, the question beside its button; on the smallest phones the button is under the question.
 - It rises in once the library has arrived, and does not move with reduced motion.
@@ -1014,8 +1014,27 @@ Checks.
 - The unit tests (326), the build and the build tests (7) pass.
 
 Left as it is:
-- On a phone the pop-up lies on a row of the list until it is closed or followed. A floating feedback bubble was taken off touch screens for that reason; this one goes away at the first tap on it and does not come back.
+- On a phone the pop-up lies on a row of the list until it is closed or followed. A floating feedback bubble was taken off touch screens for that reason; this one goes away at the first tap on it and does not come back. (Put right in the next section.)
 - Nothing counts how often it is shown or followed. That would need a database change.
 - A winter without a quiz of its own has no pop-up.
+
+Evidence: the pictures of the pop-up were taken again for the next section.
+
+## The quiz's pop-up in the middle of the screen
+
+final result: passed in the unit tests, the build and the browser.
+
+The host sent a picture of the pop-up lying on the faces in the library's picture and asked for a better place, more subtle and not in the way, "maybe just in the middle of the screen, where you then have to press X or Continue".
+
+What changed.
+- The card stands in the middle of the screen at every size, over a page that is lightly dimmed. It is at most 384 px wide, about 235 px high, and covers neither the picture nor the list once it is answered.
+- "Not now" stands beside "Try the quiz"; on the smallest phones the two stand one under the other. The X, a tap beside the card and Escape do the same as "Not now", and a device that answered does not get it again.
+- Only "Try the quiz" opens the quiz. The whole card used to, so a tap that missed the X opened it.
+- It waits until the visitor has not tapped, typed or scrolled for a moment, and does not come up over another panel or the open language menu.
+
+Checks.
+- Thirteen sizes in five languages, from 320 × 568 to 1920 × 1080 and sideways at 844 × 390, 667 × 375 and 568 × 320: in the middle, nothing cut off or out of the card, nothing under the X, every button a finger's size on touch screens, no scrolling inside the card and no sideways scroll.
+- Twenty things it has to do, by clicking, tapping and typing: each way of closing it, and that it stays away after a reload; a tap on the card does nothing; the link by mouse, Enter and the space bar; taps in its first moment do nothing; it holds off during a scroll and comes after it; not over the language menu, the account panel or the feedback form; the quiz's own row retires it; not on a game's page, and there again after another game; not when a shared game waits; broken saved data; a device that closed the old one; no movement with reduced motion.
+- The unit tests (330), the build and the build tests (7) pass.
 
 Evidence: `qa/promo-en-1440.jpg`, `qa/promo-fr-800.jpg`, `qa/promo-da-390.jpg`, `qa/promo-de-320.jpg` and `qa/promo-ja-sideways-667.jpg`.
