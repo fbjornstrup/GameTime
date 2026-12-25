@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handleGenerate } from "../server/generate.mjs";
+import { handleGenerate, namesRecentYear } from "../server/generate.mjs";
 import english from "../src/i18n/en.mjs";
 import { languages } from "../src/i18n/languages.mjs";
 import { partyExamples, partyPrefixes } from "../src/party.mjs";
@@ -1135,16 +1135,41 @@ test("a finished trivia game gets a second reading, a few items per request", as
   assert.deepEqual(bodies.map((body) => body.input.items.length), [4, 4, 4, 4]);
 });
 
-test("the second reading looks up an item that is newer than what it remembers, and judges the rest as before", async () => {
+test("the second reading looks up a part that names a year it cannot know, and judges the rest as before", async () => {
   // The writer may have searched: read from memory, this year's winner looks like a mistake and was put back
-  // to the last one the checker knew.
+  // to the last one the checker knew. A part that names no such year is read from memory and costs no search:
+  // with the web at hand for every part, a checker looked up Egeskov Castle and the Oscars of 1978.
   const now = () => new Date("2026-12-25T12:00:00Z");
   for (const format of ["board", "quiz", "connection"]) {
+    const old = [];
+    await handleGenerate(request({ format, check: { game: samples[format] } }),
+      { ...settings, now, timeoutMs: 5_000, fetcher: checker(format, samples[format], {}, old) });
+    assert.ok(old.length >= 2, format);
+    for (const body of old) {
+      assert.equal(body.tools, undefined, format);
+      assert.equal(body.max_tool_calls, undefined);
+      assert.equal(body.max_output_tokens, 8_000);
+      assert.doesNotMatch(body.instructions, /search the web/);
+    }
+    // One item of the game is about this year: the part it is in is looked up, and no other.
+    const game = structuredClone(samples[format]);
+    const item = format === "board" ? game.categories[1].items[2] : game.items[1];
+    const field = format === "connection" ? "answer" : "question";
+    item[field] = `${item[field]} (2026)`;
     const bodies = [];
-    const response = await handleGenerate(request({ format, check: { game: samples[format] } }),
-      { ...settings, now, timeoutMs: 5_000, fetcher: checker(format, samples[format], {}, bodies) });
+    const response = await handleGenerate(request({ format, check: { game } }),
+      { ...settings, now, timeoutMs: 5_000, fetcher: checker(format, game, {}, bodies) });
     assert.equal(response.status, 200, format);
+    assert.equal(bodies.length, old.length);
+    const searched = bodies.filter((body) => body.tools);
+    assert.equal(searched.length, 1, format);
+    assert.ok(searched[0].input.items.some((entry) => entry[field] === item[field]));
     for (const body of bodies) {
+      if (body !== searched[0]) {
+        assert.equal(body.max_output_tokens, 8_000);
+        assert.doesNotMatch(body.instructions, /search the web/);
+        continue;
+      }
       assert.deepEqual(body.tools, [{ type: "web_search", search_context_size: "low" }]);
       assert.equal(body.max_tool_calls, 2);
       assert.equal(body.max_output_tokens, 10_000);
@@ -1153,8 +1178,8 @@ test("the second reading looks up an item that is newer than what it remembers, 
       assert.match(body.instructions, /Every other item you judge from what you know, as you always have, without a search/);
     }
     const plain = [];
-    await handleGenerate(request({ format, check: { game: samples[format] } }),
-      { ...settings, now, timeoutMs: 5_000, search: false, fetcher: checker(format, samples[format], {}, plain) });
+    await handleGenerate(request({ format, check: { game } }),
+      { ...settings, now, timeoutMs: 5_000, search: false, fetcher: checker(format, game, {}, plain) });
     assert.equal(plain.length, bodies.length);
     for (const body of plain) {
       assert.equal(body.tools, undefined);
@@ -1162,6 +1187,20 @@ test("the second reading looks up an item that is newer than what it remembers, 
       assert.doesNotMatch(body.instructions, /search the web/);
     }
   }
+});
+
+test("a year the model cannot know is told from one it can", () => {
+  const today = "2026-12-25";
+  for (const text of ["Who won the World Cup in 2026?", "Premier League 2025/26", "The medal table of Paris 2024",
+    "2026年のワールドカップ", "２０２６年", "The season of 2027"]) {
+    assert.equal(namesRecentYear({ question: text, answers: ["Spain"] }, today), true, text);
+  }
+  // An old year, a year far ahead, and a figure that only looks like a year.
+  for (const text of ["The Oscars of 1978", "The census of 2010 and that of 2023", "A plan for 2031", "A club of 12024 members", "No year at all"]) {
+    assert.equal(namesRecentYear({ question: text, answers: ["Spain"] }, today), false, text);
+  }
+  // The year may stand anywhere in the item: in a list's source as well as in its question.
+  assert.equal(namesRecentYear([{ question: "Which ten countries?", source: "Eurostat (2025)" }], today), true);
 });
 
 test("the second reading returns what to change, and never a correction that cannot be played", async () => {
@@ -1678,7 +1717,15 @@ test("a Top 10 game is planned first: every round is given a subject of its own 
   assert.equal(plans.length, 2);
   for (const body of plans) {
     assert.equal(body.text.format.name, "top10_plan");
-    assert.deepEqual(body.text.format.schema.required, ["title", "subjects"]);
+    assert.deepEqual(body.text.format.schema.required, ["title", "subjects", "settled"]);
+    assert.deepEqual(body.text.format.schema.properties.settled, { type: "array", items: { type: "boolean" }, minItems: 7, maxItems: 7 });
+    // It also says which rankings are settled for good, so that only the others are looked up on the web.
+    assert.match(body.instructions, /settled says for each subject, in the same order, whether its ranking is settled for good/);
+    assert.match(body.instructions, /when in doubt say false/);
+    assert.match(body.instructions, /every list in order that someone can still join at the end/);
+    // A parliament seldom seats twelve parties: rounds on an election by seats were thrown away one after another.
+    assert.match(body.instructions, /An election is ranked by votes, never by seats/);
+    assert.match(body.instructions, /Return the title, the subjects and settled\./);
     assert.equal(body.text.format.schema.properties.subjects.minItems, 7);
     assert.equal(body.text.format.schema.properties.subjects.maxItems, 7);
     // It names subjects and states no facts, so it alone is written with less thought than the model's own level.
@@ -1717,7 +1764,75 @@ test("a Top 10 game is planned first: every round is given a subject of its own 
     assert.match(body.instructions, new RegExp(`yours is step ${part + 1} of 7\\b`));
     // A round is written at the model's own level of thought, as before.
     assert.equal(body.reasoning, undefined);
+    // A plan that says nothing about what is settled leaves every round free to look its ranking up.
+    assert.deepEqual(body.tools, [{ type: "web_search" }]);
   });
+});
+
+test("a round on a subject the plan calls settled for good is written from memory, and the others are looked up", async () => {
+  // A search is paid for apiece. Europe's largest countries by area are the same every year, and a round on them
+  // that searched came back asking for one website's list of 2024.
+  const subjects = ["Eurovision final", "European countries by area", "Premier League table", "Mountains of the Alps by height",
+    "German federal states by population", "Formula 1 drivers' championship", "First ten Tour de France winners"];
+  const settled = [false, true, false, true, false, false, true];
+  const sent = async (plan, options = {}) => {
+    const bodies = [];
+    const response = await handleGenerate(request({ format: "top10", topic: "Europe by the numbers", difficulty: "mixed", notes: "" }),
+      { ...settings, timeoutMs: 5_000, now: () => new Date("2026-12-25T12:00:00Z"), ...options, fetcher: listWriter(bodies, undefined, { plan: () => plan }) });
+    assert.equal(response.status, 200);
+    return bodies.sort((first, second) => first.text.format.name.localeCompare(second.text.format.name));
+  };
+  const rounds = await sent({ title: "Europe by the numbers", subjects, settled });
+  assert.equal(rounds.length, 7);
+  rounds.forEach((body, part) => {
+    assert.equal(JSON.parse(body.input).subject, subjects[part]);
+    if (settled[part]) {
+      assert.equal(body.tools, undefined, subjects[part]);
+      assert.equal(body.max_tool_calls, undefined);
+      assert.equal(body.max_output_tokens, 6_000);
+      assert.match(body.instructions, /you cannot know the last year or two for certain/);
+      assert.doesNotMatch(body.instructions, /search for its most recent edition/);
+      // A plan that calls "Danish prime ministers in order" settled got "the ten latest, up to the end of 2022".
+      assert.match(body.instructions, /The plan holds your subject to be settled for good/);
+      assert.match(body.instructions, /Never its latest ten, and never a list that has to be closed at a date/);
+    } else {
+      assert.deepEqual(body.tools, [{ type: "web_search" }], subjects[part]);
+      assert.equal(body.max_tool_calls, 4);
+      assert.equal(body.max_output_tokens, 10_000);
+      assert.match(body.instructions, /search for its most recent edition, season or year that is over as of today, looking for 2026 first/);
+      assert.doesNotMatch(body.instructions, /settled for good/);
+    }
+  });
+  // Anything but a plain yes is a no: a plan whose answer is not whole leaves every round free to search.
+  for (const broken of [undefined, settled.slice(0, 6), "all of them"]) {
+    const all = await sent({ title: "Europe by the numbers", subjects, settled: broken });
+    assert.ok(all.every((body) => body.tools), String(broken));
+  }
+  // Without the web nothing is looked up, settled or not.
+  const plain = await sent({ title: "Europe by the numbers", subjects, settled }, { search: false });
+  assert.ok(plain.every((body) => body.tools === undefined));
+});
+
+test("requests that are still out when the game is done are ended, so nothing more is paid for", async () => {
+  // Five rounds make the game. The two spares are still being written, each with searches to pay for: they are
+  // ended when the game is on its way to the host.
+  const signals = [];
+  const hung = (signal) => new Promise((resolve, reject) => {
+    signals.push(signal);
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+  const writer = listWriter([], undefined, { plan: () => ({ title: "", subjects: [] }) });
+  const response = await handleGenerate(request({ format: "top10", topic: "The map", difficulty: "mixed", notes: "" }), {
+    ...settings, timeoutMs: 5_000,
+    fetcher: (url, options) => {
+      const { name } = JSON.parse(options.body).text.format;
+      return name === "top10_round_6" || name === "top10_round_7" ? hung(options.signal) : writer(url, options);
+    },
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).game.items.length, 5);
+  assert.equal(signals.length, 2);
+  assert.ok(signals.every((signal) => signal.aborted));
 });
 
 test("a plan that is late, refused or not whole is done without, and never costs the game", async () => {
@@ -1977,17 +2092,28 @@ test("a Top 10 game gets a second reading, one list per request, and a corrected
   const clean = await handleGenerate(request({ format: "top10", check: { game } }), { ...settings, fetcher: checker("top10", game, {}, bodies) });
   assert.deepEqual(await clean.json(), { fixes: [], checked: 5, total: 5 });
   assert.deepEqual(bodies.map((body) => body.input.items.length), [1, 1, 1, 1, 1]);
+  // Three of these five lists name 2024 or later, in their question or their source.
+  assert.equal(bodies.filter((body) => body.tools).length, 3);
   for (const body of bodies) {
     assert.equal(body.text.format.name, "top10_check");
     assert.match(body.instructions, /one round of a Top 10 game/);
     // The checker does the work before it gives a verdict: a figure for every place, and who else could belong.
-    // A list of this year's season is past what it knows by heart, so it reads the list against a source.
-    assert.deepEqual(body.tools, [{ type: "web_search" }]);
-    assert.equal(body.max_tool_calls, 4);
-    assert.equal(body.max_output_tokens, 12_000);
-    assert.match(body.instructions, /write the figure the source you read gives it/);
-    assert.match(body.instructions, /a list is never wrong because it is newer than what you remember/);
-    assert.match(body.instructions, /to a year or season that is not over/);
+    // A list that names 2024 or a later year is past what it knows by heart, so it reads the list against a
+    // source: one search and the page with the table. Any other list it reads from what it knows, as it always
+    // did, and that costs nothing.
+    if (namesRecentYear(body.input.items, "2026-12-25")) {
+      assert.deepEqual(body.tools, [{ type: "web_search" }]);
+      assert.equal(body.max_tool_calls, 2);
+      assert.equal(body.max_output_tokens, 12_000);
+      assert.match(body.instructions, /write the figure the source you read gives it/);
+      assert.match(body.instructions, /a list is never wrong because it is newer than what you remember/);
+      assert.match(body.instructions, /to a year or season that is not over/);
+    } else {
+      assert.equal(body.tools, undefined);
+      assert.equal(body.max_output_tokens, 8_000);
+      assert.match(body.instructions, /write the figure you yourself know it by/);
+      assert.doesNotMatch(body.instructions, /Search the web/);
+    }
     assert.match(body.instructions, /Never settle a tie with a rule of your own/);
     assert.match(body.instructions, /a question may ask for one of the ten/);
     const result = body.text.format.schema.properties.results.items;

@@ -109,7 +109,8 @@ function printRaw(notes) {
     if (draft.name) lines.push(`    name: ${draft.name}`);
     if (draft.final) lines.push(`    final (${draft.final.category}): ${draft.final.question}  →  ${draft.final.answer}`);
     // A Top 10 game's plan: the ranking named for every round, and the subject it is to stay on.
-    if (name?.endsWith("top10_plan")) lines.push(`    subjects: ${(draft.subjects ?? []).join(" · ")}`);
+    // A subject the plan calls settled for good is written from memory, without a search: it is marked "(settled)".
+    if (name?.endsWith("top10_plan")) lines.push(`    subjects: ${(draft.subjects ?? []).map((subject, index) => `${subject}${draft.settled?.[index] ? " (settled)" : ""}`).join(" · ")}`);
     if (draft.round) {
       const places = (list) => (list ?? []).map(({ entry, figure }) => `${entry} (${figure})`).join(" · ");
       const listed = new Set((draft.round.ranked ?? []).map(({ entry }) => entry));
