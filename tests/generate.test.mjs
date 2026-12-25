@@ -1368,11 +1368,13 @@ test("a Top 10 game is written as seven rounds at once, two of them spares, each
     .sort((first, second) => first.text.format.name.localeCompare(second.text.format.name));
   assert.deepEqual(parts.map((body) => body.text.format.name), [1, 2, 3, 4, 5, 6, 7].map((round) => `top10_round_${round}`));
   // Every round brings a title for the game, and is a question, its source, the field of candidates with the
-  // figure each is ranked by (written first, at least thirteen), and the ten of them that stand highest.
+  // figure each is ranked by (written first, asked for as thirteen or more, and twelve where a league has no more),
+  // the ten of them that stand highest, and last whether its writer stands by it.
   for (const body of parts) assert.deepEqual(body.text.format.schema.required, ["title", "subject", "round"]);
   const round = parts[1].text.format.schema.properties.round;
-  assert.deepEqual(round.required, ["question", "source", "field", "ranked"]);
-  assert.equal(round.properties.field.minItems, 13);
+  assert.deepEqual(round.required, ["question", "source", "field", "ranked", "holds"]);
+  assert.equal(round.properties.holds.type, "boolean");
+  assert.equal(round.properties.field.minItems, 12);
   assert.equal(round.properties.field.maxItems, 20);
   assert.equal(round.properties.ranked.minItems, 10);
   assert.equal(round.properties.ranked.maxItems, 10);
@@ -1397,9 +1399,22 @@ test("a Top 10 game is written as seven rounds at once, two of them spares, each
     assert.match(body.instructions, /the most common mistake is that someone who belongs is left out/);
     assert.match(body.instructions, /China and the United States by area/);
     assert.match(body.instructions, /for people who quiz for fun/);
-    // A list is never dated to today: the model cannot know the last year or two.
-    assert.match(body.instructions, /Today's date is 2027-03-04, and you cannot know the last year or two for certain/);
-    assert.match(body.instructions, /never today's date or the year we are in/);
+    // What the model knows by heart ends a year or two before the game is played, so a round may search the web,
+    // a few times at most, and asks for the latest edition that is over. It is never dated to today.
+    assert.deepEqual(body.tools, [{ type: "web_search" }]);
+    assert.equal(body.max_tool_calls, 4);
+    assert.equal(body.max_output_tokens, 10_000);
+    assert.match(body.instructions, /Today's date is 2027-03-04\. What you know by heart ends a year or two before that/);
+    assert.match(body.instructions, /search for its most recent edition, season or year that is over as of today, looking for 2027 first/);
+    // The search settles which edition a round is of, never what it is about: told only to find this year's, three
+    // rounds of one game left their subjects for the Eurovision final of the year.
+    assert.match(body.instructions, /It never changes what your ranking is about: stay with the subject you were given or chose/);
+    assert.match(body.instructions, /never date a ranking to today/);
+    assert.match(body.instructions, /Put no links, citations or reference marks in anything you return/);
+    assert.doesNotMatch(body.instructions, /you cannot know the last year or two for certain/);
+    // A writer never explains itself in the question: it says whether the round holds.
+    assert.match(body.instructions, /A question is never an explanation or an apology/);
+    assert.match(body.instructions, /Never fill the field with an entry that is not real/);
     assert.match(body.instructions, /idiomatic Danish/);
     assert.doesNotMatch(body.instructions, /four choices|way in/);
   }
@@ -1412,6 +1427,82 @@ test("a Top 10 game is written as seven rounds at once, two of them spares, each
   // Two of the rounds are asked for a ranking from the players' own country.
   assert.equal(parts.filter((body) => /make this a ranking from their world/.test(body.instructions)).length, 2);
   assert.equal(parts.filter((body) => /Leave out rankings that only Americans would know/.test(body.instructions)).length, 5);
+});
+
+test("a Top 10 round that cannot search the web is written from what the model knows", async () => {
+  const known = /Today's date is 2027-03-04, and you cannot know the last year or two for certain/;
+  const now = () => new Date("2027-03-04T12:00:00Z");
+  const game = { format: "top10", topic: "The map", difficulty: "mixed", notes: "" };
+  // With the search switched off no request asks for it, and a round is told to keep to a year it knows.
+  const bodies = [];
+  const plain = await handleGenerate(request(game), { ...settings, timeoutMs: 5_000, search: false, now, fetcher: listWriter(bodies) });
+  assert.deepEqual((await plain.json()).game, topTenGame);
+  assert.equal(bodies.length, 7);
+  for (const body of bodies) {
+    assert.equal(body.tools, undefined);
+    assert.equal(body.max_tool_calls, undefined);
+    assert.equal(body.max_output_tokens, 6_000);
+    assert.match(body.instructions, known);
+    assert.match(body.instructions, /never today's date or the year we are in/);
+    assert.doesNotMatch(body.instructions, /search the web/);
+  }
+
+  // A service that turns a searching request down, as a model or an account without web search does, still writes
+  // the game: every round is asked for again without the search, in the words for a writer that cannot look up.
+  const asked = [];
+  const writer = listWriter();
+  const refused = await handleGenerate(request(game), { ...settings, timeoutMs: 5_000, now, fetcher: async (url, options) => {
+    const body = JSON.parse(options.body);
+    asked.push(body);
+    return body.tools ? Response.json({ error: { message: "Hosted tool 'web_search' is not supported." } }, { status: 400 }) : writer(url, options);
+  } });
+  assert.equal(refused.status, 200);
+  assert.deepEqual((await refused.json()).game, topTenGame);
+  const rounds = asked.filter((body) => body.text.format.name.startsWith("top10_round_"));
+  assert.ok(rounds.some((body) => body.tools));
+  const without = rounds.filter((body) => !body.tools);
+  assert.deepEqual(without.map((body) => body.text.format.name).sort(), [1, 2, 3, 4, 5, 6, 7].map((round) => `top10_round_${round}`));
+  for (const body of without) {
+    assert.match(body.instructions, known);
+    assert.equal(body.max_output_tokens, 6_000);
+  }
+  // The plan names subjects and states no facts: it never searches.
+  for (const body of asked.filter((entry) => entry.text.format.name === "top10_plan")) assert.equal(body.tools, undefined);
+
+  // What a search reads counts towards the account's limit a minute. A round that is told "too many requests"
+  // is written without the search, and the next one still tries with it.
+  const crowded = [];
+  const limited = await handleGenerate(request(game), { ...settings, timeoutMs: 5_000, fetcher: async (url, options) => {
+    const body = JSON.parse(options.body);
+    crowded.push(body);
+    return body.tools && body.text.format.name === "top10_round_2" ? new Response("{}", { status: 429 }) : writer(url, options);
+  } });
+  assert.deepEqual((await limited.json()).game, topTenGame);
+  const second = crowded.filter((body) => body.text.format.name === "top10_round_2");
+  assert.deepEqual(second.map((body) => Boolean(body.tools)), [true, false]);
+  assert.ok(crowded.filter((body) => body.text.format.name.startsWith("top10_round_") && body !== second[1]).every((body) => body.tools));
+  // A service that is busy either way is busy.
+  const busy = await handleGenerate(request(game), { ...settings, timeoutMs: 5_000, fetcher: async () => new Response("{}", { status: 429 }) });
+  assert.equal(busy.status, 429);
+  assert.equal((await busy.json()).code, "busy");
+
+  // No other game searches: a quiz is written from what the model knows.
+  const halves = [];
+  const quiz = await handleGenerate(request(input), { ...settings, timeoutMs: 5_000, fetcher: halfWriter(samples.quiz, halves) });
+  assert.equal(quiz.status, 200);
+  for (const body of halves) assert.equal(body.tools, undefined);
+});
+
+test("a round its writer does not stand by is left out, and a spare takes its place", async () => {
+  // Looked up, a ranking can turn out to have no list of ten: nine people have held the office, or seventh place
+  // is shared. The writer then says so, where it once explained itself in the question.
+  const response = await handleGenerate(request({ format: "top10", topic: "The map", difficulty: "mixed", notes: "" }), {
+    ...settings, timeoutMs: 5_000,
+    fetcher: listWriter([], (part, item) => part === 1
+      ? { ...listDraftOf({ ...item, question: "No valid round: seventh place is shared." }), holds: false } : { ...listDraftOf(item), holds: true }),
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).game, { ...topTenGame, items: [0, 2, 3, 4, 5].map((part) => sevenLists[part]) });
 });
 
 test("a Top 10 game has as many rounds as the host asked for, with spares that grow with it", async () => {
@@ -1726,9 +1817,14 @@ test("one Top 10 round is rewritten for its place, held to its figures, and neve
   const done = await rewrite([numbered]);
   assert.equal(done.status, 200);
   assert.deepEqual((await done.json()).item, fresh);
-  assert.deepEqual(asked[0].text.format.schema.required, ["question", "source", "field", "ranked"]);
+  assert.deepEqual(asked[0].text.format.schema.required, ["question", "source", "field", "ranked", "holds"]);
   assert.match(asked[0].instructions, /Write one round to take the place of the round at the draft's zero-based index/);
   assert.match(asked[0].instructions, /choose only a ranking you know place by place/);
+  // A new round may search the web like a whole game's, and so may its second reading.
+  for (const body of asked) {
+    assert.deepEqual(body.tools, [{ type: "web_search" }]);
+    assert.match(body.instructions, /What you know by heart ends a year or two before that/);
+  }
   assert.equal(asked[0].input.replace.instruction, "Make it about space");
   assert.equal(asked[0].input.replace.index, 2);
 
@@ -1754,6 +1850,14 @@ test("one Top 10 round is rewritten for its place, held to its figures, and neve
   const unsound = await rewrite([level]);
   assert.equal(unsound.status, 502);
   assert.equal((await unsound.json()).code, "incomplete-item");
+
+  // Nor is a round its writer does not stand by: it is written once more, as another ranking.
+  asked.length = 0;
+  const left = await rewrite([{ ...listDraftOf(fresh), holds: false }, listDraftOf(fresh)]);
+  assert.deepEqual((await left.json()).item, fresh);
+  assert.match(asked[1].input.revision, /did not hold/);
+  asked.length = 0;
+  assert.equal((await rewrite([{ ...listDraftOf(fresh), holds: false }])).status, 502);
 });
 
 test("a Top 10 game gets a second reading, one list per request, and a corrected list is read again", async () => {
@@ -1765,8 +1869,14 @@ test("a Top 10 game gets a second reading, one list per request, and a corrected
   for (const body of bodies) {
     assert.equal(body.text.format.name, "top10_check");
     assert.match(body.instructions, /one round of a Top 10 game/);
-    // The checker does the work before it gives a verdict: its own figure for every place, and who else could belong.
-    assert.match(body.instructions, /write the figure you yourself know it by/);
+    // The checker does the work before it gives a verdict: a figure for every place, and who else could belong.
+    // A list of this year's season is past what it knows by heart, so it reads the list against a source.
+    assert.deepEqual(body.tools, [{ type: "web_search" }]);
+    assert.equal(body.max_tool_calls, 4);
+    assert.equal(body.max_output_tokens, 12_000);
+    assert.match(body.instructions, /write the figure the source you read gives it/);
+    assert.match(body.instructions, /a list is never wrong because it is newer than what you remember/);
+    assert.match(body.instructions, /to a year or season that is not over/);
     assert.match(body.instructions, /Never settle a tie with a rule of your own/);
     assert.match(body.instructions, /a question may ask for one of the ten/);
     const result = body.text.format.schema.properties.results.items;
@@ -1780,6 +1890,18 @@ test("a Top 10 game gets a second reading, one list per request, and a corrected
     assert.deepEqual(body.input.earlier, game.items.slice(0, game.items.findIndex((item) => item.question === body.input.items[0].question)).map(({ question }) => question));
     assert.equal(body.input.avoid.length, 4);
     assert.ok(body.input.avoid.every((question) => game.items.some((item) => item.question === question)));
+  }
+
+  // Without the web the checker goes by its own figures, and doubts a year it cannot know.
+  bodies.length = 0;
+  await handleGenerate(request({ format: "top10", check: { game } }), { ...settings, search: false, fetcher: checker("top10", game, {}, bodies) });
+  assert.equal(bodies.length, 5);
+  for (const body of bodies) {
+    assert.equal(body.tools, undefined);
+    assert.equal(body.max_output_tokens, 8_000);
+    assert.match(body.instructions, /write the figure you yourself know it by/);
+    assert.match(body.instructions, /to a year whose final figures you cannot know/);
+    assert.doesNotMatch(body.instructions, /Search the web/);
   }
 
   // Two places the wrong way round are put right. A round that cannot be trusted is a remark for the host and no

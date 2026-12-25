@@ -18,29 +18,50 @@ export function error(message, status, code) {
 // What a host is told when the AI has no room: the service says so, or the visitor's allowance is used up.
 export const busy = () => error("AI is busy or has reached its limit. Try again shortly.", 429, "busy");
 
+// How many times a request that looks a list up may search the web or open a page. Most Top 10 rounds take two or
+// three; the few that took six or eight were also the ones that took most of a minute, and every search is paid for.
+export const maxSearches = 4;
+
 // One request to the AI service: what it wrote, or the refusal to pass on to the host.
-export function provider({ apiKey, model, fetcher, signal }) {
-  return async ({ instructions: task, input: content, name, schema, limit, effort, search }) => {
-    const response = await fetcher("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-      signal,
-      body: JSON.stringify({
-        // An empty OPENAI_MODEL setting means "use the default", like a missing one.
-        model: model || defaultModel,
-        store: false,
-        instructions: task,
-        input: JSON.stringify(content),
-        // The model's own reasoning counts towards this limit, and is several times the size of what it writes.
-        max_output_tokens: limit,
-        // Only a plan asks for less thought than the model's own level: it names subjects and states no facts.
-        ...(effort ? { reasoning: { effort } } : {}),
-        // Only the New Year's quiz looks things up, for a country whose year the game does not know by itself:
-        // `search` is how many searches the model may make.
-        ...(search ? { tools: [{ type: "web_search", search_context_size: "low" }], max_tool_calls: search } : {}),
-        text: { format: { type: "json_schema", name, strict: true, schema } },
-      }),
-    });
+// A request uses the web in one of two ways, both called `search`. A number is how many searches a request may
+// make that cannot be written without them: the New Year's quiz, for a country whose year the game does not know.
+// An object is a second version of the request that is allowed to search (its own instructions and limit), and
+// that version is the one sent while searching works: a Top 10 round, whose list is then of this year. There the
+// search is an extra and never costs a game: when the service turns the request down, the same thing is asked for
+// without it, from what the model knows. A model or an account without web search turns every such request down,
+// so the rest of this game's requests do not try again. "Too many requests" is of the moment (what a search reads
+// counts towards the account's limit a minute, and three games written at once went over it), so there only that
+// one request goes without. `search: false` here writes everything of that second kind without the web.
+export function provider({ apiKey, model, fetcher, signal, search: allowed = true }) {
+  let searching = allowed;
+  const send = ({ instructions: task, input: content, name, schema, limit, effort }, tool, searches) => fetcher("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+    signal,
+    body: JSON.stringify({
+      // An empty OPENAI_MODEL setting means "use the default", like a missing one.
+      model: model || defaultModel,
+      store: false,
+      instructions: task,
+      input: JSON.stringify(content),
+      // The model's own reasoning counts towards this limit, and is several times the size of what it writes.
+      max_output_tokens: limit,
+      // Only a plan asks for less thought than the model's own level: it names subjects and states no facts.
+      ...(effort ? { reasoning: { effort } } : {}),
+      ...(tool ? { tools: [tool], max_tool_calls: searches } : {}),
+      text: { format: { type: "json_schema", name, strict: true, schema } },
+    }),
+  });
+  return async ({ search, ...asked }) => {
+    const web = searching && search && typeof search === "object" ? { ...asked, ...search } : null;
+    let response = web ? await send(web, { type: "web_search" }, maxSearches)
+      // The New Year's quiz reads little of each page it finds: it wants what happened, not a whole table.
+      : typeof search === "number" ? await send(asked, { type: "web_search", search_context_size: "low" }, search)
+      : await send(asked);
+    if (web && !response.ok) {
+      if (response.status !== 429) searching = false;
+      response = await send(asked);
+    }
     if (response.status === 429) return { refusal: busy() };
     if (!response.ok) return { refusal: error("AI is unavailable right now. Try again or use Surprise me.", 502, "unavailable") };
     const payload = await response.json();
