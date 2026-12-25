@@ -1,5 +1,5 @@
 // Scenery behind the game: slow pools of light, with rising bubbles behind a party game, rising embers behind
-// the dragon and New Year's Eve, and falling snow behind the Advent Calendar. Behind a trivia game it is the lamp of the library's
+// the dragon and New Year's Eve. Behind a trivia game it is the lamp of the library's
 // picture: warm light that breathes and falls in rays, colour that drifts, and the board's own suits and cards
 // afloat at the edges. It never takes a tap and stands still when motion is reduced.
 import { useEffect, useRef, useState } from "react";
@@ -15,15 +15,6 @@ const bubbles = Array.from({ length: 16 }, (_, index) => ({
   wait: -((index * 29) % 23),
   sway: (index % 2 ? -1 : 1) * (10 + (index * 3) % 16),
   rest: 6 + (index * 37) % 86,
-}));
-
-const flakes = Array.from({ length: 22 }, (_, index) => ({
-  x: (index * 41 + 5) % 100,
-  size: 4 + (index * 5) % 9,
-  time: 16 + (index * 7) % 13,
-  wait: -((index * 31) % 29),
-  sway: (index % 2 ? -1 : 1) * (14 + (index * 5) % 22),
-  rest: 4 + (index * 43) % 90,
 }));
 
 // A trivia game's scene. The pieces keep to the edges of the screen, where the board leaves them room. A phone
@@ -143,10 +134,6 @@ export function Backdrop({ kind, session = null }) {
       {trivia ? <Lamplight session={session}>{pools}</Lamplight> : pools}
       {(kind === "party" || kind === "embers") && bubbles.map(({ x, size, time, wait, sway, rest }, index) => (
         <i key={index} className="backdrop-bubble" style={{ left: `${x}%`, width: size, height: size, "--sway": `${sway}px`, "--rest": `${rest}%`,
-          animationDuration: `${time}s`, animationDelay: `${wait}s` }} />
-      ))}
-      {kind === "snow" && flakes.map(({ x, size, time, wait, sway, rest }, index) => (
-        <i key={index} className="backdrop-flake" style={{ left: `${x}%`, width: size, height: size, "--sway": `${sway}px`, "--rest": `${rest}%`,
           animationDuration: `${time}s`, animationDelay: `${wait}s` }} />
       ))}
     </div>

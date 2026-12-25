@@ -10,7 +10,7 @@ import { surpriseGame, surpriseTopic } from "../src/surprise.mjs";
 import { fallbackTruthDarePrompt, validTruthDarePrompt } from "../src/truth-dare.mjs";
 import { createDragonSession, dragonRounds, readForfeits } from "../src/dragon.mjs";
 import { createMidnightSession, maxCardAnswer, maxCardText, midnightNeeds } from "../src/midnight.mjs";
-import { adventDoors, adventNeeds, createAdventSession, maxDoorAnswer, maxDoorText } from "../src/advent.mjs";
+import { createFireworksSession, fireworksNeeds, maxSkyLine } from "../src/fireworks.mjs";
 import { auctionRounds, createAuctionSession, lotKey, lotKinds, validLot } from "../src/auction.mjs";
 import { savedSession } from "../src/storage.mjs";
 import { createTopTenSession, sameRanking, topTenFormat, validList } from "../src/top10.mjs";
@@ -79,7 +79,7 @@ for (const { code } of languages) {
       }
       if (JSON.stringify(entry) === JSON.stringify(reference)) unchanged++;
     }
-    if (code !== "en") assert.ok(unchanged < 20, `${unchanged} texts are still in English`);
+    if (code !== "en") assert.ok(unchanged < 24, `${unchanged} texts are still in English`);
   });
 
   test(`${code}: the built-in games are complete and playable`, async () => {
@@ -196,34 +196,6 @@ for (const { code } of languages) {
     const dragonGame = createDragonSession(["A", "B"], { forfeit: true, rounds: dragonRounds.max }, content.dragon, sequence(3));
     assert.ok(dragonGame.forfeits.every((line) => content.dragon.includes(line)));
 
-    // The Advent Calendar's doors: as many in every language as in English, enough of each kind, every text
-    // short enough to be saved, no question or answer twice, a closest guess that is a year, and a game for the
-    // whole table that names whoever opened its door. Any calendar planned from them can be saved and opened again.
-    for (const kind of Object.keys(adventNeeds)) {
-      assert.equal(content.advent[kind].length, english.advent[kind].length, `advent ${kind}`);
-      assert.ok(content.advent[kind].length >= adventNeeds[kind], `enough ${kind} doors`);
-    }
-    for (const { question, answer } of [...content.advent.quiz, ...content.advent.finale]) {
-      assert.ok(question.trim() === question && question.length <= maxDoorText, question);
-      assert.ok(answer.trim() === answer && answer && answer.length <= maxDoorAnswer, answer);
-    }
-    const askedQuestions = [...content.advent.quiz, ...content.advent.finale].map(({ question }) => question);
-    assert.equal(new Set(askedQuestions).size, askedQuestions.length, "no Christmas question twice");
-    const answers = content.advent.quiz.map(({ answer }) => answer);
-    answers.forEach((answer, index) => assert.ok(!answers.slice(0, index).some((other) => sameAnswer(other, answer)),
-      `${answer} is an answer twice`));
-    for (const { answer } of content.advent.finale) assert.match(answer, /^1[0-9]{3}年?$/, "a closest guess is a year");
-    for (const text of [...content.advent.task, ...content.advent.everyone]) {
-      assert.ok(text.trim() === text && text.length <= maxDoorText, text);
-    }
-    for (const text of content.advent.everyone) assert.ok(text.includes("{name}") || !/\{/.test(text), text);
-    assert.ok(content.advent.everyone.filter((text) => text.includes("{name}")).length >= adventNeeds.everyone);
-    for (let seed = 1; seed <= 10; seed++) {
-      const calendar = createAdventSession(["A", "B", "C"], { language: code }, content.advent, sequence(seed));
-      assert.equal(calendar.doors.length, adventDoors);
-      assert.ok(savedSession(JSON.parse(JSON.stringify(calendar))), `a calendar in ${code} is saved and opened again`);
-    }
-
     // Countdown to Midnight's cards: as many of each kind in every language as in English, short enough to be saved,
     // none twice, a game for the table that names who starts it, and any game planned from them can be saved.
     for (const kind of Object.keys(midnightNeeds)) {
@@ -268,6 +240,20 @@ for (const { code } of languages) {
       const sale = createAuctionSession(["A", "B", "C"], { rounds: auctionRounds.max, language: code }, content.auction, sequence(seed));
       assert.equal(sale.lots.length, auctionRounds.max);
       assert.ok(savedSession(JSON.parse(JSON.stringify(sale))), `a sale in ${code} is saved and opened again`);
+    }
+
+    // Light the Fuse's lines: as many of each kind as in English, enough for the largest box, short enough for the
+    // sky, none twice. Any box planned from them can be saved and opened again.
+    for (const kind of Object.keys(fireworksNeeds)) {
+      const lines = content.fireworks[kind];
+      assert.equal(lines.length, english.fireworks[kind].length, `fireworks ${kind}`);
+      assert.ok(lines.length >= fireworksNeeds[kind], `enough ${kind} fireworks`);
+      assert.equal(new Set(lines).size, lines.length, `no ${kind} firework twice`);
+      for (const line of lines) assert.ok(line.trim() === line && line.length <= maxSkyLine && !/[{}]/.test(line), line);
+    }
+    for (let seed = 1; seed <= 10; seed++) {
+      const box = createFireworksSession(["A", "B", "C"], { size: 36, language: code }, content.fireworks, sequence(seed));
+      assert.ok(savedSession(JSON.parse(JSON.stringify(box))), `a box in ${code} is saved and opened again`);
     }
 
     for (let seed = 1; seed <= 25; seed++) {

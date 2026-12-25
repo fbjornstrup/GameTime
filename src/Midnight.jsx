@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowCounterClockwise, Champagne, ClockCounterClockwise, GlobeHemisphereWest, HandHeart, HandPointing, Sparkle, Star, UsersThree,
 } from "@phosphor-icons/react";
-import { listed } from "./Advent.jsx";
 import { BackButton, Segmented } from "./Controls.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Celebration, RoundProgress } from "./GameFeedback.jsx";
@@ -11,7 +10,7 @@ import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { withName } from "./TruthDare.jsx";
 import { SoundToggle, useShuffleSounds } from "./TurnShuffle.jsx";
-import { gameLanguage } from "./i18n/languages.mjs";
+import { gameLanguage, listed } from "./i18n/languages.mjs";
 import {
   canUndo, cardDrinkers, cardsPerHour, cardWinners, isDecided, maxMidnightPlayers, midnightFormat, midnightHours,
   midnightSoundFor, midnightState, midnightSummary, minutesLeft, picksFriend,
@@ -119,7 +118,7 @@ export function MidnightSetup({ roster, onRosterChange, playerCount, onPlayerCou
         <aside className="panel setup-game midnight-preview" aria-label={t("common.rules")}>
           <Night minutes={hours * 60} label={t("midnight.clock", { time: clockTime(language, hours * 60) })} />
           <div className="setup-game-copy">
-            <h2>{t("advent.rulesHeading")}</h2>
+            <h2>{t("midnight.rulesHeading")}</h2>
             <p>{t("midnight.rules")}</p>
             <p>{t("midnight.rulesNote")}</p>
           </div>
@@ -132,11 +131,11 @@ export function MidnightSetup({ roster, onRosterChange, playerCount, onPlayerCou
 // The friends in turn order, with the cards each has won; the friend whose card it is is lit.
 function Friends({ players, current, won }) {
   return (
-    <ul className="turn-order advent-friends midnight-friends" aria-hidden="true">
+    <ul className="turn-order midnight-friends" aria-hidden="true">
       {players.map((name, index) => (
         <li key={name} data-state={index === current ? "lit" : "waiting"}>
           <span>{name}</span>
-          {won[index] > 0 && <span className="advent-won"><Star size={12} weight="fill" />{won[index]}</span>}
+          {won[index] > 0 && <span className="midnight-won"><Star size={12} weight="fill" />{won[index]}</span>}
         </li>
       ))}
     </ul>
@@ -198,8 +197,8 @@ export function MidnightGame({ session, onAction, onDrinksChange, onReplay, onEx
       <div className="play-toolbar">
         <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
         <div>
-          {canUndo(session) && <button className="text-button toolbar-tool" title={t("advent.undo")} onClick={() => act({ type: "undo" })}>
-            <ArrowCounterClockwise size={20} aria-hidden="true" /><span>{t("advent.undo")}</span>
+          {canUndo(session) && <button className="text-button toolbar-tool" title={t("midnight.undo")} onClick={() => act({ type: "undo" })}>
+            <ArrowCounterClockwise size={20} aria-hidden="true" /><span>{t("midnight.undo")}</span>
           </button>}
           <SoundToggle muted={muted} onToggle={toggle} />
           <DrinkLevelMenu value={level} onChange={onDrinksChange} />
@@ -224,18 +223,18 @@ function Recap({ session, count, language }) {
   if (card < 0) return null;
   const entry = session.log[card];
   const names = (list) => list.length === session.players.length && list.length > 2
-    ? t("advent.everyone") : listed(list.map((friend) => session.players[friend]), language);
+    ? t("midnight.everyone") : listed(list.map((friend) => session.players[friend]), language);
   const winners = cardWinners(session, card, entry);
   const drinkers = cardDrinkers(session, card, entry);
   // A dry night only tells of a card that was won.
-  const line = winners.length ? t(count ? "advent.last.give" : "midnight.last.won", { names: names(winners), count })
-    : count && drinkers.length ? t("advent.last.drink", { names: names(drinkers), count }) : null;
-  return line && <div className="advent-recap midnight-recap" key={card}><DrinkLine sips={count}>{line}</DrinkLine></div>;
+  const line = winners.length ? t(count ? "midnight.last.give" : "midnight.last.won", { names: names(winners), count })
+    : count && drinkers.length ? t("midnight.last.drink", { names: names(drinkers), count }) : null;
+  return line && <div className="midnight-recap" key={card}><DrinkLine sips={count}>{line}</DrinkLine></div>;
 }
 
 // Who drinks, said before anything is decided. On a dry night the card says what winning it takes.
-const drinkKeys = { quiz: "advent.drink.quiz", crowd: "advent.drink.everyone", toast: "advent.drink.toast", midnight: "advent.drink.toast" };
-const dryKeys = { crowd: "advent.dry.everyone", toast: null, midnight: null };
+const drinkKeys = { quiz: "midnight.drink.quiz", crowd: "midnight.drink.everyone", toast: "midnight.drink.toast", midnight: "midnight.drink.toast" };
+const dryKeys = { crowd: "midnight.dry.everyone", toast: null, midnight: null };
 
 function drinkText(t, kind, count) {
   if (count) return t(drinkKeys[kind] ?? `midnight.drink.${kind}`, { count });
@@ -261,28 +260,28 @@ function NightCard({ session, state, count, heading, onAct }) {
 
   let actions;
   if (kind === "quiz" && !state.revealed) {
-    actions = <div className="card-go"><button className="button" onClick={() => onAct({ type: "reveal" })}>{t("advent.reveal")}</button></div>;
+    actions = <div className="card-go"><button className="button" onClick={() => onAct({ type: "reveal" })}>{t("midnight.reveal")}</button></div>;
   } else if (isDecided(kind)) {
     // The question stays with its two answers, docked at the foot of a phone's screen.
     const [ask, no, yes] = {
-      look: ["midnight.look.ask", "advent.pass", "midnight.look.yes"],
+      look: ["midnight.look.ask", "midnight.pass", "midnight.look.yes"],
       vow: ["midnight.vow.ask", "midnight.vow.no", "midnight.vow.yes"],
-      quiz: ["advent.didRight", "advent.wrong", "advent.right"],
+      quiz: ["midnight.didRight", "midnight.wrong", "midnight.right"],
     }[kind];
-    actions = <div className="action-row card-go advent-decide">
-      <p className="field-label advent-ask">{t(ask, { name: player })}</p>
+    actions = <div className="action-row card-go midnight-decide">
+      <p className="field-label midnight-ask">{t(ask, { name: player })}</p>
       <button className="button button-outline" onClick={() => settle({ won: false })}>{t(no)}</button>
       <button className="button" onClick={() => settle({ won: true })}>{t(yes)}</button>
     </div>;
   } else if (picksFriend(kind)) {
-    const ask = t(kind === "point" ? "midnight.point.ask" : "advent.stuck");
-    actions = <div className="next-pick advent-pick">
+    const ask = t(kind === "point" ? "midnight.point.ask" : "midnight.stuck");
+    actions = <div className="next-pick midnight-pick">
       <p className="field-label">{ask}</p>
       <div className="next-pick-names" role="group" aria-label={ask}>
         {session.players.map((name, target) => <button key={name} className="button button-outline"
           onClick={() => settle({ target })}>{name}</button>)}
       </div>
-      <button className="text-button" onClick={() => settle({ target: null })}>{t(kind === "point" ? "midnight.point.tie" : "advent.nobody")}</button>
+      <button className="text-button" onClick={() => settle({ target: null })}>{t(kind === "point" ? "midnight.point.tie" : "midnight.nobody")}</button>
     </div>;
   } else {
     actions = <div className="card-go"><button className={`button${state.midnight ? " midnight-shout" : ""}`} onClick={() => settle({})}>
@@ -296,15 +295,15 @@ function NightCard({ session, state, count, heading, onAct }) {
         <div className="party-card-meta">
           {!state.midnight && <RoundProgress value={state.card + 1} total={total}
             label={t("party.cardOf", { number: state.card + 1, total })} />}
-          <span className="advent-kind"><Icon size={18} weight="bold" aria-hidden="true" />{t(`midnight.kind.${kind}`)}</span>
+          <span className="midnight-kind"><Icon size={18} weight="bold" aria-hidden="true" />{t(`midnight.kind.${kind}`)}</span>
         </div>
         <Icon className="card-watermark" weight="thin" aria-hidden="true" />
-        <div className="card-for"><strong className="card-for-name">{state.midnight ? t("advent.everyone") : player}</strong></div>
+        <div className="card-for"><strong className="card-for-name">{state.midnight ? t("midnight.everyone") : player}</strong></div>
         <h1 ref={heading} tabIndex={-1} data-page-heading className="prompt-reveal" key={text}
           lang={state.midnight ? undefined : gameLanguage(session)}>{text}</h1>
-        {kind === "point" && <p className="advent-note">{t("midnight.point.hint")}</p>}
-        {state.revealed && <p ref={answer} className="advent-answer" lang={gameLanguage(session)}>
-          <span>{t("advent.answer")}</span><strong>{card.answer}</strong>
+        {kind === "point" && <p className="midnight-note">{t("midnight.point.hint")}</p>}
+        {state.revealed && <p ref={answer} className="midnight-answer" lang={gameLanguage(session)}>
+          <span>{t("midnight.answer")}</span><strong>{card.answer}</strong>
         </p>}
         {drink && <div className="party-instruction"><DrinkLine sips={count}>{drink}</DrinkLine></div>}
         <div className="party-card-footer">
@@ -333,7 +332,7 @@ function MidnightResults({ session, state, onReplay, onExit }) {
         <Night minutes={0} struck label={t("midnight.clock", { time: clockTime(language, 0) })}>
           <h1 tabIndex={-1} data-page-heading>{t("midnight.over", { year: session.year })}</h1>
         </Night>
-        {stars.length > 0 && <div className="dragon-awards advent-awards">
+        {stars.length > 0 && <div className="dragon-awards midnight-awards">
           <p className="dragon-award"><Star size={22} weight="fill" aria-hidden="true" />
             <span>{withName(t(stars.length > 1 ? "midnight.stars" : "midnight.star"), listed(stars, language), (name) => <strong>{name}</strong>)}</span></p>
         </div>}
@@ -345,7 +344,7 @@ function MidnightResults({ session, state, onReplay, onExit }) {
             ))}
           </ul>
         </section>}
-        <ol className="standings advent-standings midnight-standings" aria-label={t("midnight.tally")}>
+        <ol className="standings midnight-standings" aria-label={t("midnight.tally")}>
           {rows.map(({ name, won }, place) => (
             <li key={name} style={{ "--order": place, "--share": won / most }}>
               <span className="standing-name">{name}</span>

@@ -1,7 +1,4 @@
 import {
-  adventDoors, adventFormat, adventState, doorKinds, maxAdventPlayers, maxDoorAnswer, maxDoorText, nisseTricks,
-} from "./advent.mjs";
-import {
   cardKinds, cardsPerHour, maxCardAnswer, maxCardText, maxMidnightPlayers, midnightFormat, midnightHours, midnightState,
 } from "./midnight.mjs";
 import {
@@ -11,12 +8,16 @@ import {
   dragonFormat, dragonRounds, dragonState, dragonStings, dragonTeeth, dragonTempers, dragonTricks, lowerTeeth,
   maxForfeitLength, maxForfeits,
 } from "./dragon.mjs";
+import {
+  boxSizes, chosenKinds, fireworkKinds, fireworksFormat, fireworksState, lineKinds, maxFireworksPlayers, maxOwnLines, maxSkyLine,
+} from "./fireworks.mjs";
 import { savedLink } from "./account.mjs";
 import { isLanguage } from "./i18n/languages.mjs";
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists, vibes } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
 import { topTenFormat, topTenRounds, validTopTenSession } from "./top10.mjs";
+import { elsewhere, isYearCountry, maxPlace, yearAreas, yearFormat } from "./year.mjs";
 
 export function readSaved(key, fallback) {
   try {
@@ -163,29 +164,6 @@ function dragonSession(value) {
   return usable && dragonState(value) !== null;
 }
 
-// A door of the Advent Calendar holds what is behind it: a question and its answer, a text, or a nisse's prank.
-function adventDoor(door, index) {
-  if (!door || typeof door !== "object" || !doorKinds.includes(door.kind)) return false;
-  if ((door.kind === "finale") !== (index === adventDoors - 1)) return false;
-  const text = (value, most) => typeof value === "string" && value.trim() !== "" && value.length <= most;
-  if (door.kind === "quiz" || door.kind === "finale") return text(door.question, maxDoorText) && text(door.answer, maxDoorAnswer);
-  if (door.kind === "task" || door.kind === "everyone") return text(door.text, maxDoorText);
-  if (door.kind === "nisse") return nisseTricks.includes(door.trick);
-  return true;
-}
-
-function adventSession(value) {
-  const { players, drinks, doors, layout, log, open, revealed } = value;
-  const usable = names(players, 2) && players.length <= maxAdventPlayers && new Set(players).size === players.length &&
-    isDrinkLevel(drinks) && isLanguage(value.language) &&
-    Array.isArray(doors) && doors.length === adventDoors && doors.every(adventDoor) &&
-    Array.isArray(layout) && layout.length === adventDoors && new Set(layout).size === adventDoors &&
-    layout.every((door) => wholeNumber(door, 0, adventDoors - 1)) &&
-    Array.isArray(log) && log.length <= adventDoors && typeof open === "boolean" && typeof revealed === "boolean";
-  // The doors that are done are played through once more: an entry that does not fit its door is refused there.
-  return usable && adventState(value) !== null;
-}
-
 // A card of Countdown to Midnight holds a text, or a question and its answer. The last one is midnight itself.
 function midnightCard(card, index, cards) {
   if (!card || typeof card !== "object" || !cardKinds.includes(card.kind)) return false;
@@ -220,10 +198,30 @@ function auctionSession(value) {
   return usable && auctionState(value) !== null;
 }
 
+// A box of Light the Fuse holds what each firework is, with the line it writes or the friend it comes down on, and
+// the rockets that have been lit.
+function fireworksSession(value) {
+  const { players, drinks, size, kinds, ownLines, seen, plan, log, midnight } = value;
+  if (!names(players, 2) || players.length > maxFireworksPlayers || new Set(players).size !== players.length) return false;
+  const firework = (entry) => {
+    if (!entry || typeof entry !== "object" || !fireworkKinds.includes(entry.kind)) return false;
+    if (lineKinds.includes(entry.kind)) return typeof entry.text === "string" && entry.text.trim() !== "" && entry.text.length <= maxSkyLine;
+    return !["lands", "pair"].includes(entry.kind) || wholeNumber(entry.target, 0, players.length - 1);
+  };
+  const usable = isDrinkLevel(drinks) && isLanguage(value.language) && boxSizes.includes(size) &&
+    Array.isArray(kinds) && kinds.every((kind) => chosenKinds.includes(kind)) && texts(ownLines, maxOwnLines, maxSkyLine) &&
+    texts(seen, 200, maxSkyLine) && Array.isArray(plan) && plan.length === size && plan.every(firework) &&
+    Array.isArray(log) && typeof midnight === "boolean";
+  // The fireworks are lit once more: a rocket too many, or a midnight before the box is empty, is refused there.
+  return usable && fireworksState(value) !== null;
+}
+
+// A game of a format the site no longer has is not opened: the Advent Calendar was taken out, and a calendar left
+// on a device from before is simply not there any more.
 export function savedSession(value) {
   if (value?.format === dragonFormat) return dragonSession(value) ? value : null;
-  if (value?.format === adventFormat) return adventSession(value) ? value : null;
   if (value?.format === auctionFormat) return auctionSession(value) ? value : null;
+  if (value?.format === fireworksFormat) return fireworksSession(value) ? value : null;
   if (value?.format === midnightFormat) return midnightSession(value) ? value : null;
   // A Top 10 game keeps a place for every team in every round, and scores that are what those places add up to.
   if (value?.format === topTenFormat) {
@@ -258,11 +256,21 @@ export function savedDraft(format, value) {
     if (typeof draft.forfeit !== "boolean") delete draft.forfeit;
     if (typeof draft.forfeitText !== "string" || draft.forfeitText.length > 4000) delete draft.forfeitText;
   }
+  if (format === yearFormat) {
+    if (draft.country !== "" && draft.country !== elsewhere && !isYearCountry(draft.country)) delete draft.country;
+    if (typeof draft.place !== "string" || draft.place.length > maxPlace) delete draft.place;
+    if (!Array.isArray(draft.areas) || !draft.areas.every((area) => yearAreas.includes(area))) delete draft.areas;
+  }
   if (format === topTenFormat && !wholeNumber(draft.rounds, topTenRounds.min, topTenRounds.max)) delete draft.rounds;
   if (format === auctionFormat) {
     if (!wholeNumber(draft.rounds, auctionRounds.min, auctionRounds.max)) delete draft.rounds;
     if (!Array.isArray(draft.kinds) || !draft.kinds.every((kind) => lotKinds.includes(kind))) delete draft.kinds;
     if (!Array.isArray(draft.specials) || !draft.specials.every((twist) => auctionTwists.includes(twist))) delete draft.specials;
+    if (typeof draft.ownText !== "string" || draft.ownText.length > 4000) delete draft.ownText;
+  }
+  if (format === fireworksFormat) {
+    if (!boxSizes.includes(draft.size)) delete draft.size;
+    if (!Array.isArray(draft.kinds) || !draft.kinds.every((kind) => chosenKinds.includes(kind))) delete draft.kinds;
     if (typeof draft.ownText !== "string" || draft.ownText.length > 4000) delete draft.ownText;
   }
   return draft;

@@ -936,7 +936,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 :is(.team-score .team-name, .turn-callout strong, .team-tick > span:not(.mascot), .standing-name,
   .final-row > strong, .vote-names .button > span, .next-pick-names .button, .card-for-name, .picker-line, .results h1,
   .editor-category span, .page-context, .quiz-choices li, .segmented button, .saved-game h4, .setup-game-copy h2,
-  .resume-card h3, .dragon-award strong, .advent-friends li, .advent-answer strong, .bid-name, .rank-name, .auction-turn strong,
+  .resume-card h3, .dragon-award strong, .midnight-friends li, .midnight-answer strong, .bid-name, .rank-name, .auction-turn strong,
   .feedback-message, .place-answer, .award-title > span, .chip-name, .topten-outside > span, .friends-offer > .button > span,
   .running-game-name, .midnight-foretold strong) {
   -webkit-hyphens: auto;
@@ -2802,176 +2802,33 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .step-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 14px; }
 @media (hover: hover) { .step-link:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; } }
 
-/* The Advent Calendar, the Christmas special. The calendar is a night-blue panel, the hero's own sky, under a gold
-   star and a string of lights; its twenty-four ivory doors hang a touch off straight in a jumbled order, door 24 in
-   gold. An opened door stays open on its hinge and shows what was behind it. */
-[data-party="advent"] { --party-accent: #b3402f; --party-card: #fcfbf7; }
-.advent-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.advent-head { display: grid; justify-items: start; gap: 10px; min-width: 0; }
-.advent-play .advent-heading { margin: 0; font: 900 clamp(32px, min(4.6vw, 7vh), 64px)/1.04 var(--display); letter-spacing: -.04em; overflow-wrap: anywhere; text-wrap: balance; animation: prompt-arrive 430ms var(--ease-settle); }
-.advent-play .advent-heading .turn-name { animation: name-land 640ms var(--ease-bounce); }
-.advent-play .advent-heading .turn-name::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: .02em; height: .09em; border-radius: 4px; background: var(--gold); transform-origin: left center; animation: name-underline 520ms var(--ease-settle) 120ms backwards; }
-.advent-play .advent-heading .turn-name[data-tail]::after { right: calc(2px + .26em); }
-.advent-play .advent-heading .turn-name[data-tail="wide"]::after { right: calc(2px + .9em); }
-.advent-hint { margin: 0; color: var(--muted); font-size: clamp(16px, 1.6vw, 19px); }
-.advent-hint[data-miss] { color: #8a3a2a; font-weight: 650; animation: advent-hint-nudge 380ms var(--ease-settle); }
-@keyframes advent-hint-nudge { 30% { translate: -4px 0; } 60% { translate: 3px 0; } }
-.advent-friends { margin: 0; }
-.advent-won { display: inline-flex; align-items: center; gap: 2px; color: var(--gold-deep); font-size: 12px; font-weight: 800; }
-.turn-order li[data-state="lit"] .advent-won { color: var(--gold); }
-.advent-recap { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 16px 6px 6px; border: 1px solid #e7cf9c; border-radius: 24px; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; animation: result-arrive 560ms var(--ease-bounce) backwards; }
+/* The badge a season's game carries over its name in the library. */
+.game-card .season-badge { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 5px; padding: 3px 10px 3px 8px; border-radius: 20px; background: var(--yellow-wash); color: #5b3a05; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; line-height: 1.2; }
+
+/* Parts of a card of Countdown to Midnight: the row of friends with the cards each has won, what the last card left
+   the table with, the card's kind, its answer and the question the host answers. */
+.midnight-friends { margin: 0; }
+.midnight-won { display: inline-flex; align-items: center; gap: 2px; color: var(--gold-deep); font-size: 12px; font-weight: 800; }
+.turn-order li[data-state="lit"] .midnight-won { color: var(--gold); }
+.midnight-recap { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 16px 6px 6px; border: 1px solid #e7cf9c; border-radius: 24px; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; animation: result-arrive 560ms var(--ease-bounce) backwards; }
 /* In a narrow column the drops keep one line and the words take the next, never a word a line beside them. */
-.advent-recap .drink-line { flex-wrap: wrap; row-gap: 2px; margin: 0; color: #56380a; font-size: clamp(15px, 1.4vw, 18px); }
-.advent-recap-door { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 5px 10px 5px 8px; border-radius: 20px; background: #0d1f7a; color: var(--gold); font: 800 14px/1 var(--display); }
-.advent-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0; color: var(--muted); font-size: 14px; }
-
-.advent-calendar {
-  position: relative; min-width: 0; padding: clamp(8px, 1.4vw, 16px) clamp(10px, 2vw, 22px) clamp(12px, 2vw, 22px);
-  border-radius: 22px; color: var(--ink);
-  background:
-    radial-gradient(circle at 30% 40%, rgb(255 254 250 / .7) 0 1.2px, transparent 1.8px) 0 0 / 53px 47px,
-    radial-gradient(circle at 70% 70%, rgb(255 254 250 / .45) 0 1px, transparent 1.5px) 11px 19px / 37px 41px,
-    linear-gradient(180deg, #0620aa, #0b1a72);
-  box-shadow: inset 0 0 0 4px #0d1f7a, inset 0 0 0 6px rgb(255 206 97 / .5), 0 18px 40px rgb(17 26 78 / .2);
-}
-.advent-top { position: relative; display: grid; justify-items: center; margin-bottom: clamp(4px, 1vw, 10px); pointer-events: none; }
-.advent-star { color: var(--gold); filter: drop-shadow(0 0 9px rgb(255 206 97 / .75)); animation: advent-twinkle 5s ease-in-out infinite; }
-@keyframes advent-twinkle { 50% { scale: 1.12; rotate: 8deg; filter: drop-shadow(0 0 14px rgb(255 206 97 / .95)); } }
-.advent-lights { position: relative; display: flex; justify-content: space-around; width: 100%; height: 16px; margin-top: -10px; }
-.advent-lights::before { content: ""; position: absolute; inset: -6px 2% 6px; border-bottom: 1.5px solid rgb(255 254 250 / .3); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
-.advent-lights i { --bulb: var(--gold); position: relative; width: 7px; height: 10px; border-radius: 50% 50% 45% 45%; background: var(--bulb); box-shadow: 0 0 8px var(--bulb); translate: 0 calc((4 - var(--from-middle, 4)) * 1.6px); animation: advent-bulb 3.2s ease-in-out infinite; animation-delay: calc(var(--light) * -.43s); }
-.advent-lights i:nth-child(3n + 2) { --bulb: #ff8a6b; }
-.advent-lights i:nth-child(3n) { --bulb: #9fd0ff; }
-@keyframes advent-bulb { 50% { opacity: .45; box-shadow: 0 0 2px var(--bulb); } }
-.advent-doors { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(7px, 1.1vw, 12px); margin: 0; padding: 0; list-style: none; }
-.advent-doors > li { display: grid; min-width: 0; rotate: var(--tilt); perspective: 600px; }
-.advent-door {
-  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1.12; min-height: 44px; padding: 0;
-  border: 0; border-radius: 9px; color: var(--ink); font: 900 clamp(20px, 2.4vw, 34px)/1 var(--display); letter-spacing: -.03em;
-  background: linear-gradient(160deg, #fffefa, #f2e6cd);
-  box-shadow: inset 0 0 0 2px rgb(186 132 31 / .45), inset 0 0 0 5px #fffaf1, inset 0 0 0 6px rgb(186 132 31 / .22), 0 4px 0 #a98c55, 0 8px 14px rgb(4 12 60 / .35);
-  transform-origin: left center; transition: transform 260ms var(--ease-settle), filter 260ms;
-}
-button.advent-door { cursor: pointer; }
-.advent-door::after { content: ""; position: absolute; top: calc(50% - 3px); right: 9%; width: 6px; height: 6px; border-radius: 50%; background: var(--gold-deep); box-shadow: 0 1px 0 rgb(255 254 250 / .7); }
-.advent-doors > li[data-last] .advent-door { color: #4a2f05; background: linear-gradient(160deg, #ffe39a, #e5ad45); box-shadow: inset 0 0 0 2px #fff3cc, inset 0 0 0 5px rgb(255 243 204 / .35), inset 0 0 0 6px rgb(120 78 8 / .3), 0 4px 0 #a06a12, 0 8px 16px rgb(4 12 60 / .4); }
-.advent-doors > li[data-last] .advent-door::after { background: #7a4d07; }
-.advent-door-star { position: absolute; top: 7%; left: 8%; color: #fffaf1; }
-.advent-doors > li[data-done] .advent-door { color: var(--gold); background: radial-gradient(circle at 50% 45%, #1d3ec9, #081662 78%); box-shadow: inset 0 3px 9px rgb(0 0 0 / .5), inset 0 0 0 2px rgb(255 206 97 / .32); }
-.advent-doors > li[data-done][data-kind="coal"] .advent-door { color: #c9cfdf; background: radial-gradient(circle at 50% 45%, #3a4058, #151827 78%); }
-.advent-doors > li[data-done] .advent-door::after { display: none; }
-/* The door itself, swung open on its hinge. */
-.advent-doors > li[data-done] .advent-door::before { content: ""; position: absolute; inset: 0; border-radius: 9px; background: linear-gradient(160deg, #fffefa, #eadcbd); box-shadow: inset 0 0 0 2px rgb(186 132 31 / .4); transform-origin: left center; transform: rotateY(-72deg); pointer-events: none; }
-.advent-doors > li[data-done][data-last] .advent-door::before { background: linear-gradient(160deg, #ffe39a, #e5ad45); }
-.advent-door small { position: absolute; right: 8%; bottom: 7%; color: rgb(255 254 250 / .6); font: 800 11px/1 var(--display); letter-spacing: 0; }
-.advent-door > svg { width: clamp(20px, 2.6vw, 30px); height: auto; }
-/* The door in turn starts to glow when nobody has found it after a few seconds; a wrong door shakes its head. */
-.advent-doors > li[data-next] button.advent-door { animation: advent-glow 2.6s ease-in-out 5s infinite; }
-@keyframes advent-glow { 50% { filter: drop-shadow(0 0 10px rgb(255 206 97 / .95)) brightness(1.04); } }
-.advent-doors button.advent-door[data-miss] { animation: advent-shake 440ms var(--ease-settle); }
-@keyframes advent-shake { 20% { translate: -5px 0; rotate: -3deg; } 45% { translate: 4px 0; rotate: 2deg; } 70% { translate: -2px 0; rotate: 0deg; } }
-@media (hover: hover) {
-  .advent-doors button.advent-door:hover { transform: rotateY(-18deg); filter: brightness(1.03); }
-}
-.advent-doors button.advent-door:active { transform: rotateY(-26deg) scale(.98); }
-.advent-doors button.advent-door:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-
-@media (min-width: 1000px) {
-  .advent-play .advent-heading { font-size: clamp(34px, 3.3vw, 54px); }
-  .advent-stage { grid-template-columns: minmax(260px, .75fr) minmax(0, 1.5fr); grid-template-rows: auto 1fr; align-items: start; column-gap: clamp(24px, 3vw, 48px); row-gap: 16px; }
-  .advent-stage > .advent-calendar { grid-column: 2; grid-row: 1 / span 2; }
-  .advent-stage > .advent-footer { grid-column: 1; grid-row: 2; flex-direction: column; }
-}
-
-/* An opened door: the card behind it, with the door swinging away on its hinge as it comes up. */
-.advent-deck { perspective: 1800px; }
-.advent-leaf {
-  position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; border-radius: 20px; pointer-events: none;
-  color: var(--ink); font: 900 clamp(64px, 11vw, 140px)/1 var(--display); letter-spacing: -.05em;
-  background: linear-gradient(160deg, #fffefa, #f1e4c8);
-  box-shadow: inset 0 0 0 3px rgb(186 132 31 / .45), inset 0 0 0 11px #fffaf1, inset 0 0 0 13px rgb(186 132 31 / .25);
-  transform-origin: left center; backface-visibility: hidden;
-  animation: advent-swing 1000ms var(--ease-calm) 120ms forwards;
-}
-.advent-leaf > span { display: grid; justify-items: center; gap: 4px; }
-.advent-leaf svg { width: .3em; height: .3em; color: var(--gold-deep); }
-.advent-card[data-kind="finale"] + .advent-leaf { color: #4a2f05; background: linear-gradient(160deg, #ffe39a, #e5ad45); }
-@keyframes advent-swing { 18% { transform: rotateY(9deg); } 100% { transform: rotateY(96deg); opacity: 0; visibility: hidden; } }
-.advent-card > :not(.card-watermark) { position: relative; z-index: 1; }
-.advent-card[data-kind="finale"] { background: linear-gradient(170deg, #fffaf0, #fdf0cf); }
-.advent-card .advent-number { color: var(--party-accent); }
-.advent-kind { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 10px; border-radius: 20px; background: #fbefd6; color: #6b4108; font-weight: 750; }
-.advent-card[data-kind="coal"] .advent-kind { background: #2a2f45; color: #f4efe4; }
-.advent-card[data-kind="gift"] .advent-kind, .advent-card[data-kind="nisse"] .advent-kind { background: #fbe3dc; color: #8f2f20; }
-.advent-answer { scroll-margin-block: 24px 170px; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 18px 0 0; padding: 10px 18px; border-radius: 14px; background: var(--blue-wash); animation: result-arrive 520ms var(--ease-bounce); }
-.advent-answer span { color: var(--muted); font-size: 13px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
-.advent-answer strong { color: var(--accent); font: 900 clamp(24px, 3vw, 38px)/1.1 var(--display); overflow-wrap: anywhere; }
-.advent-note { margin: 10px 0 0; color: var(--muted); }
-.advent-decide { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
-.advent-decide > .advent-ask { flex: 1 1 100%; margin: 0; color: var(--ink); font-weight: 700; text-align: right; }
-.advent-card .party-card-footer > .card-go:last-child { margin-left: auto; }
-.advent-closest .button { gap: 6px; }
-.advent-closest .button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); border-color: transparent; }
-.advent-results .result-illustration { color: #2f7d55; }
-.advent-results .standings li { --team-color: var(--accent); }
-.advent-results .standings strong { color: var(--ink); font-size: clamp(17px, 1.9vw, 23px); }
-.advent-awards { justify-content: flex-start; margin-bottom: 4px; }
-.advent-sooty svg { color: #b3402f; }
-
-/* Its row in the library carries a little badge in season, and its gift hops. */
-.game-card .season-badge { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 5px; padding: 3px 10px 3px 8px; border-radius: 20px; background: #fbe3dc; color: #8f2f20; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; line-height: 1.2; }
-.game-art[data-format="advent"] { --art-surface: #ffd9ca; --art-motion: art-gift; }
-@keyframes art-gift { 20% { transform: translateY(-6px) rotate(-9deg); } 40% { transform: translateY(0) rotate(5deg) scaleY(.9); } 62% { transform: translateY(-3px) rotate(-3deg); } 80% { transform: none; } }
-
-/* Snow behind the calendar, falling where the other games' bubbles rise. */
-.backdrop-flake { position: absolute; top: -16px; border: 1px solid rgb(36 78 135 / .14); border-radius: 50%; background: radial-gradient(circle, #fffefa 0 38%, rgb(176 199 232 / .75) 64%, rgb(176 199 232 / 0) 74%); opacity: 0; animation: flake-fall linear infinite; }
-@keyframes flake-fall {
-  0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  8% { opacity: .9; }
-  50% { transform: translate3d(var(--sway), 56vh, 0); }
-  92% { opacity: .8; }
-  100% { transform: translate3d(calc(var(--sway) * -.5), 112vh, 0); opacity: 0; }
-}
-
+.midnight-recap .drink-line { flex-wrap: wrap; row-gap: 2px; margin: 0; color: #56380a; font-size: clamp(15px, 1.4vw, 18px); }
+.midnight-kind { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 10px; border-radius: 20px; background: #fbefd6; color: #6b4108; font-weight: 750; }
+.midnight-answer { scroll-margin-block: 24px 170px; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 18px 0 0; padding: 10px 18px; border-radius: 14px; background: var(--blue-wash); animation: result-arrive 520ms var(--ease-bounce); }
+.midnight-answer span { color: var(--muted); font-size: 13px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.midnight-answer strong { color: var(--accent); font: 900 clamp(24px, 3vw, 38px)/1.1 var(--display); overflow-wrap: anywhere; }
+.midnight-note { margin: 10px 0 0; color: var(--muted); }
+.midnight-decide { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.midnight-decide > .midnight-ask { flex: 1 1 100%; margin: 0; color: var(--ink); font-weight: 700; text-align: right; }
+.midnight-awards { justify-content: flex-start; margin-bottom: 4px; }
 @media (max-width: 740px) {
-  .advent-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .advent-door { aspect-ratio: 1.25; font-size: clamp(20px, 6.4vw, 28px); }
-  .advent-play .advent-heading { font-size: clamp(28px, 8.6vw, 40px); }
-  .advent-calendar { border-radius: 18px; }
-  .advent-star { width: 24px; height: 24px; }
-  .advent-stage { gap: 12px; }
-  .advent-decide > .advent-ask { text-align: left; }
+  .midnight-decide > .midnight-ask { text-align: left; }
 }
-/* The setup page's calendar is a picture: six across at every size, so it stays short on a phone. */
-.advent-preview .advent-calendar { margin: clamp(12px, 2vw, 20px); }
-.advent-preview .advent-doors { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.advent-preview .advent-door { min-height: 0; aspect-ratio: 1.1; font-size: clamp(14px, 1.6vw, 20px); border-radius: 7px; }
-.advent-preview .advent-door > svg { width: 18px; }
 @media (orientation: landscape) and (max-height: 500px) {
-  .advent-stage { grid-template-columns: minmax(190px, .7fr) minmax(0, 1.7fr); grid-template-rows: auto 1fr; align-items: start; column-gap: 18px; row-gap: 8px; }
-  .advent-stage > .advent-calendar { grid-column: 2; grid-row: 1 / span 2; padding: 6px 12px 10px; }
-  .advent-stage > .advent-footer { grid-column: 1; grid-row: 2; flex-direction: column; font-size: 13px; }
-  .advent-doors { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
-  /* A door here is about a finger wide: a ratio would make the finger's height widen it into the next one. */
-  .advent-stage .advent-door { aspect-ratio: auto; height: 46px; font-size: 20px; }
-  .advent-stage .advent-door::after { right: 4px; width: 5px; height: 5px; }
-  .advent-play .advent-heading { font-size: clamp(22px, 4.4vw, 32px); }
-  .advent-star { width: 20px; height: 20px; }
-  .advent-lights { height: 12px; margin-top: -8px; }
-  .advent-recap { padding-block: 4px; }
-}
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 659px) {
-  /* Eight doors a row would leave each less than a finger's width. */
-  .advent-doors { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .advent-stage .advent-door { font-size: 18px; }
+  .midnight-recap { padding-block: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .advent-leaf { display: none; }
-  .advent-play .advent-heading, .advent-play .advent-heading .turn-name, .advent-play .advent-heading .turn-name::after, .advent-hint[data-miss], .advent-recap,
-  .advent-answer, .advent-star, .advent-lights i, .advent-doors button.advent-door[data-miss] { animation: none; }
-  .advent-doors > li[data-next] button.advent-door { animation: none; filter: drop-shadow(0 0 7px rgb(255 206 97 / .9)); }
-  .advent-doors button.advent-door, .advent-doors button.advent-door:hover, .advent-doors button.advent-door:active { transform: none; transition: none; }
-  .backdrop-flake { top: var(--rest); opacity: .7; }
+  .midnight-recap, .midnight-answer { animation: none; }
 }
 
 /* Countdown to Midnight, the New Year's Eve special. A clock hangs in a night sky over a row of rooftops, and its
@@ -3017,10 +2874,10 @@ button.advent-door { cursor: pointer; }
 @media (min-width: 900px) and (min-height: 501px) {
   .midnight-card.party-card.question-panel { padding-block: clamp(18px, 3.4vh, 38px); }
   .midnight-card.party-card.question-panel h1 { font-size: clamp(27px, min(3.9vw, 5.6vh), 60px); }
-  .midnight-card .advent-answer { margin-top: clamp(8px, 1.8vh, 18px); padding-block: 7px; }
+  .midnight-card .midnight-answer { margin-top: clamp(8px, 1.8vh, 18px); padding-block: 7px; }
   .midnight-card :is(.party-card-footer, .party-instruction) { margin-top: clamp(10px, 2.2vh, 26px); }
 }
-.midnight-card .advent-kind { margin-left: auto; }
+.midnight-card .midnight-kind { margin-left: auto; }
 /* One colour, not a sweep of two: the button docked at a phone's foot stands on a strip of the same. */
 .midnight-card[data-kind="midnight"] { --party-card: #fdf3da; }
 /* The count gives way before the kind of card takes a row of its own. */
@@ -3043,7 +2900,6 @@ button.advent-door { cursor: pointer; }
 .midnight-standings li { --team-color: var(--accent); }
 .midnight-standings strong { color: var(--ink); font-size: clamp(17px, 1.9vw, 23px); }
 
-.season-badge[data-format="midnight"] { background: var(--yellow-wash); color: #5b3a05; }
 .game-art[data-format="midnight"] { --art-surface: var(--yellow-wash); --art-motion: art-pop; }
 @keyframes art-pop { 18% { transform: rotate(-14deg); } 34% { transform: rotate(10deg); } 50% { transform: translateY(-7px) rotate(-4deg) scale(1.14); } 74% { transform: translateY(1px) scaleY(.94); } }
 
@@ -3082,9 +2938,9 @@ button.advent-door { cursor: pointer; }
   .midnight-stage .midnight-clock { width: 104px; }
   .midnight-card.party-card.question-panel { padding-top: 12px; }
   /* The question stands beside its two answers, so the dock is one row and the card is read above it. */
-  .midnight-card .advent-decide { flex-wrap: nowrap; align-items: center; width: 100%; }
-  .midnight-card .advent-decide > .advent-ask { flex: 1 1 0; min-width: 0; line-height: 1.2; }
-  .midnight-card .advent-decide > .button { flex: 0 1 auto; }
+  .midnight-card .midnight-decide { flex-wrap: nowrap; align-items: center; width: 100%; }
+  .midnight-card .midnight-decide > .midnight-ask { flex: 1 1 0; min-width: 0; line-height: 1.2; }
+  .midnight-card .midnight-decide > .button { flex: 0 1 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .clock-hand { transition: none; }
@@ -3875,6 +3731,286 @@ button.advent-door { cursor: pointer; }
 .list-edit-check { font-size: 14px; }
 @media (max-width: 560px) {
   .list-edit > ol, .list-edit--outside > ol { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Light the Fuse, the New Year's special among the drinking games. The whole game is one night sky: the hour at the
+   top, what the last firework said in the middle, and five rockets in their bottles at the foot. The sky is as tall
+   as the screen leaves room for, so the rockets are always under the thumb. */
+[data-party="fireworks"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
+.fw-sky {
+  position: relative; isolation: isolate; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-width: 0;
+  min-height: clamp(460px, calc(100dvh - 214px), 780px); padding: clamp(14px, 1.8vw, 24px) clamp(14px, 2.6vw, 36px) 0;
+  overflow: clip; border-radius: 26px; color: #fffaf1; text-align: center;
+  background:
+    radial-gradient(circle at 23% 31%, rgb(255 254 250 / .8) 0 1.2px, transparent 1.8px) 0 0 / 211px 173px,
+    radial-gradient(circle at 71% 64%, rgb(255 254 250 / .6) 0 1px, transparent 1.6px) 37px 12px / 157px 139px,
+    radial-gradient(circle at 44% 82%, rgb(255 254 250 / .45) 0 .9px, transparent 1.5px) 80px 53px / 113px 127px,
+    radial-gradient(circle at 12% 55%, rgb(255 230 170 / .7) 0 1.4px, transparent 2px) 19px 91px / 331px 269px,
+    radial-gradient(120% 70% at 50% 108%, rgb(255 138 107 / .34), transparent 62%),
+    linear-gradient(180deg, #050d4a, #0a1b86 62%, #2338ae);
+  box-shadow: 0 18px 40px rgb(17 26 78 / .22);
+}
+.fw-sky::after { content: ""; position: absolute; inset: 5px; border: 2px solid rgb(255 206 97 / .42); border-radius: 21px; pointer-events: none; }
+.fw-sky [data-tone="gold"] { --tone: #ffce61; }
+.fw-sky [data-tone="coral"] { --tone: #ff8a6b; }
+.fw-sky [data-tone="sky"] { --tone: #9fd0ff; }
+.fw-sky [data-tone="mint"] { --tone: #8fe3b6; }
+.fw-sky [data-tone="rose"] { --tone: #ffa3c7; }
+.fw-night, .fw-air { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.fw-town { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(96px, 21%, 160px); }
+.fw-town-back { fill: #0a1768; }
+.fw-town-front { fill: #060e47; }
+.fw-town-clock { fill: #ffe39a; }
+.fw-town-windows rect { fill: #ffce61; opacity: .8; animation: fw-window 9s ease-in-out infinite; animation-delay: calc(var(--order) * -1.7s); }
+@keyframes fw-window { 46%, 58% { opacity: .8; } 52% { opacity: .2; } }
+
+/* Other people's fireworks over the roofs. */
+.fw-far { position: absolute; width: clamp(34px, 5vw, 62px); translate: -50% -50%; opacity: 0; animation: fw-far ease-out infinite; }
+.fw-far line { stroke: var(--tone); stroke-width: 1.6; stroke-linecap: round; }
+@keyframes fw-far { 0% { transform: scale(.1); opacity: 0; } 4% { opacity: .85; } 15% { transform: scale(1); opacity: .6; } 24%, 100% { transform: scale(1.12) translateY(4px); opacity: 0; } }
+
+.fw-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding-bottom: 12px; font-size: 15px; font-weight: 700; }
+.fw-clock { display: inline-flex; align-items: center; gap: 7px; color: var(--gold); font: 800 clamp(18px, 1.9vw, 24px)/1 var(--display); font-variant-numeric: tabular-nums; }
+.fw-count { color: rgb(255 250 241 / .85); font-variant-numeric: tabular-nums; }
+.fw-progress { position: absolute; right: 0; bottom: 0; left: 0; display: block; width: 100%; height: 4px; overflow: hidden; appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; background: rgb(255 250 241 / .18); }
+.fw-progress::-webkit-progress-bar { background: transparent; }
+.fw-progress::-webkit-progress-value { border-radius: 4px; background: var(--gold); transition: width 700ms var(--ease-calm); }
+.fw-progress::-moz-progress-bar { border-radius: 4px; background: var(--gold); }
+
+/* The rule that holds, kept in sight until the next one. */
+.fw-rule { justify-self: center; display: inline-flex; align-items: center; gap: 9px; max-width: 100%; margin: 10px 0 0; padding: 6px 16px 6px 12px; border: 1px solid rgb(255 206 97 / .5); border-radius: 22px; background: rgb(5 13 74 / .72); font-size: 15px; font-weight: 650; line-height: 1.25; text-align: left; }
+.fw-rule svg { flex: none; color: var(--gold); }
+.fw-rule small { color: var(--gold); font-size: 13px; font-weight: 700; }
+
+/* What the firework says: in the sky, in letters the table can read. */
+.fw-verdict { grid-row: 3; display: grid; align-content: center; justify-items: center; gap: clamp(8px, 1.4vh, 16px); min-width: 0; padding: 12px 0; container-type: inline-size; }
+.fw-verdict > * { max-width: 100%; }
+.fw-kind { display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px 5px 11px; border-radius: 20px; background: rgb(5 13 74 / .7); box-shadow: inset 0 0 0 1px rgb(255 206 97 / .55); color: var(--gold); font-size: 15px; font-weight: 750; }
+.fw-sky .fw-line {
+  max-width: min(100%, 19ch); margin: 0; font: 900 clamp(34px, min(5.4vw, 9vh), 78px)/1.03 var(--display); letter-spacing: -.035em; text-wrap: balance;
+  text-shadow: 0 2px 18px rgb(5 13 74 / .8), 0 0 2px rgb(5 13 74 / .9); overflow-wrap: anywhere;
+}
+.fw-sky .fw-line[data-long] { max-width: min(100%, 24ch); font-size: clamp(28px, min(4.2vw, 7.4vh), 60px); }
+.fw-sky .fw-line:focus { outline: none; }
+.fw-verdict .drink-line { justify-content: center; flex-wrap: wrap; gap: 4px 9px; margin: 0; color: #fffaf1; font-size: clamp(19px, 2vw, 28px); font-weight: 700; text-shadow: 0 1px 12px rgb(5 13 74 / .9); text-wrap: balance; }
+.fw-verdict .sip-drops { color: var(--gold); }
+
+/* The way up. The rocket is drawn at the foot of a layer as tall as the sky, so it climbs by the layer's own height;
+   the line is written in the sky as it bursts. */
+.fw-flight { position: absolute; inset: 0; opacity: 0; animation: fw-climb 640ms cubic-bezier(.3, .1, .5, 1); }
+.fw-flight i { position: absolute; bottom: 70px; left: 50%; width: 7px; height: 26px; margin-left: -3.5px; border-radius: 6px 6px 3px 3px; background: var(--tone); box-shadow: 0 0 14px var(--tone); }
+.fw-flight i::after { content: ""; position: absolute; top: 90%; left: 50%; width: 4px; height: 92px; margin-left: -2px; border-radius: 4px; background: linear-gradient(180deg, #fff2c4, rgb(255 206 97 / .55) 30%, rgb(255 206 97 / 0)); }
+@keyframes fw-climb {
+  0% { transform: translate(calc(var(--from) * var(--pad, 84px)), 0); opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translate(0, -58%); opacity: 0; }
+}
+.fw-burst { --r: calc(clamp(120px, 21vw, 270px) * var(--size)); position: absolute; width: 0; height: 0; }
+.fw-burst b { position: absolute; inset: calc(var(--r) * -.9); border-radius: 50%; background: radial-gradient(closest-side, #fffaf1, color-mix(in srgb, var(--tone) 70%, transparent) 26%, transparent 72%); opacity: .13; animation: fw-flash 900ms ease-out var(--at) backwards; }
+.fw-burst i { --far: rotate(var(--turn)) translateY(calc(var(--r) * var(--reach) * -1)); position: absolute; top: calc(var(--long) / -2); left: -2.5px; --long: calc(var(--r) * .2); width: 5px; height: var(--long); transform: var(--far) scale(.7, 1); opacity: .34; animation: fw-spark 1700ms cubic-bezier(.12, .7, .3, 1) var(--at) backwards; }
+.fw-burst i::before { content: ""; position: absolute; inset: 0; border-radius: 5px; background: linear-gradient(180deg, #fffaf1, var(--tone) 34%, transparent); }
+.fw-burst i[data-inner] { --long: calc(var(--r) * .13); width: 4px; }
+.fw-air[data-still] .fw-burst :is(b, i) { animation: none; }
+@keyframes fw-flash { 0% { transform: scale(.05); opacity: 0; } 14% { opacity: 1; } 100% { transform: none; opacity: .13; } }
+@keyframes fw-spark {
+  0% { transform: rotate(var(--turn)) translateY(0) scale(.5, .3); opacity: 0; }
+  6% { opacity: 1; }
+  55% { transform: var(--far) scale(1, 1.25); opacity: 1; }
+  100% { transform: var(--far) scale(.7, 1); opacity: .34; }
+}
+/* A dud coughs a little smoke and falls back down. */
+.fw-puff { position: absolute; top: 38%; left: 50%; }
+.fw-puff i { position: absolute; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: radial-gradient(closest-side, rgb(214 220 240 / .7), rgb(214 220 240 / 0)); opacity: 0; animation: fw-puff 1300ms ease-out 620ms both; }
+.fw-puff i:nth-child(2) { --side: -26px; animation-delay: 700ms; }
+.fw-puff i:nth-child(3) { --side: 24px; animation-delay: 760ms; }
+@keyframes fw-puff { 0% { transform: scale(.3); opacity: 0; } 18% { opacity: .9; } 100% { transform: translate(var(--side, 0), -36px) scale(1.9); opacity: 0; } }
+
+.fw-verdict[data-flying] > * { animation: fw-written 420ms var(--ease-bounce) calc(600ms + var(--part, 0) * 90ms) backwards; }
+.fw-verdict[data-flying] > .fw-line { --part: 1; }
+.fw-verdict[data-flying] > .drink-line { --part: 3; }
+@keyframes fw-written { from { opacity: 0; transform: translateY(10px) scale(.86); } }
+/* A line in the air of a dud is as flat as the dud. */
+.fw-sky[data-kind="battery"] .fw-verdict[data-flying] { animation: fw-shake 700ms linear 620ms; }
+@keyframes fw-shake { 10%, 50%, 82% { transform: translate(-3px, 2px); } 26%, 66% { transform: translate(4px, -2px); } 40% { transform: translate(-2px, -3px); } }
+
+.fw-launch { grid-row: 4; display: grid; justify-items: center; gap: 4px; min-width: 0; padding-bottom: 14px; }
+.fw-turn { max-width: 100%; margin: 0; padding: 4px 18px 5px; border-radius: 24px; background: rgb(5 13 74 / .66); font-size: clamp(18px, 1.9vw, 25px); font-weight: 700; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.fw-turn strong { color: var(--gold); font-weight: 850; }
+.fw-turn[data-flying] { animation: scene-arrive 380ms var(--ease-settle) 1080ms backwards; }
+.fw-rockets { --pad: clamp(56px, 9vw, 96px); display: grid; grid-template-columns: repeat(5, minmax(0, var(--pad))); justify-content: center; width: 100%; }
+.fw-pad { position: relative; display: grid; justify-items: center; align-items: end; min-width: 44px; min-height: 108px; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; }
+.fw-pad > span { display: block; transition: transform 260ms var(--ease-bounce); }
+.fw-rocket { display: block; width: clamp(44px, 5vw, 56px); height: auto; overflow: visible; }
+.fw-tube { fill: var(--tone); }
+.fw-stripe { fill: rgb(255 250 241 / .8); }
+.fw-cone { fill: color-mix(in srgb, var(--tone) 74%, #7a1d10); }
+.fw-stick { fill: #d8b483; }
+.fw-fuse { fill: none; stroke: #e9dfc9; stroke-width: 1.6; stroke-linecap: round; }
+.fw-ember { fill: #ffe39a; opacity: 0; }
+.fw-bottle { fill: #2f7d55; stroke: #1d5a3b; stroke-width: 1; }
+.fw-foil { fill: #e2b04a; }
+.fw-label { fill: #fffaf1; opacity: .85; }
+.fw-rocket-body { transform-box: view-box; transform-origin: 24px 104px; }
+.fw-pad > [data-new] .fw-rocket-body { animation: fw-load 520ms var(--ease-bounce) 900ms backwards; }
+@keyframes fw-load { from { transform: translateY(-34px) scale(.7); opacity: 0; } }
+@media (hover: hover) {
+  .fw-pad:is(button):hover > span { transform: translateY(-6px) rotate(-3deg); }
+  .fw-pad:is(button):hover .fw-ember { opacity: 1; animation: fw-ember 340ms linear infinite; }
+}
+@keyframes fw-ember { 50% { opacity: .35; } }
+.fw-pad:is(button):active > span { transform: translateY(3px) scale(.96); }
+.fw-pad:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* The countdown is the table's: a number as large as the sky takes, and a way past it. */
+.fw-sky .fw-ten { margin: 0; color: var(--gold); font: 900 clamp(150px, min(34vw, 44vh), 380px)/.9 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.06em; text-shadow: 0 0 60px rgb(255 206 97 / .45); animation: fw-count 900ms var(--ease-settle); }
+.fw-sky .fw-ten[data-last] { color: #fffaf1; }
+@keyframes fw-count { from { transform: scale(1.5); opacity: 0; } }
+.fw-sky .fw-midnight { min-height: 56px; margin: 12px 0 24px; padding-inline: 30px; background-color: #f3c55f; color: #3f2804; font-size: clamp(18px, 1.6vw, 22px); font-weight: 850; box-shadow: 0 5px 0 #a06a12, 0 14px 26px rgb(5 13 74 / .5); }
+@media (hover: hover) { .fw-sky .fw-midnight:hover:not(:disabled) { background-color: #f9d27a; } }
+.fw-sky .fw-midnight:active { transform: translateY(3px); box-shadow: 0 2px 0 #a06a12, 0 8px 16px rgb(5 13 74 / .5); }
+.fw-sky .fw-skip.text-button, .fw-sky .fw-skip.text-button:hover:not(:disabled) { min-height: 48px; margin: 12px 0 24px; padding-inline: 18px; border-radius: 999px; background: #0a1560; color: #fffaf1; text-decoration-color: rgb(255 250 241 / .6); }
+.fw-footer { margin: 12px 4px 0; color: var(--muted); font-size: 14px; text-align: center; }
+
+/* Midnight, and the evening's tally under it. */
+.fw-sky--midnight { grid-template-rows: minmax(0, 1fr); min-height: clamp(380px, 62dvh, 620px); padding-bottom: clamp(70px, 12vh, 130px); }
+.fw-sky--midnight .fw-verdict { grid-row: 1; }
+.fw-year { margin: 0; color: var(--gold); font: 900 clamp(76px, min(17vw, 26vh), 210px)/.86 var(--display); letter-spacing: -.05em; text-shadow: 0 0 50px rgb(255 206 97 / .5); animation: name-land 900ms var(--ease-bounce) backwards; }
+.fw-sky--midnight .fw-burst :is(b, i) { animation-duration: 3.2s; animation-iteration-count: infinite; animation-fill-mode: both; }
+.fw-sky--midnight .fw-burst b { animation-name: fw-flash-again; }
+.fw-sky--midnight .fw-burst i { animation-name: fw-spark-again; }
+@keyframes fw-flash-again { 0% { transform: scale(.05); opacity: 0; } 3% { opacity: .8; } 20%, 100% { transform: scale(1.1); opacity: 0; } }
+@keyframes fw-spark-again {
+  0% { transform: rotate(var(--turn)) translateY(0) scale(.5, .3); opacity: 0; }
+  3% { opacity: 1; }
+  30% { transform: var(--far) scale(1, 1.25); opacity: 1; }
+  54%, 100% { transform: var(--far) scale(.6, 1); opacity: 0; }
+}
+.fireworks-results { margin-top: 18px; }
+.fireworks-results h2 { font: 850 clamp(22px, 2.4vw, 32px)/1.1 var(--display); letter-spacing: -.02em; }
+.fireworks-results .dragon-awards { justify-content: flex-start; margin: 12px 0 4px; }
+.fireworks-standings li { --team-color: var(--accent); }
+.fireworks-standings strong { color: var(--ink); font-size: clamp(17px, 1.9vw, 23px); }
+
+/* The setup page's sky is a picture. */
+.fireworks-preview .fw-sky { display: block; min-height: 0; height: clamp(230px, 24vw, 330px); margin: clamp(12px, 2vw, 20px); padding: 0; border-radius: 20px; }
+.fireworks-preview .fw-burst { --r: calc(94px * var(--size)); }
+.fireworks-preview .fw-burst :is(b, i) { animation: none; }
+.fireworks-preview .fw-burst b { opacity: .3; transform: scale(.7); }
+.fireworks-preview .fw-burst i { opacity: .95; }
+.fireworks-preview .fw-rockets { --pad: 58px; position: absolute; right: 0; bottom: 8px; left: 0; }
+.fireworks-preview .fw-pad { min-height: 0; }
+.fireworks-preview .fw-rocket { width: 40px; }
+.fireworks-kinds .dragon-trick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.game-art[data-format="fireworks"] { --art-surface: #d9e2ff; --art-motion: art-rocket; }
+@keyframes art-rocket { 22% { transform: translate(-3px, 4px); } 30% { transform: translate(-3px, 5px) rotate(-4deg); } 55% { transform: translate(9px, -12px) scale(.94); } 80%, 100% { transform: none; } }
+
+@media (max-width: 700px) {
+  .fw-sky { min-height: clamp(430px, calc(100dvh - 176px), 720px); border-radius: 20px; }
+  .fw-sky .fw-line { font-size: clamp(30px, 10vw, 46px); }
+  .fw-sky .fw-line[data-long] { font-size: clamp(24px, 7.6vw, 36px); }
+  .fw-top { padding-bottom: 10px; }
+  .fw-rockets { --pad: 64px; }
+  .fw-sky--midnight { min-height: min(56dvh, 460px); }
+  .fireworks-results .dragon-awards { justify-content: center; }
+  .fw-burst { --r: calc(clamp(110px, 38vw, 170px) * var(--size)); }
+}
+/* A phone lying sideways: the sky takes the screen, the line stands to the left and the rockets to the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .fw-sky { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); column-gap: 16px; min-height: max(236px, calc(100dvh - 92px)); padding: 10px 16px 0; }
+  .fw-top { grid-column: 1 / -1; padding-bottom: 8px; }
+  .fw-rule { grid-column: 1; margin-top: 6px; font-size: 14px; }
+  .fw-verdict { grid-row: 3; grid-column: 1; gap: 6px; padding: 4px 0 26px; }
+  .fw-launch { grid-row: 2 / span 2; grid-column: 2; align-content: end; max-width: 290px; padding-bottom: 6px; }
+  .fw-rockets { --pad: 54px; }
+  .fw-pad { min-height: 92px; }
+  .fw-rocket { width: 38px; }
+  .fw-sky .fw-line { font-size: clamp(24px, 5vw, 40px); }
+  .fw-sky .fw-line[data-long] { font-size: clamp(20px, 3.8vw, 30px); }
+  .fw-verdict .drink-line { font-size: 17px; }
+  .fw-turn { font-size: 17px; }
+  .fw-sky .fw-ten { font-size: min(46vh, 190px); }
+  .fw-footer { margin-top: 6px; font-size: 13px; }
+  .fw-sky--midnight { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding-bottom: 60px; }
+  .fw-sky--midnight .fw-verdict { grid-row: 1; padding-bottom: 0; }
+  .fw-year { font-size: min(30vh, 120px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fw-air .fw-flight, .fw-puff, .fw-far { display: none; }
+  .fw-verdict > *, .fw-verdict[data-flying] > *, .fw-sky[data-kind] .fw-verdict[data-flying], .fw-turn[data-flying], .fw-ten, .fw-year,
+  .fw-town-windows rect, .fw-pad > [data-new] .fw-rocket-body { animation: none; }
+  /* The bursts stand still in the sky behind the line. */
+  .fw-burst :is(b, i), .fw-sky--midnight .fw-burst :is(b, i) { animation: none; }
+}
+
+/* ---- Quiz of the Year, the New Year's special among the trivia games ----
+   Played like the Quickfire Quiz; what is its own is the calendar leaf that says which month is being asked
+   about, the story read out with an answer, and the builder's two questions: where from, and what about. */
+.game-art[data-format="year"] { --art-surface: #d9e2ff; --art-motion: art-paper; }
+@keyframes art-paper {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  22% { transform: rotate(-11deg) translateY(-4%); }
+  48% { transform: rotate(7deg) translateY(-9%); }
+  74% { transform: rotate(-3deg) translateY(-2%); }
+}
+
+/* Where the table is from: tiles like the topics', with a flag each, of which one is always picked. */
+.country-picker .topic-grid button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 5px 12px rgb(36 78 135 / .2); }
+.country-picker .topic-grid button[aria-checked="true"] > svg:first-child { color: inherit; }
+.country-flag { flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgb(17 26 78 / .16); }
+.topic-grid button[aria-checked="true"] > .country-flag { box-shadow: 0 0 0 1.5px #fffaf0; }
+.country-picker input { border-radius: 30px; padding-inline: 16px; animation: scene-arrive 420ms var(--ease-settle) backwards; }
+.area-picker .topic-grid button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@container (min-width: 600px) {
+  .country-picker .topic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .area-picker .topic-grid button:last-child:nth-child(odd) { grid-column: auto; }
+}
+@media (hover: hover) {
+  .country-picker .topic-grid button[aria-checked="true"]:hover { background: var(--accent); border-color: var(--accent); }
+}
+
+/* The twelve questions of a draft, by month: a small wall calendar. */
+.item-picker--year { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.item-picker--year button { min-width: 0; padding-inline: 2px; font-size: 15px; }
+/* Under each month stands what its question is worth: the harder ones are worth more. */
+.item-picker--year button:has(small) { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 48px; line-height: 1.1; }
+.item-picker--year button small { font-size: 12px; font-weight: 700; opacity: .72; }
+.item-picker--year:has(small) { margin-bottom: 8px; }
+.draft-fields .worth-note { margin: 0 0 16px; }
+@media (max-width: 480px) { .item-picker--year { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* A leaf torn off the calendar, a touch off straight, over the question it belongs to. */
+.month-leaf { display: inline-grid; flex: none; justify-items: center; min-width: 96px; margin: 0; overflow: hidden; border-radius: 9px; background: #fffdf6; box-shadow: 0 0 0 1px rgb(17 26 78 / .14), 0 5px 12px rgb(17 26 78 / .13); rotate: -2.4deg; }
+.month-leaf small { justify-self: stretch; padding: 2px 10px 3px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 750; line-height: 1.25; letter-spacing: .09em; text-align: center; }
+.month-leaf strong { padding: 4px 13px 6px; color: var(--ink); font: 800 clamp(18px, 1.9vw, 24px)/1.15 var(--display); white-space: nowrap; }
+.question-top:has(.month-leaf) { align-items: center; justify-content: flex-start; }
+.question-top:has(.month-leaf) .page-context { margin: 0; }
+.question-top:has(.month-leaf) .point-count { margin-left: auto; }
+.turn-enter .month-leaf { transform-origin: 50% 0; animation: month-turn 720ms var(--ease-settle) 120ms backwards; }
+@keyframes month-turn { from { opacity: 0; transform: perspective(500px) rotateX(-82deg); } }
+.month-leaf strong::first-letter { text-transform: uppercase; }
+.answer-row:has(.sold-story) { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 14px; margin-bottom: 17px; }
+.answer-row:has(.sold-story) .revealed-answer { margin: 0; }
+.answer-row .sold-story { flex: 1 1 340px; align-items: center; }
+.answer-row .sold-story > svg { margin-top: 0; }
+.turn-enter .revealed-answer + .sold-story { animation: scene-arrive 480ms var(--ease-settle) 260ms backwards; }
+.results .year-wish:not(.page-context) { color: var(--accent); font: 800 clamp(20px, 2.6vw, 30px)/1.2 var(--display); }
+@media (max-width: 480px) {
+  .question-top:has(.month-leaf) { gap: 11px; }
+  .month-leaf { min-width: 82px; }
+  .month-leaf strong { padding: 3px 10px 5px; font-size: 17px; }
+  .question-top:has(.month-leaf) .page-context { font-size: 14px; line-height: 1.25; }
+}
+/* A harder question is worth more, so on the smallest phones the question's number gives its room to the points:
+   the month says where in the year the game is. It is still read out. */
+@media (max-width: 359px) {
+  .question-top:has(.month-leaf) .page-context { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-page .month-leaf { display: inline-flex; align-items: center; min-width: 0; rotate: none; }
+  .play-page .month-leaf small { padding: 4px 8px; }
+  .play-page .month-leaf strong { padding: 2px 10px; font-size: 16px; }
+  .play-page .answer-row:has(.sold-story) { margin-bottom: 10px; }
 }
 
 /* Example questions and answers under a game's first page (src/GameGuide.jsx): plain reading, quieter than the

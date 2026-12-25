@@ -19,19 +19,18 @@ import { useLanguage } from "./Language.jsx";
 import { PartyGame } from "./PartyGame.jsx";
 import { Backdrop } from "./Backdrop.jsx";
 import { BackButton } from "./Controls.jsx";
-import { AdventGame, AdventSetup } from "./Advent.jsx";
 import { MidnightGame, MidnightSetup } from "./Midnight.jsx";
 import { AuctionGame, AuctionSetup } from "./Auction.jsx";
+import { FireworksGame, FireworksSetup } from "./Fireworks.jsx";
 import { DragonGame, DragonSetup } from "./Dragon.jsx";
 import { pageIn, pagePath } from "./pages.mjs";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
-import { createSession, formats, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts } from "./game.mjs";
+import { createSession, formats, hasChoices, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts, rulesKey } from "./game.mjs";
 import { createPartySession, drinkLevel, isPartyFormat, partyAction, readRoster } from "./party.mjs";
 import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSeenLots, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
 import { createDragonSession, dragonAction, dragonFinished, dragonFormat } from "./dragon.mjs";
-import { adventAction, adventFinished, adventFormat, createAdventSession } from "./advent.mjs";
 import { createMidnightSession, midnightAction, midnightFinished, midnightFormat } from "./midnight.mjs";
 import {
   auctionAction, auctionFinished, auctionFormat, createAuctionSession, seenLots, unsoldOwnLots,
@@ -39,6 +38,7 @@ import {
 import { motionOff } from "./motion.mjs";
 import { lostGame, screenFormat, tableCheck, tableUpdate } from "./table.mjs";
 import { TopTenGame } from "./TopTen.jsx";
+import { createFireworksSession, fireworksAction, fireworksFinished, fireworksFormat, seenLines } from "./fireworks.mjs";
 import { createTopTenSession, topTenAction, topTenFinished, topTenFormat } from "./top10.mjs";
 
 // The admin panel is for the people who run the site, so its code is only fetched when one of them opens it.
@@ -53,7 +53,7 @@ const seenLotsKey = "roundcraft.lots-seen.1";
 const draftKey = (format) => `roundcraft.draft.1.${format}`;
 
 // The drinking games with screens of their own and no builder: a reload or Forward finds their setup page.
-const ownFormats = [dragonFormat, adventFormat, auctionFormat, midnightFormat];
+const ownFormats = [dragonFormat, auctionFormat, fireworksFormat, midnightFormat];
 
 function readSession(fallback) {
   return savedSession(readSaved(sessionKey, fallback));
@@ -118,9 +118,9 @@ function gameLabel(t, { format, title }) {
 function finishedSession(session) {
   if (!session) return false;
   if (session.format === dragonFormat) return dragonFinished(session);
-  if (session.format === adventFormat) return adventFinished(session);
   if (session.format === midnightFormat) return midnightFinished(session);
   if (session.format === auctionFormat) return auctionFinished(session);
+  if (session.format === fireworksFormat) return fireworksFinished(session);
   if (session.format === topTenFormat) return topTenFinished(session);
   if (session.turnOrder) return session.completed.length === session.turnOrder.length;
   return isPartyFormat(session.format) ? session.completed.length === formats[session.format].count : isOver(session);
@@ -291,7 +291,7 @@ function Setup({ format, game, players, friends = [], onPlayersChange, onEdit, o
               onEdit();
               setTimers(event.target.checked);
             }} />
-            <span>{t("setup.timers")}<small>{t(format === "board" ? "setup.timersHint" : `setup.timersHint.${format}`)}</small></span>
+            <span>{t("setup.timers")}<small>{t(format === "board" ? "setup.timersHint" : `setup.timersHint.${hasChoices(format) ? "quiz" : format}`)}</small></span>
           </label>}
           <div className="go-dock">
             {/* What is missing is said beside the button it holds back. */}
@@ -304,7 +304,7 @@ function Setup({ format, game, players, friends = [], onPlayersChange, onEdit, o
           <GameArt format={format} size={86} />
           <div className="setup-game-copy">
             <h2 lang={gameLanguage(game)}>{game.title}</h2>
-            <p>{t(`format.${format}.rules`)}</p>
+            <p>{t(rulesKey(format, game))}</p>
             {game.final && <p>{t("format.board.rulesExtra")}</p>}
           </div>
         </aside>
@@ -340,7 +340,7 @@ export function App() {
     return !marked && arrival.format ? { page: "edit", format: arrival.format } : { page: "home" };
   });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
-    [...Object.keys(formats), dragonFormat, auctionFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
+    [...Object.keys(formats), dragonFormat, auctionFormat, fireworksFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
   ));
   const [session, setSession] = useState(() => readSession(null));
   const [nextSession, setNextSession] = useState(null);
@@ -414,16 +414,16 @@ export function App() {
   const party = isPartyFormat(format);
   const truthDare = format === truthDareFormat;
   const dragon = format === dragonFormat;
-  const advent = format === adventFormat;
   const auction = format === auctionFormat;
+  const fireworks = format === fireworksFormat;
   const midnight = format === midnightFormat;
   // Top 10 is made in the builder like the other trivia games and has a play screen of its own.
   const topTen = format === topTenFormat;
   // The drinking games without a deck: each has its own setup and play screens.
-  const ownScreens = truthDare || dragon || advent || auction || midnight;
-  // Dragon's Teeth, the Advent Calendar, Countdown to Midnight and Under the Hammer move the focus and the page
-  // themselves between rounds, doors, cards and lots.
-  const round = page === "play" && session && !lost && !dragon && !advent && !midnight && !auction
+  const ownScreens = truthDare || dragon || auction || fireworks || midnight;
+  // Dragon's Teeth, Countdown to Midnight, Under the Hammer and Light the Fuse move the focus and the page
+  // themselves between rounds, cards, lots and rockets.
+  const round = page === "play" && session && !lost && !dragon && !midnight && !auction && !fireworks
     ? (topTen ? session.round : party || truthDare ? session.completed.length : session.current?.index) : null;
   const sessionIsFinished = finishedSession(session);
   const finished = page === "play" && !lost && sessionIsFinished;
@@ -449,7 +449,7 @@ export function App() {
     const before = played.current;
     played.current = session ? { id: session.id, finished: sessionIsFinished } : null;
     if (page !== "play" || lost || !session || !sessionIsFinished || before?.id !== session.id || before.finished) return;
-    const minutes = launched.current?.id === session.id ? Math.round((Date.now() - launched.current.at) / 60000) : undefined;
+    const minutes = launched.current && launched.current.id === session.id ? Math.round((Date.now() - launched.current.at) / 60000) : undefined;
     track("finish", { format: session.format, detail: { minutes } });
   }, [page, session?.id, sessionIsFinished]);
   // An address with `?admin` opens the admin panel, after signing in if nobody is; with an invite's code it first
@@ -750,7 +750,7 @@ export function App() {
           // On the team page the step already done is the way back to it. In a game the steps only show the way come.
           onMake: page === "setup" ? () => setScreen({ page: "edit", format }) : undefined,
         }} />
-      {page !== "home" && <Backdrop kind={lost ? "quiet" : advent ? "snow" : midnight ? "embers" : page !== "play" || !session ? "quiet" : dragon ? "embers"
+      {page !== "home" && <Backdrop kind={lost ? "quiet" : midnight ? "embers" : page !== "play" || !session ? "quiet" : dragon || fireworks ? "embers"
         : party || ownScreens ? "party" : "trivia"} session={session} />}
       <main ref={main} key={lost ? "lost" : `${page}-${format ?? "catalog"}`} className="page-scene" data-arrives={arrives ? "" : undefined}>
         {/* The game that was here has been replaced from another tab: say so, and offer the game that is on the table. */}
@@ -779,13 +779,14 @@ export function App() {
         {page === "edit" && dragon && <DragonSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks, language }, content.dragon))} />}
-        {page === "edit" && advent && <AdventSetup {...rosterProps} onBack={home}
-          onStart={(names) => start(createAdventSession(names, { drinks, language }, content.advent))} />}
         {page === "edit" && midnight && <MidnightSetup {...rosterProps} onBack={home}
           onStart={(names, settings) => start(createMidnightSession(names, { ...settings, drinks, language }, content.midnight))} />}
         {page === "edit" && auction && <AuctionSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(auctionSession(names, { ...settings, drinks }))} />}
+        {page === "edit" && fireworks && <FireworksSetup draft={drafts[format]}
+          {...rosterProps} onUpdate={updateDraft} onBack={home}
+          onStart={(names, settings) => start(createFireworksSession(names, { ...settings, drinks, language }, content.fireworks))} />}
         {page === "edit" && !ownScreens && <Editor key={`${format}-${opened}`} format={format} draft={drafts[format]} onUpdate={updateDraft}
           takeReveal={takeReveal}
           {...rosterProps} onBack={home}
@@ -816,12 +817,6 @@ export function App() {
           onDrinksChange={changeDrinksInPlay(dragonAction)}
           onReplay={() => replay((previous) => createDragonSession(previous.players, { ...previous, language }, content.dragon))}
           onExit={home} />}
-        {page === "play" && !lost && advent && <AdventGame session={session}
-          onAction={(action) => updateSession((previous) => adventAction(previous, action))}
-          onDrinksChange={changeDrinksInPlay(adventAction)}
-          onReplay={() => replay((previous) => createAdventSession(previous.players, { drinks: drinkLevel(previous), language },
-            content.advent))}
-          onExit={home} />}
         {page === "play" && !lost && midnight && <MidnightGame session={session}
           onAction={(action) => updateSession((previous) => midnightAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(midnightAction)}
@@ -833,6 +828,13 @@ export function App() {
           onDrinksChange={changeDrinksInPlay(auctionAction)}
           // The next sale of the evening: the host's lots that are still unsold, and others of ours.
           onReplay={() => replay((previous) => auctionSession(previous.players, { ...previous, ownLots: unsoldOwnLots(previous) }))}
+          onExit={home} />}
+        {page === "play" && !lost && fireworks && <FireworksGame session={session}
+          onAction={(action) => updateSession((previous) => fireworksAction(previous, action))}
+          onDrinksChange={changeDrinksInPlay(fireworksAction)}
+          // The next box of the evening has other lines in it than the ones this table has had.
+          onReplay={() => replay((previous) => createFireworksSession(previous.players,
+            { ...previous, drinks: drinkLevel(previous), language, seen: seenLines(previous) }, content.fireworks))}
           onExit={home} />}
         {page === "play" && !lost && topTen && <TopTenGame session={session}
           onAction={(action) => updateSession((previous) => topTenAction(previous, action))}

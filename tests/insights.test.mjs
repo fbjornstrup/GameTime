@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
 import {
   actionNames, adminLinkIn, automated, browserName, change, deviceOf, draftSources, eventFormats, eventNames, eventOf,
-  eventPages, feedbackContext, feedbackEntry, feedbackKinds, feedbackProblem, feedbackReady, funnelSteps, overviewOf,
+  eventPages, feedbackContext, feedbackEntry, feedbackKinds, feedbackProblem, feedbackReady, funnelSteps, overviewOf, retiredFormats,
   scaleTop, sourceOf,
 } from "../src/insights.mjs";
 import { languages } from "../src/i18n/languages.mjs";
@@ -201,10 +201,7 @@ test("the database takes the events, pages, games and languages the site sends",
   };
   assert.deepEqual(listed("name"), eventNames);
   assert.deepEqual(listed("page"), eventPages);
-  // Two games the database learned with the `new_year` migration, before the branch that brings them is merged. When
-  // they are in `eventFormats`, this list goes.
-  const ahead = ["fireworks", "year"].filter((format) => !eventFormats.includes(format));
-  assert.deepEqual(listed("format").filter((format) => !ahead.includes(format)), eventFormats);
+  assert.deepEqual(listed("format"), eventFormats);
   assert.deepEqual(listed("language").sort(), languages.map(({ code }) => code).sort());
   assert.deepEqual(listed("kind"), feedbackKinds);
 });
@@ -214,10 +211,19 @@ test("every game the library lists can be counted", async () => {
   const { partyFormats } = await import("../src/party.mjs");
   const { truthDareFormat } = await import("../src/truth-dare.mjs");
   const { dragonFormat } = await import("../src/dragon.mjs");
-  const { adventFormat } = await import("../src/advent.mjs");
   const { auctionFormat } = await import("../src/auction.mjs");
+  const { fireworksFormat } = await import("../src/fireworks.mjs");
   const { midnightFormat } = await import("../src/midnight.mjs");
-  for (const format of [...Object.keys(formats), ...Object.keys(partyFormats), truthDareFormat, dragonFormat, adventFormat, auctionFormat, midnightFormat]) {
+  for (const format of [...Object.keys(formats), ...Object.keys(partyFormats), truthDareFormat, dragonFormat, auctionFormat, fireworksFormat, midnightFormat]) {
     assert.ok(eventFormats.includes(format), format);
+  }
+  // A game that was taken out keeps its name for the numbers it left, and is no game of the library any more.
+  const { groupFormats } = await import("../src/pages.mjs");
+  const { default: english } = await import("../src/i18n/en.mjs");
+  assert.deepEqual(retiredFormats, ["advent"]);
+  for (const format of retiredFormats) {
+    assert.ok(eventFormats.includes(format), format);
+    assert.ok(!Object.values(groupFormats).flat().includes(format), format);
+    assert.ok(english.ui[`format.${format}.name`], format);
   }
 });

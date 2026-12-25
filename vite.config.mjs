@@ -32,14 +32,19 @@ function gameApi({ apiKey, model }) {
   return { name: "roundcraft-game-api", configureServer: register, configurePreviewServer: register };
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const localSettings = process.env.LOCALAPPDATA
     ? loadEnv(mode, join(process.env.LOCALAPPDATA, "Roundcraft"), "OPENAI_")
     : {};
   const env = { ...localSettings, ...loadEnv(mode, process.cwd(), "OPENAI_") };
   return {
     // The build a bug report was sent from: the commit the site was built at, where the host says which.
-    define: { __BUILD__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || "local") },
+    define: {
+      __BUILD__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || "local"),
+      // A preview build and the dev server list the New Year's games whatever the date (src/seasons.mjs), so they
+      // can be tried before their season. The live site goes by the calendar.
+      __EARLY_SEASON__: JSON.stringify(command === "serve" || process.env.VERCEL_ENV === "preview"),
+    },
     build: { outDir: "dist/client" },
     optimizeDeps: { include: ["react", "react-dom/client"] },
     server: {

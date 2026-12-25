@@ -31,13 +31,14 @@ const rules = {
   quiz: ["format.quiz.rules"],
   connection: ["format.connection.rules"],
   top10: ["format.top10.rules"],
+  year: ["format.year.rules"],
   likely: ["format.likely.rules"],
   never: ["format.never.rules"],
   "truth-dare": ["truthDare.rules", "truthDare.rulesNote"],
   dragon: ["dragon.rules", "dragon.rulesNote"],
-  advent: ["advent.rules", "advent.rulesNote"],
   midnight: ["midnight.rules", "midnight.rulesNote"],
   auction: ["auction.rules", "auction.rulesNote"],
+  fireworks: ["fireworks.rules", "fireworks.rulesNote"],
 };
 
 // A text in a language, without the soft hyphens that only help a narrow screen.

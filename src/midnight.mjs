@@ -23,12 +23,8 @@ export const cardKinds = [...Object.keys(mixes[1]), "midnight"];
 // What a language's ready-made content needs at least: the longest game without a card twice.
 export const midnightNeeds = mixes[2];
 
-// The game is in the library from the day after Christmas Day to the end of New Year's Day.
-export function newYearSeason(date = new Date()) {
-  const month = date.getMonth();
-  const day = date.getDate();
-  return (month === 11 && day >= 26) || (month === 0 && day === 1);
-}
+// The game is in the library from the day after Christmas Day to the end of New Year's Day (src/seasons.mjs).
+export { newYearSeason } from "./seasons.mjs";
 
 // The year the game counts down to: the coming one, or the one that has just begun when it is played in the first
 // half of a year.
