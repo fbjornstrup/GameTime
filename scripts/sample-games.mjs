@@ -19,6 +19,8 @@
 // or change; with --raw also the figures and rivals the checker wrote down for a Top 10 list.
 //
 // --rounds 8 asks for a Top 10 game of that many rounds, one to ten, where the builder's stepper would.
+//
+// --plain writes and checks a Top 10 game without the web search, from what the model knows, for a comparison.
 import { writeFileSync } from "node:fs";
 import { handleGenerate } from "../server/generate.mjs";
 import { boardSize } from "../src/game.mjs";
@@ -32,6 +34,8 @@ const roundsIndex = args.indexOf("--rounds");
 const listRounds = roundsIndex >= 0 ? Number(args.splice(roundsIndex, 2)[1]) : undefined;
 const checkIndex = args.indexOf("--check");
 const checked = checkIndex >= 0 && args.splice(checkIndex, 1).length > 0;
+const plainIndex = args.indexOf("--plain");
+const search = !(plainIndex >= 0 && args.splice(plainIndex, 1).length > 0);
 if (!args.length) {
   console.error("Give at least one case, such as board:mixed:en:Geography");
   process.exit(1);
@@ -83,6 +87,7 @@ function recorder(notes) {
       entry.tokens = payload.usage?.output_tokens;
       entry.reasoning = payload.usage?.output_tokens_details?.reasoning_tokens;
       entry.state = payload.status;
+      entry.searches = (payload.output ?? []).filter((part) => part.type === "web_search_call").map((part) => part.action?.query ?? part.action?.type ?? "?");
       const output = payload.output?.flatMap((part) => part.content ?? []).find((part) => part.type === "output_text")?.text;
       entry.draft = output && JSON.parse(output);
     } catch {
@@ -94,10 +99,11 @@ function recorder(notes) {
 
 function printRaw(notes) {
   const lines = ["", "  Parts as they were written:"];
-  for (const { name, seconds, status, state, tokens, reasoning, input, draft } of notes) {
+  for (const { name, seconds, status, state, tokens, reasoning, searches, input, draft } of notes) {
     const told = ["subject", "kind", "area", "side", "sides", "taken", "otherHalf"].filter((key) => input[key]?.length)
       .map((key) => `${key}: ${[input[key]].flat().join(" / ")}`).join(" · ");
     lines.push("", `  [${name}] ${seconds} s · ${status} ${state ?? ""} · ${tokens ?? "?"} tokens, ${reasoning ?? "?"} of them reasoning${told ? ` · ${told}` : ""}`);
+    if (searches?.length) lines.push(`    searched ${searches.length}: ${searches.join(" | ")}`);
     if (!draft) continue;
     if (draft.title) lines.push(`    title: ${draft.title}`);
     if (draft.name) lines.push(`    name: ${draft.name}`);
@@ -107,7 +113,7 @@ function printRaw(notes) {
     if (draft.round) {
       const places = (list) => (list ?? []).map(({ entry, figure }) => `${entry} (${figure})`).join(" · ");
       const listed = new Set((draft.round.ranked ?? []).map(({ entry }) => entry));
-      lines.push(`    subject: ${draft.subject ?? ""}`, `    ${draft.round.question}`, `      ${places(draft.round.ranked)}`,
+      lines.push(`    subject: ${draft.subject ?? ""}${draft.round.holds === false ? " · DOES NOT HOLD" : ""}`, `    ${draft.round.question}`, `      ${places(draft.round.ranked)}`,
         `      rest of the field: ${places((draft.round.field ?? []).filter(({ entry }) => !listed.has(entry))) || "none"}`);
     }
     for (const result of name?.endsWith("top10_check") ? draft.results ?? [] : []) {
@@ -148,7 +154,7 @@ async function turns(difficulty, language, notes) {
 async function secondReading(format, game, language, notes, parts, country) {
   const began = Date.now();
   const reply = await handleGenerate(request({ format, check: { game }, notes, language, ...(country ? { country } : {}) }), {
-    apiKey: process.env.OPENAI_API_KEY || "added-by-the-proxy", model: process.env.OPENAI_MODEL,
+    apiKey: process.env.OPENAI_API_KEY || "added-by-the-proxy", model: process.env.OPENAI_MODEL, search,
     ...(raw ? { fetcher: recorder(parts) } : {}),
   });
   const result = await reply.json();
@@ -181,7 +187,7 @@ async function sample(spec) {
   const parts = [];
   try {
     const reply = await handleGenerate(request(body), {
-      apiKey: process.env.OPENAI_API_KEY || "added-by-the-proxy", model: process.env.OPENAI_MODEL,
+      apiKey: process.env.OPENAI_API_KEY || "added-by-the-proxy", model: process.env.OPENAI_MODEL, search,
       ...(raw ? { fetcher: recorder(parts) } : {}),
     });
     const result = await reply.json();
