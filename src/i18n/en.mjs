@@ -328,6 +328,10 @@ const ui = {
   "home.newYear": "New Year’s special",
   "home.make": "Create game",
   "home.makeGame": "Create game: {game}",
+  // The pop-up in the library that points at the New Year’s quiz.
+  "promo.year.title": "Have you tried our New Year’s quiz?",
+  "promo.try": "Try the quiz",
+  "promo.close": "Close",
 
   // Replacing a game in progress
   "replace.question": "Start a new game?",

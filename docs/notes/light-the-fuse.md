@@ -8,4 +8,4 @@ It is customised like the other drinking games: names, 12, 24 or 36 rockets, the
 
 The screen is one night sky with the town under it, and every number and line stands on it; a line over the town's roofs or lit windows has a dark ground of its own. The sips and the names are in gold. Movement is by transform and opacity, and with reduced motion the burst is simply there.
 
-It is in the library with Countdown to Midnight, from 26 December to New Year's Day (`newYearSeason` in `src/seasons.mjs`), and comes back every year by itself. It is counted by name (`eventFormats`): the `new_year` migration in `supabase/migrations/` did that and is applied to the project, with the host's yes.
+It is in the library with Countdown to Midnight, from the first of December to New Year's Day (`newYearSeason` in `src/seasons.mjs`), and comes back every year by itself. It is counted by name (`eventFormats`): the `new_year` migration in `supabase/migrations/` did that and is applied to the project, with the host's yes.
