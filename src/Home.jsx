@@ -1,35 +1,30 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowRight, Champagne, LinkSimple, Snowflake, X } from "@phosphor-icons/react";
+import { ArrowRight, Champagne, LinkSimple, X } from "@phosphor-icons/react";
 import { letterWidth } from "./DragonArt.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { FeedbackFoot } from "./Feedback.jsx";
 import { useLanguage } from "./Language.jsx";
-import { adventFormat, christmasSeason } from "./advent.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
-import { midnightFormat, newYearSeason } from "./midnight.mjs";
 import { motionOff } from "./motion.mjs";
 import { groupFormats, pagePath, plainClick, pressLink } from "./pages.mjs";
+import { inSeason, seasonalFormats } from "./seasons.mjs";
 
-// The library lists the trivia games first and the drinking games after them, each under its own label. From
-// November to Twelfth Night the Advent Calendar, the Christmas special, leads the drinking games, and between
-// Christmas and New Year Countdown to Midnight stands before it.
-const seasons = {
-  [adventFormat]: { on: christmasSeason, badge: "home.christmas", icon: Snowflake },
-  [midnightFormat]: { on: newYearSeason, badge: "home.newYear", icon: Champagne },
-};
-
+// The library lists the trivia games first and the drinking games after them, each under its own label. A game
+// made for a season leads its group while the season lasts (src/seasons.mjs): at New Year the quiz of the year,
+// Countdown to Midnight and Light the Fuse.
 function catalogGroups(date = new Date()) {
-  return Object.entries(groupFormats).map(([id, formats]) => (
-    { id, formats: formats.filter((format) => !seasons[format] || seasons[format].on(date)) }
-  ));
+  return Object.entries(groupFormats).map(([id, formats]) => ({ id, formats: formats.filter((format) => inSeason(format, date)) }));
 }
 
-// The badge a game of the season carries over its name.
+// What the badge on a season's game says, and its little picture.
+const seasonBadges = { newYear: { text: "home.newYear", icon: Champagne } };
+
 function SeasonBadge({ format }) {
   const { t } = useLanguage();
-  if (!seasons[format]) return null;
-  const { badge, icon: Icon } = seasons[format];
-  return <p className="season-badge" data-format={format}><Icon size={15} weight="bold" aria-hidden="true" />{t(badge)}</p>;
+  const badge = seasonBadges[seasonalFormats[format]];
+  if (!badge) return null;
+  const Icon = badge.icon;
+  return <p className="season-badge" data-season={seasonalFormats[format]}><Icon size={15} weight="bold" aria-hidden="true" />{t(badge.text)}</p>;
 }
 
 // A heading's words one by one, so they can arrive one after another. A language written without spaces

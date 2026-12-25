@@ -443,3 +443,10 @@ test("a sale of Under the Hammer survives a reload at every step", () => {
   assert.equal(savedSession(stored({ ...sale, bids: [1, 1] })), null);
   assert.equal(savedSession(stored({ ...sale, language: "xx" })), null);
 });
+
+test("a calendar left on a device from before the Advent Calendar was taken out is not opened", () => {
+  const calendar = { format: "advent", players: ["Anna", "Ben"], drinks: 1, language: "en", layout: [...Array(24).keys()],
+    doors: Array.from({ length: 24 }, (_, index) => (index === 23 ? { kind: "finale", question: "When?", answer: "1984" } : { kind: "gift" })),
+    log: [], open: false, revealed: false };
+  assert.equal(savedSession(calendar), null);
+});

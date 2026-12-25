@@ -8,8 +8,9 @@ These are the rules that hold everywhere. What the host decided about one game o
 | Top 10 | `docs/notes/top-10.md` |
 | Truth or Dare, Most Likely To, Never Have I Ever, or the drinking levels | `docs/notes/card-games.md` |
 | Dragon's Teeth | `docs/notes/dragons-teeth.md` |
-| Advent Calendar | `docs/notes/advent-calendar.md` |
 | Countdown to Midnight | `docs/notes/countdown-to-midnight.md` |
+| Light the Fuse | `docs/notes/light-the-fuse.md` |
+| Quiz of the Year | `docs/notes/quiz-of-the-year.md` |
 | Under the Hammer | `docs/notes/under-the-hammer.md` |
 | What the AI writes, its fact check, or how much of it a visitor gets | `docs/notes/ai-writing.md` |
 | The builder, "Who's playing?", back and forward, starting a new game | `docs/notes/making-a-game.md` |

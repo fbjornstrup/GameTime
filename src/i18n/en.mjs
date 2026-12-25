@@ -23,6 +23,8 @@ const ui = {
   "seo.connection.description": "A trivia game for game night: three clues lead to one answer, and every extra clue costs points. Eight rounds written for your topic. Free, on one screen.",
   "seo.top10.title": "Top 10 Quiz — ten answers, aim for number ten · One More",
   "seo.top10.description": "A host-led pub quiz for game night: everyone says an answer, then the top ten is revealed from #1 to #10. The place is the score. Lists for your topic. Free.",
+  "seo.year.title": "Quiz of the Year 2026 — a New Year’s Eve quiz · One More",
+  "seo.year.description": "Twelve questions about 2026, one from each month. Say what country you’re from and part of the quiz is about home. Easy, mixed or hard, on one screen. Free.",
   "seo.truth-dare.title": "Truth or Dare online — new questions every turn · One More",
   "seo.truth-dare.description": "Play Truth or Dare with friends on one phone. The game picks who goes next and writes fresh truths and dares, with twists like Double dare and Hot seat. 18+.",
   "seo.likely.title": "Most Likely To — questions written for your friends · One More",
@@ -31,12 +33,12 @@ const ui = {
   "seo.never.description": "A new deck of Never Have I Ever questions for a night with friends, from chill to chaotic. As a drinking game or dry, on one phone, with nothing to install. 18+.",
   "seo.dragon.title": "Dragon’s Teeth — a pull-a-tooth drinking game · One More",
   "seo.dragon.description": "Take turns pulling the dragon’s teeth. Most come out safely, but one bites, and whoever pulled it drinks. A quick drinking game on one phone, or play it dry. 18+.",
-  "seo.advent.title": "Advent Calendar drinking game — 24 doors · One More",
-  "seo.advent.description": "A Christmas party game for 2 to 12 friends: 24 doors of questions, challenges and surprises, opened in turn. With drinks or without, on one screen. 18+.",
   "seo.midnight.title": "New Year’s Eve drinking game — Countdown to Midnight · One More",
   "seo.midnight.description": "A New Year’s Eve party game for 2 to 12 friends: look back, make promises and predict the year ahead, card by card until midnight. With drinks or without. 18+.",
   "seo.auction.title": "Under the Hammer — a guess-the-price drinking game · One More",
   "seo.auction.description": "Guess what real things sold for: the closest bid takes the lot and the furthest off drinks. Sixty lots from treasures to oddities, for 2 to 12 friends. 18+.",
+  "seo.fireworks.title": "Light the Fuse — a New Year’s Eve drinking game · One More",
+  "seo.fireworks.description": "Take turns to light a firework: the sky says who drinks. An easy New Year’s Eve party game for 2 to 12 friends that ends with a countdown to midnight. 18+.",
   "seo.noscript": "One More runs in your browser and needs JavaScript. Turn it on to play.",
   "seo.share.alt": "Four friends laughing around a table with cards and a buzzer, beside the One More logo",
 
@@ -300,6 +302,10 @@ const ui = {
   "format.top10.name": "Top 10",
   "format.top10.tagline": "Ten answers. Aim for number ten.",
   "format.top10.rules": "Read the question, and everyone says one answer out loud. Reveal the list, then tap what each player said. The place is the score: #1 earns 1 point, #10 earns 10, and an answer that isn’t on the list earns nothing.",
+  "format.year.name": "Quiz of the Year",
+  "format.year.tagline": "2026 in twelve questions.",
+  "format.year.rules": "Twelve questions, one from each month of 2026. Read the question and its four choices. Everyone picks a letter and all say theirs together. Reveal the answer, read out what else happened, and tick everyone who got it. The harder the question, the more it is worth: 100, 200 or 300 points.",
+  "format.year.rules.flat": "Twelve questions, one from each month of 2026. Read the question and its four choices. Everyone picks a letter and all say theirs together. Reveal the answer, read out what else happened, and tick everyone who got it: 100 points each.",
   "format.likely.name": "Most Likely To",
   "format.likely.tagline": "Settle it with a vote.",
   "format.likely.rules": "Every name is on every card: vote for the friend it fits best. The friend the table picks tells the story, and drinks if the table is drinking. Any card can be passed.",
@@ -319,10 +325,13 @@ const ui = {
   "home.resume.live": "Game in progress",
   "home.resume.done": "Finished game",
   "home.group.party": "Play it dry · 18+",
-  "home.christmas": "Christmas special",
   "home.newYear": "New Year’s special",
   "home.make": "Create game",
   "home.makeGame": "Create game: {game}",
+  // The pop-up in the library that points at the New Year’s quiz.
+  "promo.year.title": "Have you tried our New Year’s quiz?",
+  "promo.try": "Try the quiz",
+  "promo.close": "Close",
 
   // Replacing a game in progress
   "replace.question": "Start a new game?",
@@ -360,6 +369,11 @@ const ui = {
   "drinks.dragon.aperitif": "One sip for a bite.",
   "drinks.dragon.house": "Two sips for a bite.",
   "drinks.dragon.last": "Three sips for a bite.",
+  "drinks.fireworks.dry": "No drinks: whoever is hit shouts “Happy New Year!”",
+  "drinks.fireworks.aperitif": "One sip a firework.",
+  "drinks.fireworks.house": "Two sips a firework.",
+  "drinks.fireworks.last": "Three sips a firework.",
+  "drinks.fireworks.note": "A sip is of whatever is in your glass, and water always counts. Anyone can pass. For adults of legal drinking age.",
   "vibe.sample.likely.easy": "For example: who’s most likely to head home before dessert?",
   "vibe.sample.likely.mixed": "For example: who’s most likely to sneak out without saying goodbye?",
   "vibe.sample.likely.hard": "For example: who’s most likely to leave their own party and text “How was it?” from bed?",
@@ -428,6 +442,7 @@ const ui = {
   "editor.summary.quiz": "10 questions · 4 choices each",
   "editor.summary.connection": "8 rounds · 3 clues each",
   "editor.summary.top10": {"one": "{count} question · 10 answers", "other": "{count} questions · 10 answers each"},
+  "editor.summary.year": "12 questions · January to December 2026",
   "editor.questions": "Number of questions",
   "editor.list.source": "Source",
   "editor.list.sourcePlaceholder": "UN population estimates, 2024",
@@ -558,6 +573,7 @@ const ui = {
   "play.connectionQuestion": "What’s the connection?",
   "play.connection": "Connection",
   "play.answer": "Answer",
+  "play.story": "The story",
   "play.whoRight": "Who got it right?",
   "play.tickHint": "Tick every player · {points} points each",
   "play.nobody": "No points · {next}",
@@ -596,7 +612,6 @@ const ui = {
   "top10.backToLast": "← Back to the last question",
   "sound.mute": "Mute sounds",
   "sound.unmute": "Turn sounds on",
-
 
   // Jeopardy: the tile that hides a bet
   // A Jeopardy clue is answered by the player whose turn it is
@@ -747,12 +762,14 @@ const ui = {
   // Dragon's Teeth
   "format.dragon.name": "Dragon’s Teeth",
   "format.dragon.tagline": "Pull a tooth. Hope it’s not the one.",
+  // The Advent Calendar was taken out of the site. Its name is kept for the numbers it left in the admin panel.
   "format.advent.name": "Advent Calendar",
-  "format.advent.tagline": "24 doors of questions, challenges and surprises.",
   "format.midnight.name": "Countdown to Midnight",
   "format.midnight.tagline": "The last hour of the year, one card at a time.",
   "format.auction.name": "Under the Hammer",
   "format.auction.tagline": "Guess the price. Furthest off drinks.",
+  "format.fireworks.name": "Light the Fuse",
+  "format.fireworks.tagline": "Light one. The sky says who drinks.",
   "dragon.intro": "Take turns pulling the dragon’s teeth. Most come out quietly. One bites.",
   "dragon.setup": "Dragon’s Teeth setup",
   "dragon.rounds": "Rounds",
@@ -822,82 +839,122 @@ const ui = {
   "dragon.pullCount": { one: "{count} tooth pulled", other: "{count} teeth pulled" },
   "dragon.teethPulled": { one: "{count} tooth pulled tonight", other: "{count} teeth pulled tonight" },
 
-  // The Advent Calendar, the Christmas special among the drinking games.
-  "advent.intro": "Twenty-four doors, opened one after another. Behind each one is a Christmas question, a little challenge, a game for the table, a gift, coal or an elf up to no good.",
-  "advent.setup": "Set up the Advent Calendar",
-  "advent.many": "The calendar takes up to 12 friends.",
-  "advent.start": "Open the calendar →",
-  "advent.preview": "An advent calendar with door 24 in gold",
-  "advent.rulesHeading": "How it works",
-  "advent.rules": "Take turns opening the doors in order, from 1 to 24. Answer right or do the challenge and you hand out sips; get it wrong or pass and you drink them.",
-  "advent.rulesNote": "A gift hands out double and coal drinks double. Door 24 is a guess for everyone, and whoever wins the most doors is the night’s Santa.",
-  "advent.label": "The advent calendar",
-  "advent.find": "{name}, open door {door}!",
-  "advent.findLast": "{name}, open the last door!",
-  "advent.findHint": "Find number {door} in the calendar.",
-  "advent.notThat": "That’s door {number}. Door {door} is still shut.",
-  "advent.door": "Door {number}",
-  "advent.doorDone": "Door {number}, opened",
-  "advent.progress": "Door {number} of {total}",
-  "advent.kind.quiz": "Christmas question",
-  "advent.kind.task": "Challenge",
-  "advent.kind.everyone": "The whole table",
-  "advent.kind.gift": "A gift",
-  "advent.kind.coal": "Coal",
-  "advent.kind.nisse": "Elf’s prank",
-  "advent.kind.finale": "Christmas Eve",
-  "advent.for": "For {name}",
-  "advent.reveal": "Reveal answer",
-  "advent.answer": "Answer",
-  "advent.didRight": "Did {name} get it?",
-  "advent.right": "Right",
-  "advent.wrong": "Wrong",
-  "advent.didTask": "Did {name} do it?",
-  "advent.done": "Done it",
-  "advent.pass": "Pass",
-  "advent.stuck": "Who got stuck?",
-  "advent.nobody": "Nobody",
-  "advent.gift.text": "Ho ho ho! A present for {name}.",
-  "advent.coal.text": "Coal! Santa’s list says {name} has been naughty this year.",
-  "advent.coal.dry": "Coal! {name} confesses their naughtiest moment of the year.",
-  "advent.nisse.toast": "The elf raises a glass to the whole table.",
-  "advent.nisse.toast.dry": "The elf wants a toast: everyone raises a glass and says “Merry Christmas!”",
-  "advent.nisse.buddy": "The elf ties {name} to a friend for this one. Who is it?",
-  "advent.nisse.buddy.dry": "The elf ties {name} to a friend, and together they wish the table a merry Christmas. Who is it?",
-  "advent.nisse.left": "The elf hops over to {next}.",
-  "advent.nisse.left.dry": "The elf hops over to {next}, who gives the table their best “Ho ho ho!”",
-  "advent.finale.hint": "Everyone guesses out loud. The closest guess wins.",
-  "advent.closest": "Who was closest? Tick everyone who was.",
-  "advent.continue": "Next door →",
-  "advent.finish": "See who won →",
-  "advent.drink.quiz": { one: "Right: hand out {count} sip. Wrong: drink it.", other: "Right: hand out {count} sips. Wrong: drink them." },
-  "advent.drink.task": { one: "Do it and hand out {count} sip. Pass and drink it.", other: "Do it and hand out {count} sips. Pass and drink them." },
-  "advent.drink.everyone": { one: "Whoever gets stuck drinks {count} sip.", other: "Whoever gets stuck drinks {count} sips." },
-  "advent.drink.gift": { one: "{name} hands out {count} sip.", other: "{name} hands out {count} sips." },
-  "advent.drink.coal": { one: "{name} drinks {count} sip.", other: "{name} drinks {count} sips." },
-  "advent.drink.toast": { one: "Everyone drinks {count} sip.", other: "Everyone drinks {count} sips." },
-  "advent.drink.buddy": { one: "{name} and the friend picked drink {count} sip each.", other: "{name} and the friend picked drink {count} sips each." },
-  "advent.drink.left": { one: "{next} drinks {count} sip.", other: "{next} drinks {count} sips." },
-  "advent.drink.finale": { one: "The closest guess hands out {count} sip.", other: "The closest guess hands out {count} sips." },
-  "advent.dry.quiz": "Answer right to win the door.",
-  "advent.dry.task": "Do it to win the door, or pass.",
-  "advent.dry.everyone": "No drinks tonight: whoever gets stuck takes a bow.",
-  "advent.dry.gift": "{name} wins this door.",
-  "advent.dry.finale": "The closest guess wins the last door.",
-  "advent.last.give": { one: "{names}: hand out {count} sip.", other: "{names}: hand out {count} sips." },
-  "advent.last.drink": { one: "{names}: drink {count} sip.", other: "{names}: drink {count} sips." },
-  "advent.last.won": "Door {number} goes to {names}.",
-  "advent.everyone": "Everyone",
-  "advent.over": "Merry Christmas!",
-  "advent.santa": "Tonight’s Santa: {name}",
-  "advent.santas": "Tonight’s Santas: {name}",
-  "advent.sooty": "Coal collector: {name}",
-  "advent.tally": "Doors won",
-  "advent.wonCount": { one: "{count} door", other: "{count} doors" },
-  "advent.opened": "All 24 doors open",
-  "advent.undo": "Undo",
+  // Quiz of the Year, the New Year’s special among the trivia games. Its questions are in src/i18n/year/.
+  "year.title": "That Was 2026",
+  "year.wish": "Happy New Year, everyone!",
+  "year.country": "Where are you from?",
+  "year.country.world": "The whole world",
+  "year.country.DK": "Denmark",
+  "year.country.DE": "Germany",
+  "year.country.FR": "France",
+  "year.country.GB": "United Kingdom",
+  "year.country.JP": "Japan",
+  "year.country.US": "United States",
+  "year.country.other": "Somewhere else",
+  "year.place": "Your country",
+  "year.placePlaceholder": "Norway, Canada, Brazil…",
+  "year.countryHint": "Up to five questions are from home, and the rest is the big news from the whole world.",
+  "year.countryHint.world": "All twelve questions are the big news from the whole world.",
+  "year.countryHint.other": "“Create game” looks up what happened there, so it takes a little longer.",
+  "year.needsPlace": "Write your country first, or pick one from the list.",
+  "year.areas": "What should we ask about?",
+  "year.area.politics": "News and politics",
+  "year.area.sport": "Sport",
+  "year.area.culture": "Music, film and TV",
+  "year.area.science": "Science and nature",
+  "year.area.odd": "Odd stories",
+  "year.areas.all": "A bit of everything. Tap what you want to leave out.",
+  "year.areas.some": "A month with nothing else to ask about may still bring another subject.",
+  "year.areas.none": "Nothing is picked, so we ask about all of it.",
+  "year.notesPlaceholder": "Anna got married in June. Tom knocked over the Christmas tree.",
+  "year.notesHint": "What happened to your group in 2026? Say roughly when, and one or two of them become a question.",
+  "year.storyHint": "Read out after the answer.",
+  "year.worthHint": "The harder a month’s question, the more it is worth: 100, 200 or 300 points.",
+  "year.notice.ready": "A quiz from our own collection of 2026 questions is ready.",
+  "year.notice.world": "Our own collection has nothing from there yet, so this quiz is about the whole world. “Create game” looks your country up.",
+  "year.notice.notFound": "We didn’t find enough news from there in time, so this quiz is about the whole world. You can try again.",
 
-  // Countdown to Midnight, the New Year's Eve special. It borrows the calendar's words for right, wrong and pass.
+  // Light the Fuse, the New Year’s special among the drinking games.
+  "fireworks.intro": "A box of fireworks and an hour to midnight. Light one, see what it says in the sky, and drink. That’s the whole game.",
+  "fireworks.setup": "Set up Light the Fuse",
+  "fireworks.many": "There’s room for 12 friends round the box.",
+  "fireworks.start": "Open the box →",
+  "fireworks.preview": "Fireworks over a town at night, with five rockets ready to light",
+  "fireworks.rulesHeading": "One tap, one drink",
+  "fireworks.rules": "Take turns to light a firework. It bursts, and the sky says who drinks: you, your neighbours, everyone in black, or the last one to touch the floor.",
+  "fireworks.rulesNote": "Nothing to answer and no dares. When the box is empty you count down to midnight together, and everyone clinks.",
+  "fireworks.size": "Fireworks in the box",
+  "fireworks.size.hint": "About {minutes} minutes.",
+  "fireworks.kinds": "What else is in the box?",
+  "fireworks.kinds.who": "Everyone who…",
+  "fireworks.kinds.who.short": "drinks if it fits",
+  "fireworks.kinds.last": "The last one to…",
+  "fireworks.kinds.last.short": "drinks",
+  "fireworks.kinds.together": "All together",
+  "fireworks.kinds.together.short": "do it, then drink",
+  "fireworks.kinds.rule": "House rules",
+  "fireworks.kinds.rule.short": "last till the next one",
+  "fireworks.kinds.hint": "Tap one to leave it out.",
+  "fireworks.kinds.none": "Just names, toasts and the odd dud.",
+  "fireworks.own": "Your own “everyone who…”",
+  "fireworks.own.placeholder": "Everyone who was at the summer house",
+  "fireworks.own.hint": "One per line. Each one goes in the box once.",
+  "fireworks.own.read": { one: "{count} line is in the box.", other: "{count} lines are in the box." },
+  "fireworks.own.left": { one: "{count} doesn’t fit in a box this size.", other: "{count} don’t fit in a box this size." },
+  "fireworks.undo": "Undo",
+  "fireworks.box": "{count} fireworks",
+  "fireworks.opening": "One hour to midnight",
+  "fireworks.progress": "{count} left",
+  "fireworks.first": "{name}, light the first one!",
+  "fireworks.next": "{name}, light the next one!",
+  "fireworks.pick": "Pick a rocket to light",
+  "fireworks.rocket": "Rocket {number}",
+  "fireworks.kind.you": "Backfire",
+  "fireworks.kind.all": "For everyone",
+  "fireworks.kind.give": "Your treat",
+  "fireworks.kind.sides": "Both sides",
+  "fireworks.kind.lands": "Stray rocket",
+  "fireworks.kind.pair": "Two at once",
+  "fireworks.kind.dud": "Dud",
+  "fireworks.kind.battery": "The big one",
+  "fireworks.kind.who": "Does it fit?",
+  "fireworks.kind.last": "Quick!",
+  "fireworks.kind.together": "All together",
+  "fireworks.kind.rule": "New rule",
+  "fireworks.sky.you": "It comes right back at {name}!",
+  "fireworks.sky.all": "Everyone!",
+  "fireworks.sky.give": "{name} is feeling generous",
+  "fireworks.sky.sides": "Sparks all over {names}",
+  "fireworks.sky.lands": "It comes down on {target}!",
+  "fireworks.sky.pair": "{name} and {target}, clink glasses!",
+  "fireworks.sky.dud": "Pfft. That was it.",
+  "fireworks.sky.battery": "The whole sky goes off!",
+  "fireworks.drink": { one: "Drink {count} sip.", other: "Drink {count} sips." },
+  "fireworks.drink.each": { one: "Drink {count} sip each.", other: "Drink {count} sips each." },
+  "fireworks.drink.all": { one: "Cheers! Everyone drinks {count} sip.", other: "Cheers! Everyone drinks {count} sips." },
+  "fireworks.drink.give": { one: "Hand out {count} sip.", other: "Hand out {count} sips." },
+  "fireworks.drink.together": { one: "Then drink {count} sip.", other: "Then drink {count} sips." },
+  "fireworks.drink.rule": { one: "Whoever forgets drinks {count} sip.", other: "Whoever forgets drinks {count} sips." },
+  "fireworks.drink.dud": "Nobody drinks. A good time for some water.",
+  "fireworks.drink.midnight": { one: "Clink with everyone and drink {count} sip.", other: "Clink with everyone and drink {count} sips." },
+  "fireworks.dry": "Shout “Happy New Year!”",
+  "fireworks.dry.all": "All together now: “Happy New Year!”",
+  "fireworks.dry.give": "Point at a friend, who shouts “Happy New Year!”",
+  "fireworks.dry.together": "Then all together: “Happy New Year!”",
+  "fireworks.dry.rule": "Whoever forgets shouts “Happy New Year!”",
+  "fireworks.dry.dud": "Nobody shouts. Enjoy the quiet.",
+  "fireworks.dry.midnight": "Clink with everyone, whatever is in your glass.",
+  "fireworks.empty": "The box is empty. Glasses ready!",
+  "fireworks.countdown": "Count down to midnight",
+  "fireworks.countAlong": "Everyone, out loud!",
+  "fireworks.skip": "Skip",
+  "fireworks.over": "Happy New Year!",
+  "fireworks.tally": "Hit by the most fireworks",
+  "fireworks.magnet": "Tonight’s rocket magnet: {name}",
+  "fireworks.hits": { one: "{count} hit", other: "{count} hits" },
+  "fireworks.litCount": "{count} fireworks lit",
+
+  // Countdown to Midnight, the New Year's Eve special.
   "midnight.intro": "The last hour of the year, one card at a time. Look back, make a promise the table has to believe, and point out who’ll do what next year. Every card moves the clock five minutes closer to midnight.",
   "midnight.setup": "Set up the countdown",
   "midnight.many": "The countdown takes up to 12 friends.",
@@ -938,6 +995,23 @@ const ui = {
   "midnight.foretold": "What the table says about {year}",
   "midnight.tally": "Cards won",
   "midnight.wonCount": { one: "{count} card", other: "{count} cards" },
+  "midnight.rulesHeading": "How it works",
+  "midnight.undo": "Undo",
+  "midnight.reveal": "Reveal answer",
+  "midnight.answer": "Answer",
+  "midnight.didRight": "Did {name} get it?",
+  "midnight.right": "Right",
+  "midnight.wrong": "Wrong",
+  "midnight.pass": "Pass",
+  "midnight.stuck": "Who got stuck?",
+  "midnight.nobody": "Nobody",
+  "midnight.everyone": "Everyone",
+  "midnight.drink.quiz": { one: "Right: hand out {count} sip. Wrong: drink it.", other: "Right: hand out {count} sips. Wrong: drink them." },
+  "midnight.drink.everyone": { one: "Whoever gets stuck drinks {count} sip.", other: "Whoever gets stuck drinks {count} sips." },
+  "midnight.drink.toast": { one: "Everyone drinks {count} sip.", other: "Everyone drinks {count} sips." },
+  "midnight.dry.everyone": "No drinks tonight: whoever gets stuck takes a bow.",
+  "midnight.last.give": { one: "{names}: hand out {count} sip.", other: "{names}: hand out {count} sips." },
+  "midnight.last.drink": { one: "{names}: drink {count} sip.", other: "{names}: drink {count} sips." },
   "auction.intro": "A T. rex, a film star’s jacket, a chicken nugget: all really sold. Everyone bids what they think the buyer paid. Closest takes the lot, furthest off drinks.",
   "auction.setup": "Set up the sale",
   "auction.many": "The saleroom seats twelve. Take a few names off the list.",
@@ -1048,127 +1122,6 @@ const dragonForfeits = [
   "Swap seats with a friend of your choice.",
   "Pay every friend at the table a compliment, one sentence each.",
 ];
-
-// The Advent Calendar's doors: Christmas questions with one short answer, little challenges, games for the
-// whole table ({name} is whoever opened the door) and closest-guess questions for door 24, each a year.
-const advent = {
-  "quiz": [
-    {
-      "question": "Which of Santa’s reindeer has a glowing red nose?",
-      "answer": "Rudolph"
-    },
-    {
-      "question": "In Charles Dickens’s ‘A Christmas Carol’, what is Scrooge’s first name?",
-      "answer": "Ebenezer"
-    },
-    {
-      "question": "Which country has sent London the big Christmas tree for Trafalgar Square every year since 1947?",
-      "answer": "Norway"
-    },
-    {
-      "question": "In ‘Home Alone’, which city is Kevin’s family flying to when they leave him behind?",
-      "answer": "Paris"
-    },
-    {
-      "question": "Which carol was first sung on Christmas Eve 1818 in a village church in Austria?",
-      "answer": "Silent Night"
-    },
-    {
-      "question": "In ‘It’s a Wonderful Life’, what is the angel Clarence trying to earn?",
-      "answer": "His wings"
-    },
-    {
-      "question": "What does ‘my true love’ give on the first day of Christmas in the song?",
-      "answer": "A partridge in a pear tree"
-    },
-    {
-      "question": "In which country do many families eat KFC for Christmas dinner, a habit that began with an advert in the 1970s?",
-      "answer": "Japan"
-    },
-    {
-      "question": "What colour are the berries of mistletoe?",
-      "answer": "White"
-    },
-    {
-      "question": "In which Swedish town has a giant straw Christmas goat been burned down so often that it is a running joke?",
-      "answer": "Gävle"
-    },
-    {
-      "question": "Which red-leaved Christmas plant is named after the first American envoy to Mexico?",
-      "answer": "Poinsettia"
-    },
-    {
-      "question": "In the film ‘Elf’, what is the name of the human raised by elves at the North Pole?",
-      "answer": "Buddy"
-    },
-    {
-      "question": "Saint Nicholas, the bishop behind Santa Claus, lived in what is now which country?",
-      "answer": "Turkey"
-    },
-    {
-      "question": "In ‘Jingle Bells’, how many horses pull the open sleigh?",
-      "answer": "One"
-    },
-    {
-      "question": "In ‘Die Hard’, which tower do thieves take over during a Christmas party?",
-      "answer": "Nakatomi Plaza"
-    },
-    {
-      "question": "Who composed the music for the ballet ‘The Nutcracker’?",
-      "answer": "Tchaikovsky"
-    },
-    {
-      "question": "What is the name of the Grinch’s dog?",
-      "answer": "Max"
-    },
-    {
-      "question": "In the Netherlands, what do children leave in their shoe for Sinterklaas’s horse?",
-      "answer": "A carrot"
-    }
-  ],
-  "task": [
-    "Sing the first line of a Christmas song the way a heavy-metal singer would.",
-    "Name four of Santa’s reindeer in fifteen seconds. The table counts.",
-    "Describe the worst present you have ever been given, in three words.",
-    "Hum a Christmas song. Someone has to guess it within twenty seconds.",
-    "Wish the table a merry Christmas in three different languages.",
-    "Cross the room like a reindeer on fresh ice.",
-    "Show the table how you would unwrap a present you secretly hate.",
-    "Explain in thirty seconds, with a straight face, how Santa fits down a chimney.",
-    "Make up a two-line Christmas rhyme about the friend on your right.",
-    "Give the speech you would make if this table were your office Christmas party."
-  ],
-  "everyone": [
-    "Going round, starting with {name}: name a Christmas film. The first one stuck loses.",
-    "Going round, starting with {name}: name a Christmas song. The first one stuck loses.",
-    "Going round, starting with {name}: name something that hangs on a Christmas tree. The first one stuck loses.",
-    "Going round, starting with {name}: name a Christmas food or sweet. The first one stuck loses.",
-    "On three, everyone points at the friend most likely to fall asleep on the sofa after Christmas dinner. Most fingers loses.",
-    "Going round, starting with {name}: say “merry Christmas” in a language nobody has used yet. The first one stuck loses."
-  ],
-  "finale": [
-    {
-      "question": "In what year was ‘Last Christmas’ by Wham! released?",
-      "answer": "1984"
-    },
-    {
-      "question": "In what year did ‘Home Alone’ come out in the United States?",
-      "answer": "1990"
-    },
-    {
-      "question": "In what year was ‘A Christmas Carol’ by Charles Dickens first published?",
-      "answer": "1843"
-    },
-    {
-      "question": "In what year was ‘All I Want for Christmas Is You’ by Mariah Carey released?",
-      "answer": "1994"
-    },
-    {
-      "question": "In what year was ‘Jingle Bells’ first published?",
-      "answer": "1857"
-    }
-  ]
-};
 
 // Countdown to Midnight's cards: looks back at the year, promises the table has to believe, New Year questions,
 // predictions everyone points at, games for the table and toasts. A prediction has to read well beside a name.
@@ -1305,6 +1258,84 @@ const auction = [
   { kind: "line", text: "The internet address sex.com (2010)", story: "In the nineties it was stolen from its owner with a forged letter.", price: 13000000, currency: "USD" },
 ];
 
+// The lines in the box of Light the Fuse. “Everyone who …” and “the last one to …” name who drinks; a line for the
+// whole table is done together, then everyone drinks; a rule holds until the next one. Everyday things, never a dare.
+const fireworks = {
+  who: [
+    "Everyone wearing something that glitters",
+    "Everyone dressed in black",
+    "Everyone whose phone is on the table",
+    "Everyone who has looked at the clock in the last hour",
+    "Everyone who got here late",
+    "Everyone who gave up on last year’s resolution",
+    "Everyone who joined a gym this year",
+    "Everyone who has spilled something tonight",
+    "Everyone who has fallen asleep before midnight on a New Year’s Eve",
+    "Everyone who still has the Christmas tree up",
+    "Everyone who has sent a message during this game",
+    "Everyone who burned something in the kitchen this year",
+    "Everyone who bought something this year and never used it",
+    "Everyone born in the first half of the year",
+    "Everyone who has already taken a photo tonight",
+    "Everyone who will be hungover at a family lunch tomorrow",
+    "Everyone who has eaten more than two desserts today",
+    "Everyone who has kissed somebody at midnight",
+    "Everyone who lost an umbrella this year",
+    "Everyone who knows all the words to a New Year’s song",
+  ],
+  last: [
+    "The last one to touch the floor",
+    "The last one to raise a glass",
+    "The last one to shout “Happy New Year!”",
+    "The last one to point at the door",
+    "The last one with a hand on their head",
+    "The last one to touch something gold",
+    "The last one to touch something green",
+    "The last one to clap three times",
+    "The last one to cover their eyes",
+    "The last one to hold up a napkin",
+    "The last one to make a noise like a rocket",
+    "The last one to put their phone face down",
+    "The last one to take somebody’s hand",
+    "The last one to point at the friend who lit this",
+    "The last one to stand up",
+    "The last one to look at the ceiling",
+  ],
+  together: [
+    "Clink with somebody you haven’t clinked with yet",
+    "Link arms with the friend next to you",
+    "Glasses in the wrong hand, everyone",
+    "Look the friend across from you in the eyes",
+    "One after another, like a wave round the table",
+    "On your feet, everyone",
+    "Say “cheers” in a language that isn’t yours",
+    "Hug the friend on your left",
+    "Hold your glass as high as you can",
+    "Swap seats with somebody",
+    "Eyes shut, everyone",
+    "Clink under the table",
+    "Pick somebody and drink at exactly the same moment",
+    "Balance on one leg, everyone",
+    "Thank somebody here for this year",
+    "Clink with your elbow locked straight",
+    "Raise a glass to somebody who isn’t here tonight",
+    "Everyone as close to the table as you can get",
+  ],
+  rule: [
+    "Nobody says “year”",
+    "No first names",
+    "Glasses in the left hand only",
+    "No pointing",
+    "Nobody says “drink”",
+    "No phones, not even for the time",
+    "Say “three, two, one” before you light one",
+    "Nobody says “yes”",
+    "No swearing",
+    "Nobody asks what time it is",
+    "Clink with somebody before every sip",
+  ],
+};
+
 // Words under a game's first page for whoever came from a search: example questions, and answers to what people
 // ask about the game (`GameGuide` in src/GameGuide.jsx). A game without them in a language shows no such section.
 const guides = {
@@ -1346,4 +1377,4 @@ const guides = {
   },
 };
 
-export default { ui, guides, samples, library, truthDare: readyPrompts, naughty, dragon: dragonForfeits, advent, midnight, auction };
+export default { ui, guides, samples, library, truthDare: readyPrompts, naughty, dragon: dragonForfeits, midnight, auction, fireworks };

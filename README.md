@@ -13,8 +13,9 @@ Make and host a custom party game on one shared screen.
 | **Truth or Dare** | The game picks the next friend, who picks Truth, Dare, or Surprise me. |
 | **Dragon's Teeth** | Take turns pulling one of the dragon's eleven teeth, upper or lower. Most come out quietly; one bites, and whoever pulled it drinks. Now and then a bite stings a little extra. A turn can always be passed. |
 | **Under the Hammer** | Guess what surprising things were sold for. The closest guess takes the lot. |
-| **Advent Calendar** | Twenty-four doors of questions, challenges and pranks. In the library from November to Twelfth Night. |
-| **Countdown to Midnight** | The last hour of the year, one card at a time. In the library from 26 December to New Year's Day. |
+| **Countdown to Midnight** | The last hour of the year, one card at a time. In the library from 1 December to New Year's Day. |
+| **Light the Fuse** | Take turns lighting a rocket; the sky says who drinks. No questions and no dares. In the library from 1 December to New Year's Day. |
+| **Quiz of the Year** | Twelve questions about 2026, one from each month, a little more about the country the table is from. Harder questions are worth more. In the library from 1 December to 6 January, with a little pop-up that points at it. |
 
 Choose **Create game** to build a round around your topic and your group’s inside jokes. Custom generation uses AI and needs an API key. The builder’s **Surprise me** action can also fill an editable draft from the built-in library when AI is unavailable.
 
@@ -54,11 +55,11 @@ Every page a search can lead to has an address of its own, in each language:
 | --- | --- |
 | `/` | The library |
 | `/trivia-games`, `/drinking-games` | The library showing one group |
-| `/jeopardy`, `/quickfire-quiz`, `/guess-the-connection`, `/top-10` | The trivia games |
-| `/truth-or-dare`, `/most-likely-to`, `/never-have-i-ever`, `/dragons-teeth`, `/advent-calendar`, `/countdown-to-midnight`, `/under-the-hammer` | The drinking games |
+| `/jeopardy`, `/quickfire-quiz`, `/guess-the-connection`, `/top-10`, `/quiz-of-the-year` | The trivia games |
+| `/truth-or-dare`, `/most-likely-to`, `/never-have-i-ever`, `/dragons-teeth`, `/countdown-to-midnight`, `/light-the-fuse`, `/under-the-hammer` | The drinking games |
 | `/da/…`, `/de/…`, `/fr/…`, `/ja/…` | The same pages in Danish, German, French and Japanese |
 
-The build writes one HTML file for each of the seventy addresses: the same app, with that page's own title, description, link-preview card and facts for search engines, and the page in plain words for readers that run no JavaScript. It also writes `sitemap.xml` and `robots.txt`. The titles and descriptions are the `seo.…` texts in the language files; the addresses are in `src/pages.mjs`; the writing is done by `scripts/site-pages.mjs`.
+The build writes one HTML file for each of the seventy-five addresses: the same app, with that page's own title, description, link-preview card and facts for search engines, and the page in plain words for readers that run no JavaScript. It also writes `sitemap.xml` and `robots.txt`. The titles and descriptions are the `seo.…` texts in the language files; the addresses are in `src/pages.mjs`; the writing is done by `scripts/site-pages.mjs`.
 
 Two things are not in the repository and are worth doing once for a site of your own:
 

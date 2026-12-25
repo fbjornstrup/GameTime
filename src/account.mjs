@@ -2,6 +2,7 @@ import { formats, gameContent, hasGameShape, maxTopics } from "./game.mjs";
 import { gameLanguage, isLanguage } from "./i18n/languages.mjs";
 import { isPartyFormat } from "./party.mjs";
 import { truthDareFormat } from "./truth-dare.mjs";
+import { yearFormat } from "./year.mjs";
 
 // An account is optional. It keeps the games a host saves from the builder in the One More Supabase project, so
 // they can be found again on any device. The address and the publishable key are public by design: what an account
@@ -114,6 +115,8 @@ export function savedGameRow(format, draft) {
   if (typeof draft.notes === "string") brief.notes = draft.notes.slice(0, 1500);
   if (typeof draft.difficulty === "string") brief.difficulty = draft.difficulty;
   if (format === "board" && Array.isArray(draft.topics)) brief.topics = draft.topics.slice(0, maxTopics);
+  // Where the players of a New Year's quiz are from and what it asks about, so a rewrite still knows.
+  if (format === yearFormat) for (const field of ["country", "place", "areas"]) if (draft[field] !== undefined) brief[field] = draft[field];
   return { format, title: game.title.slice(0, 72), language, game: { ...gameContent(format, game), language }, brief };
 }
 
@@ -178,7 +181,8 @@ export function draftFromSaved(row) {
   const brief = row.brief && typeof row.brief === "object" && !Array.isArray(row.brief) ? row.brief : {};
   const owner = typeof row.user_id === "string" && uuid.test(row.user_id) ? row.user_id : null;
   const draft = { game, ...(owner ? { saved: { id: entry.id, owner, stamp: gameStamp(entry.format, game) } } : {}) };
-  for (const field of ["topic", "notes", "difficulty"]) if (typeof brief[field] === "string") draft[field] = brief[field];
+  for (const field of ["topic", "notes", "difficulty", ...(entry.format === yearFormat ? ["country", "place"] : [])]) if (typeof brief[field] === "string") draft[field] = brief[field];
   if (Array.isArray(brief.topics)) draft.topics = brief.topics;
+  if (entry.format === yearFormat && Array.isArray(brief.areas)) draft.areas = brief.areas;
   return { format: entry.format, draft };
 }

@@ -1,21 +1,15 @@
 import { anyRepeat, answerKey, insideAnother, itemAnswer, sameAnswer } from "../src/answers.mjs";
-import { boardSize, canPlay, difficulties, finalIndex, formatItems, formats, gameContent, hasGameShape, itemCount, maxTopics,
+import { boardSize, canPlay, difficulties, finalIndex, formatItems, formats, gameContent, hasChoices, hasGameShape, itemCount, maxTopics,
   repeatedItems, replaceItem, roundItem, validCategory, validFinal, validItem, validReplacement } from "../src/game.mjs";
 import { defaultLanguage, isLanguage, languages } from "../src/i18n/languages.mjs";
 import { loreCards, noteFacts, shareFacts } from "../src/lore.mjs";
 import { isPartyFormat, partyExamples, partyPrefixes, partyVibes, shuffle, vibes } from "../src/party.mjs";
 import { listSize, maxOutside, rankedBy, roundsOf, sameRanking, tidyList, topTenFormat, topTenRounds, validList } from "../src/top10.mjs";
 import { cleanTruthDarePrompt, maxTruthDareTurns, truthDareChoices, truthDareFormat, validTruthDarePrompt } from "../src/truth-dare.mjs";
+import { yearFormat } from "../src/year.mjs";
+import { busy, deadline, error, firstGood, hedged, object, provider, text, timeForAnother, tuple, withinTime } from "./ask.mjs";
+import { factsOf, handleYear, tidyYearItem, unknownCountry, validYearBrief, yearCheck, yearChecks, yearItem } from "./year.mjs";
 
-const defaultModel = "gpt-6-luna";
-const text = { type: "string" };
-const tuple = (items, count) => ({ type: "array", items, minItems: count, maxItems: count });
-const object = (properties) => ({
-  type: "object",
-  properties,
-  required: Object.keys(properties),
-  additionalProperties: false,
-});
 const promptCard = object({ prompt: text });
 const finalClue = object({ category: text, question: text, answer: text });
 const items = {
@@ -24,6 +18,8 @@ const items = {
   connection: object({ clues: tuple(text, 3), answer: text }),
   // A Top 10 round: the ten entries in order, and up to three more that stand just outside the list.
   [topTenFormat]: object({ question: text, source: text, answers: tuple(text, listSize), outside: { type: "array", items: text, maxItems: maxOutside } }),
+  // A question of the New Year's quiz, which has a brief of its own (server/year.mjs).
+  [yearFormat]: yearItem,
   likely: promptCard,
   never: promptCard,
 };
@@ -273,6 +269,7 @@ const checkBrief = {
   quiz: "Each item is a multiple-choice question. correct is the zero-based position of the choice the writer marked as right, and marked repeats that choice. Exactly one of the four choices may be right, and it must be the marked one. If a second choice could be defended, change that choice so only one is right. A corrected item keeps four distinct choices of the same kind, with correct set to the position of the right one.",
   connection: "Each item has three clues and the connection that links them. Every clue must truly belong to the connection, and no other connection may fit all three clues equally well. If a clue does not belong, swap it for one that does; if another connection fits as well, change a clue to rule it out. A clue stays within five words and never contains the answer.",
 };
+checkBrief[yearFormat] = yearCheck.item;
 // The second reading of a Top 10 list. A checker that may search the web (`fresh`) reads the list against a source,
 // since a list of this year's season is past what it knows by heart; without the web it goes by its own figures.
 const listCheck = (fresh) => `The item is one round of a Top 10 game: a question that asks for the ten highest places of a real ranking, answers with the ten entries in order from first place to tenth, outside with up to three entries that stand just below them (places 11 to 13), and source, which names where the ranking comes from. Every player says one entry and scores the place it has, so an entry in the wrong place gives wrong points, and a question may ask for one of the ten: that is how the game is played. Lists like this are wrong about one time in three, and reading one over does not show it, so do the work in this order. First, figures: for each of the ten entries, in the item's order, write the figure ${fresh ? "the source you read gives it, or where the ranking cannot change the one you yourself know it by" : "you yourself know it by"}, as one plain number of the same kind for all ten: a count, a size, a year, or a date written as 19610412; for an official order with tie-breaks of its own, such as a final league table or a chart, the place the source gives. Second, rivals: go through everyone and everything else that could belong, beyond the English-speaking world as well (a worldwide list has Chinese films, Indian cities and Japanese companies on it), and write the four that are not among the ten but come closest to them, each with its figure. Third, doubt: one short sentence of at most 140 characters, in the language of the item, that tells the host which places of this list are the least certain and why. Only then give the verdict, by comparing: your figures must run strictly one way from first place to tenth, no two may be the same, and no rival may reach the figure of tenth place. The list is wrong when an entry does not belong among the ten, when one that belongs is missing, when two entries are in the wrong order or share a place, when an entry of outside belongs among the ten or is not the next in line, when the question leaves open what is counted or which year is meant, or when it dates the ranking to today or to ${fresh ? "a year or season that is not over" : "a year whose final figures you cannot know"}. For fix, return the whole round with the list put right, and add to the question what it left open. Never settle a tie with a rule of your own, such as alphabetical order: a tie for tenth place is a reason to replace. Use replace when you cannot be confident of the order, when two neighbouring places are tied or so close that sources disagree, when who belongs on the list is a matter of definition, or when the ranking is a matter of taste. The input's earlier list holds the questions of the rounds played before this one: when this round asks for the same ranking as one of them, even in other words or with the entries named another way, as the countries of a contest and their songs are, that is a reason to replace it too. For a round, replace writes nothing new: the host is shown your note and decides, so return the item as it is and say in the note, in one plain sentence, which places are unsettled, what is a matter of definition or taste, or which earlier round asks for the same ranking. Leave outside empty unless you are sure of it. Do not change a list only because a newer edition of its source may exist, as long as the question says which year it means, and do not reword a question that is clear. Each entry is a short name of at most 60 characters and the source at most 80.`;
@@ -460,11 +457,6 @@ function draftSchema(format) {
   return object({ title: text, items: tuple(items[format], formats[format].count) });
 }
 
-// `code` names the message, so the game can show it in the player's language.
-function error(message, status, code) {
-  return Response.json({ error: message, code }, { status });
-}
-
 // What a card must look like to read correctly after its fixed opening, per language.
 const cardGrammar = {
   likely: {
@@ -533,8 +525,6 @@ function levelOf(format, game, index, difficulty) {
   return Math.round(steps[0] + (hardest - steps[0]) * Math.min(1, index / last));
 }
 
-const busy = () => error("AI is busy or has reached its limit. Try again shortly.", 429, "busy");
-
 // About how many calls to the AI one request leads to, second tries counted in: what it takes from the allowance.
 // The check of a finished game counts its parts itself.
 export function requestCost(format, { replace, rounds } = {}) {
@@ -543,114 +533,15 @@ export function requestCost(format, { replace, rounds } = {}) {
   if (format === topTenFormat && replace) return 2 * searchCost;
   if (replace || isPartyFormat(format)) return 2;
   if (format === "board") return 8;
+  // The New Year's quiz is four quarters, a look-up for a country its facts do not cover, and a second try.
+  if (format === yearFormat) return 6;
   if (format !== topTenFormat) return 3;
   const count = roundsOf(rounds);
   return 2 + (count + spareLists(count)) * searchCost;
 }
 
-// How many times one request may search the web or open a page. Most rounds take two or three; the few that took
-// six or eight were also the ones that took most of a minute, and every search is paid for apiece.
-const maxSearches = 4;
 // What a request that may search the web takes from the allowance, against one for a request that may not.
 const searchCost = 2;
-
-// One request to the AI service: what it wrote, or the refusal to pass on to the host.
-// A request may bring a second version of itself that is allowed to search the web (`search`: its own instructions
-// and limit). That version is the one sent while searching works. The search is an extra, though, and never costs
-// a game: when the service turns the request down, the same thing is asked for without it, from what the model
-// knows. A model or an account without web search turns every such request down, so the rest of this game's
-// requests do not try again. "Too many requests" is of the moment (what a search reads counts towards the
-// account's limit a minute, and three games written at once went over it), so there only that one request goes without.
-function provider({ apiKey, model, fetcher, signal, search: wanted = true }) {
-  let searching = wanted;
-  const send = ({ instructions: task, input: content, name, schema, limit, effort }, web) => fetcher("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-    signal,
-    body: JSON.stringify({
-      // An empty OPENAI_MODEL setting means "use the default", like a missing one.
-      model: model || defaultModel,
-      store: false,
-      instructions: task,
-      input: JSON.stringify(content),
-      // The model's own reasoning counts towards this limit, and is several times the size of what it writes.
-      max_output_tokens: limit,
-      // Only a plan asks for less thought than the model's own level: it names subjects and states no facts.
-      ...(effort ? { reasoning: { effort } } : {}),
-      ...(web ? { tools: [{ type: "web_search" }], max_tool_calls: maxSearches } : {}),
-      text: { format: { type: "json_schema", name, strict: true, schema } },
-    }),
-  });
-  return async ({ search, ...asked }) => {
-    const web = searching && search ? { ...asked, ...search } : null;
-    let response = await send(web ?? asked, Boolean(web));
-    if (web && !response.ok) {
-      if (response.status !== 429) searching = false;
-      response = await send(asked, false);
-    }
-    if (response.status === 429) return { refusal: busy() };
-    if (!response.ok) return { refusal: error("AI is unavailable right now. Try again or use Surprise me.", 502, "unavailable") };
-    const payload = await response.json();
-    const output = payload.output?.flatMap((entry) => entry.content ?? [])
-      .find((entry) => entry.type === "output_text")?.text;
-    if (payload.status !== "completed" || !output) {
-      return { refusal: error("AI couldn’t finish this game. Try a different topic or try again.", 502, "unfinished") };
-    }
-    return { draft: JSON.parse(output) };
-  };
-}
-
-// Now and then the model thinks one part over for most of a minute while the others are back in twenty
-// seconds: a Japanese board failed whole because one category was still being written when the time ran
-// out. A part that is not back after `after` ms is asked for once more beside the first request, and
-// whichever of the two comes back first with something usable is taken.
-async function hedged(run, after, good) {
-  let timer;
-  const slow = Symbol("slow");
-  const first = run();
-  const early = await Promise.race([first, new Promise((resolve) => { timer = setTimeout(resolve, after, slow); })])
-    .finally(() => clearTimeout(timer));
-  if (early !== slow) return early;
-  const both = [first, run()];
-  return new Promise((resolve, reject) => {
-    let left = both.length;
-    let unusable;
-    both.forEach((attempt) => attempt.then((result) => {
-      if (good(result)) return resolve(result);
-      unusable ??= result;
-      if (--left === 0) resolve(unusable);
-    }, reject));
-  });
-}
-
-// The first of several attempts that comes back with something usable, or null when none does.
-function firstGood(attempts, good) {
-  return new Promise((resolve) => {
-    let left = attempts.length;
-    if (!left) resolve(null);
-    attempts.forEach((attempt) => attempt.then((result) => (good(result) ? resolve(result) : null), () => null)
-      .finally(() => { if (--left === 0) resolve(null); }));
-  });
-}
-
-// The time a request may take, and the signal that ends it: the limit, or the player leaving.
-// A second try must never cost the game it is meant to improve: it gets what is left of the time,
-// and when it is not back by then the first version stands. Resolves to null when the time runs out.
-function withinTime(promise, ms) {
-  let timer;
-  const late = new Promise((resolve) => { timer = setTimeout(() => resolve(null), ms); });
-  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
-}
-// The time a second try may take, or 0 when there is too little left to start one.
-function timeForAnother(started, budget) {
-  const left = budget - (Date.now() - started) - Math.min(3_000, budget * 0.1);
-  return left >= Math.min(12_000, budget * 0.25) ? left : 0;
-}
-
-function deadline(request, budget) {
-  const timeout = AbortSignal.timeout(budget);
-  return request.signal && AbortSignal.any ? AbortSignal.any([request.signal, timeout]) : timeout;
-}
 
 async function readJson(request) {
   const maxBytes = 48_000;
@@ -684,21 +575,28 @@ function checkParts(format, game) {
   }
   // A Top 10 round is a list of its own to read place by place, so every round is a part.
   if (format === topTenFormat) return game.items.map((_, index) => ({ indexes: [index] }));
+  // The New Year's quiz is read a quarter of the year at a time, beside the facts of those months.
+  if (format === yearFormat) return yearChecks();
   const { size } = halves[format];
   return [0, 1].map((part) => ({ indexes: Array.from({ length: size }, (_, position) => part * size + position) }));
 }
 
 // A second reading of the items of one part: what the checker would change, or why it could not say.
-async function checkPart(ask, { format, game, part, notes, language, today }) {
+async function checkPart(ask, { format, game, part, notes, language, today, country }) {
   const final = part.indexes[0] === finalIndex(format, game);
   const originals = part.indexes.map((index) => roundItem(format, game, index));
   // What a new item may not bring back: the game's other answers, or the questions of a Top 10 game's other rounds.
   const lists = format === topTenFormat;
+  // The checker knows no more of the quiz's year than the writer did, so it gets the same facts, and may look up
+  // what was written about a country they do not cover.
+  const year = format === yearFormat;
+  const search = year && unknownCountry(country);
   const others = [...formatItems(format, game), ...(game.final ? [game.final] : [])]
     .filter((item) => !originals.includes(item)).map((item) => lists ? item.question : itemAnswer(item)).filter((answer) => answer.trim());
   // A list is read against a source where the checker may search the web: what it knows by heart ends before this year.
   const brief = (fresh) => [checkBrief.role, final ? checkBrief.final : lists ? listCheck(fresh) : checkBrief[format], checkBrief.method,
-    checkBrief.verdicts, checkBrief.restraint, `Today's date is ${today}. ${fresh ? `${listLookup} ` : ""}${checkBrief.dated}`, checkBrief.output,
+    checkBrief.verdicts, checkBrief.restraint, ...(year ? [`Today's date is ${today}.`, yearCheck.facts, ...(search ? [yearCheck.unknown] : [])]
+      : [`Today's date is ${today}. ${fresh ? `${listLookup} ` : ""}${checkBrief.dated}`]), checkBrief.output,
     lists ? "Write plain text: no markdown and no numbers in front of the entries." : checkBrief.limits,
     ...languageInstruction(language)].join(" ");
   const { draft, refusal } = await ask({
@@ -707,13 +605,15 @@ async function checkPart(ask, { format, game, part, notes, language, today }) {
     input: {
       title: game.title,
       ...(part.category ? { category: part.category } : {}),
-      items: originals.map((item) => format === "quiz" ? { ...item, marked: itemAnswer(item) } : item),
+      items: originals.map((item) => hasChoices(format) ? { ...item, marked: itemAnswer(item) } : item),
+      ...(year ? { months: factsOf(part.indexes, country) } : {}),
       notes,
       avoid: others,
       // A later Top 10 round may not ask what an earlier one asks, in whatever words.
       ...(lists ? { earlier: game.items.slice(0, part.indexes[0]).map((item) => item.question) } : {}),
     },
     name: `${format}_check`, schema: checkSchema(final ? finalClue : items[format], originals.length, lists ? listWork : {}), limit: 8_000,
+    ...(search ? { search: 3 } : {}),
   });
   if (refusal) return { refusal };
   const results = draft?.results;
@@ -728,7 +628,7 @@ async function checkPart(ask, { format, game, part, notes, language, today }) {
       if (!lists || !unsoundList(figures, rivals)) return [];
       return [{ index, note: typeof doubt === "string" ? doubt.trim().slice(0, 200) : "" }];
     }
-    const item = lists ? tidyList(returned) : returned;
+    const item = lists ? tidyList(returned) : year ? tidyYearItem(returned) : returned;
     // A Top 10 round the checker would replace is a remark for the host and no more: a round it wrote in place
     // of a doubtful count of Nobel laureates asked for the ten latest award years, 2024 down to 2015.
     const changed = !(lists && verdict === "replace") && validReplacement(format, game, index, item) &&
@@ -775,8 +675,9 @@ function settleFixes(format, game, fixes) {
 // Checks the facts of a finished trivia game. The reply lists what to change, by item; it never fails a
 // game, and a part that could not be checked is simply left out of `checked`.
 async function checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, now, allow, search }) {
-  const { format, check, notes = "", language = defaultLanguage } = input;
-  if (typeof format !== "string" || !Object.hasOwn(halves, format) && format !== "board" && format !== topTenFormat || !check || typeof check !== "object" ||
+  const { format, check, notes = "", language = defaultLanguage, country } = input;
+  if (typeof format !== "string" || !Object.hasOwn(halves, format) && !["board", topTenFormat, yearFormat].includes(format) ||
+      !validYearBrief({ country }) || !check || typeof check !== "object" ||
       !hasGameShape(format, check.game) || !canPlay(format, gameContent(format, check.game)) ||
       typeof notes !== "string" || notes.length > 1_500 || !isLanguage(language)) {
     return error("Check the topic and game settings, then try again.", 400, "settings");
@@ -788,7 +689,7 @@ async function checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, n
   const ask = provider({ apiKey, model, fetcher, signal, search });
   const today = now().toISOString().slice(0, 10);
   const parts = checkParts(format, game);
-  const outcomes = await Promise.all(parts.map((part) => checkPart(ask, { format, game, part, notes, language, today })
+  const outcomes = await Promise.all(parts.map((part) => checkPart(ask, { format, game, part, notes, language, today, country })
     .catch((issue) => ({ refusal: issue?.name === "TimeoutError"
       ? error("AI took too long to reply. Try again or use Surprise me.", 504, "timeout")
       : error("AI generation failed. Try again or use Surprise me.", 502, "failed") }))));
@@ -810,7 +711,7 @@ async function checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, n
       ...(corrected.some(({ index }) => index === final) ? [{ indexes: [final] }] : []),
     ];
     const doubted = new Set((await Promise.all(groups.map((part) =>
-      checkPart(ask, { format, game: after, part, notes, language, today }).catch(() => ({})))))
+      checkPart(ask, { format, game: after, part, notes, language, today, country }).catch(() => ({})))))
       .flatMap(({ fixes: found }) => found ?? []).map(({ index }) => index));
     fixes = fixes.map((fix) => fix.item && doubted.has(fix.index) ? { index: fix.index, note: fix.note } : fix);
   }
@@ -848,7 +749,7 @@ export async function handleGenerate(request, {
     return error("The game request is invalid or too large.", 400, "body");
   }
   if (input?.check !== undefined) return checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, now, allow, search });
-  const { format, topic = "", topics, avoid, notes, difficulty, replace, choice, used = [], round, rounds,
+  const { format, topic = "", topics, avoid, notes, difficulty, replace, choice, used = [], round, rounds, country, areas,
     language = defaultLanguage } = input ?? {};
   const truthTurn = format === truthDareFormat;
   const texts = (value, most, longest) => Array.isArray(value) && value.length <= most &&
@@ -860,7 +761,9 @@ export async function handleGenerate(request, {
       !(truthTurn || isPartyFormat(format) ? vibes : difficulties).includes(difficulty) || !isLanguage(language) ||
       (boardTopics !== undefined && (!texts(boardTopics, maxTopics, 60) || !boardTopics.length)) ||
       (avoid !== undefined && !texts(avoid, 40, 240)) ||
-      (!truthTurn && (typeof topic !== "string" || topic.length > 240 || (!topic.trim() && !boardTopics && !replace)))) {
+      // The New Year's quiz has no topic: it says where the players are from and what it is to be about.
+      (format === yearFormat && !validYearBrief({ country, areas })) ||
+      (!truthTurn && format !== yearFormat && (typeof topic !== "string" || topic.length > 240 || (!topic.trim() && !boardTopics && !replace)))) {
     return error("Check the topic and game settings, then try again.", 400, "settings");
   }
   if (truthTurn && (replace || typeof choice !== "string" || !Object.hasOwn(truthDareChoices, choice) || !Array.isArray(used) ||
@@ -889,6 +792,20 @@ export async function handleGenerate(request, {
   const rewrite = replace && { game: gameContent(format, replace.game), index: replace.index, instruction: replace.instruction };
   if (!apiKey) return error("AI needs an OpenAI API key on the server. Surprise me still works.", 503, "key");
   if (!await allow(request, requestCost(format, { replace, rounds }))) return busy();
+  if (format === yearFormat) {
+    return handleYear(request, { country, areas, difficulty, notes, avoid, rewrite, apiKey, model, fetcher, timeoutMs, random,
+      // The same second reading a rewritten item of any other trivia game gets.
+      reread: async (ask, item) => {
+        const game = replaceItem(format, rewrite.game, rewrite.index, item);
+        const outcome = await checkPart(ask, { format, game, part: { indexes: [rewrite.index] }, notes, language,
+          today: now().toISOString().slice(0, 10), country }).catch(() => null);
+        if (!outcome?.fixes) return { item };
+        const [fix] = settleFixes(format, game, outcome.fixes);
+        return { item: fix?.item ?? item, checked: true, ...(fix ? { note: fix.note, ...(fix.item ? {} : { doubt: true }) } : {}) };
+      },
+      // The quiz is told its language in English too: it reads the web in the language of the host's country.
+      say: language === defaultLanguage ? ["Write everything in English, whatever language your sources are in."] : languageInstruction(language) });
+  }
 
   const party = isPartyFormat(format);
   // A Truth or Dare turn is built on at most one fact about the group. The game sends one fact on about one turn

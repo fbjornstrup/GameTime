@@ -9,6 +9,9 @@
 //
 // truth-dare:mixed:en plays eight turns of Truth or Dare, each told the prompts before it, as the game does.
 //
+// year:mixed:da:DK writes the New Year's quiz for a table from Denmark: the last part is where the players are from,
+// a country's code or any name, or nothing for the whole world.
+//
 // --raw also prints every part as the model returned it, in the order it was asked for, with how long it took
 // and what a second try was told. For a Top 10 round that is every entry with the figure it is ranked by.
 //
@@ -44,7 +47,9 @@ function request(body) {
   });
 }
 
+// A New Year's quiz says how hard each question was planned to be, 1 to 3 (`steps`), which is what it is worth.
 function print(format, game) {
+  const steps = game.steps;
   const lines = [`Title: ${game.title}`];
   if (format === "board") {
     const size = boardSize(game);
@@ -53,9 +58,9 @@ function print(format, game) {
       items.slice(0, size).forEach(({ question, answer }, row) => lines.push(`    ${(row + 1) * 100}  ${question}  →  ${answer}`));
     }
     if (game.final) lines.push("", `  Final (${game.final.category})  ${game.final.question}  →  ${game.final.answer}`);
-  } else if (format === "quiz") {
-    game.items.forEach(({ question, options, correct }, index) => lines.push(`  ${index + 1}. ${question}`,
-      `     ${options.map((option, place) => `${place === correct ? "*" : " "}${option}`).join("  |  ")}`));
+  } else if (format === "quiz" || format === "year") {
+    game.items.forEach(({ question, options, correct, story }, index) => lines.push(`  ${index + 1}. ${steps ? `[step ${steps[index]}] ` : ""}${question}`,
+      `     ${options.map((option, place) => `${place === correct ? "*" : " "}${option}`).join("  |  ")}`, ...(story ? [`     ${story}`] : [])));
   } else if (format === "connection") {
     game.items.forEach(({ clues, answer }, index) => lines.push(`  ${index + 1}. ${clues.join("  ·  ")}  →  ${answer}`));
   } else if (format === "top10") {
@@ -146,9 +151,9 @@ async function turns(difficulty, language, notes) {
 }
 
 // The second reading of a finished game, as the builder asks for it.
-async function secondReading(format, game, language, notes, parts) {
+async function secondReading(format, game, language, notes, parts, country) {
   const began = Date.now();
-  const reply = await handleGenerate(request({ format, check: { game }, notes, language }), {
+  const reply = await handleGenerate(request({ format, check: { game }, notes, language, ...(country ? { country } : {}) }), {
     apiKey: process.env.OPENAI_API_KEY || "added-by-the-proxy", model: process.env.OPENAI_MODEL, search,
     ...(raw ? { fetcher: recorder(parts) } : {}),
   });
@@ -175,7 +180,7 @@ async function sample(spec) {
   const topic = rest.join(":");
   const topics = topic.split("|").map((entry) => entry.trim()).filter(Boolean);
   const body = { format, difficulty, language, notes,
-    ...(format === "board" ? { topics, topic: topics.join(", ") } : { topic }),
+    ...(format === "board" ? { topics, topic: topics.join(", ") } : format === "year" ? { country: topic.trim() } : { topic }),
     ...(format === "top10" && listRounds !== undefined ? { rounds: listRounds } : {}) };
   const started = Date.now();
   let text;
@@ -187,7 +192,7 @@ async function sample(spec) {
     });
     const result = await reply.json();
     text = reply.ok && result.game ? print(format, result.game) : `FAILED ${reply.status}: ${result.code} · ${result.error}`;
-    if (checked && reply.ok && result.game) text += `\n\n${await secondReading(format, result.game, language, notes, parts)}`;
+    if (checked && reply.ok && result.game) text += `\n\n${await secondReading(format, result.game, language, notes, parts, body.country)}`;
   } catch (issue) {
     text = `FAILED: ${issue?.message ?? issue}`;
   }

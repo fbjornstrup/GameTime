@@ -688,59 +688,25 @@ Left as it is. In an English or Japanese screen a German compound typed as a pla
 
 Evidence: `qa/turns-clue-en-390.jpg`, `qa/turns-answer-da-390.jpg`, `qa/turns-time-up-de-320.jpg`, `qa/turns-answer-de-320.jpg`, `qa/turns-bet-en-390.jpg`, `qa/turns-bet-locked-fr-390.jpg`, `qa/turns-answer-fr-1440.jpg`, `qa/turns-clue-de-sideways-568.jpg`, `qa/repeats-swapped-en-390.jpg` and `qa/repeats-left-en-1440.jpg`.
 
-## The clock in the other quizzes, and the Advent Calendar
+## The clock in the other quizzes
 
 final result: passed
 
-The host asked for what had changed in Jeopardy to be brought to the other quizzes where it makes sense, and only there, then for a Christmas special ("be fun, creative"), and then for the Christmas special to be a drinking game.
+The host asked for what had changed in Jeopardy to be brought to the other quizzes where it makes sense, and only there. The same work added a Christmas special, the Advent Calendar; the host later had it taken out of the site (see "New Year's Eve: three specials, and no Christmas special"), so what was recorded about it here is gone with it.
 
 What was brought to the other quizzes, and what was not. Quickfire Quiz and Guess the Connection already never have the same answer twice: the same rule and the same swap in the builder cover them. They never had buzzers. The turns, "Wrong answers lose points" and the hidden bet stay Jeopardy's own. In those games everyone answers at once, so there is no one player whose turn it is. A penalty would hit every player who guessed, and a bet needs one player to make it. What they gained is "Play against the clock": the same switch on the same page, off by default. A question's clock is the time to read it and its four choices aloud, then ten seconds for everyone to pick. In a connection game each clue starts the clock again, with the time to read that clue. The clock stands on a line under the question that speaks to the whole table, "Everyone, your answers?" or "Everyone, your guess?", with a mark of three people where Jeopardy has the player's animal. The line leaves once the answer is shown. When the time is up the line says so, and between two clues it says to show the next clue or reveal the answer. As in Jeopardy, the clock never scores or moves on by itself.
 
-The Advent Calendar. A Christmas drinking game for two to twelve friends.
+Checks. The quiz and the connection game were opened with the clock on in five languages at 320 × 568, 390 × 844, 1440 × 900 and sideways at 667 × 375, with the clock running, the time up and the answer shown: 140 states, nothing out of its box and no sideways scroll. The unit tests (193), the build and the build tests (5) pass.
 
-The calendar:
-- It is in the library only from the first of November to Twelfth Night, first among the drinking games, with a "Christmas special" badge and a gift that hops.
-- Twenty-four ivory doors hang in a jumbled order on a night-blue calendar under a gold star and a string of lights. Door 24 is gold with a star.
-- The friends open the doors in order, 1 to 24, one each in turn. Finding the number is half the fun: a wrong door shakes and the line under the heading says which door it was. The door in turn starts to glow after a few seconds.
+Evidence: `qa/clock-quiz-en-390.jpg` and `qa/clock-connection-time-up-de-320.jpg`.
 
-Behind the doors:
-- The twenty-three doors before Christmas Eve hold Christmas questions, challenges, games for the whole table, gifts, lumps of coal and elf's pranks.
-- Door 24 is Christmas Eve: a year for everyone to guess, and the host ticks whoever was closest.
-
-Who drinks, by the drinking level as in the other drinking games:
-- A right answer or a challenge done hands out sips; a wrong answer or a pass drinks them.
-- A gift hands out double and coal drinks double.
-- A prank is a toast, a drinking buddy or sips for the friend after.
-- On a dry night coal is a confession of the year's naughtiest moment and a prank is a toast or a "Ho ho ho!".
-
-The end of the night:
-- The night ends with "Merry Christmas!" and names tonight's Santa, who won the most doors.
-- It names the coal collector when one friend found both lumps.
-- It shows a bar of doors won for each friend.
-
-Each language has doors of its own, written for that country's Christmas: risalamande and the first julemærke in Danish, Stollen and the Christkind in German, the bûche and the thirteen desserts in French, Christmas cake and Tatsuro Yamashita in Japanese. Snow falls behind the game's pages.
-
-What the checks found. On a laptop the calendar's heading came out at the size of a page title, four lines beside the calendar, because the general heading rule won. It now has a size of its own. On a phone lying sideways the docked Right and Wrong covered the answer once it was shown: the answer now scrolls into view above them. On a laptop the calendar's footer floated in the middle of its column, and now stands under the calendar. On a phone lying sideways the doors lay over each other. Each door kept its shape while it grew to a finger's height, so it got wider than its place in the row, and on a 568 × 320 phone the last one ran out of the calendar. There a door is now as wide as its place and a finger high, and below 660 px a row has six doors, not eight. In the same narrow column the line about what the last door left the table with ran a word or two a line beside its drops and the door's badge. Now the drops keep one line and the words take the next. In German and Japanese a prank's dry-night line named the next friend twice; it names them once.
-
-Checks. The quiz and the connection game were opened with the clock on in five languages at 320 × 568, 390 × 844, 1440 × 900 and sideways at 667 × 375, with the clock running, the time up and the answer shown: 140 states, nothing out of its box and no sideways scroll. The Advent Calendar was put in fourteen states in five languages, with six friends (two with long names) and the longest text of each kind behind its doors: the setup page, the calendar, a question and its answer, a challenge, a game for the table, a gift, coal on a normal and a dry night, the three pranks, Christmas Eve and the results. Each was shown at 320 × 568, 360 × 640, 390 × 844, 768 × 1024, 1280 × 720, 1440 × 900 and sideways at 667 × 375 and 568 × 320: 560 states. A script measured every button and text in each state. It found nothing out of its box or off the screen, no doors lying over each other, every button a finger's size and no page scrolling sideways, once the places above were put right. After the fixes the sideways sizes, the phones, a tablet and a laptop were measured again in all five languages. A Danish game was played by tapping, on a phone and a laptop: a wrong door, the doors in order, a double tap on "Rigtigt", six doors settled, Undo and a reload with a door open. The unit tests (193), the build and the build tests (5) pass.
-
-Left as it is:
-- Each language has eighteen questions for nine question doors, so a second calendar in the same season meets some of the same questions.
-- The doors are ready-made, not written by the AI, so a calendar opens at once and plays without a network.
-
-Evidence: `qa/advent-library-en-1440.jpg`, `qa/advent-setup-da-390.jpg`, `qa/advent-calendar-en-1440.jpg`, `qa/advent-calendar-de-390.jpg`, `qa/advent-answer-fr-390.jpg`, `qa/advent-everyone-ja-390.jpg`, `qa/advent-prank-da-320.jpg`, `qa/advent-finale-en-1440.jpg`, `qa/advent-calendar-en-sideways-667.jpg`, `qa/advent-results-da-1440.jpg`, `qa/clock-quiz-en-390.jpg` and `qa/clock-connection-time-up-de-320.jpg`.
-
-## English first, and the Advent Calendar's line
+## English first
 
 final result: passed
 
 The host asked for the whole app to start in English. Until now a first visit followed the browser's language, so a Danish phone opened the site in Danish. Now a first visit is in English whatever the browser's language. A language picked in the globe menu is still saved and kept on the next visit, so anyone who chose a language keeps it.
 
-On the live site the Advent Calendar's row said "Christmas special" twice: once on its badge and again at the start of its line. The line now starts with the doors ("24 doors of questions, challenges and surprises."), in all five languages.
-
 Checks. Browsers set to Danish, German and Japanese opened the library in English with nothing saved, and in Danish once Danish was picked; no errors. The unit tests, the build and the build tests pass.
-
-Evidence: `qa/advent-library-en-1440.jpg` and `qa/advent-calendar-en-sideways-667.jpg` (taken again, the second with the recap line wrapped under its drops).
 
 ## Under the Hammer
 
@@ -930,3 +896,126 @@ What the checks found. Four words did not fit beside each other on a phone, so t
 Checks. The two setup pages in all five languages at 320 × 568, 360 × 640, 390 × 844, 768 × 1024, 1024 × 768, 1440 × 900 and sideways at 667 × 375: every word on one line, the thumb on the picked choice, no sideways scroll, 44 px for a finger, and no Naughty in Quickfire Quiz. Played in English, Danish and Japanese with the AI refusing: a truth and both decks came from the naughty prompts, and a reload kept the vibe.
 
 Evidence: `qa/naughty-setup-en-1440.png`, `qa/naughty-setup-de-320.png`.
+
+## New Year's Eve: Quiz of the Year and Light the Fuse
+
+final result: passed in the browser and in the unit tests, with the quiz also written, checked and rewritten by the real AI. The database change for both games is applied to the project, with the host's yes.
+
+The host asked for the Christmas special to become a New Year's Eve special with two games: a quiz about 2026 that leans towards the country the players are from, and a drinking game without quizzes or dares, easy and "mostly drinking". Both stand first in their group with a "New Year's special" badge in their season (see "The New Year's games from the first of December, and a pop-up for the quiz" for the days).
+
+What the checks found. Seven of the 147 ready-made questions were wrong or unsure when a separate reader looked each one up again; all are put right. On a 320 px phone the month's leaf and the points left the question's number a letter a line, so the smallest phones leave the points out: every question is worth the same. The story under the answer pushed the players' ticks below a laptop's screen, so it stands beside the answer where there is room. In a quiz for Japan one question asked which country Japan's own prime minister leads, so that one is never dealt there. In about one Japanese quiz in twenty a world question took a home question's answer first, which left four from home, not five: home questions are dealt first. During the countdown "Skip" lay on the lit window of the town's clock tower and has a dark ground now. The drinking note spoke of cards in a game that has none.
+
+Checks. The quiz from its address to the last question at 390 × 844 in Danish, 1440 × 900 in English, 320 × 568 in German and sideways at 844 × 390 in French, and a question with its answer in Japanese and with reduced motion: no error, no sideways scroll. "Somewhere else" empty (the button is off and says why), filled in, and dealt from our own questions (it says it is about the world). With the real AI in Danish with two notes about the group: written, checked, June about the group, June rewritten as sport. Eight more AI quizzes for Denmark, Germany, France, Japan, Norway and the world were read, and the second reading found all twelve wrong answers and all three broken stories planted in three more. Light the Fuse in all five languages, with three to six friends, long names, 320 px, sideways at 740 × 360, a dry night, reduced motion, the countdown and the end. The answer screens of Jeopardy, the Quickfire Quiz and Guess the Connection were measured before and after at five sizes: nothing moved, but for a connection question on a 390 px phone, which scrolls 35 px further so its button clears the screen's edge.
+
+Left as it is:
+- The Japanese spelling of a few foreign names could not be confirmed in a Japanese source (Shana Mendes, Moyin Odeniran, Moe Mahir, Viktor Hald Thorup, Cherie DeVaux, Claire Tabouret).
+- The translations were written by AI, as in the rest of the app, and have not been read by a native speaker.
+- The news of the last days of December is not in the facts, which were gathered before Christmas.
+
+Evidence: `qa/new-year-library-en-1440.jpg`, `qa/new-year-library-da-390.jpg`, `qa/year-setup-en-1440.jpg`, `qa/year-setup-da-390.jpg`, `qa/year-setup-de-320.jpg`, `qa/year-players-en-1440.jpg`, `qa/year-question-en-1440.jpg`, `qa/year-question-da-390.jpg`, `qa/year-question-de-320.jpg`, `qa/year-answer-en-1440.jpg`, `qa/year-answer-da-390.jpg`, `qa/year-answer-de-320.jpg`, `qa/fuse-setup-en-1440.jpg`, `qa/fuse-setup-da-390.jpg`, `qa/fuse-sky-en-1440.jpg`, `qa/fuse-sky-da-390.jpg`.
+
+## Quiz of the Year: questions with steps, after the Jeopardy board
+
+final result: passed in the unit tests and against real output of the AI in five languages; the screens are as they were.
+
+The host asked for the questions of the New Year's quiz to be made better, "maybe take something from the Jeopardy logic". Nothing on screen changed: this is about what is asked.
+
+What reading the quizzes found. Five real quizzes and the 147 ready-made questions were read against the rules the Jeopardy brief has. Every question of a quiz was about as hard as the next: the brief gave one range for the whole quiz. Wrong choices were often jokes that left one serious choice, and some questions told the whole story and asked for the one part anybody could supply. A quiz for Denmark had six sport questions of twelve. A hard quiz, read for the first time, was hard by being dull: it asked for the square, the runner-up and the count.
+
+What changed. Every month's question has a step, 1 to 3: four gifts, five that take a moment, three the table argues about, January a gift and never two of the hardest running. The brief says how many players in a hundred should pick the right choice at each step, per difficulty, and what each step is in words; the year is planned before it is written or dealt, so a month's fact or ready-made question is as well known as its step asks for, no subject has more than its share and the same subject seldom comes two months running. The brief has the Jeopardy rules in the quiz's own words (one way in is enough; the first famous name that comes to mind is an easy answer; an answer nobody has heard of is a blank; harder is never a smaller detail), and wrong choices have to be real candidates. A quarter writes four questions and not six. Seventeen ready-made questions were rewritten in all five languages, three had their level put right, one dull fact was taken out and one marked as less well known.
+
+Checks.
+- Unit tests: the steps of a plan, the mix of levels and subjects over 300 ready-made quizzes, the plan's rules, and what the AI is sent (a step with every question, the numbers in the brief, better-known facts at the lower steps, five months planned from home).
+- Real output: seventeen quizzes while the brief was worked on, the last ten with the brief as it is (Medium in English for the United Kingdom, Danish, French and English for Norway; Hard in German and in English for the world; Easy in French and Japanese). All ten came back whole, in 26 to 37 seconds, 48 with a country that is looked up. The second reading read all sixty questions of five of them and changed one, rightly: a wrong choice that the month's fact made half right.
+- Before the quarters were cut to four questions, the longer brief took 39 to 55 seconds and one quiz of four ran out of time.
+- The builder with the real AI in the browser, and a ready-made quiz from its address to the results, as before the change.
+
+Left as it is:
+- Now and then a question still asks for a number or a small detail where its fact has little else, and a hard quiz may ask for a name few kept.
+- The look-up for a country the facts do not cover was slow on the day of the check: with five searches it was not back in time in five tries of five, with the old brief too. It has three searches now, which was back in 42 seconds in the one try; when it is late the quiz is about the world and says so, as before.
+- Every question was still worth the same when this was written. The host then asked for harder questions to be worth more: see the next section.
+- The second reading's brief was not changed, so its planted-error check was not run again.
+
+## Quiz of the Year: harder questions are worth more
+
+final result: passed in the unit tests and in the browser at seven sizes in five languages, and once from a quiz written by the real AI.
+
+The host said yes to harder questions being worth more points, as on a Jeopardy board. A question is worth 100, 200 or 300 points by its step, so a quiz has four questions of 100, five of 200 and three of 300, 2,300 in all. The game keeps its plan of steps, so a reload, a saved copy and a shared link all give the same points, and a question that is corrected or written again is worth what its month was.
+
+What the screens show. The gold token over a question and the line over the ticks say what the question is worth, as they said 100 before. In the builder every month has its worth under its name, with one line that says why. The rules on the players page and on the game's first screen say that the harder the question, the more it is worth. On a 320 px phone the token used to be hidden, because every question was worth the same; it is shown now, and the question's number gives it its room there.
+
+Checks.
+- Unit tests: the points of every step, a whole game played with Undo, the plan a dealt quiz keeps, saved and shared copies, a rewrite told its month's step, the rules text in five languages, and a quiz without steps or with broken ones (100 a question, as before).
+- In the browser: the builder, the players page, the first screen, all twelve questions and the results at 1440 × 900 (English), 1280 × 650 (French), 768 × 1024 and 320 × 568 (German), 390 × 844 (Danish), 360 × 740 (Japanese) and sideways at 844 × 390 (French). Every question showed the worth the builder had said, the twelve months were four, five and three, a player who got everything ended on 2,300, nothing ran out of its box and nothing scrolled sideways.
+- A draft with its steps taken out, and with broken ones, at 390 × 844: no worth under the months, the rules say 100 points each, and all twelve questions showed and gave 100.
+- One quiz written by the real AI for Denmark, in 42 seconds: it came with its steps, a 300-point month written again kept its 300 and was told its step, and three questions gave 100, 200 and 300.
+- An earlier test of mine turned out to depend on chance (about one run in twelve failed): it compared how well known the facts of one sport quiz were. It now counts twenty quizzes with fixed dice.
+
+Left as it is:
+- The host cannot change what a month is worth. A question the host makes easier by hand keeps its points.
+- A question about the group is worth what its month is worth, which may be 300 for something the whole table knows.
+- The Quickfire Quiz still gives 100 points a question.
+
+Evidence: `qa/year-worth-builder-en-1440.jpg`, `qa/year-worth-builder-de-320.jpg`, `qa/year-worth-question-en-1440.jpg`, `qa/year-worth-question-de-320.jpg`, `qa/year-worth-answer-da-390.jpg`; `qa/year-players-en-1440.jpg` and `qa/year-question-de-320.jpg` were taken again.
+
+## New Year's Eve: three specials, and no Christmas special
+
+final result: passed in the unit tests, the build and the browser. Countdown to Midnight was compared element by element with how it was before, and nothing in it changed.
+
+Two things happened to this branch on its way to a pull request. The host had Countdown to Midnight made for the same night, and it went live first. And with the New Year's games on their way the host said "lets delete the christms one", so the Advent Calendar was taken out of the site.
+
+The three New Year's games together. Countdown to Midnight had a season of its own and its own badge colours; Quiz of the Year and Light the Fuse had another. There is one rule now (`src/seasons.mjs`) and one badge, the yellow one with the champagne glass that Countdown to Midnight had on the live site:
+- All three come on the 26th of December, the day after Christmas Day, which was Countdown to Midnight's day. (Since then they come on the first of December: see "The New Year's games from the first of December, and a pop-up for the quiz".)
+- Countdown to Midnight and Light the Fuse, the two drinking games, leave after New Year's Day. They stand first among the drinking games, side by side.
+- Quiz of the Year stays until the sixth of January and stands first among the trivia games. It is about 2026 and does not come back next winter; the two drinking games do.
+
+The Advent Calendar is gone: its screens, rules and sounds, its doors in five languages, its snow, its pictures in `qa/` and its page for search engines. The site has seventy-five addresses, where it had eighty.
+- "/advent-calendar" names nothing any more. It is served as not found and shows the library, as any mistyped address does.
+- A calendar that was in progress on a device is not opened. The library opens, with nothing to resume.
+- Before the 26th of December the library has no special at all. (Changed since: see the next section.)
+- Its name and its gift picture are kept for one place: the admin panel, which still lists the numbers the game had, for as long as the days looked at have any. Nothing counts it any more. The database is left as it is.
+
+Countdown to Midnight was built on the calendar's words and styles: "Reveal answer", "Right", "Wrong", "Pass", "Undo", who drinks, and the look of the answer, the recap strip and the friends' row. They are the game's own now, under its own names, in all five languages.
+
+Checks.
+- Countdown to Midnight, before and after, on built copies of both: the same seeded game from the game's first page through all twelve cards to the results, at 1440 × 900 in English, 390 × 844 in Danish, sideways at 844 × 390 in German, 320 × 568 in Japanese and 768 × 1024 in French. Every element's box and every computed style were compared in each of seventeen states: 15,790 elements, none different, no errors.
+- The built site by date: no special on the 15th of November, the 24th and the 25th of December; all three with three badges from the 26th of December to New Year's Day; Quiz of the Year alone from the second to the sixth of January; none on the seventh; on the 31st of December 2027 the two drinking games and no quiz.
+- "/advent-calendar" and "/da/advent-calendar" opened the library in English and in Danish. A device with a calendar in progress opened the library with nothing to resume. No errors.
+- The drinking games' list with both badges at 320 px in German, 360 px in French and 390 px in Japanese: no badge cut off and no sideways scroll.
+- Every text a screen asks for exists in all five languages, and each language has the same 1,040 texts.
+- The unit tests (325), the build and the build tests (7) pass.
+
+Left as it is:
+- There are two New Year's drinking games in the library at once, each made at the host's asking.
+- The database's list of games still has `advent`, so the numbers it holds stay valid. Taking it out would be a database change of its own.
+- The live library has no seasonal game between this going live and the 26th of December. (Put right in the next section.)
+
+Evidence: `qa/new-year-library-en-1440.jpg` and `qa/new-year-library-da-390.jpg` (taken again, with the three games), `qa/new-year-drinking-en-1440.jpg`, `qa/midnight-setup-en-1440.jpg`, `qa/midnight-setup-da-390.jpg`, `qa/midnight-card-en-1440.jpg` and `qa/midnight-card-da-390.jpg`.
+
+## The New Year's games from the first of December, and a pop-up for the quiz
+
+final result: passed in the unit tests, the build and the browser.
+
+On Christmas Day the host opened the live site and did not find the New Year's games: they were set to come the day after. The host asked for them to be in the list ("Men det skal jo komme op her") and for a little pop-up, "have you tried our New Year's quiz", since people would otherwise not know it is there.
+
+The season. The three New Year's games are in the library from the first of December. Countdown to Midnight and Light the Fuse still leave after New Year's Day and Quiz of the Year after the sixth of January.
+
+The pop-up. A small cream card with the "New Year's special" badge, "Have you tried our New Year's quiz?", the quiz's line and "Try the quiz":
+- On a wide window it stands on the picture, at the foot of its column. It covers no game and not the feedback bubble.
+- On a phone it lies along the foot of the screen, the question beside its button; on the smallest phones the button is under the question.
+- It rises in once the library has arrived, and does not move with reduced motion.
+- The whole card opens the quiz, and × closes it. After either, or after the quiz was opened from its row, that device does not get it again.
+- It shows in the library only, and only while the quiz is listed.
+
+Checks.
+- The pop-up at twelve sizes in five languages, from 320 × 568 to 1440 × 900 and sideways at 844 × 390 and 568 × 320: nothing out of its card or cut off, every button a finger's size on touch screens, no sideways scroll, never there before the library had arrived. On wide windows it lay on no "Create game" and not on the feedback bubble.
+- Sixteen things it has to do, by clicking and tapping: it comes; a click on the card opens the quiz; it stays away after that, after a reload and in another language; × closes it for good; opening the quiz from its row retires it; it is not on a game's page and comes again after another game; taps in its first moment do nothing; Enter on its button opens the quiz; it does not move with reduced motion; broken saved data does not break it.
+- The built site by date: nothing on the 30th of November; the three games, their badges and the pop-up from the first of December to New Year's Day; the quiz and the pop-up to the sixth of January; nothing on the seventh or in July; on the 31st of December 2027 the two drinking games and no pop-up.
+- The unit tests (326), the build and the build tests (7) pass.
+
+Left as it is:
+- On a phone the pop-up lies on a row of the list until it is closed or followed. A floating feedback bubble was taken off touch screens for that reason; this one goes away at the first tap on it and does not come back.
+- Nothing counts how often it is shown or followed. That would need a database change.
+- A winter without a quiz of its own has no pop-up.
+
+Evidence: `qa/promo-en-1440.jpg`, `qa/promo-fr-800.jpg`, `qa/promo-da-390.jpg`, `qa/promo-de-320.jpg` and `qa/promo-ja-sideways-667.jpg`.
