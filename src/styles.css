@@ -2108,7 +2108,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .game-card:active .card-cta:not(:disabled) { transform: translateY(1px) scale(.975); }
 
 /* The making and setup pages arrive in order: the heading, the intro, then the two panels. */
-.standard-page:not(.play-page, .party-play) > :is(h1, .intro) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
+.standard-page:not(.play-page, .party-play) > :is(h1, .intro, .new-year-heading) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
 .standard-page:not(.play-page, .party-play) > .intro { animation-delay: 90ms; }
 :is(.editor-grid, .setup-grid) > * { animation: scene-arrive 760ms var(--ease-calm) 260ms backwards; }
 :is(.editor-grid, .setup-grid) > :nth-child(2) { animation-delay: 380ms; }
@@ -2507,6 +2507,12 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .wordmark { gap: 6px; }
   .header-tools { gap: 6px; }
   .language-toggle { padding: 0 10px 0 8px; }
+}
+@media (max-width: 359px) {
+  .site-header { column-gap: 8px; }
+  .brand-name { font-size: 25px; letter-spacing: -1px; }
+  .brand-symbol { width: 31px; height: 34px; }
+  .wordmark { min-height: 44px; }
 }
 
 .icon-button { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); transition: background-color 160ms, color 160ms; }
@@ -4011,6 +4017,163 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .play-page .month-leaf small { padding: 4px 8px; }
   .play-page .month-leaf strong { padding: 2px 10px; font-size: 16px; }
   .play-page .answer-row:has(.sold-story) { margin-bottom: 10px; }
+}
+
+/* A shared New Year's invitation. On phones the description gets its own line below the picture. */
+.new-year-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+  gap: 9px;
+  min-height: clamp(162px, 16vw, 212px);
+  margin-bottom: 24px;
+  padding: clamp(22px, 2.4vw, 34px) 47% clamp(22px, 2.4vw, 34px) clamp(22px, 3vw, 42px);
+  border-radius: 22px;
+  background: linear-gradient(110deg, #101e77, #0b2aa5 58%);
+  color: var(--panel);
+}
+.new-year-heading img {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  width: 49%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 64% 42%;
+  mask-image: linear-gradient(to right, transparent, black 25%);
+}
+.new-year-label { display: flex; align-items: center; gap: 7px; color: var(--gold); font-size: 15px; font-weight: 800; }
+.new-year-label svg { flex: none; }
+.new-year-heading h1 {
+  margin: 12px 0 0;
+  font: 950 clamp(36px, 4.65vw, 66px)/1 var(--display);
+  letter-spacing: -.05em;
+  text-wrap: balance;
+  hyphens: auto;
+}
+.new-year-intro { max-width: 46ch; font-size: clamp(16px, 1.36vw, 20px); font-weight: 550; line-height: 1.35; text-wrap: pretty; }
+@media (max-width: 740px) {
+  .new-year-heading { min-height: 0; padding: 0; gap: 0; border-radius: 17px; margin-bottom: 16px; }
+  .new-year-heading > div {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: center;
+    width: 54%;
+    min-height: clamp(104px, 26vw, 150px);
+    padding: 14px 0 14px 16px;
+  }
+  .new-year-heading h1 { margin-top: 9px; font-size: clamp(26px, 7.5vw, 43px); line-height: 1.02; }
+  .new-year-heading img {
+    grid-area: 1 / 1 / 2 / 2;
+    width: 72%;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: right bottom;
+    mask-image: linear-gradient(to right, transparent 26%, black 47%), linear-gradient(to top, black 83%, transparent);
+    mask-composite: intersect;
+  }
+  .new-year-label { gap: 5px; font-size: 13px; line-height: 1.2; }
+  .new-year-intro { max-width: none; padding: 11px 16px 13px; background: #101e77; font-size: 15px; }
+}
+@media (max-width: 370px) {
+  .new-year-heading > div { padding-left: 12px; }
+  .new-year-heading h1 { font-size: 24px; }
+  .new-year-label { font-size: 12px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .new-year-heading { min-height: 0; margin-bottom: 12px; }
+  .new-year-heading h1 { font-size: 28px; }
+  .new-year-heading > div { min-height: 0; }
+}
+
+/* Show the length of every game before the host picks one. */
+:is(.fireworks-setup, .midnight-setup) .segmented button { font-size: 18px; font-weight: 800; padding-block: 8px; }
+:is(.fireworks-setup, .midnight-setup) .segmented small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; }
+:is(.fireworks-setup, .midnight-setup) .segmented button:not([aria-checked="true"]) small { color: var(--muted); }
+:is(.fireworks-setup, .midnight-setup) .segmented, :is(.fireworks-setup, .midnight-setup) .segmented::before { border-radius: 18px; }
+.midnight-stage .midnight-time { color: var(--gold); font-variant-numeric: tabular-nums; }
+.midnight-stage .midnight-kind { color: #523606; background: var(--yellow-wash); }
+.midnight-card .party-instruction .drink-line { padding: 10px 13px; border-radius: 12px; background: #f9f0da; }
+.fw-opening .fw-burst { --r: calc(clamp(80px, 14vw, 190px) * var(--size)); }
+.fw-opening .fw-burst i { opacity: .8; }
+.fw-launch button.fw-pad { background: linear-gradient(transparent 5%, rgb(255 250 241 / .09)); box-shadow: inset 0 -2px rgb(255 250 241 / .15); }
+.fw-launch .fw-rockets { gap: clamp(2px, .7vw, 9px); }
+
+/* The quiz starts with a live brief. Once it is written, give the editable draft more room. */
+@media (min-width: 901px) {
+  [data-year] .editor-grid:has(.year-preview) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+@media (min-width: 901px) and (min-height: 760px) {
+  [data-year] .draft-panel:has(.year-preview), .midnight-preview, .fireworks-preview { position: sticky; top: 18px; }
+}
+[data-year] .brief-panel legend { letter-spacing: -.04em; }
+[data-year] .brief-panel label > small { margin-left: 0; line-height: 1.4; }
+.brief-panel .area-picker .text-button { min-height: 44px; margin-block: -8px; color: var(--accent); font-size: 14px; }
+.area-picker .text-button:disabled { visibility: hidden; }
+.area-picker .topic-grid button[aria-pressed="true"], .fireworks-kinds button[aria-pressed="true"] {
+  background: var(--blue-wash);
+  border-color: var(--accent);
+  color: var(--ink);
+  box-shadow: none;
+}
+.area-picker .topic-check, .fireworks-kinds .topic-check { top: -5px; right: -4px; border-color: var(--accent); background: var(--accent); color: var(--field); }
+.year-preview { background: var(--field); border-radius: 14px; }
+.year-preview .year-preview-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--blue-wash);
+  color: var(--ink);
+}
+.year-preview h2 { font-size: clamp(24px, 2.35vw, 32px); }
+.year-preview .game-art { width: 54px; height: 54px; background: transparent; color: var(--accent); rotate: -6deg; }
+.year-preview ul { margin: 0; padding: 2px clamp(14px, 1.7vw, 24px); list-style: none; }
+.year-preview li { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; font-weight: 650; overflow-wrap: anywhere; }
+.year-preview li + li { border-top: 1px solid #dfe1ea; }
+.year-preview li svg { flex: none; color: var(--accent); }
+.year-preview[data-busy]::after { top: auto; bottom: 0; }
+.year-how { margin: 20px 0 6px; font-size: 19px; }
+.year-how + p { margin-bottom: 10px; }
+.year-how ~ .field-note { margin: 0; }
+[data-year] .draft-fields textarea { field-sizing: content; min-height: 48px; }
+[data-year] .answer-edit-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+[data-year] .answer-edit-grid label { align-content: start; }
+@supports not (field-sizing: content) {
+  [data-year] .draft-fields textarea { min-height: 6em; }
+}
+.item-picker--year button:not([aria-pressed="true"], [data-missing]) { background: var(--field); }
+.item-picker--year button small { opacity: 1; }
+.item-picker--year button[aria-pressed="true"] small { color: var(--yellow-wash); }
+.item-picker--year button[aria-pressed="true"] { box-shadow: 0 3px 0 var(--accent-hover); }
+.play-page[data-format="year"] .quiz-choices li {
+  display: flex;
+  align-items: center;
+  padding-block: 9px;
+  border-radius: 12px;
+  line-height: 1.25;
+}
+.play-page[data-format="year"] .quiz-choices li:not(.correct-choice) { background: var(--field); }
+.play-page[data-format="year"] .quiz-choices li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 50%;
+  background: var(--blue-wash);
+  font-size: .9em;
+}
+.play-page[data-format="year"] .quiz-choices .correct-choice > span { background: #20533c; color: white; }
+.play-page[data-format="year"] .quiz-choices .other-choice { opacity: 1; color: var(--muted); }
+@media (max-width: 480px) {
+  .play-page[data-format="year"] .quiz-choices li { padding-left: 9px; }
+  .play-page[data-format="year"] .team-tick { gap: 5px; padding-left: 7px; padding-right: 36px; font-size: 15px; }
+  .play-page[data-format="year"] .team-tick::after { right: 8px; }
+  .play-page[data-format="year"] .team-tick .tick-mark { right: 7px; }
 }
 
 /* Example questions and answers under a game's first page (src/GameGuide.jsx): plain reading, quieter than the

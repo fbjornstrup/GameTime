@@ -841,6 +841,10 @@ const ui = {
   "dragon.teethPulled": { one: "{count} tooth pulled tonight", other: "{count} teeth pulled tonight" },
 
   // Quiz of the Year, the New Year’s special among the trivia games. Its questions are in src/i18n/year/.
+  "year.selectAll": "Select all",
+  "year.howTo": "Read the four choices aloud. Everyone says their letter together. Reveal the answer and tick everyone who got it right.",
+  "year.memories": "Your year together",
+  "year.customize": "Make it yours",
   "year.title": "That Was 2026",
   "year.wish": "Happy New Year, everyone!",
   "year.country": "Where are you from?",
@@ -856,7 +860,7 @@ const ui = {
   "year.placePlaceholder": "Norway, Canada, Brazil…",
   "year.countryHint": "Up to five questions are from home, and the rest is the big news from the whole world.",
   "year.countryHint.world": "All twelve questions are the big news from the whole world.",
-  "year.countryHint.other": "“Create game” looks up what happened there, so it takes a little longer.",
+  "year.countryHint.other": "Looking up what happened there can take a little longer.",
   "year.needsPlace": "Write your country first, or pick one from the list.",
   "year.areas": "What should we ask about?",
   "year.area.politics": "News and politics",
@@ -868,7 +872,7 @@ const ui = {
   "year.areas.some": "A month with nothing else to ask about may still bring another subject.",
   "year.areas.none": "Nothing is picked, so we ask about all of it.",
   "year.notesPlaceholder": "Anna got married in June. Tom knocked over the Christmas tree.",
-  "year.notesHint": "What happened to your group in 2026? Say roughly when, and one or two of them become a question.",
+  "year.notesHint": "Add a memory and the month it happened. “{create}” can turn one or two memories into questions. “{surprise}” uses only our quiz collection.",
   "year.storyHint": "Read out after the answer.",
   "year.worthHint": "The harder a month’s question, the more it is worth: 100, 200 or 300 points.",
   "year.notice.ready": "A quiz from our own collection of 2026 questions is ready.",
@@ -876,7 +880,8 @@ const ui = {
   "year.notice.notFound": "We didn’t find enough news from there in time, so this quiz is about the whole world. You can try again.",
 
   // Light the Fuse, the New Year’s special among the drinking games.
-  "fireworks.intro": "A box of fireworks and an hour to midnight. Light one, see what it says in the sky, and drink. That’s the whole game.",
+  "fireworks.minutes": "~{minutes} min",
+  "fireworks.intro": "Take turns lighting a rocket. The sky reveals who raises their glass.",
   "fireworks.setup": "Set up Light the Fuse",
   "fireworks.many": "There’s room for 12 friends round the box.",
   "fireworks.start": "Open the box →",
@@ -885,7 +890,6 @@ const ui = {
   "fireworks.rules": "Take turns to light a firework. It bursts, and the sky says who drinks: you, your neighbours, everyone in black, or the last one to touch the floor.",
   "fireworks.rulesNote": "Nothing to answer and no dares. When the box is empty you count down to midnight together, and everyone clinks.",
   "fireworks.size": "Fireworks in the box",
-  "fireworks.size.hint": "About {minutes} minutes.",
   "fireworks.kinds": "What else is in the box?",
   "fireworks.kinds.who": "Everyone who…",
   "fireworks.kinds.who.short": "drinks if it fits",
@@ -903,7 +907,6 @@ const ui = {
   "fireworks.own.read": { one: "{count} line is in the box.", other: "{count} lines are in the box." },
   "fireworks.own.left": { one: "{count} doesn’t fit in a box this size.", other: "{count} don’t fit in a box this size." },
   "fireworks.undo": "Undo",
-  "fireworks.box": "{count} fireworks",
   "fireworks.opening": "One hour to midnight",
   "fireworks.progress": "{count} left",
   "fireworks.first": "{name}, light the first one!",
@@ -956,11 +959,11 @@ const ui = {
   "fireworks.litCount": "{count} fireworks lit",
 
   // Countdown to Midnight, the New Year's Eve special.
-  "midnight.intro": "The last hour of the year, one card at a time. Look back, make a promise the table has to believe, and point out who’ll do what next year. Every card moves the clock five minutes closer to midnight.",
+  "midnight.cardCount": "{count} cards",
+  "midnight.intro": "Each card moves the game clock five minutes. Play any time, right up to midnight.",
   "midnight.setup": "Set up the countdown",
   "midnight.many": "The countdown takes up to 12 friends.",
   "midnight.length": "Start the clock at",
-  "midnight.lengthHint": "{count} cards, then midnight.",
   "midnight.start": "Start the clock →",
   "midnight.rules": "Take the cards in turn. Tell your story, get the table to believe your promise or answer right, and you hand out sips. If not, you drink them.",
   "midnight.rulesNote": "Some cards are for everyone, and the last one is midnight. The table’s predictions are kept for the end, ready for a photo.",

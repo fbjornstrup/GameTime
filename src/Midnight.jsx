@@ -6,6 +6,7 @@ import { BackButton, Segmented } from "./Controls.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Celebration, RoundProgress } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
+import { NewYearHeading } from "./NewYearHeading.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { withName } from "./TruthDare.jsx";
@@ -88,14 +89,14 @@ function Night({ minutes, struck, label, time, children }) {
 export function MidnightSetup({ roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onStart, onBack }) {
   const { t, language } = useLanguage();
   const [hours, setHours] = useState(midnightHours[0]);
+  const startTime = clockTime(language, hours * 60);
   // A card game may have counted more friends than this game takes; without names it starts from at most twelve.
   const read = readRoster(roster, Math.min(playerCount, maxMidnightPlayers), (number) => t("roster.player", { number }));
   const tooMany = !read.error && read.names.length > maxMidnightPlayers;
   const error = read.error ? t(`roster.error.${read.error}`) : tooMany ? t("midnight.many") : "";
   return (
     <div className="standard-page setup-page midnight-setup" data-party={midnightFormat}>
-      <h1 tabIndex={-1} data-page-heading>{t("format.midnight.name")}</h1>
-      <p className="intro">{t("midnight.intro")}</p>
+      <NewYearHeading format={midnightFormat} intro={t("midnight.intro")} />
       <div className="setup-grid">
         <form className="panel" aria-label={t("midnight.setup")} onSubmit={(event) => {
           event.preventDefault();
@@ -106,8 +107,10 @@ export function MidnightSetup({ roster, onRosterChange, playerCount, onPlayerCou
           {!roster.trim() && <PlayerPicker value={Math.min(playerCount, maxMidnightPlayers)} max={maxMidnightPlayers}
             onChange={onPlayerCountChange} />}
           <Segmented label={t("midnight.length")} value={hours} onChange={setHours}
-            options={midnightHours.map((value) => ({ value, label: clockTime(language, value * 60) }))}
-            hint={t("midnight.lengthHint", { count: hours * cardsPerHour })} />
+            options={midnightHours.map((value) => ({
+              value,
+              label: <>{clockTime(language, value * 60)}<small>{t("midnight.cardCount", { count: value * cardsPerHour })}</small></>,
+            }))} />
           <DrinkLevel value={drinks} onChange={onDrinksChange} />
           <div className="go-dock">
             {error && <p className="dock-note" role="status">{error}</p>}
@@ -116,7 +119,7 @@ export function MidnightSetup({ roster, onRosterChange, playerCount, onPlayerCou
           </div>
         </form>
         <aside className="panel setup-game midnight-preview" aria-label={t("common.rules")}>
-          <Night minutes={hours * 60} label={t("midnight.clock", { time: clockTime(language, hours * 60) })} />
+          <Night minutes={hours * 60} time={startTime} label={t("midnight.clock", { time: startTime })} />
           <div className="setup-game-copy">
             <h2>{t("midnight.rulesHeading")}</h2>
             <p>{t("midnight.rules")}</p>

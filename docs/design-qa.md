@@ -1038,3 +1038,13 @@ Checks.
 - The unit tests (330), the build and the build tests (7) pass.
 
 Evidence: `qa/promo-en-1440.jpg`, `qa/promo-fr-800.jpg`, `qa/promo-da-390.jpg`, `qa/promo-de-320.jpg` and `qa/promo-ja-sideways-667.jpg`.
+
+## Setting up the three New Year's games
+
+The illustrated header keeps the whole group beside the title, even when the introduction wraps onto a third line below it. The quiz starts with a memory from the group. The host can see the topics, place and difficulty together before making a draft. Long choices wrap in the editor. Each countdown start time now shows its card count, and each box of rockets shows its approximate playing time.
+
+Checked in the browser at 320 and 390 px, on a tablet and at 1440 px, with a round of Light the Fuse in landscape. The quiz setup was checked in all five languages. The Danish library invitation opened the quiz. A round from the built-in collection gave two players 100 points each and advanced to February. A 24-card countdown advanced from 22.00 to 22.05. Lighting a rocket passed the turn to the next player. Live AI generation was not exercised.
+
+The 333 unit tests, production build and 7 build tests passed.
+
+Screenshots are in [the desktop quiz](qa/year-invitation-da-1440.jpg) and the phone views of [Quiz of the Year](qa/year-invitation-da-390.jpg), [Countdown to Midnight](qa/midnight-invitation-da-390.jpg) and [Light the Fuse](qa/fuse-invitation-da-390.jpg).
