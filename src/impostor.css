@@ -101,3 +101,24 @@
   .spy-content > .button { margin-top: 12px; min-height: 46px; }
   .spy-content p { font-size: 16px; }
 }
+
+/* A long player name, secret word and category may all be on the same small screen. */
+.spy-grid button, .spy-content {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 8 3 3;
+}
+.spy-table[data-open] { overflow: clip; }
+.spy-table[data-open] .spy-content > .button {
+  position: sticky;
+  bottom: max(10px, env(safe-area-inset-bottom));
+}
+@media (max-height: 740px) {
+  .spy-table[data-open] .sleuth { width: min(60%, 21svh); }
+  .spy-table[data-open] .spy-content { padding-block: 15px; }
+  .spy-table[data-open] .spy-content > .button { margin-top: 15px; font-size: 16px; }
+  .spy-table[data-open] h1 { font-size: clamp(24px, 7.5vw, 32px); }
+}
+@media (max-height: 620px) {
+  .spy-table[data-open] .spy-scene { display: none; }
+}

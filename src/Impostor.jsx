@@ -150,7 +150,7 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onExit }) 
     <nav><button className="text-button" onClick={onExit}>{t("common.allGames")}</button>
       <strong>{privateTurn ? t(voting ? "imp.vote" : "imp.cards") + " · " + (index + 1) + " / " + players.length : t("format.impostor.name")}</strong>
     </nav>
-    <section className="panel spy-table" data-phase={phase}>
+    <section className="panel spy-table" data-phase={phase} data-open={open || undefined}>
       {done && <Celebration />}
       {!(open && voting) && <div className="spy-scene"><Sleuth /></div>}
       <div className="spy-content" key={String(open)}>
@@ -158,7 +158,7 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onExit }) 
         <h1 data-page-heading tabIndex={-1} ref={heading} lang={open && !voting && !isImpostor ? session.language : undefined}>{title}</h1>
         {privateTurn && !open && <p>{t("imp.alone")}</p>}
         {open && !voting && <>
-          <strong className="spy-category">{session.hint || t("imp." + category)}</strong>
+          <strong className="spy-category" lang={session.hint ? session.language : undefined}>{session.hint || t("imp." + category)}</strong>
           <p>{t(isImpostor ? "imp.bluff" : "imp.remember")}</p>
         </>}
         {phase === "clues" && <p>{t("imp.clues")}</p>}
