@@ -611,6 +611,15 @@ export function Editor({
   const marked = unfinished.length ? unfinished : ready ? repeated : [];
   const goText = t(party ? "editor.playDeck" : "editor.toTeams");
   const mark = marks[picked];
+  const flagged = Object.keys(marks).map(Number);
+  const review = useRef(null);
+  function nextFlag() {
+    pick(flagged.find((index) => index > picked) ?? flagged[0]);
+    requestAnimationFrame(() => {
+      review.current?.focus({ preventScroll: true });
+      review.current?.scrollIntoView({ block: "center" });
+    });
+  }
   const markTitle = (entry) => t(entry.repeat ? "editor.repeat.title" : entry.changed ? "editor.facts.corrected" : "editor.facts.unsure");
   const markLabel = (index) => marks[index] ? ` (${markTitle(marks[index])})` : "";
   // The item the picked one repeats, named as the picker names it.
@@ -754,6 +763,9 @@ export function Editor({
               ...(!facts.fixed && !facts.unsure && !facts.partial ? [t("editor.facts.clean")] : []),
               ...(facts.partial ? [t("editor.facts.partial")] : [])].join(language === "ja" ? "" : " ")}
           </p>}
+          {game && !pending && flagged.length > 0 && <button className="text-button" type="button" onClick={nextFlag}>
+            {t("editor.facts.next")} ({flagged.length})
+          </button>}
           {game && !pending && facts?.state === "failed" && <p role="status" className="facts-status facts-status--failed">
             {t("editor.facts.failed")}</p>}
           {game && (
@@ -800,7 +812,7 @@ export function Editor({
                 <strong>{t(format === topTenFormat ? "editor.repeat.same.top10" : "editor.repeat.same", { place: placeName(repeatOf) })}</strong>
                 <button className="text-button" type="button" onClick={() => pick(repeatOf)}>{t("editor.repeat.show")}</button>
               </p>}
-              {mark && <p className="fact-note" data-fact={markKind(picked)}>
+              {mark && <p ref={review} tabIndex={-1} className="fact-note" data-fact={markKind(picked)}>
                 <strong>{markTitle(mark)}</strong>
                 {mark.note && <span lang={mark.repeat ? undefined : gameLanguage(game)}>{mark.note}</span>}
                 {mark.original && <button className="text-button" type="button" onClick={() => {

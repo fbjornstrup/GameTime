@@ -3,6 +3,8 @@ import test from "node:test";
 import { createSession, hostAction } from "../src/game.mjs";
 import { createPartySession, partyAction, partyTurn } from "../src/party.mjs";
 import { samples } from "../src/samples.mjs";
+import { translator } from "../src/i18n/index.mjs";
+import { resumeProgress } from "../src/resume.mjs";
 import { savedSession } from "../src/storage.mjs";
 import { lostGame, screenFormat, tableCheck, tableUpdate } from "../src/table.mjs";
 
@@ -79,4 +81,20 @@ test("a tab knows what the device's saved game means to it", () => {
   assert.equal(screenFormat({ page: "home" }, { format: "board" }), undefined);
   assert.equal(lostGame(null), null);
   assert.deepEqual(lostGame({ format: "dragon" }), { format: "dragon", title: "" });
+});
+
+test("the library reports progress in each game's own units, including the final round", () => {
+  const t = translator("en");
+  const list = (n) => Array(n).fill(null);
+  const progress = (format, state) => resumeProgress({ format, ...state }, t);
+  assert.equal(progress("board", { game: samples.board, completed: list(25) }), "25 of 26 played");
+  assert.equal(progress("quiz", { completed: list(4) }), "4 of 10 played");
+  assert.equal(progress("likely", { completed: list(2) }), "2 of " + samples.likely.items.length + " played");
+  assert.equal(progress("truth-dare", { completed: list(2), turnOrder: list(9) }), "2 of 9 played");
+  assert.equal(progress("auction", { log: list(1), lots: list(4) }), "1 of 4 played");
+  assert.equal(progress("top10", { round: 2, game: { items: list(3) } }), "2 of 3 played");
+  assert.equal(progress("dragon", { started: 2, plan: list(4) }), "1 of 4 played");
+  assert.equal(progress("fireworks", { log: list(2), plan: list(6) }), "4 left");
+  assert.equal(progress("midnight", { cards: list(13), log: list(11) }), "11 of 12 played");
+  assert.equal(progress("midnight", { cards: list(13), log: list(12) }), "Count down to midnight");
 });

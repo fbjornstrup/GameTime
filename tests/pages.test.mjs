@@ -16,7 +16,7 @@ const codes = languages.map(({ code }) => code);
 const template = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
 test("every game has an address, and each is in one of the library's two groups", () => {
-  const games = [...new Set([...Object.keys(formats), truthDareFormat, dragonFormat, auctionFormat, fireworksFormat, midnightFormat])].sort();
+  const games = [...new Set([...Object.keys(formats), truthDareFormat, dragonFormat, auctionFormat, fireworksFormat, midnightFormat, "impostor"])].sort();
   assert.deepEqual(Object.keys(gameSlugs).sort(), games);
   assert.deepEqual(Object.values(groupFormats).flat().sort(), games);
   assert.deepEqual(Object.keys(groupFormats), Object.keys(groupSlugs));

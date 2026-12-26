@@ -165,7 +165,7 @@ function ResumeCard({ game, onResume }) {
         <p className="resume-card-state">{t(game.finished ? "home.resume.done" : "home.resume.live")}</p>
         {/* A game's own title is in the language it was written in. */}
         <h3 lang={title ? gameLanguage(game.game) : undefined}>{title || name}</h3>
-        {title && <p>{name}</p>}
+        {(title || game.progress) && <p>{[title && name, game.progress].filter(Boolean).join(" · ")}</p>}
       </div>
       <button className="button card-cta">
         {t(game.finished ? "header.results" : "header.resume")} <ArrowRight size={18} weight="bold" aria-hidden="true" />

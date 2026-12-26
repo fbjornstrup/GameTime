@@ -360,7 +360,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
     if (["reveal", "skip", "mark", "tally", "award", "miss", "settle"].includes(action.type) &&
         now - shifted.current < 400) return;
     // Every action carries its time: a board played against the clock starts and closes its clocks by it.
-    onAction({ now: Date.now(), ...action });
+    onAction({ now: Date.now(), expectedRound: current?.index ?? null, ...action });
   };
   const details = formats[format];
   const gameName = t(`format.${format}.name`);

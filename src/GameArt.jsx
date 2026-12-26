@@ -1,6 +1,7 @@
-import { Cards, Champagne, CheckCircle, Gavel, Gift, GridNine, Hourglass, NewspaperClipping, PuzzlePiece, Question, Ranking, RocketLaunch, Tooth } from "@phosphor-icons/react";
+import { Detective, Cards, Champagne, CheckCircle, Gavel, Gift, GridNine, Hourglass, NewspaperClipping, PuzzlePiece, Question, Ranking, RocketLaunch, Tooth } from "@phosphor-icons/react";
 
 const icons = {
+  impostor: Detective,
   board: GridNine,
   quiz: Hourglass,
   connection: PuzzlePiece,

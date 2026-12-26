@@ -3,7 +3,7 @@ import { BookmarkSimple, ChartLineUp, ChatCircleDots, Check, CircleNotch, Copy, 
 import { Segmented } from "./Controls.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { useLanguage } from "./Language.jsx";
-import { accountProblem, draftFromSaved, gameStamp, goneGame, mailLinkIn, passwordLength, passwordReset, passwordRules,
+import { briefStamp, matchesSaved, accountProblem, draftFromSaved, gameStamp, goneGame, mailLinkIn, passwordLength, passwordReset, passwordRules,
   savedGameEntry, savedGameRow, shareLink, validEmail } from "./account.mjs";
 import { changePassword, claimAdmin, deleteAccount, isAdmin, listGames, loadGame, mayBeSignedIn, onAccountChange, removeGame, sendPasswordLink,
   shareGame, signIn, signOut, signUp, stopSharing, storeGame } from "./cloud.mjs";
@@ -99,7 +99,8 @@ export function AccountProvider({ children }) {
       if (!row) throw Object.assign(new Error("unsaved"), { code: "unsavable" });
       const mine = draft.saved && draft.saved.owner === me.current?.id ? draft.saved.id : undefined;
       const stamp = gameStamp(format, row.game);
-      const key = [me.current?.id, format, mine, stamp].join(" ");
+      const brief = briefStamp(format, draft);
+      const key = [me.current?.id, format, mine, stamp, brief].join(" ");
       if (saving.current.has(key)) return saving.current.get(key);
       const save = (async () => {
         const stored = await storeGame(row, mine);
@@ -108,7 +109,7 @@ export function AccountProvider({ children }) {
         // A list still on its way may have been read before this game was saved, so it is read again.
         if (!listed.current) setListing((count) => count + 1);
         else if (entry) setGames((list) => list && [entry, ...list.filter(({ id }) => id !== entry.id)]);
-        return { id: stored.id, owner: stored.user_id, stamp };
+        return { id: stored.id, owner: stored.user_id, stamp, briefStamp: brief };
       })();
       saving.current.set(key, save);
       try {
@@ -156,7 +157,7 @@ export function AccountProvider({ children }) {
       // Saves the draft first if the account does not hold it as it stands, then turns its link on. Returns the
       // link code, and the new link to the saved copy when the draft had to be saved.
       async shareDraft(format, draft) {
-        const kept = draft.saved?.owner === me.current?.id && draft.saved.stamp === gameStamp(format, draft.game);
+        const kept = draft.saved?.owner === me.current?.id && matchesSaved(format, draft);
         let link = kept ? null : await saveDraft(format, draft);
         let code;
         try {
@@ -684,7 +685,7 @@ export function SaveGameButton({ format, draft, onSaved, onProblem, disabled }) 
   const stamp = gameStamp(format, draft?.game);
   // The draft's saved copy counts only when it is in the account signed in now.
   const mine = Boolean(user) && draft?.saved?.owner === user.id;
-  const saved = mine && Boolean(stamp) && draft.saved.stamp === stamp;
+  const saved = mine && Boolean(stamp) && matchesSaved(format, draft);
   const changed = mine && !saved;
 
   async function store() {

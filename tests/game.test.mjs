@@ -1200,3 +1200,12 @@ test("a request gives up when its time runs out, or when it is called off", asyn
   assert.equal(ranOut(called.reason), false);
   assert.equal(ranOut(new TypeError("Failed to fetch")), false);
 });
+
+test("a skip from a second tab cannot skip the following question too", () => {
+  const first = hostAction(createSession("quiz", samples.quiz, ["A", "B"]), { type: "open", index: 0 });
+  const skip = { type: "skip", next: true, expectedRound: 0 };
+  const second = hostAction(first, skip);
+  assert.equal(second.current.index, 1);
+  assert.equal(hostAction(second, skip), second);
+  assert.equal(hostAction(second, { ...skip, expectedRound: 1 }).current.index, 2);
+});

@@ -9,6 +9,7 @@ import { savedDraft, savedDrinkLevel, savedRoster, savedSession } from "../src/s
 import { createTruthDareSession, truthDareAction } from "../src/truth-dare.mjs";
 import { createDragonSession, dragonAction, dragonState } from "../src/dragon.mjs";
 import { auctionAction, auctionState, createAuctionSession, readLots } from "../src/auction.mjs";
+import { dealImpostor } from "../src/impostor.mjs";
 import english from "../src/i18n/en.mjs";
 
 // What the browser hands back: the session after a trip through JSON.
@@ -449,4 +450,22 @@ test("a calendar left on a device from before the Advent Calendar was taken out 
     doors: Array.from({ length: 24 }, (_, index) => (index === 23 ? { kind: "finale", question: "When?", answer: "1984" } : { kind: "gift" })),
     log: [], open: false, revealed: false };
   assert.equal(savedSession(calendar), null);
+});
+
+test("the impostor table rejects broken roles, decks, impossible votes and invalid handovers", () => {
+  const game = stored(dealImpostor(["Alma", "Viggo", "Freja"], { pack: "food", language: "en" }, english.impostor));
+  assert.deepEqual(savedSession(game), game);
+  for (const patch of [
+    { players: ["A", "B"] }, { players: ["A", "B", "a"] }, { counts: [1, 0, 0] },
+    { spy: 3 }, { starter: -1 }, { pack: "mix", category: "custom" }, { category: "places" },
+    { word: "" }, { custom: ["oops"] }, { seen: [] }, { language: "xx" }, { step: 9 },
+    { step: 5, counts: [1, 0, 0] }, { step: 7, counts: [0, 3, 0] },
+  ]) assert.equal(savedSession({ ...game, ...patch }), null, JSON.stringify(patch));
+});
+
+test("the impostor setup keeps only local pack settings, never a private card or ballot", () => {
+  const draft = { pack: "custom", text: "Pool, beach, cafe, pier", hint: "Holiday" };
+  assert.deepEqual(savedDraft("impostor", { ...draft, spy: 1, choice: 2 }), draft);
+  assert.deepEqual(savedDraft("impostor", { pack: "unknown", text: 0, hint: "X".repeat(41) }),
+    { pack: "mix", text: "", hint: "" });
 });

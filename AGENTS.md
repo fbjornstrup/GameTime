@@ -5,6 +5,7 @@ These are the rules that hold everywhere. What the host decided about one game o
 | Before you change | Read |
 | --- | --- |
 | Jeopardy, Quickfire Quiz, Guess the Connection | `docs/notes/jeopardy-and-quizzes.md` |
+| The Impostor | `docs/notes/impostor.md` |
 | Top 10 | `docs/notes/top-10.md` |
 | Truth or Dare, Most Likely To, Never Have I Ever, or the drinking levels | `docs/notes/card-games.md` |
 | Dragon's Teeth | `docs/notes/dragons-teeth.md` |

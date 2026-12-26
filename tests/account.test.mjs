@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accountProblem, draftFromSaved, draftFromShared, gameStamp, goneGame, mailLinkIn, passwordReset, passwordRules,
+import { briefStamp, matchesSaved, accountProblem, draftFromSaved, draftFromShared, gameStamp, goneGame, mailLinkIn, passwordReset, passwordRules,
   savableFormats, savedGameEntry, savedGameRow, savedLink, shareLink, sharedCodeIn, sharedLinkIn, validEmail, validShareCode } from "../src/account.mjs";
 import { samples } from "../src/samples.mjs";
 import { surpriseGame } from "../src/surprise.mjs";
@@ -92,7 +92,7 @@ test("a saved game opens as the same draft, linked to its copy in the account", 
     assert.equal(opened.format, format);
     assert.deepEqual(opened.draft.game, { ...game, language: "fr" });
     assert.equal(opened.draft.topic, "Ours");
-    assert.deepEqual(opened.draft.saved, { id: rowId, owner, stamp: gameStamp(format, draft.game) });
+    assert.deepEqual(opened.draft.saved, { id: rowId, owner, stamp: gameStamp(format, draft.game), briefStamp: briefStamp(format, draft) });
     // The builder keeps the whole draft across a reload, link included.
     assert.deepEqual(savedDraft(format, JSON.parse(JSON.stringify(opened.draft))), opened.draft);
   }
@@ -184,4 +184,18 @@ test("a shared game opens in a friend's builder as a new draft of their own", ()
   assert.equal(draftFromShared({ ...shared, format: "truth-dare" }), null);
   assert.equal(draftFromShared(null), null);
   assert.equal(draftFromShared({ ...shared, game: { ...samples.connection } }).language, "de", "the row's language is used when the game has none");
+});
+
+test("changes to private notes and difficulty need a save even when the shared game stays the same", () => {
+  const { draft } = draftFromSaved(storedRow("quiz", { game: samples.quiz, notes: "Paris", difficulty: "easy" }));
+  assert.ok(matchesSaved("quiz", draft));
+  for (const patch of [{ notes: "private details" }, { difficulty: "hard" }]) {
+    const changed = { ...draft, ...patch };
+    assert.equal(matchesSaved("quiz", changed), false);
+    assert.equal(gameStamp("quiz", changed.game), draft.saved.stamp);
+    assert.deepEqual(savedGameRow("quiz", changed).game, savedGameRow("quiz", draft).game);
+  }
+  const { briefStamp: old, ...legacy } = draft.saved;
+  assert.ok(savedLink(legacy));
+  assert.equal(matchesSaved("quiz", { ...draft, saved: legacy }), false);
 });
