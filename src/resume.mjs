@@ -1,4 +1,5 @@
 import { itemCount, finalIndex } from "./game.mjs";
+import { totalTurns } from "./friends.mjs";
 import { phaseOf } from "./impostor.mjs";
 
 // Show where play will resume, without exposing a clue, secret role or ballot on the home screen.
@@ -6,6 +7,7 @@ export function resumeProgress(session, t) {
   const { format, game, players } = session;
   const played = (done, total) => t("play.progress", { done, total });
   switch (format) {
+    case "friends": return played(session.log.length, totalTurns(session));
     case "impostor": {
       const phase = phaseOf(session);
       if (phase === "clues") return t("imp.talk");
