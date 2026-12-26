@@ -11,6 +11,7 @@ import {
 import {
   boxSizes, chosenKinds, fireworkKinds, fireworksFormat, fireworksState, lineKinds, maxFireworksPlayers, maxOwnLines, maxSkyLine,
 } from "./fireworks.mjs";
+import { impostorFormat, packs, validImpostor } from "./impostor.mjs";
 import { savedLink } from "./account.mjs";
 import { isLanguage } from "./i18n/languages.mjs";
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
@@ -219,6 +220,7 @@ function fireworksSession(value) {
 // A game of a format the site no longer has is not opened: the Advent Calendar was taken out, and a calendar left
 // on a device from before is simply not there any more.
 export function savedSession(value) {
+  if (value?.format === impostorFormat) return validImpostor(value) ? value : null;
   if (value?.format === dragonFormat) return dragonSession(value) ? value : null;
   if (value?.format === auctionFormat) return auctionSession(value) ? value : null;
   if (value?.format === fireworksFormat) return fireworksSession(value) ? value : null;
@@ -237,6 +239,13 @@ export function savedSession(value) {
 // Keeps every usable part of a draft, so one bad field does not cost the rest.
 export function savedDraft(format, value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  if (format === impostorFormat) {
+    return {
+      pack: ["mix", ...packs, "custom"].includes(value.pack) ? value.pack : "mix",
+      text: typeof value.text === "string" && value.text.length <= 2100 ? value.text : "",
+      hint: typeof value.hint === "string" && value.hint.length <= 40 ? value.hint : "",
+    };
+  }
   const draft = { ...value };
   if (typeof draft.topic !== "string") delete draft.topic;
   if (typeof draft.notes !== "string") delete draft.notes;

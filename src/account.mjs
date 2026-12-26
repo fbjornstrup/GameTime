@@ -87,7 +87,11 @@ export function goneGame(issue) {
 // A short fingerprint of a game's content, so the builder can tell whether the draft still matches its saved copy.
 export function gameStamp(format, game) {
   if (!hasGameShape(format, game)) return "";
-  const text = JSON.stringify([gameLanguage(game), gameContent(format, game)]);
+  return stampOf([gameLanguage(game), gameContent(format, game)]);
+}
+
+function stampOf(value) {
+  const text = JSON.stringify(value);
   let hash = 0x811c9dc5;
   for (let index = 0; index < text.length; index += 1) {
     hash ^= text.charCodeAt(index);
@@ -102,7 +106,8 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // when it was saved.
 export function savedLink(value) {
   return Boolean(value) && typeof value === "object" && typeof value.id === "string" && uuid.test(value.id) &&
-    typeof value.owner === "string" && uuid.test(value.owner) && typeof value.stamp === "string" && value.stamp.length <= 40;
+    typeof value.owner === "string" && uuid.test(value.owner) && typeof value.stamp === "string" && value.stamp.length <= 40 &&
+    (value.briefStamp === undefined || (typeof value.briefStamp === "string" && value.briefStamp.length <= 40));
 }
 
 // What a game is saved with: the game itself and the brief it was written from, so rewrites still know the topic.
@@ -118,6 +123,16 @@ export function savedGameRow(format, draft) {
   // Where the players of a New Year's quiz are from and what it asks about, so a rewrite still knows.
   if (format === yearFormat) for (const field of ["country", "place", "areas"]) if (draft[field] !== undefined) brief[field] = draft[field];
   return { format, title: game.title.slice(0, 72), language, game: { ...gameContent(format, game), language }, brief };
+}
+
+// Only the game goes into a share link. Personal notes and settings belong to the account copy.
+export function briefStamp(format, draft) {
+  return stampOf(savedGameRow(format, draft)?.brief ?? {});
+}
+
+export function matchesSaved(format, draft) {
+  return Boolean(draft?.saved) && draft.saved.stamp === gameStamp(format, draft.game) &&
+    draft.saved.briefStamp === briefStamp(format, draft);
 }
 
 // A saved game as listed in the account panel. Rows that do not fit are left out rather than breaking the list.
@@ -184,5 +199,6 @@ export function draftFromSaved(row) {
   for (const field of ["topic", "notes", "difficulty", ...(entry.format === yearFormat ? ["country", "place"] : [])]) if (typeof brief[field] === "string") draft[field] = brief[field];
   if (Array.isArray(brief.topics)) draft.topics = brief.topics;
   if (entry.format === yearFormat && Array.isArray(brief.areas)) draft.areas = brief.areas;
+  if (owner) draft.saved.briefStamp = briefStamp(entry.format, draft);
   return { format: entry.format, draft };
 }

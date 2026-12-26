@@ -377,6 +377,8 @@ function openFollowing(scored, index, now) {
 }
 
 export function hostAction(session, action) {
+  // A second tab may have moved on since this button was rendered. Never apply a tap to another question.
+  if (action.expectedRound !== undefined && action.expectedRound !== (session.current?.index ?? null)) return session;
   const { current, format, game, completed, teams, last } = session;
   const final = finalIndex(format, game);
   const onFinal = Boolean(current) && current.index === final;

@@ -214,7 +214,7 @@ test("every game the library lists can be counted", async () => {
   const { auctionFormat } = await import("../src/auction.mjs");
   const { fireworksFormat } = await import("../src/fireworks.mjs");
   const { midnightFormat } = await import("../src/midnight.mjs");
-  for (const format of [...Object.keys(formats), ...Object.keys(partyFormats), truthDareFormat, dragonFormat, auctionFormat, fireworksFormat, midnightFormat]) {
+  for (const format of [...Object.keys(formats), ...Object.keys(partyFormats), truthDareFormat, dragonFormat, auctionFormat, fireworksFormat, midnightFormat, "impostor"]) {
     assert.ok(eventFormats.includes(format), format);
   }
   // A game that was taken out keeps its name for the numbers it left, and is no game of the library any more.

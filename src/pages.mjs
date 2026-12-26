@@ -10,6 +10,7 @@ export const site = "https://onemoreround.site";
 
 // A game's address is its English name in every language, so a link is the same game after a change of language.
 export const gameSlugs = {
+  impostor: "the-impostor",
   board: "jeopardy",
   quiz: "quickfire-quiz",
   connection: "guess-the-connection",
@@ -30,7 +31,7 @@ export const groupSlugs = { trivia: "trivia-games", party: "drinking-games" };
 // The games of each group, in the order the library lists them. A season's games (src/seasons.mjs) lead their
 // group and are listed in season only, but their addresses work all year.
 export const groupFormats = {
-  trivia: ["year", "board", "quiz", "connection", "top10"],
+  trivia: ["year", "impostor", "board", "quiz", "connection", "top10"],
   party: ["midnight", "fireworks", "truth-dare", "likely", "never", "dragon", "auction"],
 };
 
