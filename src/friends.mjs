@@ -42,12 +42,28 @@ export function dealFriends(players, { rounds, bonus, language }, previous, rand
 export const totalTurns = (game) => game.deck.length + (game.bonus ? game.players.length : 0);
 export const friendsDone = (game) => game.log.length === totalTurns(game);
 
-export function friendsAction(game, { turn, type, answer, guesses }) {
-  if (turn !== game.log.length || friendsDone(game)) return game;
+export function friendsAction(game, { turn, type, answer, guesses, question, player, correct }) {
+  if (turn !== game.log.length) return game;
+  // A tap changes one person's point. Replaying a tap cannot award a second point.
+  if (type === "mark") {
+    const current = question === turn;
+    if (!Number.isInteger(question) || question < 0 || question > turn ||
+        (current && !game.revealed) || typeof correct !== "boolean" ||
+        !validGuesses([player], question, game.players.length)) return game;
+    const before = current ? game.pending ?? [] : game.log[question];
+    if (before.includes(player) === correct) return game;
+    const after = correct ? [...before, player] : before.filter((i) => i !== player);
+    return current ? { ...game, pending: after }
+      : { ...game, log: game.log.map((row, i) => i === question ? after : row) };
+  }
+  if (friendsDone(game)) return game;
   if (type === "lock" && game.answer === null && [0, 1, 2].includes(answer)) return { ...game, answer };
   if (type === "reveal" && game.answer !== null && !game.revealed) return { ...game, revealed: true };
   if (type === "score" && game.revealed && validGuesses(guesses, turn, game.players.length)) {
-    return { ...game, log: [...game.log, guesses], answer: null, revealed: false };
+    // Don't advance over a selection changed by another tab.
+    if (game.pending && (guesses.length !== game.pending.length || guesses.some((i) => !game.pending.includes(i)))) return game;
+    const { pending, ...rest } = game;
+    return { ...rest, log: [...game.log, guesses], answer: null, revealed: false };
   }
   return game;
 }
@@ -57,8 +73,9 @@ function validGuesses(guesses, turn, n) {
     guesses.every((i) => Number.isInteger(i) && i >= 0 && i < n && i !== turn % n);
 }
 
-export function standings({ players, log }) {
-  return players.map((name, i) => ({ name, score: log.filter((guesses) => guesses.includes(i)).length }))
+export function standings({ players, log, pending }) {
+  const rows = pending ? [...log, pending] : log;
+  return players.map((name, i) => ({ name, score: rows.filter((guesses) => guesses.includes(i)).length }))
     .sort((a, b) => b.score - a.score);
 }
 
@@ -73,5 +90,6 @@ export function validFriends(game) {
   return isLanguage(language) && [1, 2].includes(rounds) && validDeck(deck) && deck.length === players.length * rounds &&
     validDeck(seen) && (bonus === null || (validFields(bonus) && Boolean(bonus[0].trim()) && !bonusError(bonus))) &&
     Array.isArray(log) && log.length <= totalTurns(game) && log.every((g, turn) => validGuesses(g, turn, players.length)) &&
+    (game.pending === undefined || (revealed && validGuesses(game.pending, log.length, players.length))) &&
     typeof revealed === "boolean" && (answer === null ? !revealed : [0, 1, 2].includes(answer) && !friendsDone(game));
 }

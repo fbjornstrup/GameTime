@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowRight, Check, DiceFive, Eye, EyeSlash, ForkKnife, GlobeHemisphereWest, Key, LockSimple, PawPrint, PencilSimple, UsersThree } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, Check, DiceFive, Eye, EyeSlash, ForkKnife, GlobeHemisphereWest, Key, LockSimple, PawPrint, PencilSimple, UsersThree } from "@phosphor-icons/react";
 import { BackButton, Stepper } from "./Controls.jsx";
 import { Celebration } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
@@ -70,6 +70,7 @@ export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCou
     }}>
       <h2>{t("common.whoIsPlaying")}</h2>
       <PartyRoster value={roster} onChange={onRosterChange} error={!sizeError && error} />
+      {roster.trim() && !problem && <p className="spy-order">{t("imp.clueOrder")}</p>}
       {!roster.trim() && <Stepper label={t("common.players")} min={minPlayers} max={maxPlayers} value={count} onChange={onPlayerCountChange} />}
       <fieldset><legend>{t("imp.pack")}</legend>
         <div className="spy-grid">
@@ -106,6 +107,10 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onExit }) 
   const { players, step, spy, word, starter, category, counts } = session;
   const phase = phaseOf(session);
   const voting = phase === "vote";
+  const tracking = phase === "clues";
+  const clue = session.clue ?? 0;
+  const lastClue = clue === players.length - 1;
+  const speaker = players[(starter + clue) % players.length];
   const privateTurn = voting || phase === "cards";
   const index = voting ? step - players.length - 1 : step;
   const name = players[index];
@@ -129,7 +134,10 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onExit }) 
     entered.current = performance.now();
     heading.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [open]);
+  }, [open, clue]);
+  function moveClue(delta) {
+    if (performance.now() - entered.current >= 400) onAction({ type: "moveClue", step, clue: clue + delta });
+  }
   function next() {
     if (performance.now() - entered.current < 400) return;
     if (privateTurn && !open) setOpen(true);
@@ -139,7 +147,7 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onExit }) 
   const done = phase === "done";
   const isImpostor = index === spy;
   const title = privateTurn ? !open ? name : voting ? t("imp.suspect") : isImpostor ? t("imp.spy") : word
-    : phase === "clues" ? t("imp.start", { name: players[starter] })
+    : tracking ? t(clue ? "imp.clueNow" : "imp.start", { name: speaker })
     : done ? t(caught ? "imp.caught" : "imp.escape") : t("imp.verdict");
   const label = privateTurn ? open ? t("imp.private", { name }) : t("imp.pass")
     : t(phase === "clues" ? "imp.talk" : "format.impostor.name");
@@ -161,7 +169,18 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onExit }) 
           <strong className="spy-category" lang={session.hint ? session.language : undefined}>{session.hint || t("imp." + category)}</strong>
           <p>{t(isImpostor ? "imp.bluff" : "imp.remember")}</p>
         </>}
-        {phase === "clues" && <p>{t("imp.clues")}</p>}
+        {tracking && <>
+          <p>{t(lastClue ? "imp.lastClue" : "imp.clues")}</p>
+          <div className="clue-order" aria-label={t("imp.talk")} role="group">
+            <button type="button" className="icon-button" disabled={!clue} aria-label={t("imp.clueBack")} onClick={() => moveClue(-1)}>
+              <ArrowLeft size={20} weight="bold" aria-hidden="true" />
+            </button>
+            <strong>{clue + 1} / {players.length}</strong>
+            <button type="button" className={lastClue ? "button button-outline" : "button"} disabled={lastClue} onClick={() => moveClue(1)}>
+              {t("imp.clueNext")} <ArrowRight size={18} weight="bold" aria-hidden="true" />
+            </button>
+          </div>
+        </>}
         {voting && open && <div className="spy-grid" role="group" aria-label={title}>
           {players.map((person, i) => i !== index && <button type="button" key={i} aria-pressed={choice === i} onClick={() => setChoice(i)}>
             {choice === i && <Check weight="bold" aria-hidden="true" />}{person}
@@ -178,7 +197,8 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onExit }) 
           </ol>
           <button type="button" className="button" onClick={onReplay}>{t("imp.again")} <ArrowRight aria-hidden="true" /></button>
           <button type="button" className="text-button" onClick={onChange}>{t("imp.change")}</button>
-        </> : <button type="button" className="button" disabled={voting && open && choice === null} onClick={next}>
+        </> : <button type="button" className={tracking && !lastClue ? "button button-outline" : "button"}
+          disabled={voting && open && choice === null} onClick={next}>
           <Icon size={23} weight="bold" aria-hidden="true" />{t("imp." + action)}
         </button>}
       </div>

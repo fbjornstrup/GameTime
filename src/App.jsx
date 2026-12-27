@@ -556,7 +556,10 @@ export function App() {
       const now = shown.current;
       const active = readSession(null);
       const playing = now.page === "play" && now.session && !now.lost;
-      if (playing && tableCheck(now.session, active) !== "current") setDisplaced(lostGame(now.session));
+      const changed = tableCheck(now.session, active) !== "current";
+      if (playing && changed) setDisplaced(lostGame(now.session));
+      // A replacement can only be confirmed for the game named in the dialog.
+      if (changed || finishedSession(active)) setNextSession(null);
       setSession(active);
     }
     window.addEventListener("storage", onStorage);
@@ -726,6 +729,18 @@ export function App() {
     return read && !read.error ? read.names : [];
   }, [roster]);
 
+  function confirmStart() {
+    if (!nextSession) return;
+    const active = latestSession();
+    // A storage event may still be on its way from another tab.
+    if (tableCheck(session, active) !== "current" || finishedSession(active)) {
+      setSession(active);
+      keepCurrentGame();
+      return;
+    }
+    launch(nextSession);
+  }
+
   function keepCurrentGame() {
     withdrawStart();
     const opener = confirmationOpener.current;
@@ -877,10 +892,10 @@ export function App() {
       {page === "home" && <FeedbackButton open={feedbackOpen} onOpen={() => setFeedbackOpen(true)} />}
       {/* A season's game says it is there, in a little pop-up in the middle of the library, once on a device. A visitor
           who came for a game a friend shared is left to it. */}
-      {page === "home" && !shared && <SeasonPromo onOpen={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
+      {page === "home" && !shared && (!session || sessionIsFinished) && <SeasonPromo onOpen={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
       {/* A new game would end the one in progress: asked in a pop-up over the page, where it cannot be missed. */}
       <NewGameDialog open={Boolean(nextSession)} current={session}
-        onStart={() => { if (nextSession) launch(nextSession); }} onKeep={keepCurrentGame} />
+        onStart={confirmStart} onKeep={keepCurrentGame} />
       <AccountPanel onOpen={openSaved} unsavedDraft={unsavedDraft} onFeedback={() => setFeedbackOpen(true)}
         onAdmin={() => setAdminPanel({ notice: null })} />
       <FeedbackPanel open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
