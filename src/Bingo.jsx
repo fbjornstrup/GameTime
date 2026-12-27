@@ -127,10 +127,12 @@ function drawCard(card) {
     pen.fill();
   };
   const font = (size, weight) => { pen.font = `${weight} ${size}px ${family}`; };
-  // The largest size from `most` down at which the text fits its box.
+  // The largest size from `most` down at which the text fits its box. A word is cut only where 20 px is still too large
+  // for it. Japanese has no spaces, and breaks between any of its words.
   const fitted = (text, width, height, most, weight) => {
     for (let size = most; ; size--) {
       font(size, weight);
+      if (size > 20 && card.language !== "ja" && text.split(" ").some((word) => pen.measureText(word).width > width)) continue;
       const lines = wrapText(text, width, (part) => pen.measureText(part).width, card.language);
       if (size <= 14 || lines.length * size * 1.13 <= height) return { size, lines };
     }
