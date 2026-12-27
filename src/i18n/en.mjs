@@ -8,7 +8,7 @@ import { readyPrompts } from "../truth-dare.mjs";
 // wording from the number passed as `count`.
 const ui = {
   // What a search engine and a link preview show for each page: its name (about 60 letters) and one or two
-  // sentences about it (about 155). The library, its two groups and every game has a page (src/pages.mjs).
+  // sentences about it (about 155). The library, its three groups and every game has a page (src/pages.mjs).
   "format.bingo.name": "2027 Bingo Card",
   "format.bingo.tagline": "Everyone’s predictions for the year, on one card.",
   "seo.bingo.title": "2027 Bingo Card Maker for you and your friends · One More",
@@ -177,6 +177,21 @@ const ui = {
   // Header
   "header.home": "One More home",
   "header.categories": "Game categories",
+  "header.social": "Social games",
+  "header.short.all": "All",
+  "header.short.social": "Social",
+  "header.short.trivia": "Trivia",
+  "header.short.party": "Drinking",
+  "home.heading.social": "How well do you know each other?",
+  "home.pick": "Pick for us",
+  "home.reroll": "Pick another",
+  "home.noMatch": "No games in this category for {count} players. Try a different group size or switch to All.",
+  "home.specials": "New Year’s specials",
+  "home.new": "New",
+  "home.minutes": "{minutes} min",
+  "home.timeToMake": "{minutes} min to make",
+  "seo.social.title": "Social games for friends on one phone · One More",
+  "seo.social.description": "Bluff your way through The Impostor, guess what your friends would pick or vote on Most Likely To. Play together on one phone, free with no sign-up.",
   "header.trivia": "Trivia games",
   "header.party": "Drinking games",
   "header.resume": "Resume game",

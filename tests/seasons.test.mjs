@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadLocale } from "../src/i18n/index.mjs";
 import { languages } from "../src/i18n/languages.mjs";
+import { catalogGroups, isNewGame } from "../src/catalog.mjs";
 import { groupFormats } from "../src/pages.mjs";
 import { comingYear, inSeason, lookBackSeason, newYearSeason, reviewYear, seasonalFormats, seasonPromo } from "../src/seasons.mjs";
 
@@ -49,7 +50,8 @@ test("a season's games are listed in their season only, and every other game alw
   assert.deepEqual(listed(day(2026, 8, 1)), always);
   for (const format of always) assert.ok(listed(day(2026, 12, 31)).includes(format), format);
   // A season's games lead their group, the New Year's drinking games side by side.
-  assert.deepEqual(listed(day(2026, 12, 31)).slice(0, 2), ["bingo", "year"]);
+  assert.equal(groupFormats.social[0], "bingo");
+  assert.equal(groupFormats.trivia[0], "year");
   const party = groupFormats.party.filter((format) => inSeason(format, day(2026, 12, 31), false));
   assert.deepEqual(party.slice(0, 2), ["midnight", "fireworks"]);
 });
@@ -74,4 +76,21 @@ test("a preview lists the New Year's games whatever the date", () => {
 test("the year that is celebrated is the coming one until midnight and the new one after it", () => {
   assert.equal(comingYear(day(2026, 12, 31, 23)), 2027);
   assert.equal(comingYear(day(2027, 1, 1, 1)), 2027);
+});
+
+test("the featured section moves seasonal games once, then leaves saved cards under Social", () => {
+  const groups = (date, kept) => catalogGroups("all", kept, date, false);
+  const dec = groups(day(2026, 12, 31));
+  assert.deepEqual(dec.map(({ id }) => id), ["social", "newYear", "trivia", "party"]);
+  assert.deepEqual(dec[1].formats, ["bingo", "year", "midnight", "fireworks"]);
+  assert.deepEqual(dec.flatMap(({ formats }) => formats).sort(), Object.values(groupFormats).flat().sort());
+  assert.deepEqual(groups(day(2027, 1, 3))[1].formats, ["bingo", "year"]);
+  assert.deepEqual(groups(day(2027, 1, 7))[1].formats, ["bingo"]);
+  const summer = day(2027, 6, 1);
+  assert.deepEqual(groups(summer).map(({ id }) => id), ["social", "trivia", "party"]);
+  assert.ok(!groups(summer)[0].formats.includes("bingo"));
+  assert.ok(groups(summer, "bingo")[0].formats.includes("bingo"));
+  assert.ok(isNewGame("impostor", day(2026, 12, 27)));
+  assert.ok(!isNewGame("impostor", day(2027, 1, 10)));
+  assert.ok(!isNewGame("board", day(2026, 12, 27)));
 });

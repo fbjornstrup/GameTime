@@ -14,7 +14,7 @@ import en from "../src/i18n/en.mjs";
 import fr from "../src/i18n/fr.mjs";
 import ja from "../src/i18n/ja.mjs";
 import { defaultLanguage, languages } from "../src/i18n/languages.mjs";
-import { groupFormats, groupSlugs, pageIn, pageName, pagePath, site, sitePages } from "../src/pages.mjs";
+import { drinkingFormats, formatsForGroup, groupFormats, groupSlugs, pageIn, pageName, pagePath, site, sitePages } from "../src/pages.mjs";
 
 const locales = { en, da, de, fr, ja };
 // How a link preview names each language.
@@ -79,7 +79,7 @@ function pageFacts(language, page) {
       isPartOf: { "@id": whole["@id"] },
     }, trail(["One More", address(language)], [t(`header.${group}`), address(language, { group })], [game, url]));
   } else {
-    const formats = page.group ? groupFormats[page.group] : Object.values(groupFormats).flat();
+    const formats = page.group ? formatsForGroup(page.group) : Object.values(groupFormats).flat();
     facts.push({
       "@type": "WebApplication", name: "One More", url: address(language), description: t("seo.home.description"), image,
       inLanguage: language, applicationCategory: "GameApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: free,
@@ -143,11 +143,11 @@ export function pagePlain(language, page) {
   const t = (key) => escape(pageText(language, key));
   const name = pageName(page);
   const link = (target, text) => `<a href="${pagePath(language, target)}">${text}</a>`;
-  const games = (formats) => `<ul>${formats.map((format) => (
-    `<li>${link({ format }, t(`format.${format}.name`))}: ${t(`format.${format}.tagline`)}</li>`
+  const games = (formats, id) => `<ul>${formats.map((format) => (
+    `<li>${link({ format }, t(`format.${format}.name`))}: ${t(`format.${format}.tagline`)}${id !== "party" && drinkingFormats.includes(format) ? " · " + t("home.group.party") : ""}</li>`
   )).join("")}</ul>`;
   const groups = (ids) => ids.map((id) => (
-    `<h2>${link({ group: id }, t(`header.${id}`))}</h2>${id === "party" ? `<p>${t("home.group.party")}</p>` : ""}${games(groupFormats[id])}`
+    `<h2>${link({ group: id }, t(`header.${id}`))}</h2>${id === "party" ? `<p>${t("home.group.party")}</p>` : ""}${games(page.group ? formatsForGroup(id) : groupFormats[id], id)}`
   )).join("");
   const parts = [];
   if (page.format) {

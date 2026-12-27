@@ -1,15 +1,16 @@
 import { useLayoutEffect, useRef } from "react";
-import { Lightbulb, SquaresFour, Wine } from "@phosphor-icons/react";
+import { Lightbulb, SquaresFour, UsersThree, Wine } from "@phosphor-icons/react";
 import { AccountButton } from "./Account.jsx";
 import { GameJourney } from "./GameFeedback.jsx";
 import { LanguageMenu, useLanguage } from "./Language.jsx";
 import { pagePath, plainClick, pressLink } from "./pages.mjs";
 
-// What the library can show: every game, or one of its two groups.
+// What the library can show: every game, or one of its three groups.
 const tabs = [
-  { id: "all", icon: SquaresFour, text: "home.showAll" },
-  { id: "trivia", icon: Lightbulb, text: "header.trivia" },
-  { id: "party", icon: Wine, text: "header.party" },
+  { id: "all", icon: SquaresFour },
+  { id: "social", icon: UsersThree },
+  { id: "trivia", icon: Lightbulb },
+  { id: "party", icon: Wine },
 ];
 
 // The library's switch: a thumb slides to the group shown. Each tab is as wide as its words, so the thumb is
@@ -42,10 +43,10 @@ function LibraryTabs({ group, onPick }) {
 
   return (
     <nav className="library-tabs" ref={list} aria-label={t("header.categories")}>
-      {tabs.map(({ id, icon: Icon, text }) => (
+      {tabs.map(({ id, icon: Icon }) => (
         <button key={id} aria-pressed={group === id} onClick={() => onPick(id)}>
           <Icon size={18} weight={group === id ? "fill" : "regular"} aria-hidden="true" />
-          <span>{t(text)}</span>
+          <span>{t(`header.short.${id}`)}</span>
         </button>
       ))}
     </nav>
