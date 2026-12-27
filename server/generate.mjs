@@ -7,7 +7,9 @@ import { isPartyFormat, partyExamples, partyPrefixes, partyVibes, shuffle, vibes
 import { listSize, maxOutside, rankedBy, roundsOf, sameRanking, tidyList, topTenFormat, topTenRounds, validList } from "../src/top10.mjs";
 import { cleanTruthDarePrompt, maxTruthDareTurns, truthDareChoices, truthDareFormat, validTruthDarePrompt } from "../src/truth-dare.mjs";
 import { yearFormat } from "../src/year.mjs";
+import { bingoFormat } from "../src/bingo.mjs";
 import { busy, deadline, error, firstGood, hedged, object, provider, text, timeForAnother, tuple, withinTime } from "./ask.mjs";
+import { handleBingo, validBingoBrief } from "./bingo.mjs";
 import { factsOf, handleYear, tidyYearItem, unknownCountry, validYearBrief, yearCheck, yearChecks, yearItem } from "./year.mjs";
 
 const promptCard = object({ prompt: text });
@@ -573,7 +575,7 @@ function levelOf(format, game, index, difficulty) {
 // About how many calls to the AI one request leads to, second tries counted in: what it takes from the allowance.
 // The check of a finished game counts its parts itself.
 export function requestCost(format, { replace, rounds } = {}) {
-  if (format === truthDareFormat) return 1;
+  if (format === truthDareFormat || format === bingoFormat) return 1;
   // A Top 10 round may search the web, and so may its check: each such request counts as two.
   if (format === topTenFormat && replace) return 2 * searchCost;
   if (replace || isPartyFormat(format)) return 2;
@@ -797,6 +799,13 @@ export async function handleGenerate(request, {
     return error("The game request is invalid or too large.", 400, "body");
   }
   if (input?.check !== undefined) return checkFacts(request, input, { apiKey, model, timeoutMs, fetcher, now, allow, search });
+  // A bingo card has names and predictions where the other games have a topic and a level.
+  if (input?.format === bingoFormat) {
+    if (!validBingoBrief(input)) return error("Check the topic and game settings, then try again.", 400, "settings");
+    if (!apiKey) return error("AI needs an OpenAI API key on the server. Surprise me still works.", 503, "key");
+    if (!await allow(request, requestCost(bingoFormat))) return busy();
+    return handleBingo(request, input, { apiKey, model, fetcher, timeoutMs, say: languageInstruction(input.language ?? defaultLanguage) });
+  }
   const { format, topic = "", topics, avoid, notes, difficulty, replace, choice, used = [], round, rounds, country, areas,
     language = defaultLanguage } = input ?? {};
   const truthTurn = format === truthDareFormat;

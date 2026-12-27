@@ -5,6 +5,7 @@ These are the rules that hold everywhere. What the host decided about one game o
 | Before you change | Read |
 | --- | --- |
 | Jeopardy, Quickfire Quiz, Guess the Connection | `docs/notes/jeopardy-and-quizzes.md` |
+| 2027 Bingo Card | `docs/notes/bingo.md` |
 | Who knows me best? | `docs/notes/friends.md` |
 | The Impostor | `docs/notes/impostor.md` |
 | Top 10 | `docs/notes/top-10.md` |

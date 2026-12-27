@@ -10,7 +10,7 @@
 // (src/i18n/year/) are about this year, so a new year needs new ones before this is changed.
 export const reviewYear = 2026;
 
-export const seasonalFormats = { year: "newYear", midnight: "newYear", fireworks: "newYear" };
+export const seasonalFormats = { bingo: "newYear", year: "newYear", midnight: "newYear", fireworks: "newYear" };
 
 // The days of Countdown to Midnight and Light the Fuse: from the first of December to the end of New Year's Day.
 export function newYearSeason(date = new Date()) {
@@ -23,7 +23,12 @@ export function lookBackSeason(date = new Date()) {
   return newYearSeason(date) || (date.getMonth() === 0 && date.getDate() <= 6);
 }
 
-const days = { midnight: newYearSeason, fireworks: newYearSeason, year: lookBackSeason };
+// The days of the bingo card: a year is still new, and cards are still made, for all of January.
+export function newCardSeason(date = new Date()) {
+  return newYearSeason(date) || date.getMonth() === 0;
+}
+
+const days = { bingo: newCardSeason, midnight: newYearSeason, fireworks: newYearSeason, year: lookBackSeason };
 
 // A build that is not the live site (a preview, the dev server) shows the New Year's games whatever the date, so
 // they can be tried before their season.
@@ -34,11 +39,11 @@ export function comingYear(date = new Date()) {
   return date.getMonth() === 0 ? date.getFullYear() : date.getFullYear() + 1;
 }
 
-// Whether the library lists a game. The quiz is only news while its year has just gone: a season whose year has
-// no questions yet has the drinking games alone.
+// Whether the library lists a game. The quiz is only news while its year has just gone, and the bingo card is
+// named after the year that follows: a season whose year has no questions yet has the drinking games alone.
 export function inSeason(format, date = new Date(), preview = early) {
   if (!Object.hasOwn(days, format)) return true;
-  return preview || (days[format](date) && (format !== "year" || comingYear(date) === reviewYear + 1));
+  return preview || (days[format](date) && (!["year", "bingo"].includes(format) || comingYear(date) === reviewYear + 1));
 }
 
 // The game the library's pop-up points at, if the season has one: the quiz of the year while it is listed. `id`

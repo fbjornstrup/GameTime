@@ -11,6 +11,7 @@ import {
 import {
   boxSizes, chosenKinds, fireworkKinds, fireworksFormat, fireworksState, lineKinds, maxFireworksPlayers, maxOwnLines, maxSkyLine,
 } from "./fireworks.mjs";
+import { bingoDraft, bingoFormat } from "./bingo.mjs";
 import { friendsDraft, friendsFormat, validFriends } from "./friends.mjs";
 import { impostorFormat, packs, validImpostor } from "./impostor.mjs";
 import { savedLink } from "./account.mjs";
@@ -241,6 +242,7 @@ export function savedSession(value) {
 // Keeps every usable part of a draft, so one bad field does not cost the rest.
 export function savedDraft(format, value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  if (format === bingoFormat) return bingoDraft(value);
   if (format === friendsFormat) return friendsDraft(value);
   if (format === impostorFormat) {
     return {

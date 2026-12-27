@@ -10,10 +10,13 @@ import { groupFormats, pagePath, plainClick, pressLink } from "./pages.mjs";
 import { inSeason, seasonalFormats } from "./seasons.mjs";
 
 // The library lists the trivia games first and the drinking games after them, each under its own label. A game
-// made for a season leads its group while the season lasts (src/seasons.mjs): at New Year the quiz of the year,
+// made for a season leads its group while the season lasts (src/seasons.mjs): at New Year the bingo card, the quiz of the year,
 // Countdown to Midnight and Light the Fuse.
-function catalogGroups(date = new Date()) {
-  return Object.entries(groupFormats).map(([id, formats]) => ({ id, formats: formats.filter((format) => inSeason(format, date)) }));
+//
+// `kept` is a game this device still plays out of season: a bingo card is ticked all year, so whoever has one finds
+// it here in July too.
+function catalogGroups(kept, date = new Date()) {
+  return Object.entries(groupFormats).map(([id, formats]) => ({ id, formats: formats.filter((format) => format === kept || inSeason(format, date)) }));
 }
 
 // What the badge on a season's game says, and its little picture.
@@ -209,11 +212,11 @@ function SharedCard({ shared, onOpen, onDismiss }) {
 //
 // A game's button and a group's label are links to their own addresses (src/pages.mjs), so a search engine finds
 // every page from the library and a visitor can open one in a new tab. A plain click changes the page as before.
-export function Catalog({ onCreate, onGroup, group, morph, resume, onResume, shared, onOpenShared, onDismissShared, onFeedback }) {
+export function Catalog({ onCreate, onGroup, group, morph, kept, resume, onResume, shared, onOpenShared, onDismissShared, onFeedback }) {
   const { language, t } = useLanguage();
   const [returning] = useState(welcomed);
   useEffect(() => { welcomed = true; }, []);
-  const [season] = useState(() => catalogGroups());
+  const [season] = useState(() => catalogGroups(kept));
   const groups = season.filter(({ id }) => group === "all" || id === group);
   const visible = groups.flatMap(({ formats }) => formats);
   const nudged = useNudge(visible);
