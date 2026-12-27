@@ -142,5 +142,11 @@ test("a request that is not a card, a used-up allowance and an AI in trouble are
   assert.deepEqual(await code(await ask({}, { fetcher: async () => new Response("", { status: 500 }) })), [502, "unavailable"]);
   assert.deepEqual(await code(await ask({}, { fetcher: async () => reply({ squares: [""] }) })), [502, "incomplete-game"]);
   assert.deepEqual(await code(await ask({}, { fetcher: async () => { throw new TypeError("offline"); } })), [502, "failed"]);
-  assert.deepEqual(await code(await ask({}, { fetcher: (_url, { signal }) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))) })), [504, "timeout"]);
+  // Node does not wait for a time limit alone, so something else keeps the test going until it rings.
+  const waiting = setInterval(() => {}, 1_000);
+  try {
+    assert.deepEqual(await code(await ask({}, { fetcher: (_url, { signal }) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))) })), [504, "timeout"]);
+  } finally {
+    clearInterval(waiting);
+  }
 });
