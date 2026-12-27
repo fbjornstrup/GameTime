@@ -9,6 +9,41 @@ import { readyPrompts } from "../truth-dare.mjs";
 const ui = {
   // What a search engine and a link preview show for each page: its name (about 60 letters) and one or two
   // sentences about it (about 155). The library, its two groups and every game has a page (src/pages.mjs).
+  "format.friends.name": "Who knows me best?",
+  "format.friends.tagline": "Guess what your friends would really pick.",
+  "seo.friends.title": "Who knows me best? A quiz about your friends · One More",
+  "seo.friends.description": "Make a quiz about your friends on one phone. Take turns answering personal questions, guess together and see who knows the group best. Free for 2–12 players.",
+  "friends.meta": "2–12 players · One phone",
+  "friends.rule1": "Take turns in the spotlight. Pick your real answer in secret.",
+  "friends.rule2": "Show the group the choices. Everyone else guesses together by holding up 1, 2 or 3 fingers.",
+  "friends.rule3": "Reveal your answer. Tap each correct guesser to give them a point.",
+  "friends.limit": "Use up to 12 names.",
+  "friends.rounds": "Questions per person",
+  "friends.extra": "Add a question of your own",
+  "friends.help": "Everyone answers this extra question on their last turn. Leave all fields blank to skip it.",
+  "friends.question": "Your question",
+  "friends.example": "Where should we go on our next trip?",
+  "friends.choice": "Answer {number}",
+  "friends.incomplete": "Complete the question and all three answers, or clear them.",
+  "friends.duplicate": "Use three different answers.",
+  "friends.total": "{count} questions",
+  "friends.go": "Start the quiz",
+  "friends.turn": "Pass the phone to {name}",
+  "friends.private": "Only you should see the screen. Choose your answer, then lock it in.",
+  "friends.lock": "Lock in my answer",
+  "friends.guess": "What did {name} choose?",
+  "friends.show": "Show everyone the screen. On three, guess with 1, 2 or 3 fingers.",
+  "friends.picked": "{name} chose",
+  "friends.correct": "Who got it right?",
+  "friends.points": "Tap each name to award one point.",
+  "friends.next": "Next player",
+  "friends.none": "Nobody guessed it",
+  "friends.winner": "Knows the group best",
+  "friends.zero": "Full of surprises!",
+  "friends.zeroNote": "No correct guesses this time. Try another round with new questions.",
+  "friends.scores": "Correct guesses",
+  "friends.again": "New questions, same group",
+  "friends.edit": "Change players or questions",
   "format.impostor.name": "The Impostor",
   "format.impostor.tagline": "One secret word. One convincing liar.",
   "seo.impostor.title": "The Impostor — a secret word game for friends · One More",
@@ -1429,6 +1464,33 @@ const guides = {
   },
 };
 
+const friends = [
+  ["What does {name} do with a free Saturday?", "Sleep in", "Plan a day trip", "Invite everyone over"],
+  ["How does {name} reply in the group chat?", "One perfect meme", "A long voice note", "Three days later"],
+  ["What would {name} save first from a broken phone?", "Photos", "Messages", "Notes"],
+  ["What gets {name} onto the dance floor?", "A childhood hit", "A friend pulling them in", "Nothing on earth"],
+  ["Which little luxury would {name} pay for?", "Fresh sheets every day", "A personal chef", "A driver on call"],
+  ["What is {name} like at the airport?", "First at the gate", "Shopping until boarding", "Running as the gate closes"],
+  ["What would {name} do with a surprise cash prize?", "Book a trip", "Treat the group", "Save it all"],
+  ["What ruins a film for {name}?", "Someone talking", "A predictable ending", "No snacks"],
+  ["Where would {name} rather wake up tomorrow?", "A lakeside cabin", "A buzzing city", "A tropical island"],
+  ["Which job would {name} take on a road trip?", "Driver", "DJ", "Snack supplier"],
+  ["Which talent would {name} learn overnight?", "Playing any instrument", "Speaking every language", "Cooking like a chef"],
+  ["What always tempts {name} at midnight?", "Something salty", "Something sweet", "One more episode"],
+  ["What is {name} most likely to forget on a trip?", "A charger", "A toothbrush", "The way back"],
+  ["Which surprise would {name} love most?", "A big party", "A handwritten letter", "A mystery outing"],
+  ["How does {name} handle a wrong restaurant order?", "Politely send it back", "Eat it anyway", "Swap with a friend"],
+  ["What does {name} do when the alarm rings?", "Jump out of bed", "Hit snooze repeatedly", "Check messages"],
+  ["Which photo would {name} actually frame?", "A group selfie", "A beautiful view", "A pet doing something silly"],
+  ["Which superpower would {name} keep secret?", "Teleporting", "Reading minds", "Pausing time"],
+  ["What is {name} like in a board game?", "Reads every rule", "Plays to win", "Just here for the company"],
+  ["What would {name} miss most without a phone?", "Music", "Maps", "Group chats"],
+  ["Which invitation would {name} accept first?", "A karaoke night", "A cooking class", "A sunrise hike"],
+  ["What makes {name} laugh the hardest?", "Terrible puns", "Old inside jokes", "People trying not to laugh"],
+  ["What does {name} do first in a new city?", "Find great food", "Explore without a map", "Visit the famous sights"],
+  ["Which compliment means the most to {name}?", "You make me laugh", "I can count on you", "You inspire me"],
+];
+
 const impostor = {
   food: ["Pizza", "Sushi", "Popcorn", "Pancakes", "Burger", "Ice cream", "Coconut", "Banana", "Hot dog", "Chocolate", "Carrot", "Garlic", "Croissant", "Watermelon", "Spaghetti", "Cheese", "Olive", "Strawberry", "Pickle", "Waffle"],
   places: ["Airport", "Beach", "Library", "Hospital", "Cinema", "Zoo", "School", "Stadium", "Sauna", "Hotel", "Supermarket", "Desert", "Island", "Volcano", "Playground", "Castle", "Bakery", "Museum", "Train station", "Swimming pool"],
@@ -1436,4 +1498,4 @@ const impostor = {
   animals: ["Penguin", "Octopus", "Elephant", "Giraffe", "Shark", "Panda", "Crocodile", "Bat", "Snail", "Flamingo", "Kangaroo", "Hedgehog", "Parrot", "Butterfly", "Dolphin", "Chameleon", "Lion", "Polar bear", "Owl", "Spider"],
 };
 
-export default { ui, guides, samples, library, impostor, truthDare: readyPrompts, naughty, dragon: dragonForfeits, midnight, auction, fireworks };
+export default { ui, guides, samples, library, friends, impostor, truthDare: readyPrompts, naughty, dragon: dragonForfeits, midnight, auction, fireworks };

@@ -469,3 +469,17 @@ test("the impostor setup keeps only local pack settings, never a private card or
   assert.deepEqual(savedDraft("impostor", { pack: "unknown", text: 0, hint: "X".repeat(41) }),
     { pack: "mix", text: "", hint: "" });
 });
+
+test("the friends quiz keeps a partial bonus draft and ignores invalid sessions", () => {
+  const draft = { rounds: 2, bonus: ["Next trip?", "Berlin", "", ""] };
+  assert.deepEqual(savedDraft("friends", { ...draft, answer: 2 }), draft);
+  assert.deepEqual(savedDraft("friends", { rounds: 7, bonus: [null] }), { rounds: 1, bonus: ["", "", "", ""] });
+  const session = stored({ format: "friends", players: ["Alex", "Sam"], rounds: 1, bonus: null,
+    deck: [0, 1], seen: [0, 1], log: [], language: "en", answer: null, revealed: false });
+  assert.deepEqual(savedSession(session), session);
+  for (const patch of [
+    { players: ["Alma", "alma"] }, { language: "xx" }, { deck: [0, 0] }, { deck: [1, 24] },
+    { revealed: true }, { answer: 3 }, { bonus: draft.bonus }, { log: [[0]] },
+    { log: [[], []], answer: 0 }, { log: [[], [], []] }, { seen: [1, 1] },
+  ]) assert.equal(savedSession({ ...session, ...patch }), null);
+});

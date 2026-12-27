@@ -1,0 +1,86 @@
+.game-art[data-format="friends"] { --art-surface: #ffd9ca; --art-motion: art-pop; }
+.friends-setup .spy-banner {
+  background: repeating-conic-gradient(from 6deg at 50% 95%, #fffbf330 0deg 12deg, transparent 12deg 24deg), #d7d9ff;
+  color: var(--ink);
+}
+.friends-setup .spy-banner p { color: #27398c; }
+.pals { width: min(94%, 39vh, 360px); margin: 8px auto 10px; }
+.friends-bonus { margin-top: 20px; border-block: 1px solid var(--line); }
+.friends-bonus summary {
+  display: flex; align-items: center; gap: 10px; min-height: 52px;
+  padding: 10px 0; cursor: pointer; color: var(--accent); font-weight: 750;
+}
+.friends-bonus summary::-webkit-details-marker { display: none; }
+.friends-bonus summary svg { flex: none; }
+.friends-bonus[open] summary svg { rotate: 45deg; }
+.friends-bonus p { color: var(--muted); line-height: 1.4; margin: 0 0 14px; }
+.friends-bonus label { margin-bottom: 14px; }
+.friends-play { max-width: 760px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+.friends-play nav > button { flex-shrink: 0; }
+.friends-play nav > strong { text-wrap: balance; }
+.friends-setup .segmented button { min-height: 44px; }
+.friends-play .round-progress { text-align: right; font-weight: 700; }
+.friends-play .friends-card { padding: 0; overflow: clip; }
+.friends-band {
+  background: #19296d; color: #ffeaab; font-weight: 800; font-size: clamp(17px, 2vw, 21px);
+  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center;
+}
+.friends-band svg, .friends-choices svg { flex: none; }
+.friends-content { padding: clamp(18px, 3vw, 34px); text-align: center; }
+.friends-content h1, .friends-results h1 { font-size: clamp(26px, 4vw, 41px); margin: 0 auto 13px; text-wrap: balance; }
+.friends-content h2 { font-size: 22px; margin: 20px 0 5px; }
+.friends-content p { margin: 0 auto 20px; max-width: 43ch; line-height: 1.45; color: var(--muted); }
+.friends-choices { display: grid; gap: 10px; }
+.friends-choices > * {
+  display: flex; align-items: center; gap: 14px; color: var(--ink); min-height: 60px;
+  border-radius: 16px; border: 1px solid var(--line); background: var(--field);
+  padding: 10px 16px; text-align: left; font-size: clamp(18px, 2vw, 23px); font-weight: 750;
+}
+.friends-number {
+  display: inline-grid; place-items: center; border-radius: 50%; width: 36px; height: 36px; flex: none;
+  color: var(--ink); background: #ffdb82; font-weight: 850; font-size: 19px;
+}
+.friends-number[data-choice="1"] { background: #b7eadc; }
+.friends-number[data-choice="2"] { background: #ffbdab; }
+.friends-choices span { flex: 1; min-width: 0; }
+.friends-choices button[aria-pressed=true] { color: white; background: var(--accent); }
+.friends-play .button { width: 100%; margin-top: 22px; min-height: 52px; }
+.friends-content > .button { position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); }
+.friends-results { position: relative; overflow: hidden; text-align: center; }
+.friends-results > svg { color: #af561f; }
+.friends-results p { color: var(--accent); font-weight: 800; margin: 8px 0; }
+.friends-results ol { margin: 16px 0 0; list-style: none; padding: 0; }
+.friends-results li { display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 12px; border-bottom: 1px solid var(--line); font-weight: 700; }
+.friends-results b { flex: none; color: var(--accent); }
+.friends-results .text-button { margin-top: 10px; }
+@media (hover: hover) {
+  .friends-choices button:hover { border-color: var(--accent); }
+  .friends-bonus summary:hover { text-decoration: underline; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .friends-card { animation: spy-deal 320ms var(--ease-calm) backwards; }
+  .friends-choices button:active { transform: scale(.985); }
+}
+@media (max-width: 800px) {
+  .friends-setup .spy-banner h1 { font-size: clamp(22px, 7vw, 34px); }
+  .pals { width: 98%; }
+}
+@media (max-height: 680px) {
+  .friends-content { padding: 14px; }
+  .friends-content h1 { font-size: 23px; margin-bottom: 8px; }
+  .friends-content p { font-size: 15px; margin-bottom: 12px; }
+  .friends-choices > * { min-height: 48px; gap: 9px; padding: 7px 10px; font-size: 16px; }
+  .friends-choices b { width: 30px; height: 30px; font-size: 17px; }
+  .friends-band { font-size: 16px; padding: 12px; }
+  .friends-play .button { min-height: 46px; margin-top: 14px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .friends-play { max-width: 980px; }
+  .friends-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .friends-choices > * { font-size: 15px; }
+  .friends-content p { max-width: none; }
+  .friends-band { padding: 8px; }
+}
+
+.friends-content .spy-grid button:only-child { grid-column: 1 / -1; justify-content: center; }
+.friends-content h1 .friends-number { vertical-align: middle; margin-right: 3px; }

@@ -11,6 +11,7 @@ import { readSaved, save } from "./storage.mjs";
 import "@fontsource-variable/dm-sans";
 import "./styles.css";
 import "./impostor.css";
+import "./friends.css";
 
 const picked = readSaved(languageKey, null);
 const language = chooseLanguage(picked, pageIn(window.location.pathname).language);

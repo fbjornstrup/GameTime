@@ -27,6 +27,7 @@ const heroPicture = "/art/game-night.webp";
 
 // Where each game's rules are written.
 const rules = {
+  friends: ["friends.rule1", "friends.rule2", "friends.rule3"],
   impostor: ["imp.rules", "imp.clues", "imp.rulesVote"],
   board: ["format.board.rules", "format.board.rulesExtra"],
   quiz: ["format.quiz.rules"],
