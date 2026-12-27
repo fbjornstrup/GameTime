@@ -20,6 +20,8 @@ import { useLanguage } from "./Language.jsx";
 import { PartyGame } from "./PartyGame.jsx";
 import { Backdrop } from "./Backdrop.jsx";
 import { BackButton } from "./Controls.jsx";
+import { Bingo } from "./Bingo.jsx";
+import { bingoFormat, hasCardLink } from "./bingo.mjs";
 import { FriendsGame, FriendsSetup } from "./Friends.jsx";
 import { dealFriends, friendsAction, friendsDone, friendsFormat } from "./friends.mjs";
 import { ImpostorGame, ImpostorSetup } from "./Impostor.jsx";
@@ -59,7 +61,7 @@ const seenLotsKey = "roundcraft.lots-seen.1";
 const draftKey = (format) => `roundcraft.draft.1.${format}`;
 
 // Games with a dedicated setup instead of the shared builder: a reload or Forward finds their setup page.
-const ownFormats = [friendsFormat, impostorFormat, dragonFormat, auctionFormat, fireworksFormat, midnightFormat];
+const ownFormats = [bingoFormat, friendsFormat, impostorFormat, dragonFormat, auctionFormat, fireworksFormat, midnightFormat];
 
 function readSession(fallback) {
   return savedSession(readSaved(sessionKey, fallback));
@@ -338,6 +340,8 @@ export function App() {
     const saved = readSession(null);
     // A shared link opens the library, where the shared game waits above the list.
     if (shared) return { page: "home" };
+    // So does a bingo card a friend sent, on its own page.
+    if (arrival.format === bingoFormat && hasCardLink(window.location.hash)) return { page: "edit", format: bingoFormat };
     if (saved && wasPlaying(saved.id)) return { page: "play", format: saved.format };
     // A reload while a game was being made comes back to its builder, where the draft is waiting.
     const marked = historyPage();
@@ -348,7 +352,7 @@ export function App() {
     return !marked && arrival.format ? { page: "edit", format: arrival.format } : { page: "home" };
   });
   const [drafts, setDrafts] = useState(() => Object.fromEntries(
-    [...Object.keys(formats), friendsFormat, impostorFormat, dragonFormat, auctionFormat, fireworksFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
+    [...Object.keys(formats), bingoFormat, friendsFormat, impostorFormat, dragonFormat, auctionFormat, fireworksFormat].map((format) => [format, savedDraft(format, readSaved(draftKey(format), undefined))]),
   ));
   const [session, setSession] = useState(() => readSession(null));
   const [nextSession, setNextSession] = useState(null);
@@ -528,6 +532,8 @@ export function App() {
       const now = shown.current;
       // Back on the library's entry, whose address may be from before a change of language or group.
       if (steppingBack.current) { steppingBack.current = false; showAddress(now.library); return; }
+      // A bingo card's link opened over the page it belongs to changes only the end of the address: no way back.
+      if (hasCardLink(window.location.hash)) { now.setScreen({ page: "edit", format: bingoFormat }); return; }
       const marked = historyPage();
       if (!marked) {
         // Back: one step up, the way the page's own link goes. A game is left for the library, where it waits.
@@ -776,7 +782,7 @@ export function App() {
             </div>
           </section>
         </div>}
-        {page === "home" && <Catalog group={catalogGroup} morph={morph}
+        {page === "home" && <Catalog group={catalogGroup} morph={morph} kept={drafts[bingoFormat]?.cards.length ? bingoFormat : undefined}
           shared={shared && { ...shared, unsaved: shared.state === "ready" && unsavedDraft(shared.format) }}
           onOpenShared={openShared} onDismissShared={dismissShared}
           resume={session && { format: session.format, game: session.game, finished: sessionIsFinished,
@@ -790,6 +796,8 @@ export function App() {
         {page === "edit" && dragon && <DragonSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(createDragonSession(names, { ...settings, drinks, language }, content.dragon))} />}
+        {page === "edit" && format === bingoFormat && <Bingo roster={roster} onRosterChange={changeRoster} onBack={home}
+          draft={drafts[format]} onUpdate={updateDraft} />}
         {page === "edit" && friendsQuiz && <FriendsSetup {...rosterProps} onBack={home}
           draft={drafts[format]} onUpdate={updateDraft}
           onStart={(names, settings) => start(dealFriends(names, { ...settings, language }))} />}

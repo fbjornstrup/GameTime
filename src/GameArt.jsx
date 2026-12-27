@@ -1,6 +1,7 @@
-import { Heart, Detective, Cards, Champagne, CheckCircle, Gavel, Gift, GridNine, Hourglass, NewspaperClipping, PuzzlePiece, Question, Ranking, RocketLaunch, Tooth } from "@phosphor-icons/react";
+import { Heart, Detective, Cards, Champagne, CheckCircle, CheckSquare, Gavel, Gift, GridNine, Hourglass, NewspaperClipping, PuzzlePiece, Question, Ranking, RocketLaunch, Tooth } from "@phosphor-icons/react";
 
 const icons = {
+  bingo: CheckSquare,
   friends: Heart,
   impostor: Detective,
   board: GridNine,
