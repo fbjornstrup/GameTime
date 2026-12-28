@@ -35,7 +35,7 @@ import {
   nextCandidates, planTruthDareTwists, truthDareAsker, truthDareCandidates, truthDareLore, truthDareSummary, truthDareTwist,
   truthDareTwists, truthLocked, turnsEach,
 } from "../src/truth-dare.mjs";
-import { noteFacts, planLore, shareFacts } from "../src/lore.mjs";
+import { factsForGame, materialFacts, materialSize, maxMaterial, mostMaterialFacts, needsReading, noteFacts, planLore, shareFacts } from "../src/lore.mjs";
 
 test("each built-in sample is complete and has the intended number of rounds", () => {
   for (const [format, count] of [["board", 25], ["quiz", 10], ["connection", 8]]) {
@@ -578,6 +578,55 @@ test("the shuffle only lands on friends still waiting in the current cycle", () 
     assert.ok(candidates.includes(truthDareTurn(session).player));
     session = truthDareAction(session, { type: "next", index });
   }
+});
+
+test("the host's own material is read as facts: a line each, a pasted paragraph a sentence at a time", () => {
+  assert.deepEqual(materialFacts("Our friends:\n- Maja missed her flight\n* Jonas ran four marathons\n\n3. Sofie fears geese"),
+    ["Maja missed her flight", "Jonas ran four marathons", "Sofie fears geese"]);
+  // A long line is a paragraph: its sentences are facts of their own, and "Dr." does not end one.
+  const paragraph = "Maja missed her flight to Lisbon because she was queueing for a cinnamon bun. Dr. Bo drove the rental van into a ditch on the way to the festival. Sofie has been terrified of geese since one chased her at the lake.";
+  assert.deepEqual(materialFacts(`Jonas ran four marathons\n${paragraph}`), ["Jonas ran four marathons",
+    "Maja missed her flight to Lisbon because she was queueing for a cinnamon bun.",
+    "Dr. Bo drove the rental van into a ditch on the way to the festival.",
+    "Sofie has been terrified of geese since one chased her at the lake."]);
+  assert.deepEqual(materialFacts("Maja missed her flight. Jonas ran four marathons."), ["Maja missed her flight.", "Jonas ran four marathons."]);
+  assert.deepEqual(materialFacts("マヤは飛行機に乗り遅れた。ヨナスはマラソンを4回走った。"), ["マヤは飛行機に乗り遅れた。", "ヨナスはマラソンを4回走った。"]);
+  assert.deepEqual(materialFacts("   \n"), []);
+  assert.deepEqual(materialFacts(undefined), []);
+  // More lines than a game can use are cut off, and the limits are the ones the builder shows.
+  assert.equal(materialFacts(Array.from({ length: 90 }, (_, index) => `Fact number ${index + 1}`).join("\n")).length, mostMaterialFacts);
+  assert.deepEqual([maxMaterial, factsForGame.board, factsForGame.quiz], [5000, 26, 10]);
+});
+
+test("the host's own material is free text: nothing about its form is asked, and doubtful full stops end nothing", () => {
+  // Typed as it comes: lower case, no line breaks.
+  assert.deepEqual(materialFacts("ok so maja missed her flight lol. jonas has run 4 marathons, best time 3:41! we always go to skagen in july"),
+    ["ok so maja missed her flight lol.", "jonas has run 4 marathons, best time 3:41!", "we always go to skagen in july"]);
+  // Two sentences on one line are two facts, also on a line of a list.
+  assert.deepEqual(materialFacts("- Maja missed her flight. She blames the bun.\n- Jonas ran four marathons"),
+    ["Maja missed her flight.", "She blames the bun.", "Jonas ran four marathons"]);
+  // A day of the month, an abbreviation, an initial, dots that trail off and a quote the sentence goes on after end nothing.
+  assert.deepEqual(materialFacts("Vi blev gift den 3. juli 2021 i Skagen. Inger er f.eks. vild med kl. 8-nyhederne... og bager ca. 20 boller hver søndag!"),
+    ["Vi blev gift den 3. juli 2021 i Skagen.", "Inger er f.eks. vild med kl. 8-nyhederne... og bager ca. 20 boller hver søndag!"]);
+  assert.deepEqual(materialFacts("Wir haben am 3. Juli geheiratet. J. K. Rowling hat z.B. Harry Potter geschrieben."),
+    ["Wir haben am 3. Juli geheiratet.", "J. K. Rowling hat z.B. Harry Potter geschrieben."]);
+  assert.deepEqual(materialFacts('Anna said: "I\'m fine!" and fell asleep. Peter always says "never again." Then he does it again.'),
+    ['Anna said: "I\'m fine!" and fell asleep.', 'Peter always says "never again."', "Then he does it again."]);
+  // A single word says nothing to ask about; a few signs of Japanese do.
+  assert.deepEqual(materialFacts("Ok.\nHaha!\nSkagen\nSkagen 2019"), ["Skagen 2019"]);
+  assert.deepEqual(materialFacts("ガチョウが怖い。"), ["ガチョウが怖い。"]);
+
+  // The bar under the box goes by how much there is to ask about: a long passage counts for the things it tells.
+  assert.equal(materialSize(""), 0);
+  assert.equal(materialSize("Maja missed her flight.\nJonas ran four marathons."), 2);
+  const runOn = "peter always burns the sausages, anna is afraid of pigeons, we met in 2012 at uni, jonas ran 4 marathons, sofie hates geese since lake garda, emil proposed to ida on preikestolen, we rent the same house in skagen every july";
+  assert.equal(materialFacts(runOn).length, 1);
+  assert.equal(materialSize(runOn), 2);
+  // Such a passage is read by the AI before a game is written; facts written one by one are not.
+  assert.equal(needsReading(materialFacts(runOn)), true);
+  assert.equal(needsReading(materialFacts("Maja missed her flight to Lisbon because she was queueing for a cinnamon bun.\nJonas ran four marathons.")), false);
+  assert.equal(needsReading(materialFacts("マヤはシナモンロールの列に並んでいて飛行機に乗り遅れたし、ヨナスはマラソンを4回完走して今でも1回目の話をするし、毎年7月はスケーエンの同じ家を借りている")), true);
+  assert.equal(needsReading([]), false);
 });
 
 test("the notes are read as separate facts: a line each, or a sentence each in one paragraph", () => {

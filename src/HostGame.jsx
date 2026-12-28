@@ -503,7 +503,9 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
           </div>
         </section>
       ) : current ? (
-        <section key={current.index} className={`panel question-panel turn-enter${format === "board" ? " jeopardy-question" : ""}`}>
+        // A board's clue wears the colour of the category it was picked from.
+        <section key={current.index} className={`panel question-panel turn-enter${format === "board" ? " jeopardy-question" : ""}${
+          format === "board" && !onFinal ? ` board-color-${Math.floor(current.index / size)}` : ""}`}>
           <div className="question-top">
             {/* The New Year's quiz walks through the year: a leaf of the calendar says which month is being asked about. */}
             {format === yearFormat && <p className="month-leaf"><small>{reviewYear}</small><strong>{monthName(current.index, language)}</strong></p>}

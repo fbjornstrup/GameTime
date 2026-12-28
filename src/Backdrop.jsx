@@ -22,25 +22,26 @@ const bubbles = Array.from({ length: 16 }, (_, index) => ({
 // one waits for a window with margins beside the board (1700 px).
 const suits = [Spade, Heart, Diamond, Club, Star];
 // The cards of the library's picture: a suit on ivory, a touch off straight, floating at the screen's edges.
+// Each wears the colour its suit has on the Jeopardy board (teal, blue, violet, raspberry, coral), or the lamp's gold.
 const cards = [
-  { x: 97, y: 24, turn: 12, size: 1.05, time: 19, suit: 1, tone: "coral", show: "desk" },
-  { x: -2.5, y: 44, turn: -15, size: 1.15, time: 23, suit: 0, tone: "blue", show: "desk" },
-  { x: 93, y: 80, turn: -9, size: .92, time: 27, suit: 4, tone: "gold" },
-  { x: 4, y: 88, turn: 17, size: .82, time: 21, suit: 2, tone: "coral" },
-  { x: 47, y: 96, turn: -6, size: .78, time: 25, suit: 3, tone: "blue" },
+  { x: 97, y: 24, turn: 12, size: 1.05, time: 19, suit: 1, tone: "blue", show: "desk" },
+  { x: -2.5, y: 44, turn: -15, size: 1.15, time: 23, suit: 0, tone: "teal", show: "desk" },
+  { x: 93, y: 80, turn: -9, size: .92, time: 27, suit: 4, tone: "coral" },
+  { x: 4, y: 88, turn: 17, size: .82, time: 21, suit: 2, tone: "violet" },
+  { x: 47, y: 96, turn: -6, size: .78, time: 25, suit: 3, tone: "raspberry" },
   { x: 8.5, y: 12, turn: 9, size: .7, time: 24, suit: 3, tone: "gold", show: "wide" },
 ];
 // Loose suits, hanging in the light like confetti that never lands.
 const pieces = [
   { x: 1.4, y: 14, size: 34, suit: 4, tone: "gold", turn: -12, time: 15, dx: 14, dy: -26, spin: 28, show: "desk" },
-  { x: 97.6, y: 50, size: 30, suit: 0, tone: "blue", turn: 14, time: 18, dx: -12, dy: -30, spin: -24, show: "desk" },
-  { x: 2, y: 67, size: 28, suit: 1, tone: "coral", turn: 8, time: 13, dx: 16, dy: -22, spin: 34, show: "desk" },
-  { x: 73, y: 93.5, size: 30, suit: 2, tone: "gold", turn: -8, time: 16, dx: -18, dy: -16, spin: 36 },
-  { x: 27, y: 96, size: 26, suit: 3, tone: "coral", turn: 16, time: 17, dx: 20, dy: -14, spin: -30 },
-  { x: 6.5, y: 36, size: 26, suit: 2, tone: "coral", turn: 20, time: 19, dx: 12, dy: 24, spin: -32, show: "wide" },
-  { x: 92.5, y: 31, size: 28, suit: 4, tone: "gold", turn: -16, time: 21, dx: -14, dy: 22, spin: 40, show: "wide" },
-  { x: 9.5, y: 76, size: 24, suit: 0, tone: "blue", turn: -10, time: 20, dx: 14, dy: -24, spin: 30, show: "wide" },
-  { x: 89.5, y: 62, size: 22, suit: 1, tone: "coral", turn: 12, time: 16, dx: -16, dy: -20, spin: -34, show: "wide" },
+  { x: 97.6, y: 50, size: 30, suit: 0, tone: "teal", turn: 14, time: 18, dx: -12, dy: -30, spin: -24, show: "desk" },
+  { x: 2, y: 67, size: 28, suit: 1, tone: "blue", turn: 8, time: 13, dx: 16, dy: -22, spin: 34, show: "desk" },
+  { x: 73, y: 93.5, size: 30, suit: 2, tone: "violet", turn: -8, time: 16, dx: -18, dy: -16, spin: 36 },
+  { x: 27, y: 96, size: 26, suit: 3, tone: "raspberry", turn: 16, time: 17, dx: 20, dy: -14, spin: -30 },
+  { x: 6.5, y: 36, size: 26, suit: 2, tone: "violet", turn: 20, time: 19, dx: 12, dy: 24, spin: -32, show: "wide" },
+  { x: 92.5, y: 31, size: 28, suit: 4, tone: "coral", turn: -16, time: 21, dx: -14, dy: 22, spin: 40, show: "wide" },
+  { x: 9.5, y: 76, size: 24, suit: 0, tone: "teal", turn: -10, time: 20, dx: 14, dy: -24, spin: 30, show: "wide" },
+  { x: 89.5, y: 62, size: 22, suit: 1, tone: "blue", turn: 12, time: 16, dx: -16, dy: -20, spin: -34, show: "wide" },
 ];
 // Glints in the lamplight, as on the stars of the library's picture.
 const glints = [

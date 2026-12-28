@@ -7,6 +7,9 @@
 // Add "::notes" for facts about the group. The key is read from OPENAI_API_KEY (and OPENAI_MODEL names
 // another model); where a network proxy adds the key by itself, any value will do.
 //
+// board:mixed:en:@facts.txt and quiz:easy:da:@facts.txt build the game from the host's own facts: the file after
+// "@" is what the host would paste into "Your own facts". How many items stand on those facts is printed too.
+//
 // truth-dare:mixed:en plays eight turns of Truth or Dare, each told the prompts before it, as the game does.
 //
 // year:mixed:da:DK writes the New Year's quiz for a table from Denmark: the last part is where the players are from,
@@ -21,7 +24,7 @@
 // --rounds 8 asks for a Top 10 game of that many rounds, one to ten, where the builder's stepper would.
 //
 // --plain writes and checks a Top 10 game without the web search, from what the model knows, for a comparison.
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { handleGenerate } from "../server/generate.mjs";
 import { boardSize } from "../src/game.mjs";
 
@@ -105,6 +108,8 @@ function printRaw(notes) {
     lines.push("", `  [${name}] ${seconds} s · ${status} ${state ?? ""} · ${tokens ?? "?"} tokens, ${reasoning ?? "?"} of them reasoning${told ? ` · ${told}` : ""}`);
     if (searches?.length) lines.push(`    searched ${searches.length}: ${searches.join(" | ")}`);
     if (!draft) continue;
+    // The facts the AI listed from material that runs on, before anything was written from them.
+    if (name === "own_facts") (draft.facts ?? []).forEach((fact, index) => lines.push(`    ${index + 1}. ${fact}`));
     if (draft.title) lines.push(`    title: ${draft.title}`);
     if (draft.name) lines.push(`    name: ${draft.name}`);
     if (draft.final) lines.push(`    final (${draft.final.category}): ${draft.final.question}  →  ${draft.final.answer}`);
@@ -152,9 +157,9 @@ async function turns(difficulty, language, notes) {
 }
 
 // The second reading of a finished game, as the builder asks for it.
-async function secondReading(format, game, language, notes, parts, country) {
+async function secondReading(format, game, language, notes, parts, country, material) {
   const began = Date.now();
-  const reply = await handleGenerate(request({ format, check: { game }, notes, language, ...(country ? { country } : {}) }), {
+  const reply = await handleGenerate(request({ format, check: { game }, notes, language, ...(country ? { country } : {}), ...(material ? { material } : {}) }), {
     apiKey: process.env.OPENAI_API_KEY || "added-by-the-proxy", model: process.env.OPENAI_MODEL, search,
     ...(raw ? { fetcher: recorder(parts) } : {}),
   });
@@ -180,8 +185,10 @@ async function sample(spec) {
   }
   const topic = rest.join(":");
   const topics = topic.split("|").map((entry) => entry.trim()).filter(Boolean);
+  // A game from the host's own facts has no topic: the facts are the game.
+  const material = topic.startsWith("@") ? readFileSync(topic.slice(1), "utf8") : "";
   const body = { format, difficulty, language, notes,
-    ...(format === "board" ? { topics, topic: topics.join(", ") } : format === "year" ? { country: topic.trim() } : { topic }),
+    ...(material ? { topic: "", material } : format === "board" ? { topics, topic: topics.join(", ") } : format === "year" ? { country: topic.trim() } : { topic }),
     ...(format === "top10" && listRounds !== undefined ? { rounds: listRounds } : {}) };
   const started = Date.now();
   let text;
@@ -193,7 +200,8 @@ async function sample(spec) {
     });
     const result = await reply.json();
     text = reply.ok && result.game ? print(format, result.game) : `FAILED ${reply.status}: ${result.code} · ${result.error}`;
-    if (checked && reply.ok && result.game) text += `\n\n${await secondReading(format, result.game, language, notes, parts, body.country)}`;
+    if (reply.ok && Number.isInteger(result.built)) text += `\n\n  Built on the host's facts: ${result.built}`;
+    if (checked && reply.ok && result.game) text += `\n\n${await secondReading(format, result.game, language, notes, parts, body.country, material)}`;
   } catch (issue) {
     text = `FAILED: ${issue?.message ?? issue}`;
   }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handleGenerate, namesRecentYear } from "../server/generate.mjs";
+import { handleGenerate, namesRecentYear, readFacts } from "../server/generate.mjs";
 import english from "../src/i18n/en.mjs";
 import { languages } from "../src/i18n/languages.mjs";
 import { partyExamples, partyPrefixes } from "../src/party.mjs";
@@ -2211,4 +2211,309 @@ test("a Top 10 list the checker passed is still doubted when the checker's own f
     2: passed(game.items[2], {}),
   })).json();
   assert.deepEqual(smallest.fixes, [{ index: 0, note: "One may be missing." }]);
+});
+
+// A game built from the host's own facts (`material`): the host asked for "one where you can literally build the
+// whole Jeopardy: just enter a lot of facts, and then it makes it".
+const ownMaterial = Array.from({ length: 12 }, (_, index) => `Friend ${index + 1} once did thing ${index + 1}.`).join("\n");
+const ownPlanned = { title: "Our own board", final: 12, categories: [
+  { name: "First things", about: "The first facts.", who: "Friend 1", facts: [1, 2, 3, 4, 5] },
+  { name: "Second things", about: "The next facts.", who: "Friend 6", facts: [6, 7, 8, 9, 10] },
+  { name: "Third things", about: "What is left. The other clues are general knowledge about ditches.", who: "", facts: [11, 12] },
+  { name: "Fourth things", about: "The other clues are general knowledge about vans.", who: "", facts: [3] },
+  { name: "Fifth things", about: "The other clues are general knowledge about hedges.", who: "Friend 1", facts: [] },
+] };
+
+// Stands in for the AI writing a board from facts: the plan, then each category from the facts it was dealt, every
+// clue saying which fact it is built on, and the final clue.
+function ownBoardWriter(bodies = [], plan = ownPlanned, game = samples.board) {
+  let categories = 0;
+  return async (_url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    bodies.push(body);
+    const name = body.text.format.name;
+    if (name === "board_plan") return plan ? reply(plan) : new Response("no", { status: 500 });
+    if (name === "board_frame") return reply({ title: game.title, final: game.final });
+    const sent = JSON.parse(body.input);
+    const category = game.categories[categories++ % game.categories.length];
+    return reply({ name: sent.name ?? category.name, items: category.items.map((item, row) => ({ ...item, fact: sent.facts[row]?.number ?? 0 })) });
+  };
+}
+
+test("a board is built from the host's own facts: planned first, every fact dealt to one writer", async () => {
+  const bodies = [];
+  const response = await handleGenerate(request({ format: "board", topic: "", notes: "", difficulty: "mixed", material: ownMaterial,
+    avoid: ["An answer of the draft before"] }), { ...settings, fetcher: ownBoardWriter(bodies) });
+  assert.equal(response.status, 200);
+  const { game, built } = await response.json();
+  assert.equal(game.title, "Our own board");
+  assert.deepEqual(game.categories.map(({ name }) => name), ownPlanned.categories.map(({ name }) => name));
+  assert.deepEqual(game.categories[0].items[0], samples.board.categories[0].items[0]);
+  assert.deepEqual(game.final, samples.board.final);
+  // Five facts each for two categories, one for the third (the twelfth is the final clue's), none twice: 11, and the final clue.
+  assert.equal(built, 12);
+  const plans = bodies.filter((body) => body.text.format.name === "board_plan");
+  assert.equal(plans.length, 2);
+  assert.equal(plans[0].reasoning.effort, "none");
+  assert.equal(JSON.parse(plans[0].input).facts.length, 12);
+  const written = bodies.filter((body) => body.text.format.name === "board_category").map((body) => JSON.parse(body.input));
+  assert.deepEqual(written.map(({ facts }) => facts.map(({ number }) => number)), [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11], [], []]);
+  assert.deepEqual(written[0].facts[0], { number: 1, fact: "Friend 1 once did thing 1." });
+  // A person is an answer in one category only, the fact kept for the final clue is named to every writer, and
+  // nothing of the draft before is kept out.
+  assert.deepEqual(written.map(({ who }) => who), ["Friend 1", "Friend 6", undefined, undefined, undefined]);
+  assert.ok(written.every(({ kept, material, avoid }) => kept === "Friend 12 once did thing 12." && material === ownMaterial && avoid === undefined));
+  const frame = JSON.parse(bodies.find((body) => body.text.format.name === "board_frame").input);
+  assert.equal(frame.fact, "Friend 12 once did thing 12.");
+  // No request of such a game looks anything up on the web.
+  assert.ok(bodies.every((body) => !body.tools));
+  assert.ok(bodies.every((body) => !body.instructions.includes("An answer of the draft before")));
+});
+
+test("a board from facts is still written when no plan arrives: the facts are dealt in the order they were written", async () => {
+  const bodies = [];
+  const response = await handleGenerate(request({ format: "board", topic: "", notes: "", difficulty: "easy", material: ownMaterial }),
+    { ...settings, fetcher: ownBoardWriter(bodies, null) });
+  assert.equal(response.status, 200);
+  const { game, built } = await response.json();
+  assert.equal(game.title, samples.board.title);
+  assert.equal(built, 12);
+  const written = bodies.filter((body) => body.text.format.name === "board_category").map((body) => JSON.parse(body.input));
+  assert.deepEqual(written.map(({ facts }) => facts.map(({ number }) => number)), [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12], []]);
+  assert.ok(written.every(({ name, kept }) => name === undefined && kept === undefined));
+});
+
+test("a quiz is built from the host's own facts, shared out between its halves", async () => {
+  const bodies = [];
+  const fetcher = async (_url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    bodies.push(body);
+    const part = body.text.format.name.includes("_first_") ? 0 : 1;
+    const sent = JSON.parse(body.input);
+    return reply({ ...(part === 0 ? { title: samples.quiz.title } : {}),
+      items: halfItems("quiz", samples.quiz, part).map((item, index) => ({ ...item, fact: sent.facts[index]?.number ?? 0 })) });
+  };
+  const response = await handleGenerate(request({ format: "quiz", topic: "", notes: "", difficulty: "mixed", material: ownMaterial }), { ...settings, fetcher });
+  assert.equal(response.status, 200);
+  const { game, built } = await response.json();
+  assert.deepEqual(game, samples.quiz);
+  assert.ok(built >= 9 && built <= 10, String(built));
+  const dealt = bodies.map((body) => JSON.parse(body.input).facts.map(({ number }) => number));
+  assert.equal(dealt.length, 2);
+  assert.deepEqual([...dealt[0], ...dealt[1]].sort((a, b) => a - b), Array.from({ length: 12 }, (_, index) => index + 1));
+  assert.ok(bodies.every((body) => !body.tools));
+});
+
+test("a game from facts needs facts, and only a board and a quiz are built from them", async () => {
+  let calls = 0;
+  const fetcher = async () => { calls++; return reply({}); };
+  for (const data of [
+    { format: "board", topic: "", notes: "", difficulty: "mixed", material: "x".repeat(5001) },
+    { format: "board", topic: "", notes: "", difficulty: "mixed", material: 12 },
+    { format: "quiz", topic: "", notes: "", difficulty: "mixed", material: "   \n  " },
+    { format: "connection", topic: "Films", notes: "", difficulty: "mixed", material: ownMaterial },
+    { format: "quiz", topic: "", notes: "", difficulty: "mixed", material: "Our friends:" },
+  ]) {
+    assert.equal((await handleGenerate(request(data), { ...settings, fetcher })).status, 400, JSON.stringify(data).slice(0, 70));
+  }
+  assert.equal(calls, 0);
+});
+
+test("the plan of a board from facts deals every fact once and keeps one for the final clue", async () => {
+  const { dealPlan } = await import("../server/generate.mjs");
+  const plan = dealPlan({ title: " Our board ", final: 3, categories: [
+    { name: " One ", about: "About one.", who: "Maja", facts: [1, 2, 3, 3, 99, "4"] },
+    { name: "Two", about: 5, who: "maja", facts: [2, 4] },
+    { name: "Three", about: "", who: "Jonas", facts: [] },
+    { name: "Four", about: "", who: "", facts: [5, 6, 7, 8, 9, 10] },
+    { name: "Five", about: "", who: 7, facts: [0, -1, 1.5] },
+  ] }, 10);
+  assert.equal(plan.title, "Our board");
+  assert.equal(plan.final, 3);
+  assert.deepEqual(plan.categories.map(({ facts }) => facts), [[1, 2], [4], [], [5, 6, 7, 8, 9, 10], []]);
+  assert.deepEqual(plan.categories.map(({ who }) => who), ["Maja", "", "Jonas", "", ""]);
+  assert.deepEqual(plan.categories.map(({ name, about }) => [name, about]), [["One", "About one."], ["Two", ""], ["Three", ""], ["Four", ""], ["Five", ""]]);
+  // Without a plan the facts are dealt in order, and no fact is kept back.
+  for (const broken of [undefined, null, {}, { categories: [] }, { categories: [{ name: "One", facts: [1] }] }]) {
+    const dealt = dealPlan(broken, 7);
+    assert.equal(dealt.final, 0);
+    assert.deepEqual(dealt.categories.map(({ facts }) => facts), [[1, 2], [3, 4], [5, 6], [7], []]);
+  }
+});
+
+// One category of a finished board written anew: the host asked to be able to "ask it to rewrite a certain category".
+const newCategory = { name: "Night Skies", items: ["Polaris", "Orion", "Halley", "Andromeda", "Betelgeuse"].map((answer, row) =>
+  ({ question: `Which sight in the night sky is clue ${row + 1} about?`, answer })) };
+
+test("a whole category is written anew for a board, and told what the rest of the board has", async () => {
+  const bodies = [];
+  const fetcher = async (_url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    bodies.push(body);
+    return reply(body.text.format.name === "board_category" ? newCategory : { verdicts: [] });
+  };
+  const response = await handleGenerate(request({ ...input, format: "board", topic: "Space",
+    replace: { game: samples.board, category: 1, instruction: "Make it about the night sky" } }), { ...settings, fetcher });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.deepEqual(data.category, newCategory);
+  const asked = bodies.find((body) => body.text.format.name === "board_category");
+  const sent = JSON.parse(asked.input);
+  assert.deepEqual(sent.current, samples.board.categories[1]);
+  assert.equal(sent.change, "Make it about the night sky");
+  assert.deepEqual(sent.taken, samples.board.categories.filter((_, index) => index !== 1).map(({ name }) => name));
+  assert.ok(sent.avoid.includes(samples.board.categories[0].items[0].answer));
+  assert.ok(sent.avoid.includes(samples.board.final.answer));
+  assert.ok(!sent.avoid.includes(samples.board.categories[1].items[0].answer));
+});
+
+test("a new category that repeats an answer of the board is written once more, and refused if it still does", async () => {
+  const taken = samples.board.categories[0].items[2].answer;
+  const repeating = { ...newCategory, items: newCategory.items.map((item, row) => row === 3 ? { ...item, answer: taken } : item) };
+  const tries = [];
+  const fetcher = (drafts) => async (_url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    if (body.text.format.name !== "board_category") return reply({ verdicts: [] });
+    tries.push(JSON.parse(body.input));
+    return reply(drafts[Math.min(tries.length, drafts.length) - 1]);
+  };
+  const ask = { ...input, format: "board", topic: "Space", replace: { game: samples.board, category: 4, instruction: "" } };
+  const fixed = await handleGenerate(request(ask), { ...settings, timeoutMs: 20_000, fetcher: fetcher([repeating, newCategory]) });
+  assert.equal(fixed.status, 200);
+  assert.deepEqual((await fixed.json()).category, newCategory);
+  assert.equal(tries.length, 2);
+  assert.ok(tries[1].avoid.includes(taken));
+  tries.length = 0;
+  const refused = await handleGenerate(request(ask), { ...settings, timeoutMs: 20_000, fetcher: fetcher([repeating]) });
+  assert.equal(refused.status, 502);
+  assert.equal((await refused.json()).code, "repeat");
+});
+
+test("a category rewrite is refused for anything but a category of a board", async () => {
+  let calls = 0;
+  const fetcher = async () => { calls++; return reply(newCategory); };
+  for (const data of [
+    { ...input, format: "board", replace: { game: samples.board, category: 5, instruction: "" } },
+    { ...input, format: "board", replace: { game: samples.board, category: -1, instruction: "" } },
+    { ...input, format: "board", replace: { game: samples.board, category: 1.5, instruction: "" } },
+    { ...input, format: "board", replace: { game: samples.board, category: 1, index: 3, instruction: "" } },
+    { ...input, format: "board", replace: { game: samples.board, category: 1, instruction: "x".repeat(241) } },
+    { ...input, format: "quiz", replace: { game: samples.quiz, category: 0, instruction: "" } },
+  ]) {
+    assert.equal((await handleGenerate(request(data), { ...settings, fetcher })).status, 400, JSON.stringify(data.replace).slice(-60));
+  }
+  assert.equal(calls, 0);
+});
+
+test("a rewrite inside a game from facts is written from the facts, without the web", async () => {
+  const bodies = [];
+  const fetcher = async (_url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    bodies.push(body);
+    const name = body.text.format.name;
+    return reply(name === "board_category" ? newCategory : name === "board_item" ? { question: "What did Friend 3 once do?", answer: "Thing 3" } : { verdicts: [] });
+  };
+  const category = await handleGenerate(request({ format: "board", topic: "", notes: "", difficulty: "mixed", material: ownMaterial,
+    replace: { game: samples.board, category: 2, instruction: "" } }), { ...settings, fetcher });
+  assert.equal(category.status, 200);
+  assert.deepEqual((await category.json()).category, newCategory);
+  const sent = JSON.parse(bodies.find((body) => body.text.format.name === "board_category").input);
+  assert.equal(sent.material, ownMaterial);
+  assert.equal(sent.others.length, 4);
+  assert.ok(sent.final.includes(samples.board.final.answer));
+  const item = await handleGenerate(request({ format: "board", topic: "", notes: "", difficulty: "mixed", material: ownMaterial,
+    replace: { game: samples.board, index: 3, instruction: "Ask about Friend 3" } }), { ...settings, fetcher });
+  assert.equal(item.status, 200);
+  assert.deepEqual((await item.json()).item, { question: "What did Friend 3 once do?", answer: "Thing 3" });
+  assert.equal(JSON.parse(bodies.find((body) => body.text.format.name === "board_item").input).material, ownMaterial);
+  assert.ok(bodies.every((body) => !body.tools));
+});
+
+// What a host types when nothing about the form is asked of them: seven things in one breath.
+const runOn = "peter always burns the sausages, anna is afraid of pigeons, we met in 2012 at uni, jonas ran 4 marathons, sofie hates geese since lake garda, emil proposed to ida on preikestolen, we rent the same house in skagen every july";
+const listed = ["Peter always burns the sausages.", "Anna is afraid of pigeons.", "The group met in 2012 at uni.", "Jonas ran 4 marathons.",
+  "Sofie hates geese since Lake Garda.", "Emil proposed to Ida on Preikestolen.", "The group rents the same house in Skagen every July."];
+const runOnPlan = { title: "Sausages and geese", final: 7, categories: [
+  { name: "One", about: "", who: "", facts: [1, 2] }, { name: "Two", about: "", who: "", facts: [3] }, { name: "Three", about: "", who: "", facts: [4] },
+  { name: "Four", about: "", who: "", facts: [5] }, { name: "Five", about: "", who: "", facts: [6] }] };
+
+test("text that runs on is listed as facts by the AI before a board is written from it", async () => {
+  const bodies = [];
+  const writer = ownBoardWriter(bodies, runOnPlan);
+  const fetcher = (url, requestOptions) => JSON.parse(requestOptions.body).text.format.name === "own_facts"
+    ? (bodies.push(JSON.parse(requestOptions.body)), reply({ facts: listed })) : writer(url, requestOptions);
+  const response = await handleGenerate(request({ format: "board", topic: "", notes: "", difficulty: "mixed", material: runOn }), { ...settings, fetcher });
+  assert.equal(response.status, 200);
+  const { built } = await response.json();
+  // The reading comes first, sees the text as it was typed and never searches the web.
+  assert.equal(bodies[0].text.format.name, "own_facts");
+  assert.deepEqual(JSON.parse(bodies[0].input), { material: runOn });
+  assert.equal(bodies[0].tools, undefined);
+  assert.equal(bodies.filter((body) => body.text.format.name === "own_facts").length, 1);
+  // The plan and the writers work from the facts it listed, and still have the text itself as background.
+  const plans = bodies.filter((body) => body.text.format.name === "board_plan").map((body) => JSON.parse(body.input));
+  assert.ok(plans.length >= 1 && plans.every(({ facts }) => facts.map(({ fact }) => fact).join("|") === listed.join("|")));
+  const written = bodies.filter((body) => body.text.format.name === "board_category").map((body) => JSON.parse(body.input));
+  assert.deepEqual(written.map(({ facts }) => facts.map(({ fact }) => fact)).sort(), [[listed[0], listed[1]], [listed[2]], [listed[3]], [listed[4]], [listed[5]]].sort());
+  assert.ok(written.every(({ material, kept }) => material === runOn && kept === listed[6]));
+  assert.equal(built, 7);
+
+  // Facts written one by one are read as they are: nothing is asked of the AI before the plan.
+  const tidy = [];
+  await handleGenerate(request({ format: "board", topic: "", notes: "", difficulty: "mixed", material: ownMaterial }), { ...settings, fetcher: ownBoardWriter(tidy) });
+  assert.ok(tidy.length > 0 && tidy.every((body) => body.text.format.name !== "own_facts"));
+});
+
+test("without a reading the text is used as it was typed, and a passage may carry several clues", async () => {
+  const bodies = [];
+  const plan = { title: "One breath", final: 0, categories: [{ name: "One", about: "", who: "", facts: [1] },
+    ...["Two", "Three", "Four", "Five"].map((name) => ({ name, about: "", who: "", facts: [] }))] };
+  const writer = async (_url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    bodies.push(body);
+    const name = body.text.format.name;
+    if (name === "own_facts") return new Response("no", { status: 500 });
+    if (name === "board_plan") return reply(plan);
+    if (name === "board_frame") return reply({ title: samples.board.title, final: samples.board.final });
+    const sent = JSON.parse(body.input);
+    const category = samples.board.categories[["One", "Two", "Three", "Four", "Five"].indexOf(sent.name)];
+    // The one passage tells several things, and the category that has it builds three clues on it.
+    return reply({ name: sent.name, items: category.items.map((item, row) => ({ ...item, fact: sent.facts.length && row < 3 ? 1 : 0 })) });
+  };
+  const response = await handleGenerate(request({ format: "board", topic: "", notes: "", difficulty: "mixed", material: runOn }), { ...settings, fetcher: writer });
+  assert.equal(response.status, 200);
+  const { game, built } = await response.json();
+  assert.equal(game.categories.length, 5);
+  assert.equal(built, 3);
+  const plans = bodies.filter((body) => body.text.format.name === "board_plan").map((body) => JSON.parse(body.input));
+  assert.ok(plans.every(({ facts }) => facts.length === 1 && facts[0].fact === runOn));
+});
+
+test("a reading is kept only when it found more to ask about than the full stops did", () => {
+  const passages = ["one long passage"];
+  assert.deepEqual(readFacts({ facts: listed }, passages), listed);
+  assert.deepEqual(readFacts({ facts: ["  Peter burns the sausages. ", 4, "", "!!!", "x".repeat(301), "Anna fears pigeons."] }, passages),
+    ["Peter burns the sausages.", "Anna fears pigeons."]);
+  assert.equal(readFacts({ facts: ["Only one."] }, passages), passages);
+  assert.equal(readFacts(null, passages), passages);
+  assert.equal(readFacts({ facts: "Peter" }, passages), passages);
+  assert.equal(readFacts({ facts: Array.from({ length: 80 }, (_, index) => `Fact number ${index + 1}.`) }, passages).length, 60);
+});
+
+test("a quiz from the host's facts gives up a general-knowledge question before one of the host's", async () => {
+  // Two facts, one for each half: each half builds its first question on its fact and the rest is general knowledge.
+  const fetcher = async (_url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    const part = body.text.format.name.includes("_first_") ? 0 : 1;
+    const sent = JSON.parse(body.input);
+    return reply({ ...(part === 0 ? { title: samples.quiz.title } : {}),
+      items: halfItems("quiz", samples.quiz, part).map((item, index) => ({ ...item, fact: sent.facts[index]?.number ?? 0 })) });
+  };
+  const response = await handleGenerate(request({ format: "quiz", topic: "", notes: "", difficulty: "mixed",
+    material: "Maja missed her flight.\nJonas ran four marathons." }), { ...settings, fetcher });
+  assert.equal(response.status, 200);
+  const { game, built } = await response.json();
+  assert.equal(game.items.length, 10);
+  // The harder half used to give up its first question whatever it was built on, and that was the host's own.
+  assert.equal(built, 2);
 });
