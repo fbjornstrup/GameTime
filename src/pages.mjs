@@ -1,6 +1,6 @@
 import { defaultLanguage, isLanguage, languages } from "./i18n/languages.mjs";
 
-// The site's addresses. The library, each of its two groups and every game has an address of its own, so a search
+// The site's addresses. The library, each of its three groups and every game has an address of its own, so a search
 // engine can list each one and a link can open it. English is at the root and every other language in a folder
 // of its own ("/da/jeopardy"). The app shows the page an address names (`pageIn`), keeps the address in step with
 // the page on screen (`pagePath`), and the build writes one HTML file per address (scripts/site-pages.mjs).
@@ -28,16 +28,21 @@ export const gameSlugs = {
 };
 
 // The library showing one of its groups.
-export const groupSlugs = { trivia: "trivia-games", party: "drinking-games" };
+export const groupSlugs = { social: "social-games", trivia: "trivia-games", party: "drinking-games" };
 
 // The games of each group, in the order the library lists them. A season's games (src/seasons.mjs) lead their
 // group and are listed in season only, but their addresses work all year.
 export const groupFormats = {
-  trivia: ["bingo", "year", "impostor", "friends", "board", "quiz", "connection", "top10"],
-  party: ["midnight", "fireworks", "truth-dare", "likely", "never", "dragon", "auction"],
+  social: ["bingo", "impostor", "friends", "likely", "truth-dare", "never"],
+  trivia: ["year", "board", "quiz", "connection", "top10"],
+  party: ["midnight", "fireworks", "dragon", "auction"],
 };
 
-// Every page with an address: the library, its two groups, then the games.
+// Each game has one home. These three can also be found through the drinking filter.
+export const drinkingFormats = [...groupFormats.party, "truth-dare", "likely", "never"];
+export const formatsForGroup = (group) => group === "party" ? drinkingFormats : groupFormats[group];
+
+// Every page with an address: the library, its three groups, then the games.
 export const sitePages = [
   {},
   ...Object.keys(groupSlugs).map((group) => ({ group })),

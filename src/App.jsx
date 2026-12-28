@@ -797,14 +797,18 @@ export function App() {
             </div>
           </section>
         </div>}
-        {page === "home" && <Catalog group={catalogGroup} morph={morph} kept={drafts[bingoFormat]?.cards.length ? bingoFormat : undefined}
+        {page === "home" && <Catalog group={catalogGroup} morph={morph} groupSize={friends.length || playerCount} kept={drafts[bingoFormat]?.cards.length ? bingoFormat : undefined}
           shared={shared && { ...shared, unsaved: shared.state === "ready" && unsavedDraft(shared.format) }}
           onOpenShared={openShared} onDismissShared={dismissShared}
           resume={session && { format: session.format, game: session.game, finished: sessionIsFinished,
             progress: !sessionIsFinished && resumeProgress(session, t) }}
           onResume={() => setScreen({ page: "play", format: session.format })}
           onFeedback={() => setFeedbackOpen(true)} onGroup={showLibrary}
-          onCreate={(selectedFormat) => { promoOpened(selectedFormat); setScreen({ page: "edit", format: selectedFormat }); }} />}
+          onCreate={(selectedFormat, size) => {
+            if (size && !roster.trim()) setPlayerCount(size);
+            promoOpened(selectedFormat);
+            setScreen({ page: "edit", format: selectedFormat });
+          }} />}
         {page === "edit" && truthDare && <TruthDareSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(createTruthDareSession(names, { ...settings, drinks }))} />}
