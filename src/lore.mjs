@@ -28,24 +28,60 @@ export function noteFacts(notes) {
 }
 
 // A game can also be built from the host's own material: the facts are then the game and not a surprise in it.
-// The host found picking topics too little: "just enter a lot of facts, and then it makes it". The material is
-// longer than the notes and may be pasted prose, so a long line of several sentences is read a sentence at a
-// time, and a short line that only introduces what follows ("Trips:") is no fact.
+// The host found picking topics too little: "just enter a lot of facts, and then it makes it", and then found
+// "one fact per line" too much to ask: "let's make it even simpler". So the material is free text, typed as it
+// comes, dictated or pasted, and nothing about its form is asked of the host. It is read a sentence at a time on
+// every line, and a sentence may begin in lower case, as people type. What is doubtful stays together, since a
+// passage that tells two things is asked about twice and half a sentence is asked about wrongly: a full stop
+// after an abbreviation, an initial or a day of the month ("den 3. juli") ends nothing, and neither do dots that
+// trail off, nor a quote the sentence goes on after. A short line that only introduces what follows ("Trips:")
+// is no fact, and neither is a single word.
 export const maxMaterial = 5000;
 export const mostMaterialFacts = 60;
 // A whole board plays 25 clues and a final one, and a quiz ten questions.
 export const factsForGame = { board: 26, quiz: 10 };
-const longLine = 140;
+const openEnded = /(?:^|\s)(?:(?:\p{L}{1,4}\.){2,}|(?:dr|mr|mrs|ms|st|hr|fr|mme|mlle|nr|ca|bzw|vs|etc|kl|inkl|evt|ggf|approx|env|jr|sr|prof)\.|\d{1,2}\.)$/iu;
+const initial = /(?:^|\s)\p{Lu}\.$/u;
+const trailing = /(?:\.\.|…)$/u;
+const eastAsian = /[\u3040-\u30ff\u3400-\u9fff]/u;
+
+function passages(line) {
+  return line.split(/(?<=[.!?…]["”’»)]?)\s+|(?<=[。！？][」』）]?)\s*/u).filter(Boolean)
+    .reduce((joined, piece) => {
+      const last = joined.at(-1);
+      // Words that go on in lower case after a closing quote or bracket belong to the same sentence.
+      const goesOn = last !== undefined && /["”’»)]$/u.test(last) && /^\p{Ll}/u.test(piece);
+      if (last !== undefined && (openEnded.test(last) || initial.test(last) || trailing.test(last) || goesOn)) joined[joined.length - 1] += ` ${piece}`;
+      else joined.push(piece);
+      return joined;
+    }, []);
+}
+
+// Something can be asked about a passage that says something: two words at least, or a few signs of Japanese.
+const tells = (piece) => (piece.match(/[\p{L}\p{N}]+/gu) ?? []).length >= 2 || (piece.match(/[\u3040-\u30ff\u3400-\u9fff]/gu) ?? []).length >= 4;
 
 export function materialFacts(material) {
   if (typeof material !== "string") return [];
   const lines = material.split(/\r?\n+/).map((line) => line.replace(bullet, "").trim()).filter(Boolean);
-  const pieces = lines.flatMap((line) => {
-    if (line.length <= 40 && /[:：]$/u.test(line)) return [];
-    const parts = lines.length === 1 || line.length > longLine ? sentences(line) : [line];
-    return parts.length > 1 ? parts : [line];
-  });
-  return pieces.map((piece) => piece.trim()).filter((piece) => /\p{L}/u.test(piece)).slice(0, mostMaterialFacts);
+  return lines.flatMap((line) => line.length <= 40 && /[:：]$/u.test(line) ? [] : passages(line))
+    .map((piece) => piece.trim()).filter((piece) => /\p{L}/u.test(piece) && tells(piece)).slice(0, mostMaterialFacts);
+}
+
+// About how long one thing to ask about is when it is written out, in letters. Japanese says it in fewer.
+const typical = (text) => eastAsian.test(text) ? 40 : 100;
+
+// How much there is to ask about, for the bar under the builder's box: a passage counts once, and a long one
+// for the several things it tells. It is an estimate, and the builder never shows it as a number.
+export function materialSize(material) {
+  return materialFacts(material).reduce((size, fact) => size + Math.max(1, Math.round(fact.length / typical(fact))), 0);
+}
+
+// Text written without full stops, or with "and" and commas between one thing and the next, leaves passages too
+// long to deal out one question each: such material is read by the AI first, which lists what it says
+// (`ownReader` in server/generate.mjs). A fact written on its own came to 30 to 95 letters in the texts this was
+// tried on, and a passage of 160 told of a fear of geese and of a proposal, of which only one was then asked.
+export function needsReading(facts) {
+  return facts.some((fact) => fact.length > 1.4 * typical(fact));
 }
 
 // Deals the facts out over a game's parts: every fact to exactly one part, in a random order,

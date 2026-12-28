@@ -4210,7 +4210,9 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
    and under it a bar that fills as the facts come to a whole game. */
 .material-field { display: grid; gap: 8px; margin-bottom: 18px; }
 .material-field label { margin: 0; }
-.material-field textarea { display: block; width: 100%; min-height: 190px; line-height: 1.45; }
+/* The box is as tall as what is in it, the example before anything is written and the host's text after, up to
+   most of a phone's screen; a browser that cannot size a field by its content keeps the height it had. */
+.material-field textarea { display: block; width: 100%; min-height: 190px; max-height: min(58vh, 460px); line-height: 1.45; field-sizing: content; }
 .facts-meter { display: grid; gap: 6px; }
 .facts-bar { display: block; height: 6px; overflow: hidden; border-radius: 6px; background: #dfe6f1; }
 .facts-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform: scaleX(var(--fill, 0)); transform-origin: left; transition: transform 320ms var(--ease-settle), background-color 200ms; }
@@ -4248,6 +4250,14 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .jeopardy-question[class*="board-color-"] .question-top > .page-context { margin: 0; padding: 5px 14px; border-radius: 30px; background: var(--tile-wash); color: var(--tile-edge); font-weight: 750; }
 /* The builder's column for a category wears the same colour under its name. */
 .editor-category[class*="board-color-"] > span { padding-bottom: 4px; border-bottom: 3px solid var(--tile-top); }
+/* A name the AI gave a category from the host's own text can take a line more than its neighbours ("Jonas Runs
+   Copenhagen" on a phone), and that column's tiles then stood lower than the others. The columns share their rows,
+   so the names end on one line and the tiles stay level. */
+@supports (grid-template-rows: subgrid) {
+  .item-picker--board .editor-category { grid-row: span 5; grid-template-rows: subgrid; row-gap: 4px; }
+  .item-picker--board[data-size="5"] .editor-category { grid-row: span 6; }
+  .item-picker--board .editor-category[class*="board-color-"] > span { align-self: end; }
+}
 
 /* The board lies on a table of its own: a pale top under the tiles, so the five colours stand on ivory and the
    lamp's rays stay around the board instead of running through it. It is a layer behind the board that takes no

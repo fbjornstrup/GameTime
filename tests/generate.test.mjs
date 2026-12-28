@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handleGenerate, namesRecentYear } from "../server/generate.mjs";
+import { handleGenerate, namesRecentYear, readFacts } from "../server/generate.mjs";
 import english from "../src/i18n/en.mjs";
 import { languages } from "../src/i18n/languages.mjs";
 import { partyExamples, partyPrefixes } from "../src/party.mjs";
@@ -2427,4 +2427,93 @@ test("a rewrite inside a game from facts is written from the facts, without the 
   assert.deepEqual((await item.json()).item, { question: "What did Friend 3 once do?", answer: "Thing 3" });
   assert.equal(JSON.parse(bodies.find((body) => body.text.format.name === "board_item").input).material, ownMaterial);
   assert.ok(bodies.every((body) => !body.tools));
+});
+
+// What a host types when nothing about the form is asked of them: seven things in one breath.
+const runOn = "peter always burns the sausages, anna is afraid of pigeons, we met in 2012 at uni, jonas ran 4 marathons, sofie hates geese since lake garda, emil proposed to ida on preikestolen, we rent the same house in skagen every july";
+const listed = ["Peter always burns the sausages.", "Anna is afraid of pigeons.", "The group met in 2012 at uni.", "Jonas ran 4 marathons.",
+  "Sofie hates geese since Lake Garda.", "Emil proposed to Ida on Preikestolen.", "The group rents the same house in Skagen every July."];
+const runOnPlan = { title: "Sausages and geese", final: 7, categories: [
+  { name: "One", about: "", who: "", facts: [1, 2] }, { name: "Two", about: "", who: "", facts: [3] }, { name: "Three", about: "", who: "", facts: [4] },
+  { name: "Four", about: "", who: "", facts: [5] }, { name: "Five", about: "", who: "", facts: [6] }] };
+
+test("text that runs on is listed as facts by the AI before a board is written from it", async () => {
+  const bodies = [];
+  const writer = ownBoardWriter(bodies, runOnPlan);
+  const fetcher = (url, requestOptions) => JSON.parse(requestOptions.body).text.format.name === "own_facts"
+    ? (bodies.push(JSON.parse(requestOptions.body)), reply({ facts: listed })) : writer(url, requestOptions);
+  const response = await handleGenerate(request({ format: "board", topic: "", notes: "", difficulty: "mixed", material: runOn }), { ...settings, fetcher });
+  assert.equal(response.status, 200);
+  const { built } = await response.json();
+  // The reading comes first, sees the text as it was typed and never searches the web.
+  assert.equal(bodies[0].text.format.name, "own_facts");
+  assert.deepEqual(JSON.parse(bodies[0].input), { material: runOn });
+  assert.equal(bodies[0].tools, undefined);
+  assert.equal(bodies.filter((body) => body.text.format.name === "own_facts").length, 1);
+  // The plan and the writers work from the facts it listed, and still have the text itself as background.
+  const plans = bodies.filter((body) => body.text.format.name === "board_plan").map((body) => JSON.parse(body.input));
+  assert.ok(plans.length >= 1 && plans.every(({ facts }) => facts.map(({ fact }) => fact).join("|") === listed.join("|")));
+  const written = bodies.filter((body) => body.text.format.name === "board_category").map((body) => JSON.parse(body.input));
+  assert.deepEqual(written.map(({ facts }) => facts.map(({ fact }) => fact)).sort(), [[listed[0], listed[1]], [listed[2]], [listed[3]], [listed[4]], [listed[5]]].sort());
+  assert.ok(written.every(({ material, kept }) => material === runOn && kept === listed[6]));
+  assert.equal(built, 7);
+
+  // Facts written one by one are read as they are: nothing is asked of the AI before the plan.
+  const tidy = [];
+  await handleGenerate(request({ format: "board", topic: "", notes: "", difficulty: "mixed", material: ownMaterial }), { ...settings, fetcher: ownBoardWriter(tidy) });
+  assert.ok(tidy.length > 0 && tidy.every((body) => body.text.format.name !== "own_facts"));
+});
+
+test("without a reading the text is used as it was typed, and a passage may carry several clues", async () => {
+  const bodies = [];
+  const plan = { title: "One breath", final: 0, categories: [{ name: "One", about: "", who: "", facts: [1] },
+    ...["Two", "Three", "Four", "Five"].map((name) => ({ name, about: "", who: "", facts: [] }))] };
+  const writer = async (_url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    bodies.push(body);
+    const name = body.text.format.name;
+    if (name === "own_facts") return new Response("no", { status: 500 });
+    if (name === "board_plan") return reply(plan);
+    if (name === "board_frame") return reply({ title: samples.board.title, final: samples.board.final });
+    const sent = JSON.parse(body.input);
+    const category = samples.board.categories[["One", "Two", "Three", "Four", "Five"].indexOf(sent.name)];
+    // The one passage tells several things, and the category that has it builds three clues on it.
+    return reply({ name: sent.name, items: category.items.map((item, row) => ({ ...item, fact: sent.facts.length && row < 3 ? 1 : 0 })) });
+  };
+  const response = await handleGenerate(request({ format: "board", topic: "", notes: "", difficulty: "mixed", material: runOn }), { ...settings, fetcher: writer });
+  assert.equal(response.status, 200);
+  const { game, built } = await response.json();
+  assert.equal(game.categories.length, 5);
+  assert.equal(built, 3);
+  const plans = bodies.filter((body) => body.text.format.name === "board_plan").map((body) => JSON.parse(body.input));
+  assert.ok(plans.every(({ facts }) => facts.length === 1 && facts[0].fact === runOn));
+});
+
+test("a reading is kept only when it found more to ask about than the full stops did", () => {
+  const passages = ["one long passage"];
+  assert.deepEqual(readFacts({ facts: listed }, passages), listed);
+  assert.deepEqual(readFacts({ facts: ["  Peter burns the sausages. ", 4, "", "!!!", "x".repeat(301), "Anna fears pigeons."] }, passages),
+    ["Peter burns the sausages.", "Anna fears pigeons."]);
+  assert.equal(readFacts({ facts: ["Only one."] }, passages), passages);
+  assert.equal(readFacts(null, passages), passages);
+  assert.equal(readFacts({ facts: "Peter" }, passages), passages);
+  assert.equal(readFacts({ facts: Array.from({ length: 80 }, (_, index) => `Fact number ${index + 1}.`) }, passages).length, 60);
+});
+
+test("a quiz from the host's facts gives up a general-knowledge question before one of the host's", async () => {
+  // Two facts, one for each half: each half builds its first question on its fact and the rest is general knowledge.
+  const fetcher = async (_url, requestOptions) => {
+    const body = JSON.parse(requestOptions.body);
+    const part = body.text.format.name.includes("_first_") ? 0 : 1;
+    const sent = JSON.parse(body.input);
+    return reply({ ...(part === 0 ? { title: samples.quiz.title } : {}),
+      items: halfItems("quiz", samples.quiz, part).map((item, index) => ({ ...item, fact: sent.facts[index]?.number ?? 0 })) });
+  };
+  const response = await handleGenerate(request({ format: "quiz", topic: "", notes: "", difficulty: "mixed",
+    material: "Maja missed her flight.\nJonas ran four marathons." }), { ...settings, fetcher });
+  assert.equal(response.status, 200);
+  const { game, built } = await response.json();
+  assert.equal(game.items.length, 10);
+  // The harder half used to give up its first question whatever it was built on, and that was the host's own.
+  assert.equal(built, 2);
 });

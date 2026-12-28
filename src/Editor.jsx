@@ -17,7 +17,7 @@ import { YearPreview, YearSettings } from "./YearSettings.jsx";
 import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex, formats, formatItems, maxTopics,
   repeatedItems, replaceItem, roundItem, unfinishedItems, validReplacement } from "./game.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
-import { factsForGame, materialFacts, maxMaterial } from "./lore.mjs";
+import { factsForGame, materialFacts, materialSize, maxMaterial } from "./lore.mjs";
 import { motionOff } from "./motion.mjs";
 import { isPartyFormat, partyPrefixes, readRoster, shuffle, vibes } from "./party.mjs";
 import { ranOut, within } from "./request.mjs";
@@ -276,21 +276,23 @@ function TopicPicker({ topics, onChange }) {
   );
 }
 
-// The host's own facts, for a game that is built from them: one box to paste into, and a line under it that says
-// how far they go. A whole board takes about 26 facts and a quiz 10; with fewer, the AI fills in around them.
-function MaterialField({ format, value, count, onChange }) {
+// The host's own text, for a game that is built from it: one box to write or paste into, with nothing asked about
+// its form (the host found "one fact per line" too much to ask). The bar under it fills as the text comes to a
+// whole game, and the line beside it says in words how far it goes: it names no number of facts to reach, since
+// the AI fills in around whatever is there. `size` is about how many things the text gives to ask about.
+function MaterialField({ format, value, size, onChange }) {
   const { t } = useLanguage();
   const full = factsForGame[format];
   return (
     <div className="material-field">
       <label><span>{t("editor.material")}</span>
-        <textarea maxLength={maxMaterial} rows={9} value={value} placeholder={t("editor.materialPlaceholder")}
+        <textarea maxLength={maxMaterial} rows={7} value={value} placeholder={t("editor.materialPlaceholder")}
           onChange={(event) => onChange(event.target.value)} />
       </label>
-      <div className="facts-meter" data-full={count >= full || undefined}>
-        <span className="facts-bar" aria-hidden="true"><i style={{ "--fill": Math.min(1, count / full) }} /></span>
+      <div className="facts-meter" data-full={size >= full || undefined}>
+        <span className="facts-bar" aria-hidden="true"><i style={{ "--fill": size ? Math.max(0.04, Math.min(1, size / full)) : 0 }} /></span>
         <p className="field-note" aria-live="polite">
-          {t(!count ? "editor.material.none" : count >= full ? "editor.material.full" : "editor.material.some", { count, full })}
+          {t(!size ? "editor.material.none" : size >= full ? "editor.material.full" : "editor.material.some")}
         </p>
       </div>
       {/* The box stops taking text at its limit, and a long paste is cut there without a word. */}
@@ -752,7 +754,7 @@ export function Editor({
               {ownable && <Segmented label={t("editor.mode")} value={own ? "own" : "topics"} onChange={setMode}
                 hint={t(`editor.mode.hint.${own ? "own" : "topics"}.${format}`)}
                 options={[{ value: "topics", label: t(`editor.mode.topics.${format}`) }, { value: "own", label: t("editor.mode.own") }]} />}
-              {own ? <MaterialField format={format} value={material} count={factCount} onChange={(next) => update({ material: next })} />
+              {own ? <MaterialField format={format} value={material} size={materialSize(material)} onChange={(next) => update({ material: next })} />
                 : board ? <TopicPicker topics={topics} onChange={(next) => update({ topics: next })} />
                 : year ? <YearSettings country={country} place={place} areas={draft?.areas} onChange={update} />
                 : <label><span>{t(party ? "editor.theme" : "editor.topic")}{party && <small>{t("common.optional")}</small>}</span>

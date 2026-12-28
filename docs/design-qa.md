@@ -1060,3 +1060,13 @@ Checked in the browser at 320 and 390 px, a phone held sideways, a tablet, a 128
 The 367 unit tests, the production build and the 7 build tests passed.
 
 Evidence: the builder in `qa/own-facts-topics-en-1440.jpg`, `qa/own-facts-box-en-1440.jpg`, `qa/own-facts-draft-en-1440.jpg`, `qa/own-facts-quiz-da-390.jpg`, `qa/own-facts-rewrite-en-390.jpg`, and at 320 px in `qa/own-facts-box-de-320.jpg`, `qa/own-facts-box-fr-320.jpg` and `qa/own-facts-box-ja-320.jpg`; the board in `qa/board-colours-en-1440.jpg`, `qa/board-colours-played-en-1440.jpg`, `qa/board-colours-en-390.jpg` and `qa/board-colours-en-sideways-844.jpg`, and an open clue in `qa/board-colours-clue-en-1440.jpg`, `qa/board-colours-clue-en-390.jpg` and `qa/board-colours-clue-en-sideways-844.jpg`.
+
+## The box that takes any text
+
+The host found "one fact per line" in the box too much to ask, so nothing about the form of the text is asked any more. The box is headed "Write or paste anything", its example is a few sentences as a friend would tell them, and the line under it says what to write about and that it needs no tidying. The bar fills as before; the line beside it says "A good start" and then "That is plenty for a whole game of your own" and names no number of facts. The box is as tall as what is in it. In the draft, the columns of a board keep their tiles level when one category's name takes a line more than its neighbours.
+
+Checked in the browser at 320 and 390 px and at 1440 px, in all five languages at 320 px: no page scrolled sideways and the heading fits on two lines at most. With the real AI, on a phone: text typed in lower case with one long sentence in it became a draft of five named categories with 8 or 9 of 26 questions on it, in about half a minute. Read from the endpoint: seven things typed in one line with commas between them (a fact in every category, 13 seconds), a Danish paragraph without a full stop (17 of 26 clues, and all ten questions of a quiz), a Japanese sentence of five things (eight of ten questions), and the tidy lists of thirty, twelve and ten facts, which read as they did.
+
+The 372 unit tests, the production build and the 7 build tests passed.
+
+Evidence: `qa/own-facts-box-en-1440.jpg`, `qa/own-facts-free-text-en-390.jpg`, `qa/own-facts-built-en-390.jpg`, `qa/own-facts-quiz-da-390.jpg`, and at 320 px `qa/own-facts-box-de-320.jpg`, `qa/own-facts-box-fr-320.jpg` and `qa/own-facts-box-ja-320.jpg`. The earlier `qa/own-facts-topics-en-1440.jpg` and `qa/own-facts-rewrite-en-390.jpg` are as they were.

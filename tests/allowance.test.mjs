@@ -56,6 +56,10 @@ test("a request costs about as many AI calls as it leads to", () => {
   assert.equal(requestCost("board", { material: "Maja missed her flight." }), 9);
   assert.equal(requestCost("quiz", { material: "Maja missed her flight." }), 3);
   assert.equal(requestCost("board", { replace: { category: 2 } }), 3);
+  // Text that runs on without full stops is read by the AI first, which is one call more.
+  const runOn = "peter always burns the sausages, anna is afraid of pigeons, we met in 2012 at uni, jonas ran 4 marathons, sofie hates geese since lake garda, emil proposed to ida on preikestolen";
+  assert.equal(requestCost("board", { material: runOn }), 10);
+  assert.equal(requestCost("quiz", { material: runOn }), 4);
   // A Top 10 round may search the web, and every search is paid for apiece: such a request counts as two.
   assert.equal(requestCost("top10"), 16);
   assert.equal(requestCost("top10", { rounds: 10 }), 30);

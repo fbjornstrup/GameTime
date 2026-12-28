@@ -108,6 +108,8 @@ function printRaw(notes) {
     lines.push("", `  [${name}] ${seconds} s · ${status} ${state ?? ""} · ${tokens ?? "?"} tokens, ${reasoning ?? "?"} of them reasoning${told ? ` · ${told}` : ""}`);
     if (searches?.length) lines.push(`    searched ${searches.length}: ${searches.join(" | ")}`);
     if (!draft) continue;
+    // The facts the AI listed from material that runs on, before anything was written from them.
+    if (name === "own_facts") (draft.facts ?? []).forEach((fact, index) => lines.push(`    ${index + 1}. ${fact}`));
     if (draft.title) lines.push(`    title: ${draft.title}`);
     if (draft.name) lines.push(`    name: ${draft.name}`);
     if (draft.final) lines.push(`    final (${draft.final.category}): ${draft.final.question}  →  ${draft.final.answer}`);
