@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Crown, Eye, LockSimple, Plus, UsersThree } from "@phosphor-icons/react";
+import { ArrowRight, Check, Crown, Eye, LockSimple, Plus, Trophy, UsersThree, X } from "@phosphor-icons/react";
 import { BackButton, Segmented, Stepper } from "./Controls.jsx";
 import { Celebration, RoundProgress } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
@@ -75,6 +75,69 @@ export function FriendsSetup({ roster, onRosterChange, playerCount, onPlayerCoun
   </div>;
 }
 
+function questionFor(session, content, turn) {
+  const name = session.players[turn % session.players.length];
+  if (turn >= session.deck.length) return session.bonus;
+  const [prompt, ...choices] = content.friends[session.deck[turn]];
+  return [prompt.replace("{name}", () => name), ...choices];
+}
+
+function PointPicker({ session, question, onAction }) {
+  const { t } = useLanguage();
+  const turn = session.log.length;
+  const guesses = session.log[question] ?? session.pending ?? [];
+  return <div className="spy-grid" role="group" aria-label={t("friends.correct")}>
+    {session.players.map((name, i) => {
+      if (i === question % session.players.length) return null;
+      const correct = guesses.includes(i);
+      return <button type="button" key={i} aria-pressed={correct}
+        onClick={() => onAction({ type: "mark", turn, question, player: i, correct: !correct })}>
+        {correct && <Check weight="bold" aria-hidden="true" />}{name}
+      </button>;
+    })}
+  </div>;
+}
+
+function Scores({ session, onAction, onOpen }) {
+  const { t, content } = useLanguage();
+  const dialog = useRef(null);
+  const questions = session.revealed ? [...session.log, session.pending ?? []] : session.log;
+  const [question, select] = useState(questions.length - 1);
+  const names = session.players;
+  const done = friendsDone(session);
+  const title = t(done ? "friends.review" : "play.scores");
+  return <>
+    <button type="button" className="friends-score-button" title={title} aria-label={title} aria-haspopup="dialog"
+      onClick={() => { onOpen(); dialog.current.showModal(); }}>
+      <Trophy size={21} weight="duotone" aria-hidden="true" /><span>{title}</span>
+    </button>
+    <dialog ref={dialog} className="account-dialog friends-review" aria-label={title}
+      onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
+      <div>
+        <header><h2>{t("play.scores")}</h2>
+          <button type="button" className="icon-button" aria-label={t("account.close")} onClick={() => dialog.current.close()}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </header>
+        <ol aria-live="polite">
+          {standings(session).map(({ name, score }) => <li key={name}><span>{name}</span><b>{score}</b></li>)}
+        </ol>
+        <label>{t("friends.review")}
+          <select value={question} onChange={(event) => select(Number(event.target.value))}>
+            {questions.map((_, i) => <option key={i} value={i}>
+              {t("play.questionOf", { number: i + 1, total: totalTurns(session) })} · {names[i % names.length]}
+            </option>)}
+          </select>
+        </label>
+        <h3 lang={question >= session.deck.length ? session.language : undefined}>{questionFor(session, content, question)[0]}</h3>
+        <p>{t("friends.adjust")}</p>
+        <PointPicker session={session} question={question} onAction={onAction} />
+        <button type="button" className="button" onClick={() => dialog.current.close()}>{t("account.close")}</button>
+      </div>
+    </dialog>
+  </>;
+}
+
 function Results({ session, onReplay, onChange }) {
   const { language, t } = useLanguage();
   const ranking = standings(session);
@@ -97,7 +160,7 @@ function Results({ session, onReplay, onChange }) {
 
 export function FriendsGame({ session, onAction, onReplay, onChange, onExit }) {
   const { t, content } = useLanguage();
-  const { players, deck, log, answer, revealed, bonus } = session;
+  const { players, deck, log, answer, revealed } = session;
   const turn = log.length;
   const seat = turn % players.length;
   const name = players[seat];
@@ -105,7 +168,7 @@ export function FriendsGame({ session, onAction, onReplay, onChange, onExit }) {
   const done = friendsDone(session);
   const privateTurn = answer === null;
   const [picked, pick] = useState(null);
-  const [guesses, mark] = useState([]);
+  const guesses = session.pending ?? [];
   const panel = useRef(null);
   const arrived = useRef(0);
   useLayoutEffect(() => {
@@ -129,12 +192,12 @@ export function FriendsGame({ session, onAction, onReplay, onChange, onExit }) {
     else onAction({ type: "score", turn, guesses });
   }
   const own = turn >= deck.length;
-  const [prompt, ...choices] = done ? [] : own ? bonus : content.friends[deck[turn]];
-  const question = own ? prompt : prompt.replace("{name}", () => name);
+  const [question, ...choices] = done ? [] : questionFor(session, content, turn);
   return <div ref={panel} className="standard-page spy-play friends-play">
     <nav>
       <button className="text-button" onClick={onExit}>{t("common.allGames")}</button>
-      {done ? <strong>{t("format.friends.name")}</strong> : <RoundProgress value={turn + 1} total={total}
+      {(turn > 0 || revealed) && <Scores key={String(revealed)} session={session} onAction={onAction} onOpen={() => pick(null)} />}
+      {!done && <RoundProgress value={turn + 1} total={total}
         label={t("play.questionOf", { number: turn + 1, total })} />}
     </nav>
     {done ? <Results session={session} onReplay={onReplay} onChange={onChange} /> :
@@ -149,12 +212,7 @@ export function FriendsGame({ session, onAction, onReplay, onChange, onExit }) {
           {revealed ? <>
             <h2>{t("friends.correct")}</h2>
             <p>{t("friends.points")}</p>
-            <div className="spy-grid">
-              {players.map((person, i) => i !== seat && <button type="button" key={i} aria-pressed={guesses.includes(i)}
-                onClick={() => mark((old) => old.includes(i) ? old.filter((x) => x !== i) : [...old, i])}>
-                {guesses.includes(i) && <Check weight="bold" aria-hidden="true" />}{person}
-              </button>)}
-            </div>
+            <PointPicker session={session} question={turn} onAction={onAction} />
           </> : <>
             <p>{t(privateTurn ? "friends.private" : "friends.show")}</p>
             <div className="friends-choices" lang={own ? session.language : undefined}>

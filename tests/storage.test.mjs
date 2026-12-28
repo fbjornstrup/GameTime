@@ -466,6 +466,7 @@ test("the impostor table rejects broken roles, decks, impossible votes and inval
     { players: ["A", "B"] }, { players: ["A", "B", "a"] }, { counts: [1, 0, 0] },
     { spy: 3 }, { starter: -1 }, { pack: "mix", category: "custom" }, { category: "places" },
     { word: "" }, { custom: ["oops"] }, { seen: [] }, { language: "xx" }, { step: 9 },
+    { clue: 0 }, { step: 3, clue: -1 }, { step: 3, clue: 3 }, { step: 3, clue: 1.5 },
     { step: 5, counts: [1, 0, 0] }, { step: 7, counts: [0, 3, 0] },
   ]) assert.equal(savedSession({ ...game, ...patch }), null, JSON.stringify(patch));
 });
@@ -486,6 +487,8 @@ test("the friends quiz keeps a partial bonus draft and ignores invalid sessions"
   assert.deepEqual(savedSession(session), session);
   for (const patch of [
     { players: ["Alma", "alma"] }, { language: "xx" }, { deck: [0, 0] }, { deck: [1, 24] },
+    { pending: [] }, { answer: 1, pending: [1] }, { answer: 0, revealed: true, pending: [0] },
+    { answer: 1, revealed: true, pending: [1, 1] }, { answer: 1, revealed: true, pending: [2] },
     { revealed: true }, { answer: 3 }, { bonus: draft.bonus }, { log: [[0]] },
     { log: [[], []], answer: 0 }, { log: [[], [], []] }, { seen: [1, 1] },
   ]) assert.equal(savedSession({ ...session, ...patch }), null);

@@ -562,7 +562,10 @@ export function App() {
       const now = shown.current;
       const active = readSession(null);
       const playing = now.page === "play" && now.session && !now.lost;
-      if (playing && tableCheck(now.session, active) !== "current") setDisplaced(lostGame(now.session));
+      const changed = tableCheck(now.session, active) !== "current";
+      if (playing && changed) setDisplaced(lostGame(now.session));
+      // A replacement can only be confirmed for the game named in the dialog.
+      if (changed || finishedSession(active)) setNextSession(null);
       setSession(active);
     }
     window.addEventListener("storage", onStorage);
@@ -732,6 +735,18 @@ export function App() {
     return read && !read.error ? read.names : [];
   }, [roster]);
 
+  function confirmStart() {
+    if (!nextSession) return;
+    const active = latestSession();
+    // A storage event may still be on its way from another tab.
+    if (tableCheck(session, active) !== "current" || finishedSession(active)) {
+      setSession(active);
+      keepCurrentGame();
+      return;
+    }
+    launch(nextSession);
+  }
+
   function keepCurrentGame() {
     withdrawStart();
     const opener = confirmationOpener.current;
@@ -782,14 +797,18 @@ export function App() {
             </div>
           </section>
         </div>}
-        {page === "home" && <Catalog group={catalogGroup} morph={morph} kept={drafts[bingoFormat]?.cards.length ? bingoFormat : undefined}
+        {page === "home" && <Catalog group={catalogGroup} morph={morph} groupSize={friends.length || playerCount} kept={drafts[bingoFormat]?.cards.length ? bingoFormat : undefined}
           shared={shared && { ...shared, unsaved: shared.state === "ready" && unsavedDraft(shared.format) }}
           onOpenShared={openShared} onDismissShared={dismissShared}
           resume={session && { format: session.format, game: session.game, finished: sessionIsFinished,
             progress: !sessionIsFinished && resumeProgress(session, t) }}
           onResume={() => setScreen({ page: "play", format: session.format })}
           onFeedback={() => setFeedbackOpen(true)} onGroup={showLibrary}
-          onCreate={(selectedFormat) => { promoOpened(selectedFormat); setScreen({ page: "edit", format: selectedFormat }); }} />}
+          onCreate={(selectedFormat, size) => {
+            if (size && !roster.trim()) setPlayerCount(size);
+            promoOpened(selectedFormat);
+            setScreen({ page: "edit", format: selectedFormat });
+          }} />}
         {page === "edit" && truthDare && <TruthDareSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(createTruthDareSession(names, { ...settings, drinks }))} />}
@@ -885,10 +904,10 @@ export function App() {
       {page === "home" && <FeedbackButton open={feedbackOpen} onOpen={() => setFeedbackOpen(true)} />}
       {/* A season's game says it is there, in a little pop-up in the middle of the library, once on a device. A visitor
           who came for a game a friend shared is left to it. */}
-      {page === "home" && !shared && <SeasonPromo onOpen={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
+      {page === "home" && !shared && (!session || sessionIsFinished) && <SeasonPromo onOpen={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
       {/* A new game would end the one in progress: asked in a pop-up over the page, where it cannot be missed. */}
       <NewGameDialog open={Boolean(nextSession)} current={session}
-        onStart={() => { if (nextSession) launch(nextSession); }} onKeep={keepCurrentGame} />
+        onStart={confirmStart} onKeep={keepCurrentGame} />
       <AccountPanel onOpen={openSaved} unsavedDraft={unsavedDraft} onFeedback={() => setFeedbackOpen(true)}
         onAdmin={() => setAdminPanel({ notice: null })} />
       <FeedbackPanel open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />

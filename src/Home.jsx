@@ -1,22 +1,90 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowRight, Champagne, LinkSimple, X } from "@phosphor-icons/react";
+import { ArrowRight, Champagne, Cheers, Clock, DiceFive, LinkSimple, Shuffle, UsersThree, X } from "@phosphor-icons/react";
 import { letterWidth } from "./DragonArt.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { FeedbackFoot } from "./Feedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
-import { groupFormats, pagePath, plainClick, pressLink } from "./pages.mjs";
+import { drinkingFormats, groupSlugs, pagePath, plainClick, pressLink } from "./pages.mjs";
 import { inSeason, seasonalFormats } from "./seasons.mjs";
+import { catalogGroups, gameDetails, gamesForSize, isNewGame, pickGame } from "./catalog.mjs";
+import { PlayerPicker } from "./PlayerPicker.jsx";
 
-// The library lists the trivia games first and the drinking games after them, each under its own label. A game
-// made for a season leads its group while the season lasts (src/seasons.mjs): at New Year the bingo card, the quiz of the year,
-// Countdown to Midnight and Light the Fuse.
-//
-// `kept` is a game this device still plays out of season: a bingo card is ticked all year, so whoever has one finds
-// it here in July too.
-function catalogGroups(kept, date = new Date()) {
-  return Object.entries(groupFormats).map(([id, formats]) => ({ id, formats: formats.filter((format) => format === kept || inSeason(format, date)) }));
+function DrinkNote() {
+  const { t } = useLanguage();
+  return <span className="drink-note">
+    <Cheers size={18} weight="duotone" aria-hidden="true" />
+    {t("home.group.party")}
+  </span>;
+}
+
+function GameMeta({ format, showDrinks, showPlayers = false }) {
+  const { t } = useLanguage();
+  const { min, max, minutes } = gameDetails[format];
+  return <div className="game-meta">
+    {showPlayers && <span><UsersThree size={16} weight="bold" aria-hidden="true" />
+      {t("common.playerCount", { count: min + "–" + max })}</span>}
+    <span><Clock size={15} weight="bold" aria-hidden="true" />
+      {t(format === "bingo" ? "home.timeToMake" : "home.minutes", { minutes })}</span>
+    {showDrinks && drinkingFormats.includes(format) && <DrinkNote />}
+  </div>;
+}
+
+function GamePicker({ formats, size, setSize, onCreate, onGroup }) {
+  const { t, language } = useLanguage();
+  const dialog = useRef(null);
+  const [pick, setPick] = useState(null);
+  const options = gamesForSize(formats, size);
+  const name = pick && t(`format.${pick}.name`);
+  function resize(value) {
+    setSize(value);
+    const pool = gamesForSize(formats, value);
+    if (!pool.includes(pick)) setPick(pickGame(pool));
+  }
+  return <>
+    <button className="pick-game" type="button" aria-haspopup="dialog" onClick={() => {
+      setPick(pickGame(options, pick));
+      dialog.current.showModal();
+    }}>
+      <DiceFive size={24} weight="duotone" aria-hidden="true" />{t("home.pick")}
+    </button>
+    <dialog ref={dialog} className="account-dialog game-picker" aria-label={t("home.pick")}
+      onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
+      <div>
+        <header><h2>{t("home.pick")}</h2>
+          <button type="button" className="icon-button" aria-label={t("account.close")} onClick={() => dialog.current.close()}>
+            <X size={21} aria-hidden="true" />
+          </button>
+        </header>
+        <PlayerPicker value={size} onChange={resize} />
+        <div className="picked-game" aria-live="polite" aria-atomic="true">
+          {pick ? <div key={pick}>
+            <GameArt format={pick} />
+            <h3>{name}</h3>
+            <p>{t(`format.${pick}.tagline`)}</p>
+            <GameMeta format={pick} showDrinks showPlayers />
+          </div> : <p>{t("home.noMatch", { count: size })}</p>}
+        </div>
+        {!pick && <button className="button" type="button" onClick={() => {
+          dialog.current.close();
+          onGroup("all");
+        }}>{t("home.showAll")}</button>}
+        {pick && <a className="button" href={pagePath(language, { format: pick })} onKeyDown={pressLink}
+          aria-label={t("home.makeGame", { game: name })} onClick={(event) => {
+            if (!plainClick(event)) return;
+            event.preventDefault();
+            dialog.current.close();
+            onCreate(pick, size);
+          }}>
+          {t("home.make")} <ArrowRight size={20} aria-hidden="true" />
+        </a>}
+        {options.length > 1 && <button className="button button-outline" type="button" onClick={() => setPick(pickGame(options, pick))}>
+          <Shuffle size={20} aria-hidden="true" /> {t("home.reroll")}
+        </button>}
+      </div>
+    </dialog>
+  </>;
 }
 
 // What the badge on a season's game says, and its little picture.
@@ -212,12 +280,13 @@ function SharedCard({ shared, onOpen, onDismiss }) {
 //
 // A game's button and a group's label are links to their own addresses (src/pages.mjs), so a search engine finds
 // every page from the library and a visitor can open one in a new tab. A plain click changes the page as before.
-export function Catalog({ onCreate, onGroup, group, morph, kept, resume, onResume, shared, onOpenShared, onDismissShared, onFeedback }) {
+export function Catalog({ onCreate, onGroup, group, morph, kept, groupSize, resume, onResume, shared, onOpenShared, onDismissShared, onFeedback }) {
   const { language, t } = useLanguage();
   const [returning] = useState(welcomed);
   useEffect(() => { welcomed = true; }, []);
-  const [season] = useState(() => catalogGroups(kept));
-  const groups = season.filter(({ id }) => group === "all" || id === group);
+  const [date] = useState(() => new Date());
+  const [size, setSize] = useState(groupSize);
+  const groups = catalogGroups(group, kept, date);
   const visible = groups.flatMap(({ formats }) => formats);
   const nudged = useNudge(visible);
   return (
@@ -228,21 +297,23 @@ export function Catalog({ onCreate, onGroup, group, morph, kept, resume, onResum
         <div className="gallery-list" key={group}>
           <div className="catalog-heading">
             <h2><Words text={t(`home.heading.${group}`)} /></h2>
+            <GamePicker formats={visible} size={size} setSize={setSize} onCreate={onCreate} onGroup={onGroup} />
           </div>
           {shared && <SharedCard shared={shared} onOpen={onOpenShared} onDismiss={onDismissShared} />}
           {resume && <ResumeCard game={resume} onResume={onResume} />}
           {groups.map(({ id, formats }) => (
             <section className={`game-group game-group--${id}`} key={id} aria-labelledby={`group-${id}`}
-              id={id === "party" ? "drinking-games" : "trivia-games"} style={{ "--item-order": visible.indexOf(formats[0]) }}>
+              id={groupSlugs[id] ?? "new-year-specials"} style={{ "--item-order": visible.indexOf(formats[0]) }}>
               <div className="game-group-label">
                 <h3 id={`group-${id}`}>
+                  {id === "newYear" ? <><Champagne size={24} weight="duotone" aria-hidden="true" />{t("home.specials")}</> :
                   <a href={pagePath(language, { group: id })} onClick={(event) => {
                     if (!plainClick(event)) return;
                     event.preventDefault();
                     onGroup(id);
-                  }}>{t(`header.${id}`)}</a>
+                  }}>{t(`header.${id}`)}</a>}
                 </h3>
-                {id === "party" && <p>{t("home.group.party")}</p>}
+                {id === "party" && <p><DrinkNote /></p>}
               </div>
               {formats.map((format) => {
                 const name = t(`format.${format}.name`);
@@ -256,9 +327,10 @@ export function Catalog({ onCreate, onGroup, group, morph, kept, resume, onResum
                   }}>
                   <GameArt format={format} morph={morph === format} />
                   <div className="game-card-body">
-                    <SeasonBadge format={format} />
-                    <h4>{name}</h4>
+                    {id !== "newYear" && seasonalFormats[format] && inSeason(format, date) && <SeasonBadge format={format} />}
+                    <h4>{name}{isNewGame(format, date) && <> <span className="new-game-badge">{t("home.new")}</span></>}</h4>
                     <p>{t(`format.${format}.tagline`)}</p>
+                    <GameMeta format={format} showDrinks={id !== "party"} />
                   </div>
                   <a className="button card-cta" href={pagePath(language, { format })} draggable={false}
                     aria-label={t("home.makeGame", { game: name })} onKeyDown={pressLink}>

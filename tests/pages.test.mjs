@@ -8,14 +8,15 @@ import { formats } from "../src/game.mjs";
 import { loadLocale } from "../src/i18n/index.mjs";
 import { midnightFormat } from "../src/midnight.mjs";
 import { chooseLanguage, languages } from "../src/i18n/languages.mjs";
-import { gameSlugs, groupFormats, groupSlugs, pageIn, pageName, pagePath, plainClick, pressLink, site, sitePages } from "../src/pages.mjs";
+import { catalogGroups, gameDetails, gamesForSize, pickGame } from "../src/catalog.mjs";
+import { formatsForGroup, gameSlugs, groupFormats, groupSlugs, pageIn, pageName, pagePath, plainClick, pressLink, site, sitePages } from "../src/pages.mjs";
 import { truthDareFormat } from "../src/truth-dare.mjs";
 import { notFoundHtml, pageFile, pageHead, pageHtml, pagePlain, pageText, robots, shareImage, sitemap } from "../scripts/site-pages.mjs";
 
 const codes = languages.map(({ code }) => code);
 const template = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
-test("every game has an address, and each is in one of the library's two groups", () => {
+test("every game has an address, and each is in one of the library's three groups", () => {
   const games = [...new Set([...Object.keys(formats), truthDareFormat, dragonFormat, auctionFormat, fireworksFormat, midnightFormat, "impostor", "friends", "bingo"])].sort();
   assert.deepEqual(Object.keys(gameSlugs).sort(), games);
   assert.deepEqual(Object.values(groupFormats).flat().sort(), games);
@@ -135,7 +136,7 @@ test("each page's HTML says what it is: language, address, the other languages, 
       // The plain words name the page and link to every game, in the page's own language.
       const plain = html.match(/<noscript>([\s\S]*?)<\/noscript>/)[1];
       assert.equal(plain.match(/<h1>/g).length, 1);
-      const listed = page.group ? groupFormats[page.group] : Object.keys(gameSlugs);
+      const listed = page.group ? formatsForGroup(page.group) : Object.keys(gameSlugs);
       for (const format of listed) assert.ok(plain.includes(`href="${pagePath(language, { format })}"`), `${url} links to ${format}`);
       for (const code of codes) assert.ok(plain.includes(`href="${pagePath(code, page)}" hreflang="${code}"`));
       // Filling a page in again changes nothing, which is how the build writes every page from the first.
@@ -186,4 +187,35 @@ test("an address that names nothing gets the app with a page search engines leav
   assert.ok(page.includes('<meta name="robots" content="noindex" />') && page.includes('<div id="root"></div>'));
   assert.ok(!/rel="(canonical|alternate)"/.test(page));
   assert.equal(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url))).rewrites, undefined);
+});
+
+test("Social and Drinking share three games without duplicate links or search entries in All", () => {
+  assert.equal(pagePath("da", { group: "social" }), "/da/social-games");
+  const list = (group) => catalogGroups(group, null, new Date(2026, 11, 27), false)[0].formats;
+  assert.deepEqual(list("social").filter((id) => list("party").includes(id)), ["likely", "truth-dare", "never"]);
+  assert.deepEqual(list("trivia"), ["year", "board", "quiz", "connection", "top10"]);
+  for (const group of ["social", "party", undefined]) {
+    const html = pagePlain("en", { group });
+    for (const slug of ["truth-or-dare", "most-likely-to", "never-have-i-ever"]) {
+      assert.equal(html.split('href="/' + slug + '"').length, 2);
+    }
+    const facts = JSON.parse(pageHead("en", { group }).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+    const links = facts["@graph"].find((item) => item["@type"] === "ItemList").itemListElement.map((item) => item.url);
+    assert.equal(new Set(links).size, group ? list(group).length : Object.keys(gameSlugs).length);
+    assert.equal(links.length, new Set(links).size);
+  }
+});
+
+test("suggestions honor the group, season and player count, with no immediate repeat", () => {
+  assert.deepEqual(Object.keys(gameDetails).sort(), Object.keys(gameSlugs).sort());
+  const summer = new Date(2027, 6, 1);
+  const social = catalogGroups("social", null, summer, false)[0].formats;
+  assert.deepEqual(gamesForSize(social, 2), ["friends", "likely", "truth-dare", "never"]);
+  assert.ok(gamesForSize(social, 3).includes("impostor"));
+  assert.deepEqual(gamesForSize(social, 24), ["likely", "truth-dare", "never"]);
+  assert.deepEqual(gamesForSize(groupFormats.trivia, 10), []);
+  assert.equal(pickGame([], null), undefined);
+  assert.equal(pickGame(["friends"], "friends"), "friends");
+  assert.equal(pickGame(social, "impostor", () => 0), "friends");
+  assert.equal(pickGame(social, "friends", () => 0.99), "never");
 });
