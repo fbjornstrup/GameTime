@@ -4224,8 +4224,9 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 7px;
   color: #424a70; font-size: clamp(13px, 1vw, 16px); line-height: 1.25; font-weight: 650;
 }
-.game-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.game-meta span, .drink-note { display: inline-flex; align-items: center; gap: 5px; }
 .game-meta svg { color: var(--accent); flex: none; }
+.drink-note svg { flex: none; color: #95500c; }
 .new-game-badge {
   display: inline-block; vertical-align: middle; padding: 4px 8px; border-radius: 6px;
   font: 850 12px/1 var(--display); letter-spacing: .03em; text-transform: uppercase;

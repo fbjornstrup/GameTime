@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowRight, Champagne, Clock, DiceFive, LinkSimple, Shuffle, UsersThree, X } from "@phosphor-icons/react";
+import { ArrowRight, Champagne, Cheers, Clock, DiceFive, LinkSimple, Shuffle, UsersThree, X } from "@phosphor-icons/react";
 import { letterWidth } from "./DragonArt.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { FeedbackFoot } from "./Feedback.jsx";
@@ -11,15 +11,23 @@ import { inSeason, seasonalFormats } from "./seasons.mjs";
 import { catalogGroups, gameDetails, gamesForSize, isNewGame, pickGame } from "./catalog.mjs";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 
-function GameMeta({ format, showDrinks }) {
+function DrinkNote() {
+  const { t } = useLanguage();
+  return <span className="drink-note">
+    <Cheers size={18} weight="duotone" aria-hidden="true" />
+    {t("home.group.party")}
+  </span>;
+}
+
+function GameMeta({ format, showDrinks, showPlayers = false }) {
   const { t } = useLanguage();
   const { min, max, minutes } = gameDetails[format];
   return <div className="game-meta">
-    <span><UsersThree size={16} weight="bold" aria-hidden="true" />
-      {t("common.playerCount", { count: min + "–" + max })}</span>
+    {showPlayers && <span><UsersThree size={16} weight="bold" aria-hidden="true" />
+      {t("common.playerCount", { count: min + "–" + max })}</span>}
     <span><Clock size={15} weight="bold" aria-hidden="true" />
       {t(format === "bingo" ? "home.timeToMake" : "home.minutes", { minutes })}</span>
-    {showDrinks && drinkingFormats.includes(format) && <span>{t("home.group.party")}</span>}
+    {showDrinks && drinkingFormats.includes(format) && <DrinkNote />}
   </div>;
 }
 
@@ -55,7 +63,7 @@ function GamePicker({ formats, size, setSize, onCreate, onGroup }) {
             <GameArt format={pick} />
             <h3>{name}</h3>
             <p>{t(`format.${pick}.tagline`)}</p>
-            <GameMeta format={pick} showDrinks />
+            <GameMeta format={pick} showDrinks showPlayers />
           </div> : <p>{t("home.noMatch", { count: size })}</p>}
         </div>
         {!pick && <button className="button" type="button" onClick={() => {
@@ -305,7 +313,7 @@ export function Catalog({ onCreate, onGroup, group, morph, kept, groupSize, resu
                     onGroup(id);
                   }}>{t(`header.${id}`)}</a>}
                 </h3>
-                {id === "party" && <p>{t("home.group.party")}</p>}
+                {id === "party" && <p><DrinkNote /></p>}
               </div>
               {formats.map((format) => {
                 const name = t(`format.${format}.name`);

@@ -518,7 +518,7 @@ export default {
     "home.showAll": "Tous les jeux",
     "home.resume.live": "Partie en cours",
     "home.resume.done": "Partie terminée",
-    "home.group.party": "Sans alcool aussi · 18+",
+    "home.group.party": "Alcool facultatif · 18+",
     "home.newYear": "Spécial Nouvel An",
     "home.make": "Créer un jeu",
     "home.makeGame": "Créer un jeu : {game}",
