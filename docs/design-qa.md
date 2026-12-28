@@ -1048,3 +1048,15 @@ Checked in the browser at 320 and 390 px, on a tablet and at 1440 px, with a rou
 The 333 unit tests, production build and 7 build tests passed.
 
 Screenshots are in [the desktop quiz](qa/year-invitation-da-1440.jpg) and the phone views of [Quiz of the Year](qa/year-invitation-da-390.jpg), [Countdown to Midnight](qa/midnight-invitation-da-390.jpg) and [Light the Fuse](qa/fuse-invitation-da-390.jpg).
+
+## Jeopardy from your own facts, and a colour for each category
+
+The builder of Jeopardy and of the quiz opens with a switch between the two ways to build: "Pick topics" (a quiz: "Give a topic") is the builder as it was, and "Your own facts" is one box to paste into, with a bar under it that fills as the facts come to a whole game. A draft built from facts says how many of its questions stand on them. Under a clue of a board the row now has two buttons, "Rewrite question" and "Rewrite category", and a rewritten category can be brought back.
+
+On the table, each Jeopardy category has a colour of its own: teal, the old French blue, violet, raspberry and coral, from cool to warm across the board. The open clue wears its category's colour as a band and a chip, the builder's columns have it under their names, and on a laptop the board lies on a pale tabletop. The lamplight behind it is as it was, with its cards and suits in the board's colours.
+
+Checked in the browser at 320 and 390 px, a phone held sideways, a tablet, a 1280 × 650 laptop, 1440 and 1920 px: no page scrolled sideways, and the switch's two labels fit in all five languages at 320 px. With the real AI: a board from thirty facts in English (25 or 26 of 26 clues on the facts, 12 to 15 seconds) and from twelve in Danish, a quiz from facts in Danish and French, a category written anew in a board from facts and in a board from topics, the old category brought back, one clue rewritten from the facts, and the second reading of each. A game was resumed and five tiles played: a taken tile keeps its team's colour and animal, an empty place is as before. With reduced motion the tabletop is simply there.
+
+The 367 unit tests, the production build and the 7 build tests passed.
+
+Evidence: the builder in `qa/own-facts-topics-en-1440.jpg`, `qa/own-facts-box-en-1440.jpg`, `qa/own-facts-draft-en-1440.jpg`, `qa/own-facts-quiz-da-390.jpg`, `qa/own-facts-rewrite-en-390.jpg`, and at 320 px in `qa/own-facts-box-de-320.jpg`, `qa/own-facts-box-fr-320.jpg` and `qa/own-facts-box-ja-320.jpg`; the board in `qa/board-colours-en-1440.jpg`, `qa/board-colours-played-en-1440.jpg`, `qa/board-colours-en-390.jpg` and `qa/board-colours-en-sideways-844.jpg`, and an open clue in `qa/board-colours-clue-en-1440.jpg`, `qa/board-colours-clue-en-390.jpg` and `qa/board-colours-clue-en-sideways-844.jpg`.

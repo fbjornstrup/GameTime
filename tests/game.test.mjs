@@ -35,7 +35,7 @@ import {
   nextCandidates, planTruthDareTwists, truthDareAsker, truthDareCandidates, truthDareLore, truthDareSummary, truthDareTwist,
   truthDareTwists, truthLocked, turnsEach,
 } from "../src/truth-dare.mjs";
-import { noteFacts, planLore, shareFacts } from "../src/lore.mjs";
+import { factsForGame, materialFacts, maxMaterial, mostMaterialFacts, noteFacts, planLore, shareFacts } from "../src/lore.mjs";
 
 test("each built-in sample is complete and has the intended number of rounds", () => {
   for (const [format, count] of [["board", 25], ["quiz", 10], ["connection", 8]]) {
@@ -578,6 +578,24 @@ test("the shuffle only lands on friends still waiting in the current cycle", () 
     assert.ok(candidates.includes(truthDareTurn(session).player));
     session = truthDareAction(session, { type: "next", index });
   }
+});
+
+test("the host's own material is read as facts: a line each, a pasted paragraph a sentence at a time", () => {
+  assert.deepEqual(materialFacts("Our friends:\n- Maja missed her flight\n* Jonas ran four marathons\n\n3. Sofie fears geese"),
+    ["Maja missed her flight", "Jonas ran four marathons", "Sofie fears geese"]);
+  // A long line is a paragraph: its sentences are facts of their own, and "Dr." does not end one.
+  const paragraph = "Maja missed her flight to Lisbon because she was queueing for a cinnamon bun. Dr. Bo drove the rental van into a ditch on the way to the festival. Sofie has been terrified of geese since one chased her at the lake.";
+  assert.deepEqual(materialFacts(`Jonas ran four marathons\n${paragraph}`), ["Jonas ran four marathons",
+    "Maja missed her flight to Lisbon because she was queueing for a cinnamon bun.",
+    "Dr. Bo drove the rental van into a ditch on the way to the festival.",
+    "Sofie has been terrified of geese since one chased her at the lake."]);
+  assert.deepEqual(materialFacts("Maja missed her flight. Jonas ran four marathons."), ["Maja missed her flight.", "Jonas ran four marathons."]);
+  assert.deepEqual(materialFacts("マヤは飛行機に乗り遅れた。ヨナスはマラソンを4回走った。"), ["マヤは飛行機に乗り遅れた。", "ヨナスはマラソンを4回走った。"]);
+  assert.deepEqual(materialFacts("   \n"), []);
+  assert.deepEqual(materialFacts(undefined), []);
+  // More lines than a game can use are cut off, and the limits are the ones the builder shows.
+  assert.equal(materialFacts(Array.from({ length: 90 }, (_, index) => `Fact number ${index + 1}`).join("\n")).length, mostMaterialFacts);
+  assert.deepEqual([maxMaterial, factsForGame.board, factsForGame.quiz], [5000, 26, 10]);
 });
 
 test("the notes are read as separate facts: a line each, or a sentence each in one paragraph", () => {

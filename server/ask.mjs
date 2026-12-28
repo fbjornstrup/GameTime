@@ -49,7 +49,7 @@ export function provider({ apiKey, model, fetcher, signal, search: allowed = tru
       input: JSON.stringify(content),
       // The model's own reasoning counts towards this limit, and is several times the size of what it writes.
       max_output_tokens: limit,
-      // Only a plan asks for less thought than the model's own level: it names subjects and states no facts.
+      // Only a plan asks for less thought than the model's own level, or for none: it names subjects and states no facts.
       ...(effort ? { reasoning: { effort } } : {}),
       ...(tool ? { tools: [tool], max_tool_calls: searches } : {}),
       text: { format: { type: "json_schema", name, strict: true, schema } },

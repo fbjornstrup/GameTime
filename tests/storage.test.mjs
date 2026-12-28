@@ -176,6 +176,13 @@ test("a draft keeps its usable parts and drops the rest", () => {
   blankItem.categories[2].items[1] = { question: "", answer: "" };
   const draft = { topic: "90s movies", notes: "Jamie ordered five desserts.", difficulty: "hard", game: blankItem };
   assert.deepEqual(savedDraft("board", draft), draft);
+  // A board and a quiz remember which way they are built and the host's own facts; no other game has either way.
+  const own = { mode: "own", material: "Maja missed her flight.\nJonas ran four marathons.", difficulty: "easy" };
+  assert.deepEqual(savedDraft("board", own), own);
+  assert.deepEqual(savedDraft("quiz", { ...own, mode: "topics" }), { ...own, mode: "topics" });
+  assert.deepEqual(savedDraft("connection", own), { material: own.material, difficulty: "easy" });
+  assert.deepEqual(savedDraft("board", { mode: "facts", material: "x".repeat(5001) }), {});
+  assert.deepEqual(savedDraft("quiz", { mode: 1, material: ["Maja"] }), {});
 
   assert.deepEqual(savedDraft("quiz", { topic: ["90s"], notes: 4, difficulty: "extreme", game: samples.board, rounds: 99 }), {});
   assert.deepEqual(savedDraft("quiz", { topic: "Space", game: { title: "Half a quiz", items: [] } }), { topic: "Space" });

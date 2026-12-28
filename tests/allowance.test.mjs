@@ -52,6 +52,10 @@ test("a request costs about as many AI calls as it leads to", () => {
   assert.equal(requestCost("board"), 8);
   assert.equal(requestCost("board", { replace: {} }), 2);
   assert.equal(requestCost("quiz"), 3);
+  // A board from the host's own facts is planned first, and a whole category written anew is read a second time.
+  assert.equal(requestCost("board", { material: "Maja missed her flight." }), 9);
+  assert.equal(requestCost("quiz", { material: "Maja missed her flight." }), 3);
+  assert.equal(requestCost("board", { replace: { category: 2 } }), 3);
   // A Top 10 round may search the web, and every search is paid for apiece: such a request counts as two.
   assert.equal(requestCost("top10"), 16);
   assert.equal(requestCost("top10", { rounds: 10 }), 30);

@@ -4205,3 +4205,61 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .season-promo-actions { display: flex; flex-wrap: wrap; gap: 9px; width: 100%; margin-top: 20px; }
 .season-promo-actions .button { flex: 1 1 auto; gap: 8px; padding-inline: 18px; white-space: nowrap; }
 @media (max-width: 359px) { .season-promo-sheet { padding: 18px 18px 20px; } .season-promo h2 { font-size: 23px; } .season-promo-actions .button { padding-inline: 14px; } }
+
+/* Building a board or a quiz from the host's own facts (MaterialField in src/Editor.jsx): one box to paste into,
+   and under it a bar that fills as the facts come to a whole game. */
+.material-field { display: grid; gap: 8px; margin-bottom: 18px; }
+.material-field label { margin: 0; }
+.material-field textarea { display: block; width: 100%; min-height: 190px; line-height: 1.45; }
+.facts-meter { display: grid; gap: 6px; }
+.facts-bar { display: block; height: 6px; overflow: hidden; border-radius: 6px; background: #dfe6f1; }
+.facts-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform: scaleX(var(--fill, 0)); transform-origin: left; transition: transform 320ms var(--ease-settle), background-color 200ms; }
+[dir="rtl"] .facts-bar i { transform-origin: right; }
+.facts-meter[data-full] .facts-bar i { background: #2f8f63; }
+.facts-meter .field-note { margin: 0; font-size: 14px; }
+.facts-meter[data-full] .field-note { color: #20533c; font-weight: 650; }
+.material-limit.field-note { margin: 0; color: #8a3a2a; font-size: 14px; font-weight: 650; }
+/* How much of the draft stands on the host's facts: said in the yellow of the host's own things. */
+.facts-status.own-built { background: var(--yellow-wash); color: #5b3a05; }
+/* A board's clue can be written again, or its whole category: the two buttons share the row under the box. */
+.replace-row[data-two] label { flex-basis: 100%; }
+.replace-row[data-two] .button { flex: 1 1 auto; }
+.notice .text-button { margin-left: 6px; }
+
+/* A colour for each Jeopardy category. The host asked for the board to move "slightly away from the blue":
+   twenty-five tiles of one blue read as a wall. The five columns now sweep from teal over the old French blue
+   and violet to raspberry and coral, so a category is found by its colour as well as its name and suit, and the
+   blue is one of five. Each colour is dark enough for the ivory numbers (3.9:1 at the least, on numbers this
+   size). The same class colours the clue that is opened and the builder's column for the category. */
+.board-color-0 { --tile-top: #14808c; --tile-bottom: #0c626d; --tile-edge: #073f47; --tile-wash: #dff1f1; }
+.board-color-1 { --tile-top: #3c4bd2; --tile-bottom: #2537b7; --tile-edge: #14235f; --tile-wash: #e3e8fa; }
+.board-color-2 { --tile-top: #7a4fd0; --tile-bottom: #5733a9; --tile-edge: #351d6b; --tile-wash: #ece4fa; }
+.board-color-3 { --tile-top: #bf4488; --tile-bottom: #992966; --tile-edge: #5e143d; --tile-wash: #f9e3ee; }
+.board-color-4 { --tile-top: #d6573b; --tile-bottom: #b53d27; --tile-edge: #742011; --tile-wash: #fbe6de; }
+.board-column h2 { background: color-mix(in srgb, var(--tile-bottom) 58%, #0d1338); }
+.board-column button { box-shadow: 0 5px 0 var(--tile-edge), 0 12px 18px rgb(21 47 88 / .16); }
+.board-column button:not(:disabled):active { box-shadow: 0 1px 0 var(--tile-edge); }
+.board-column button:disabled { box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .board-column button:hover:not(:disabled) { box-shadow: 0 9px 0 var(--tile-edge), 0 20px 26px rgb(21 47 88 / .24); }
+}
+/* The clue that is open: a band of its category's colour along the top, and the category's name on a chip of it. */
+.play-page .jeopardy-question[class*="board-color-"] { border-top: 7px solid var(--tile-top); }
+.jeopardy-question[class*="board-color-"] .question-top > .page-context { margin: 0; padding: 5px 14px; border-radius: 30px; background: var(--tile-wash); color: var(--tile-edge); font-weight: 750; }
+/* The builder's column for a category wears the same colour under its name. */
+.editor-category[class*="board-color-"] > span { padding-bottom: 4px; border-bottom: 3px solid var(--tile-top); }
+
+/* The board lies on a table of its own: a pale top under the tiles, so the five colours stand on ivory and the
+   lamp's rays stay around the board instead of running through it. It is a layer behind the board that takes no
+   room, and a phone, which has no room to spare, goes without. */
+@media (min-width: 900px) and (min-height: 501px) {
+  .play-page[data-format="board"] .play-board { position: relative; isolation: isolate; }
+  .play-page[data-format="board"] .play-board::before { content: ""; position: absolute; z-index: -1; inset: -7px -14px -10px; border: 1px solid rgb(17 26 78 / .09); border-radius: 26px; background: linear-gradient(180deg, rgb(255 254 250 / .72), rgb(255 252 244 / .5)); box-shadow: 0 1px 0 rgb(255 255 255 / .8) inset, 0 18px 40px rgb(96 62 10 / .1); pointer-events: none; }
+  .play-page[data-format="board"] .play-board[data-fresh]::before { animation: table-arrive 700ms var(--ease-calm) backwards; }
+}
+@keyframes table-arrive { from { opacity: 0; transform: scale(.985); } }
+
+/* The scenery's cards and loose suits wear the board's colours. */
+.backdrop [data-tone="teal"] { --tone: #2a9aa5; }
+.backdrop [data-tone="violet"] { --tone: #8a63d8; }
+.backdrop [data-tone="raspberry"] { --tone: #cf5c9a; }

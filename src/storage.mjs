@@ -16,6 +16,7 @@ import { friendsDraft, friendsFormat, validFriends } from "./friends.mjs";
 import { impostorFormat, packs, validImpostor } from "./impostor.mjs";
 import { savedLink } from "./account.mjs";
 import { isLanguage } from "./i18n/languages.mjs";
+import { maxMaterial } from "./lore.mjs";
 import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, maxTopics } from "./game.mjs";
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists, vibes } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
@@ -254,6 +255,9 @@ export function savedDraft(format, value) {
   const draft = { ...value };
   if (typeof draft.topic !== "string") delete draft.topic;
   if (typeof draft.notes !== "string") delete draft.notes;
+  // A board and a quiz are built from topics or from the host's own facts (`mode`), which are kept with the draft.
+  if (!["topics", "own"].includes(draft.mode) || !["board", "quiz"].includes(format)) delete draft.mode;
+  if (typeof draft.material !== "string" || draft.material.length > maxMaterial) delete draft.material;
   if (!Array.isArray(draft.topics) || draft.topics.length > maxTopics ||
       !draft.topics.every((topic) => typeof topic === "string" && topic.trim() && topic.length <= 60)) delete draft.topics;
   if (!(format === truthDareFormat || isPartyFormat(format) ? vibes : difficulties).includes(draft.difficulty)) delete draft.difficulty;

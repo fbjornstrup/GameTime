@@ -9,18 +9,43 @@ const bullet = /^\s*(?:[-*•·–—]|\d{1,2}[.)])\s*/u;
 const abbreviation = /(?:^|\s)(?:(?:\p{L}{1,4}\.){2,}|(?:dr|mr|mrs|ms|st|hr|fr|mme|mlle|nr|ca|bzw|vs)\.)$/iu;
 const mostFacts = 24;
 
-export function noteFacts(notes) {
-  if (typeof notes !== "string") return [];
-  const lines = notes.split(/\r?\n+/).map((line) => line.replace(bullet, "").trim()).filter(Boolean);
-  // One fact per line is the usual way. A single paragraph is read a sentence at a time.
-  const pieces = lines.length > 1 ? lines : lines.flatMap((line) => line
-    .split(/(?<=[.!?])\s+(?=[\p{Lu}\d"“„«])|(?<=[。！？])\s*/u)
+// A line or a paragraph read a sentence at a time.
+function sentences(line) {
+  return line.split(/(?<=[.!?])\s+(?=[\p{Lu}\d"“„«])|(?<=[。！？])\s*/u)
     .reduce((joined, piece) => {
       if (joined.length && abbreviation.test(joined.at(-1))) joined[joined.length - 1] += ` ${piece}`;
       else joined.push(piece);
       return joined;
-    }, []));
+    }, []);
+}
+
+export function noteFacts(notes) {
+  if (typeof notes !== "string") return [];
+  const lines = notes.split(/\r?\n+/).map((line) => line.replace(bullet, "").trim()).filter(Boolean);
+  // One fact per line is the usual way. A single paragraph is read a sentence at a time.
+  const pieces = lines.length > 1 ? lines : lines.flatMap(sentences);
   return pieces.map((piece) => piece.trim()).filter((piece) => /\p{L}/u.test(piece)).slice(0, mostFacts);
+}
+
+// A game can also be built from the host's own material: the facts are then the game and not a surprise in it.
+// The host found picking topics too little: "just enter a lot of facts, and then it makes it". The material is
+// longer than the notes and may be pasted prose, so a long line of several sentences is read a sentence at a
+// time, and a short line that only introduces what follows ("Trips:") is no fact.
+export const maxMaterial = 5000;
+export const mostMaterialFacts = 60;
+// A whole board plays 25 clues and a final one, and a quiz ten questions.
+export const factsForGame = { board: 26, quiz: 10 };
+const longLine = 140;
+
+export function materialFacts(material) {
+  if (typeof material !== "string") return [];
+  const lines = material.split(/\r?\n+/).map((line) => line.replace(bullet, "").trim()).filter(Boolean);
+  const pieces = lines.flatMap((line) => {
+    if (line.length <= 40 && /[:：]$/u.test(line)) return [];
+    const parts = lines.length === 1 || line.length > longLine ? sentences(line) : [line];
+    return parts.length > 1 ? parts : [line];
+  });
+  return pieces.map((piece) => piece.trim()).filter((piece) => /\p{L}/u.test(piece)).slice(0, mostMaterialFacts);
 }
 
 // Deals the facts out over a game's parts: every fact to exactly one part, in a random order,
