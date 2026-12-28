@@ -15,7 +15,7 @@ The host also asked for a little pop-up, so that people know the quiz is there: 
 - Getting rid of it takes one tap anywhere: the X, "Not now", beside the card, Escape. "Not now" and not "Continue", which under a question about the quiz could mean on to the quiz. Only "Try the quiz" opens the quiz; a tap on the card itself does nothing, so a tap that misses the X does not either.
 - It is seen once. A device that answered it either way, or opened the quiz from its row, does not get it again (`roundcraft.promo.1` holds which quiz that was, so next year's quiz gets its own). A device that closed it while it stood in the corner does not get it in the middle either.
 - It never interrupts. It comes once the library has arrived (after the welcome on the first library of a visit, sooner after that), and only when the visitor has not tapped, typed or scrolled for a moment (`quietTime`), and never over another panel or the open language menu. No tap counts in its first 400 ms, and the focus starts on the question, not on a button.
-- It is in the library only, in all three views, and not when a friend's shared game is waiting at the top of the list.
+- It is in the library only, in all three views, unless a game is in progress or a friend's shared game is waiting at the top of the list. Resume stays clear.
 - It points at the quiz and nothing else. A winter without a quiz of its own has no pop-up; one for a drinking game would be a new decision.
 - Nothing counts how often it is shown or followed: that would need a new name in the database's list.
 

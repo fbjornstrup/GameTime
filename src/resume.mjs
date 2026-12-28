@@ -10,7 +10,7 @@ export function resumeProgress(session, t) {
     case "friends": return played(session.log.length, totalTurns(session));
     case "impostor": {
       const phase = phaseOf(session);
-      if (phase === "clues") return t("imp.talk");
+      if (phase === "clues") return t("imp.talk") + " · " + ((session.clue ?? 0) + 1) + " / " + players.length;
       if (phase === "verdict") return t("imp.verdict");
       const next = phase === "cards" ? session.step + 1 : session.step - players.length;
       return t("imp." + phase) + " · " + next + " / " + players.length;

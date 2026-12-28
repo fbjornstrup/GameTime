@@ -38,7 +38,13 @@ export function phaseOf({ step, players }) {
   return step === 2 * n + 1 ? "verdict" : "done";
 }
 
-export function impostorAction(session, { step, type, suspect }) {
+export function impostorAction(session, { step, type, suspect, clue }) {
+  if (type === "moveClue") {
+    if (step !== session.step || phaseOf(session) !== "clues" ||
+        !Number.isInteger(clue) || clue < 0 || clue >= session.players.length ||
+        Math.abs(clue - (session.clue ?? 0)) !== 1) return session;
+    return { ...session, clue };
+  }
   if (step !== session.step || type !== phaseOf(session) || type === "done") return session;
   if (type !== "vote") return { ...session, step: step + 1 };
   const voter = step - session.players.length - 1;
@@ -53,7 +59,7 @@ export function verdict({ counts, spy }) {
 }
 
 const validWord = (w) => typeof w === "string" && w.trim().length > 0 && w.length <= 40;
-export function validImpostor({ players, pack, category, word, custom, hint, seen, spy, starter, counts, step, language }) {
+export function validImpostor({ players, pack, category, word, custom, hint, seen, spy, starter, counts, step, language, clue }) {
   if (!Array.isArray(players) || players.length < minPlayers || players.length > maxPlayers ||
       !players.every((p) => validWord(p) && p.length <= 24) || new Set(players.map((name) => name.toLowerCase())).size !== players.length) return false;
   const n = players.length;
@@ -65,6 +71,7 @@ export function validImpostor({ players, pack, category, word, custom, hint, see
     (pack === "custom" ? custom.length >= 4 && new Set(custom.map((w) => w.toLowerCase())).size === custom.length && custom.includes(word) : !custom.length) &&
     Array.isArray(seen) && seen.length <= 200 && seen.every(validWord) && seen.includes(word) &&
     [spy, starter].every((i) => Number.isInteger(i) && i >= 0 && i < n) &&
+    (clue === undefined || (Number.isInteger(clue) && clue >= 0 && clue < n && step >= n)) &&
     Number.isInteger(step) && step >= 0 && step <= 2 * n + 2 &&
     Array.isArray(counts) && counts.length === n &&
     counts.every((count, i) => Number.isInteger(count) && count >= 0 && count <= votes - Number(i < votes)) &&

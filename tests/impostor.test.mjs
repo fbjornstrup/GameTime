@@ -87,3 +87,25 @@ test("a private ballot rejects self votes and invalid choices, and ties let the 
   assert.equal(phaseOf(tie), "verdict");
   assert.equal(phaseOf(advance(tie)), "done");
 });
+
+test("the optional clue tracker resumes without exposing the speaker or changing the ballot", () => {
+  const move = (game, clue) => impostorAction(game, { type: "moveClue", step: game.step, clue });
+  const cards = deal();
+  assert.equal(move(cards, 1), cards);
+  const clues = advance(advance(advance(cards)));
+  assert.equal(resumeProgress(clues, t), "Clue round · 1 / 3");
+  for (const clue of [-1, 0, 0.5, 2, "1"]) assert.equal(move(clues, clue), clues);
+  const second = savedSession(JSON.parse(JSON.stringify(move(clues, 1))));
+  assert.deepEqual(second, { ...clues, clue: 1 });
+  assert.equal(resumeProgress(second, t), "Clue round · 2 / 3");
+  assert.equal(move(second, 1), second);
+  assert.equal(move(second, 0).clue, 0);
+  const last = move(second, 2);
+  assert.equal(move(last, 3), last);
+  for (const state of [clues, second, last]) {
+    const voting = advance(state);
+    assert.equal(phaseOf(voting), "vote");
+    assert.equal(move(voting, 1), voting);
+    assert.deepEqual(advance(voting, 1).counts, [0, 1, 0]);
+  }
+});

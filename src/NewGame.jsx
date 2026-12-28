@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import { ArrowRight } from "@phosphor-icons/react";
+import { resumeProgress } from "./resume.mjs";
 import { GameArt } from "./GameArt.jsx";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { useLanguage } from "./Language.jsx";
@@ -50,7 +51,7 @@ export function NewGameDialog({ open, current, onStart, onKeep }) {
             <p className="running-game-state">{t("home.resume.live")}</p>
             {/* A game's own title is in the language it was written in. */}
             <p className="running-game-name" lang={title ? gameLanguage(current.game) : undefined}>{title || name}</p>
-            {title && <p className="running-game-kind">{name}</p>}
+            <p className="running-game-kind">{[title && name, resumeProgress(current, t)].filter(Boolean).join(" · ")}</p>
           </div>
         </div>
         <div className="new-game-actions">

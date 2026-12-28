@@ -122,3 +122,22 @@
 @media (max-height: 620px) {
   .spy-table[data-open] .spy-scene { display: none; }
 }
+
+.spy-setup .spy-order { font-size: 14px; margin: -10px 0 18px; color: var(--muted); line-height: 1.4; }
+.spy-table[data-phase=clues] .sleuth { width: min(60%, 24svh, 190px); }
+.clue-order {
+  display: flex; align-items: center; gap: 12px; text-align: center;
+  margin: 20px auto 0; max-width: 400px; padding-top: 16px; border-top: 1px solid var(--line);
+}
+.clue-order strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.clue-order .icon-button { min-width: 44px; min-height: 44px; }
+.clue-order .button { margin-left: auto; padding: 10px 14px; min-height: 46px; }
+.clue-order button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 400px) {
+  .clue-order { gap: 8px; }
+  .clue-order .button { padding-inline: 8px; font-size: 15px; }
+}
+@media (max-height: 640px) {
+  .spy-table[data-phase=clues] .spy-scene { display: none; }
+  .clue-order { margin-top: 10px; padding-top: 10px; }
+}
