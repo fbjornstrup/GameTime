@@ -518,7 +518,7 @@ export default {
     "home.showAll": "Alle spil",
     "home.resume.live": "Spil i gang",
     "home.resume.done": "Færdigt spil",
-    "home.group.party": "Spil også uden alkohol · 18+",
+    "home.group.party": "Også alkoholfrit · 18+",
     "home.newYear": "Nytårsspecial",
     "home.make": "Lav et spil",
     "home.makeGame": "Lav et spil: {game}",

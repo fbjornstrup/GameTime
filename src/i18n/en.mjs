@@ -471,7 +471,7 @@ const ui = {
   "home.showAll": "All games",
   "home.resume.live": "Game in progress",
   "home.resume.done": "Finished game",
-  "home.group.party": "Play it dry · 18+",
+  "home.group.party": "Drinks optional · 18+",
   "home.newYear": "New Year’s special",
   "home.make": "Create game",
   "home.makeGame": "Create game: {game}",

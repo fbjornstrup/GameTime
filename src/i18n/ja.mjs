@@ -518,7 +518,7 @@ export default {
     "home.showAll": "すべて",
     "home.resume.live": "プレイ中のゲーム",
     "home.resume.done": "終わったゲーム",
-    "home.group.party": "飲まなくてもOK・20歳以上",
+    "home.group.party": "お酒なしでもOK・20歳以上",
     "home.newYear": "年越しスペシャル",
     "home.make": "ゲームを作る",
     "home.makeGame": "ゲームを作る：「{game}」",
