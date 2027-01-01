@@ -1,5 +1,5 @@
 import { anyRepeat, answerKey, insideAnother, itemAnswer, sameAnswer } from "../src/answers.mjs";
-import { boardSize, canPlay, difficulties, finalIndex, formatItems, formats, gameContent, hasGameShape, itemCount, maxTopics,
+import { boardSize, canPlay, difficulties, finalIndex, formatItems, formats, gameContent, hasGameShape, itemCount, maxTopicLength, maxTopics,
   repeatedItems, replaceItem, roundItem, validCategory, validFinal, validItem, validReplacement } from "../src/game.mjs";
 import { defaultLanguage, isLanguage, languages } from "../src/i18n/languages.mjs";
 import { loreCards, materialFacts, maxMaterial, mostMaterialFacts, needsReading, noteFacts, shareFacts } from "../src/lore.mjs";
@@ -53,7 +53,19 @@ function listFrom(draft) {
 }
 
 
+const boardClues = object({ items: tuple(items.board, 5) });
 const boardCategory = object({ name: text, items: tuple(items.board, 5) });
+
+// Deal the five columns in selection order. A topic that occurs once already has its heading.
+// For three topics the assignments are A1, B1, C, A2, B2. Retries reuse the same assignment.
+function boardColumns(subjects) {
+  return Array.from({ length: maxTopics }, (_, index) => {
+    const position = index % subjects.length;
+    const topic = subjects[position];
+    const total = Math.ceil((maxTopics - position) / subjects.length);
+    return total === 1 ? { topic } : { topic, section: Math.floor(index / subjects.length) + 1, total };
+  });
+}
 const boardFrame = object({ title: text, final: finalClue });
 
 // How many players in a hundred should get a question right, from the easiest of a game to its hardest. A
@@ -82,13 +94,16 @@ const ladder = {
   hard: "This is a hard board for people who quiz for fun and know the topic well. Even the 100 takes some knowledge, the 300 is one only about a third of such players get, and the 500 is a clue one or two of them at most can answer: a specific detail, a second step, or a less famous member of a famous group. An answer may be less familiar than in an easier game, but it is something a keen quizzer has met, never a name only a specialist knows.",
 };
 // What a category of general knowledge is held to, whether it is written with its board or anew for a finished one.
-const categoryRules = (difficulty) => {
+const openClues = "Ask open questions with a specific answer. Never use true or false, yes or no, or a choice between alternatives. The format of a question is never a category.";
+const categoryRules = (difficulty, fixed = false) => {
   const [first, second, third, fourth, fifth] = targets[difficulty];
   return [
-    "Write one category of a Jeopardy game: a short name of at most 22 characters, and five clues worth 100, 200, 300, 400 and 500 points, in that order.",
+    fixed ? "Write one category of a Jeopardy game under the exact heading supplied. Return only five clues worth 100, 200, 300, 400 and 500 points, in that order."
+      : "Write one category of a Jeopardy game: a short name of at most 22 characters, and five clues worth 100, 200, 300, 400 and 500 points, in that order.",
     // A player's mother read "Sports & Joysticks", "Songs of the Wild" and "Maps Gone Slightly Wrong" on a board made
     // from Sport, Music and Geography and could not tell what to pick: a name is a label, and the wit goes in the clues.
-    "A player chooses a category by its name alone, so the name says plainly what the five clues are about, in words anyone at the table understands at first sight: the topic itself, or the part of it your clues share, named the way a quiz board on television names it. No pun, no wordplay, no joke and no riddle in the name, and nothing that has to be explained.",
+    fixed ? "" : "A player chooses a category by its name alone, so the name says plainly what the five clues are about, in words anyone at the table understands at first sight: the topic itself, or the part of it your clues share, named the way a quiz board on television names it. No pun, no wordplay, no joke and no riddle in the name, and nothing that has to be explained.",
+    openClues,
     `The value is a promise about difficulty, and a team that picks the 500 wants a clue that deserves it. Of a hundred adults who enjoy a quiz, about ${first} should get your 100 clue, ${second} the 200, ${third} the 300, ${fourth} the 400 and ${fifth} the 500.`,
     ladder[difficulty],
     "From the 300 up a clue has one route to its answer and no second hint. Never ask at 400 or 500 for a headline superlative such as the tallest, deepest, largest, longest or first of its kind, however the clue words it, for the capital of a large country, for someone's single best-known work, or for anything from a list children learn at school.",
@@ -96,22 +111,26 @@ const categoryRules = (difficulty) => {
   ];
 };
 const boardParts = {
-  category: (difficulty) => [
-    ...categoryRules(difficulty),
-    "The input gives the category's topic and, as side, a part of that topic to lean towards if it suits it. The game's other categories cover the topic's other sides, so stay on yours.",
+  category: (difficulty, split) => [
+    ...categoryRules(difficulty, !split),
+    split
+      ? "Only this topic is shared across the number of columns given by total. Divide it into that many broad, complementary sections a player would expect. Use the most familiar division, with eras newest first for historical topics or major groups in conventional order otherwise. Write only the one-based section requested. For two sections of History use Modern History and Earlier History, for Animals use Vertebrates and Invertebrates. Give your section a plain, distinct name and cover its range. For a narrow subject keep the subject recognizable in every section."
+      : "The input's topic is the exact heading of your column. This is the only column on it. Cover the whole topic with varied clues across its range. For History span several eras, places and events. For Animals ask about different animals, traits, habitats and behaviour. Keep a specific topic just as specific.",
+    "Every general-knowledge clue must test the topic itself. Avoid niche crossovers like food history or scientists who studied animals unless that is the actual topic. Local and recent examples must fit the topic.",
     "If the input has notes, they are facts about the host's group handed to this category alone, and a group enjoys finding itself on the board: build one clue, and only one, on one of them, and give it the second, third or fourth place. That clue asks about the group itself and may step outside the category's topic for a moment; lead into it from the topic when that comes easily, and never bend a fact into a general-knowledge question that only borrows a name. Every other clue, and every clue of a category without notes, is general knowledge.",
-    "If the input lists names under taken, pick a different name.",
+    split ? "If the input lists names under taken, pick a different name." : "",
   ].join(" "),
   // The host asked to be able to have one category written again: "ask it to rewrite a certain category".
   again: (difficulty) => [
     ...categoryRules(difficulty),
-    "You are writing this category anew for a board that is otherwise finished. The input's current is the category as it stands, with its name and its clues, and change is what the host asks for. Follow the requested change: it may ask for another subject, another level or another tone, and where the subject changes the name follows it. Where the change leaves the subject alone, or is empty, keep the category's subject and write five new clues with other answers than the current ones, under the same name or a better one. The input's topics, where it has them, are what the whole board was made from. Every clue is general knowledge unless the change asks for something else.",
+    "You are writing this category anew for a board that is otherwise finished. The input's current is the category as it stands, with its name and its clues, and change is what the host asks for. Follow the requested change: it may ask for another subject, another level or another tone, and where the subject changes the name follows it. Where the change leaves the subject alone, or is empty, keep the category's subject and write five new clues with other answers than the current ones, under the exact same name, covering the breadth of that subject. The input's topics, where it has them, are what the whole board was made from. Every clue is general knowledge unless the change asks for something else.",
     "If the input lists names under taken, they are the board's other categories: pick a different name.",
   ].join(" "),
   frame: (difficulty) => [
     "Write the title of a Jeopardy game on the input's topics, with a little wit and without simply listing the topics, and its final clue with its own category name of at most 22 characters. The wit belongs to the title: the players decide what to bet knowing only the category's name, so that name says plainly what kind of thing the clue is about, with no pun or wordplay in it, and without giving the answer away.",
     `The final clue is the last of the game and the teams bet on it: a single question on one of the topics that deserves a minute's thought. Of a hundred adults who enjoy a quiz, about ${finalShare[difficulty]} should get it right, which makes it about as hard as the board's 400 and 500 clues. ${ladder[difficulty]}`,
     "A team reaches the final answer in two steps, for example by working out what is being described and then what that leads to. The clue never names or fully describes the thing of the first step, and never explains the answer's own name. Think of three candidates, guess each as a stranger at the table would, and return the one that fits the number best.",
+    openClues,
     "Build it on general knowledge, not on the host's notes.",
   ].join(" "),
 };
@@ -962,14 +981,16 @@ export async function handleGenerate(request, {
     value.every((entry) => typeof entry === "string" && entry.trim() && entry.length <= longest);
   // Jeopardy is built from up to five topics. A single `topic` still works, as one topic.
   const boardTopics = format === "board" && topics !== undefined ? topics : undefined;
+  // The editor also sends all five labels joined with ", ", including on a rewrite.
+  const topicLimit = format === "board" ? maxTopics * maxTopicLength + 2 * (maxTopics - 1) : 240;
   const spicy = difficulty === "naughty";
   if (typeof format !== "string" || !Object.hasOwn(formats, format) || typeof notes !== "string" || notes.length > 1_500 ||
       !(truthTurn || isPartyFormat(format) ? vibes : difficulties).includes(difficulty) || !isLanguage(language) ||
-      (boardTopics !== undefined && (!texts(boardTopics, maxTopics, 60) || !boardTopics.length)) ||
+      (boardTopics !== undefined && (!texts(boardTopics, maxTopics, maxTopicLength) || !boardTopics.length)) ||
       (avoid !== undefined && !texts(avoid, 40, 240)) ||
       // A game built from the host's own material needs something in it to ask about, and needs no topic.
       !validMaterial(format, given) || (material && !ownFacts.length) ||
-      (!truthTurn && (typeof topic !== "string" || topic.length > 240 || (!topic.trim() && !boardTopics && !replace && !material)))) {
+      (!truthTurn && (typeof topic !== "string" || topic.length > topicLimit || (!topic.trim() && !boardTopics && !replace && !material)))) {
     return error("Check the topic and game settings, then try again.", 400, "settings");
   }
   if (truthTurn && (replace || typeof choice !== "string" || !Object.hasOwn(truthDareChoices, choice) || !Array.isArray(used) ||
@@ -1082,7 +1103,9 @@ export async function handleGenerate(request, {
     finalRewrite ? `This item is the final clue of a Jeopardy game, with its own category name of at most 22 characters. The teams bet on it: a single question that deserves a minute's thought. Of a hundred adults who enjoy a quiz, about ${level} should get it right, which makes it about as hard as the board's 400 and 500 clues. ${ladder[difficulty]} A team reaches the answer in two steps; the clue never names or fully describes the thing of the first step and never explains the answer's own name, and its answer appears nowhere else in the game.`
       : instructions[format],
     ...place,
-    variety(format === "connection" ? "connection" : "trivia", replace ? 1 : 4, random),
+    format === "board" ? openClues : variety(format === "connection" ? "connection" : "trivia", replace ? 1 : 4, random),
+    ...(format === "board" && replace && !wholeCategory && !finalRewrite
+      ? ["Write directly about the input's category. The other topics belong to other columns."] : []),
   ], replace
     ? "Return exactly one new item, suitable for the position in the draft. The index is zero-based, with board questions ordered by category and then by point value, and the final clue after the last of them. Follow the requested change and avoid repeating other items."
     : "Return a complete game that follows the user's topics and difficulty."];
@@ -1159,8 +1182,10 @@ export async function handleGenerate(request, {
     if (format === "board" && !replace) {
       // Written as one request, a board took most of a minute. Its parts are written at the same time
       // instead and put together here; one that failed or repeats another is written once more.
-      const subjects = boardTopics ?? [topic];
-      const sides = shuffle(angles.trivia, random);
+      const labels = (boardTopics ?? [topic]).map((label) => label.trim());
+      const subjects = labels.filter((label, index) => labels.findIndex((other) => other.toLowerCase() === label.toLowerCase()) === index);
+      const columns = material ? [] : boardColumns(subjects);
+      const reserved = columns.filter(({ section }) => !section).map(({ topic }) => topic);
       // A board built from the host's material asks the same facts again in a new draft, so there the answers of
       // the draft before it are not kept out.
       const seen = material ? [] : avoid ?? [];
@@ -1201,23 +1226,36 @@ export async function handleGenerate(request, {
           ...(more.length ? { avoid: more } : {}), ...(taken ? { taken } : {}) },
         name: "board_category", schema: ownCategory, limit: 6_000,
       });
-      // Parts 0 to 4 are the categories, each on its own topic and side of it; part 5 is the title and final clue.
-      const write = (part, { avoid: more = [], taken } = {}) => ask(plan ? writeOwn(part, more, taken) : part === 5 ? {
-        instructions: triviaBrief([boardParts.frame(difficulty)], "Return the title and the final clue.").join(" "),
-        input: { topics: subjects, difficulty, ...(seen.length + more.length ? { avoid: [...seen, ...more] } : {}) },
-        name: "board_frame", schema: boardFrame, limit: 6_000,
-      } : {
-        instructions: triviaBrief([boardParts.category(difficulty)], "Return one category.").join(" "),
-        // Where two categories share a topic, the first of them brings in what is new this year.
-        ...lookUp(triviaBrief([boardParts.category(difficulty)], "Return one category.", part < subjects.length ? "recent" : "quiet").join(" "), 8_000),
-        input: { topic: subjects[part % subjects.length], side: sides[part], notes: shares[part], difficulty,
-          ...(seen.length + more.length ? { avoid: [...seen, ...more] } : {}), ...(taken ? { taken } : {}) },
-        name: "board_category", schema: boardCategory, limit: 6_000,
-      }).catch((issue) => {
-        // Running out of time ends the whole request; any other failure costs only this part.
-        if (providerSignal.aborted || issue?.name === "TimeoutError") throw issue;
-        return { refusal: error("AI generation failed. Try again or use Surprise me.", 502, "failed") };
-      });
+      // Only a split needs a name from the model. The other headings belong to the host.
+      const writeTopic = async (part, more, taken = []) => {
+        const avoid = [...seen, ...more];
+        const common = { difficulty, ...(avoid.length ? { avoid } : {}) };
+        if (part === 5) return ask({
+          instructions: triviaBrief([boardParts.frame(difficulty)], "Return the title and the final clue.").join(" "),
+          input: { topics: subjects, ...common },
+          name: "board_frame", schema: boardFrame, limit: 6_000,
+        });
+        const column = columns[part];
+        const split = Boolean(column.section);
+        const names = [...new Set([...reserved, ...taken])];
+        const task = (fresh) => triviaBrief([boardParts.category(difficulty, split)], "Return one category.", fresh).join(" ");
+        const result = await ask({
+          instructions: task(),
+          // Only the first section of a topic brings in what is new this year.
+          ...lookUp(task(part < subjects.length ? "recent" : "quiet"), 8_000),
+          input: { ...column, notes: shares[part], ...common, ...(split && names.length ? { taken: names } : {}) },
+          name: "board_category", schema: split ? boardCategory : boardClues, limit: 6_000,
+        });
+        return split || !result.draft ? result : { draft: { name: column.topic, items: result.draft.items } };
+      };
+      const write = (part, { avoid: more = [], taken } = {}) => {
+        const request = plan ? ask(writeOwn(part, more, taken)) : writeTopic(part, more, taken);
+        return request.catch((issue) => {
+          // Running out of time ends the whole request; any other failure costs only this part.
+          if (providerSignal.aborted || issue?.name === "TimeoutError") throw issue;
+          return { refusal: error("AI generation failed. Try again or use Surprise me.", 502, "failed") };
+        });
+      };
       const usable = ({ draft }, part) => part === 5
         ? typeof draft?.title === "string" && draft.title.trim().length > 0 && draft.title.length <= 72 && validFinal(draft.final)
         : validCategory(draft, 5);
@@ -1245,7 +1283,8 @@ export async function handleGenerate(request, {
             : draft.items.map(({ answer }) => answerKey(answer));
           const name = part < 5 && draft?.name?.trim().toLowerCase();
           if (keys.length && part === 5 && givenAway(draft.final, sound)) told = draft.final.answer;
-          if (!keys.length || names.has(name) || anyRepeat(keys) ||
+          const stealsHeading = columns[part]?.section && reserved.some((label) => label.toLowerCase() === name);
+          if (!keys.length || stealsHeading || names.has(name) || anyRepeat(keys) ||
               keys.some((key) => answers.some((other) => sameAnswer(key, other))) || (part === 5 && told)) {
             again.push(part);
             return;
@@ -1505,6 +1544,9 @@ export async function handleGenerate(request, {
       const elsewhere = [...others.flatMap(({ items: clues }) => clues.map(({ answer }) => answer)), ...(game.final ? [game.final.answer] : [])]
         .filter((answer) => answer.trim());
       const taken = others.map(({ name }) => name).filter((name) => name.trim());
+      const currentName = game.categories[column].name;
+      const keepName = !material && !instruction.trim() && currentName.trim().length > 0 && currentName.length <= maxTopicLength &&
+        !taken.some((name) => name.trim().toLowerCase() === currentName.trim().toLowerCase());
       const schema = object({ name: text, items: tuple(items.board, size) });
       const values = size === 5 ? "" : " This board has four clues to a category, worth 100 to 400 points: write four.";
       const task = (fresh) => (material
@@ -1520,7 +1562,7 @@ export async function handleGenerate(request, {
       let written = null;
       let again = [];
       for (let attempt = 0; attempt < 2; attempt++) {
-        const { draft, refusal } = await ask({
+        const { draft: generated, refusal } = await ask({
           instructions: task(false),
           ...(material ? {} : lookUp(task("one"), 8_000)),
           input: { current: game.categories[column], change: instruction, difficulty,
@@ -1531,6 +1573,7 @@ export async function handleGenerate(request, {
           name: "board_category", schema, limit: 6_000,
         });
         if (refusal) return refusal;
+        const draft = keepName && generated ? { ...generated, name: currentName } : generated;
         if (!sound(draft)) {
           if (written) break;
           return error("AI returned an incomplete replacement. Try again.", 502, "incomplete-item");
@@ -1566,6 +1609,8 @@ export async function handleGenerate(request, {
         instructions: brief,
         input: truthTurn ? { choice, vibe: partyVibes[difficulty], ...(turnNote ? { notes: turnNote } : {}), used, ...(stage ? { stage } : {}) }
           : { topic, ...(boardTopics ? { topics: boardTopics } : {}), ...(material && replace ? { material } : { notes }), difficulty,
+            ...(format === "board" && !finalRewrite && !material
+              ? { category: rewrite.game.categories[Math.floor(rewrite.index / boardSize(rewrite.game))].name } : {}),
             ...(avoid?.length && !replace ? { avoid } : {}), replace: rewrite, ...(previousDraft ? {
             previousDraft,
             revision: "Rewrite the entire deck with different opening verbs and genuinely different situations. The previous draft repeated itself. Keep the original topic, notes and vibe.",
