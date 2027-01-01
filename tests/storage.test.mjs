@@ -5,7 +5,7 @@ import { gameLanguage } from "../src/i18n/languages.mjs";
 import { createPartySession, drinkLevels, partyAction } from "../src/party.mjs";
 import { samples } from "../src/samples.mjs";
 import { legacyBoard } from "./legacy.mjs";
-import { savedDraft, savedDrinkLevel, savedRoster, savedSession } from "../src/storage.mjs";
+import { savedDraft, savedDrinkLevel, savedRoster, savedSeenWords, savedSession } from "../src/storage.mjs";
 import { createTruthDareSession, truthDareAction } from "../src/truth-dare.mjs";
 import { createDragonSession, dragonAction, dragonState } from "../src/dragon.mjs";
 import { auctionAction, auctionState, createAuctionSession, readLots } from "../src/auction.mjs";
@@ -452,11 +452,18 @@ test("a sale of Under the Hammer survives a reload at every step", () => {
   assert.equal(savedSession(stored({ ...sale, language: "xx" })), null);
 });
 
-test("a calendar left on a device from before the Advent Calendar was taken out is not opened", () => {
+test("a game left on a device from before it was taken out of the site is not opened", () => {
   const calendar = { format: "advent", players: ["Anna", "Ben"], drinks: 1, language: "en", layout: [...Array(24).keys()],
     doors: Array.from({ length: 24 }, (_, index) => (index === 23 ? { kind: "finale", question: "When?", answer: "1984" } : { kind: "gift" })),
     log: [], open: false, revealed: false };
   assert.equal(savedSession(calendar), null);
+  const countdown = { format: "midnight", players: ["Anna", "Ben"], drinks: 1, language: "en", hours: 1, year: 2026,
+    cards: [...Array.from({ length: 12 }, () => ({ kind: "toast", text: "To the night." })), { kind: "midnight" }], log: [], revealed: false };
+  assert.equal(savedSession(countdown), null);
+  // Quiz of the Year was played on the quiz's own screen: twelve questions, each with the month it was from.
+  const items = Array.from({ length: 12 }, (_, index) => ({ question: `Question ${index + 1}?`, options: ["A", "B", "C", "D"], correct: 0, story: "So it was." }));
+  const quiz = createSession("quiz", { title: "That Was 2026", items, steps: Array(12).fill(1) }, ["Anna", "Ben"]);
+  assert.equal(savedSession({ ...quiz, format: "year" }), null);
 });
 
 test("the impostor table rejects broken roles, decks, impossible votes and invalid handovers", () => {
@@ -476,6 +483,11 @@ test("the impostor setup keeps only local pack settings, never a private card or
   assert.deepEqual(savedDraft("impostor", { ...draft, spy: 1, choice: 2 }), draft);
   assert.deepEqual(savedDraft("impostor", { pack: "unknown", text: 0, hint: "X".repeat(41) }),
     { pack: "mix", text: "", hint: "" });
+});
+
+test("the words a device has had in The Impostor are read, or start again when they are no use", () => {
+  assert.deepEqual(savedSeenWords(["Pizza", "Penguin"]), ["Pizza", "Penguin"]);
+  for (const bad of [null, "Pizza", [1], ["x".repeat(41)], Array(601).fill("Pizza")]) assert.deepEqual(savedSeenWords(bad), []);
 });
 
 test("the friends quiz keeps a partial bonus draft and ignores invalid sessions", () => {

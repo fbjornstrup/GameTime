@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowCounterClockwise, ChatCircleText, CheckCircle, Club, Coins, CornersIn, CornersOut, Crown, Diamond, Heart, Spade, SpeakerHigh,
+  ArrowCounterClockwise, CheckCircle, Club, Coins, CornersIn, CornersOut, Crown, Diamond, Heart, Spade, SpeakerHigh,
   SpeakerSlash, Star, Trophy, UsersThree,
 } from "@phosphor-icons/react";
 import { Celebration, Mascot, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
-import { answeringTeam, betLimit, boardPoints, boardSize, canUndo, finalIndex, finalLimit, finalSeconds, formats, hasChoices, isOver, itemCount,
-  pickingTeam, rightTeams, roundItem, roundPoints, rulesKey, tileClaim, winners } from "./game.mjs";
+import { answeringTeam, betLimit, boardPoints, boardSize, canUndo, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount,
+  pickingTeam, rightTeams, roundItem, roundPoints, tileClaim, winners } from "./game.mjs";
 import { createGameSounds, soundFor, soundMuteKey } from "./game-sounds.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
-import { monthName, yearFormat } from "./year.mjs";
-import { reviewYear } from "./seasons.mjs";
 
 // Each category of a Jeopardy board carries a card suit, on its name and faintly on its tiles.
 const suits = [Spade, Heart, Diamond, Club, Star];
@@ -495,7 +493,6 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
           </h1>
           <p>{leaders.length === 1 ? t("play.points", { points: leaders[0].score.toLocaleString(language) }) :
             leaders.map(({ name }) => name).join(" · ")}</p>
-          {format === yearFormat && <p className="year-wish">{t("year.wish")}</p>}
           <Standings teams={teams} />
           <div className="action-row">
             <button className="button" onClick={onRematch}>{t("common.playAgain")}</button>
@@ -507,12 +504,10 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
         <section key={current.index} className={`panel question-panel turn-enter${format === "board" ? " jeopardy-question" : ""}${
           format === "board" && !onFinal ? ` board-color-${Math.floor(current.index / size)}` : ""}`}>
           <div className="question-top">
-            {/* The New Year's quiz walks through the year: a leaf of the calendar says which month is being asked about. */}
-            {format === yearFormat && <p className="month-leaf"><small>{reviewYear}</small><strong>{monthName(current.index, language)}</strong></p>}
             <p className="page-context" lang={format === "board" && !onFinal ? written : undefined}>
               {onFinal ? t("final.context", { category: item.category })
                 : format === "board" ? game.categories[Math.floor(current.index / size)].name
-                : t(hasChoices(format) ? "play.questionOf" : "common.roundOf", { number: current.index + 1, total: details.count })}
+                : t(format === "quiz" ? "play.questionOf" : "common.roundOf", { number: current.index + 1, total: details.count })}
             </p>
             {!onFinal && <span className="point-count">
               {onBet && !bettor ? t("bet.name") : t("play.pointCount", { points: points.toLocaleString(language) })}
@@ -533,7 +528,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
               <h1 tabIndex={-1} data-page-heading lang={format === "connection" ? undefined : written}>
                 {format === "connection" ? t("play.connectionQuestion") : item.question}
               </h1>
-              {hasChoices(format) && <ol className="quiz-choices" type="A" lang={written}>
+              {format === "quiz" && <ol className="quiz-choices" type="A" lang={written}>
                 {item.options.map((option, index) => (
                   <li key={index} style={{ "--order": index }}
                     className={!current.revealed ? "" : index === item.correct ? "correct-choice" : "other-choice"}>
@@ -557,23 +552,17 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
               {/* A quiz or a connection game against the clock: everyone answers, and every new clue has its own time. */}
               {format !== "board" && current.clock && !current.revealed &&
                 <TurnCallout key={`${current.index}-${current.clues}`}
-                  title={t(hasChoices(format) ? "turn.everyone" : "turn.guess")}
-                  hint={t(hasChoices(format) ? "turn.everyoneHint" : "turn.guessHint")}
+                  title={t(format === "quiz" ? "turn.everyone" : "turn.guess")}
+                  hint={t(format === "quiz" ? "turn.everyoneHint" : "turn.guessHint")}
                   timeUpHint={format === "connection" && current.clues < 3 ? t("turn.timeUpClue") : undefined}
                   clock={current.clock} onSecond={shortTick} />}
               {onFinal && !current.revealed && <Countdown startedAt={current.startedAt} onSecond={tick} />}
               {current.revealed ? (
                 <>
-                  {/* The story stands beside the answer where there is room, so it costs the ticks under it no height. */}
-                  <div className="answer-row">
-                    <p className="revealed-answer" tabIndex={-1} ref={answer} lang={written}>
-                      <span lang={language}>{t(format === "connection" ? "play.connection" : "play.answer")}</span>
-                      {hasChoices(format) ? item.options[item.correct] : item.answer}
-                    </p>
-                    {item.story?.trim() && <p className="sold-story" lang={written}>
-                      <ChatCircleText size={20} weight="fill" role="img" aria-label={t("play.story")} />{item.story}
-                    </p>}
-                  </div>
+                  <p className="revealed-answer" tabIndex={-1} ref={answer} lang={written}>
+                    <span lang={language}>{t(format === "connection" ? "play.connection" : "play.answer")}</span>
+                    {format === "quiz" ? item.options[item.correct] : item.answer}
+                  </p>
                   {onFinal ? <FinalScoring session={session} onAction={act} /> : inOrder ? <RightTeams session={session} onAction={act} /> : (
                     // Only the player whose turn it was can score: right wins the points, and wrong wins nothing, or
                     // costs the clue's value under the penalty rule and always costs a bet. Then it is the next one's turn.
@@ -661,7 +650,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
             </div>
           ) : (
             <div className="panel between-rounds">
-              <p>{t(rulesKey(format, game))}</p>
+              <p>{t(`format.${format}.rules`)}</p>
               <button className="button" onClick={() => act({ type: "open", index: completed.length })}>
                 {t(`kind.${details.label}.${completed.length ? "next" : "first"}`)}
               </button>

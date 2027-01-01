@@ -95,6 +95,4 @@ test("the library reports progress in each game's own units, including the final
   assert.equal(progress("top10", { round: 2, game: { items: list(3) } }), "2 of 3 played");
   assert.equal(progress("dragon", { started: 2, plan: list(4) }), "1 of 4 played");
   assert.equal(progress("fireworks", { log: list(2), plan: list(6) }), "4 left");
-  assert.equal(progress("midnight", { cards: list(13), log: list(11) }), "11 of 12 played");
-  assert.equal(progress("midnight", { cards: list(13), log: list(12) }), "Count down to midnight");
 });

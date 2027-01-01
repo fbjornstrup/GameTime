@@ -9,9 +9,10 @@ export const eventNames = ["visit", "view", "draft", "draft_failed", "start", "f
   "signup", "language", "feedback", "error"];
 export const eventPages = ["home", "edit", "setup", "play", "done"];
 export const eventFormats = ["board", "quiz", "connection", "likely", "never", "truth-dare", "dragon", "advent", "auction", "top10", "fireworks", "year", "midnight", "impostor", "friends", "bingo"];
-// A game that was taken out of the site: the Advent Calendar, the Christmas special. Nothing counts it any more,
-// but the numbers it left behind are still shown, under its name, for as long as the period looked at has any.
-export const retiredFormats = ["advent"];
+// The games that were taken out of the site: the Advent Calendar after Christmas, and Quiz of the Year and Countdown
+// to Midnight after New Year's Eve. Nothing counts them any more, but the numbers they left behind are still shown,
+// under their names, for as long as the period looked at has any.
+export const retiredFormats = ["advent", "year", "midnight"];
 export const deviceKinds = ["phone", "tablet", "desktop"];
 
 const detailBytes = 600;

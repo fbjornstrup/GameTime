@@ -213,14 +213,13 @@ test("every game the library lists can be counted", async () => {
   const { dragonFormat } = await import("../src/dragon.mjs");
   const { auctionFormat } = await import("../src/auction.mjs");
   const { fireworksFormat } = await import("../src/fireworks.mjs");
-  const { midnightFormat } = await import("../src/midnight.mjs");
-  for (const format of [...Object.keys(formats), ...Object.keys(partyFormats), truthDareFormat, dragonFormat, auctionFormat, fireworksFormat, midnightFormat, "impostor", "friends", "bingo"]) {
+  for (const format of [...Object.keys(formats), ...Object.keys(partyFormats), truthDareFormat, dragonFormat, auctionFormat, fireworksFormat, "impostor", "friends", "bingo"]) {
     assert.ok(eventFormats.includes(format), format);
   }
   // A game that was taken out keeps its name for the numbers it left, and is no game of the library any more.
   const { groupFormats } = await import("../src/pages.mjs");
   const { default: english } = await import("../src/i18n/en.mjs");
-  assert.deepEqual(retiredFormats, ["advent"]);
+  assert.deepEqual(retiredFormats, ["advent", "year", "midnight"]);
   for (const format of retiredFormats) {
     assert.ok(eventFormats.includes(format), format);
     assert.ok(!Object.values(groupFormats).flat().includes(format), format);

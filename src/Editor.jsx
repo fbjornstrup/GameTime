@@ -10,10 +10,8 @@ import { GameGuide } from "./GameGuide.jsx";
 import { LoadingState } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { DrinkLevel } from "./DrinkLevel.jsx";
-import { NewYearHeading } from "./NewYearHeading.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
-import { YearPreview, YearSettings } from "./YearSettings.jsx";
 import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex, formats, formatItems, maxTopics,
   repeatedItems, replaceItem, roundItem, unfinishedItems, validReplacement } from "./game.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
@@ -24,8 +22,6 @@ import { ranOut, within } from "./request.mjs";
 import { surpriseGame, surpriseTopic } from "./surprise.mjs";
 import { listSize, maxEntry, maxOutside, maxSource, roundsOf, topTenFormat, topTenRounds } from "./top10.mjs";
 import { track } from "./track.mjs";
-import { areasOf, countryCode, dealYear, elsewhere, guessCountry, maxStory, monthName, planSteps, yearFormat, yearPoints, yearSteps } from "./year.mjs";
-import { yearTexts } from "./year-texts.mjs";
 
 const letters = ["A", "B", "C", "D"];
 // A picture for each ready-made Jeopardy topic.
@@ -85,7 +81,7 @@ export async function askServer(body, signal) {
 
 // What an item says, whatever order its fields were saved in.
 function itemKey(item) {
-  return JSON.stringify([item?.category, item?.question, item?.clues, item?.options, item?.correct, item?.answer, item?.story,
+  return JSON.stringify([item?.category, item?.question, item?.clues, item?.options, item?.correct, item?.answer,
     item?.answers, item?.outside, item?.source]);
 }
 
@@ -201,18 +197,12 @@ function ItemFields({ format, item, writtenIn, onChange }) {
           <div className="answer-edit-grid">
             {item.options.map((option, index) => (
               <label key={index}><span>{t("editor.choice", { letter: letters[index] })}</span>
-                {format === yearFormat
-                  ? <textarea maxLength={100} rows={2} value={option} onChange={(event) => changeOption(index, event.target.value.replace(/\n/g, " "))} />
-                  : <input maxLength={100} value={option} onChange={(event) => changeOption(index, event.target.value)} />}
+                <input maxLength={100} value={option} onChange={(event) => changeOption(index, event.target.value)} />
               </label>
             ))}
           </div>
           <Segmented label={t("editor.correct")} value={item.correct} onChange={(value) => write("correct", value)}
             options={letters.map((letter, index) => ({ value: index, label: letter }))} />
-          {format === yearFormat && <label className="story-edit"><span>{t("play.story")} <small>{t("common.optional")}</small></span>
-            <textarea maxLength={maxStory} rows={3} value={item.story ?? ""} onChange={(event) => write("story", event.target.value)} />
-            <small>{t("year.storyHint")}</small>
-          </label>}
         </>
       )}
     </>
@@ -373,14 +363,7 @@ export function Editor({
   // An answer a game uses twice keeps it off the table: the later item is marked in red until it is changed.
   const repeats = game && !party ? repeatedItems(format, game) : [];
   const repeated = repeats.map(({ index }) => index);
-  // The New Year's quiz has no topic: it is told where the players are from and what to ask about. The country it
-  // starts with is a guess the host can see and change.
-  const year = format === yearFormat;
-  const country = year ? draft?.country ?? guessCountry(language) : "";
-  const place = draft?.place ?? "";
-  const origin = country === elsewhere ? place.trim() : country;
-  const settings = year ? { country: origin, areas: areasOf(draft?.areas) } : {};
-  const needsTopic = own ? !factCount : board ? !topics.length : year ? country === elsewhere && !origin : !party && !topic.trim();
+  const needsTopic = own ? !factCount : board ? !topics.length : !party && !topic.trim();
   const categoryName = (column) => game.categories[column].name || t("editor.category", { number: column + 1 });
 
   useEffect(() => () => {
@@ -531,29 +514,6 @@ export function Editor({
     setNotice(message);
   }
 
-  // "Surprise me" deals a New Year's quiz from the game's own questions about the year, which were each looked up
-  // in two sources: there is nothing to wait for, and it works without the AI.
-  async function dealFromBank() {
-    const known = countryCode(origin);
-    setReplacement(null);
-    setPending("surprise");
-    setError(null);
-    setNotice("");
-    try {
-      const texts = await yearTexts(language);
-      // The quiz is dealt to a plan of steps and keeps it: a harder question is worth more.
-      const steps = planSteps();
-      const items = dealYear(texts, { ...settings, country: known, difficulty, steps, avoid: game ? game.items.map(({ question }) => question) : [] });
-      if (!items) throw problem("editor.error.draft");
-      showDraft({ title: t("year.title"), items, steps }, origin && !known ? "year.notice.world" : "year.notice.ready");
-      track("draft", { format, detail: { source: "library", difficulty } });
-    } catch (issue) {
-      setError({ target: "game", key: issue.key ?? "editor.error.offline", message: issue.message });
-    } finally {
-      setPending("");
-    }
-  }
-
   async function generate(mode = "game") {
     const category = mode === "category";
     const replace = mode === "item" || category;
@@ -561,7 +521,6 @@ export function Editor({
     // A game built from the host's own facts, and a rewrite inside one, is written from them and nothing else.
     const fromFacts = own && factCount > 0 && !surprise;
     const column = categoryIndex;
-    if (year && surprise) return request.current || pending ? undefined : dealFromBank();
     if (request.current || (mode === "game" && needsTopic)) return;
     // Jeopardy is built from up to five topics; a surprise board draws its own from the ready-made list.
     const requestTopics = !board ? undefined : surprise ? shuffle(boardTopics, Math.random).slice(0, maxTopics) : topics;
@@ -584,7 +543,7 @@ export function Editor({
     if (!replace) showDraftPanel();
     try {
       const { response, data } = await askServer({
-        format, ...(year ? settings : { topic: requestTopic }), notes: surprise || fromFacts ? "" : notes, difficulty,
+        format, topic: requestTopic, notes: surprise || fromFacts ? "" : notes, difficulty,
         ...(board && !replace && !fromFacts ? { topics: requestTopics.map(topicLabel) } : {}),
         ...(fromFacts ? { material } : {}),
         ...(rounds && !replace ? { rounds } : {}),
@@ -633,8 +592,7 @@ export function Editor({
         setMarks(({ [picked]: old, ...others }) => data.note ? { ...others, [picked]: { note: data.note, changed: !data.doubt } } : others);
       } else {
         if (!canPlay(format, data.game)) throw problem("editor.error.draft");
-        // Nothing was found in time about a country the game had to look up, so the quiz is about the whole world.
-        showDraft(data.game, year && data.abroad === false ? "year.notice.notFound" : "editor.notice.ready", requestTopic, requestTopics);
+        showDraft(data.game, "editor.notice.ready", requestTopic, requestTopics);
         // The server says how many of the game's items stand on the host's own facts; the rest it filled in.
         if (fromFacts && Number.isInteger(data.built)) {
           const total = board ? data.game.categories.length * boardSize(data.game) + (data.game.final ? 1 : 0) : data.game.items.length;
@@ -642,8 +600,8 @@ export function Editor({
         }
         track("draft", { format, detail: { source: surprise ? "surprise" : "ai", difficulty } });
         if (!party) {
-          void checkFacts(data.game, language, surprise || fromFacts ? "" : notes, { ...(year ? { country: origin } : {}), ...(fromFacts ? { material } : {}) });
-          void swapRepeats(data.game, language, { format, ...(year ? settings : { topic: requestTopic }), notes: surprise || fromFacts ? "" : notes, difficulty,
+          void checkFacts(data.game, language, surprise || fromFacts ? "" : notes, fromFacts ? { material } : {});
+          void swapRepeats(data.game, language, { format, topic: requestTopic, notes: surprise || fromFacts ? "" : notes, difficulty,
             ...(board && !fromFacts ? { topics: requestTopics.map(topicLabel) } : {}), ...(fromFacts ? { material } : {}) });
         }
       }
@@ -712,10 +670,8 @@ export function Editor({
   const repeatOf = repeats.find(({ index }) => index === picked)?.of;
   const placeName = (index) => index === final ? t("final.name") : board
     ? t("editor.tile", { category: categoryName(Math.floor(index / size)), points: boardPoints[index % size] })
-    : `${t(`${kind}.numbered`, { number: index + 1 })}${year ? ` (${monthName(index, language)})` : ""}`;
+    : t(`${kind}.numbered`, { number: index + 1 });
   const markKind = (index) => marks[index] ? marks[index].changed ? "corrected" : "unsure" : undefined;
-  // A New Year's quiz with a plan of steps: its harder questions are worth more, and the picker says what each is worth.
-  const worth = year && Boolean(yearSteps(game));
   // A save links the draft to its saved copy, unless a new draft has arrived since Save was pressed: `arrival` is the
   // draft that was on screen then.
   const linkSaved = (link) => {
@@ -725,21 +681,18 @@ export function Editor({
 
   const createLabel = t(game ? "editor.newDraft" : party ? "editor.createDeck" : "editor.createGame");
   const notesField = (
-    <label><span>{t(year ? "year.memories" : "editor.notes")} <small>{t("common.optional")}</small></span>
-      <textarea maxLength={1500} rows={party || year ? 2 : 3} value={notes}
-        placeholder={t(party ? "editor.notesPlaceholder.party" : year ? "year.notesPlaceholder" : format === topTenFormat ? "editor.notesPlaceholder.top10" : "editor.notesPlaceholder.trivia")}
+    <label><span>{t("editor.notes")} <small>{t("common.optional")}</small></span>
+      <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}
+        placeholder={t(party ? "editor.notesPlaceholder.party" : format === topTenFormat ? "editor.notesPlaceholder.top10" : "editor.notesPlaceholder.trivia")}
         onChange={(event) => update({ notes: event.target.value })} />
-      <small>{year ? t("year.notesHint", { create: createLabel, surprise: t("common.surprise") })
-        : t(format === topTenFormat ? "editor.notesHint.top10" : "editor.notesHint")}</small>
+      <small>{t(format === topTenFormat ? "editor.notesHint.top10" : "editor.notesHint")}</small>
     </label>
   );
 
   return (
-    <div className="standard-page" data-party={party ? format : undefined} data-year={year ? "" : undefined}>
-      {year ? <NewYearHeading format={format} intro={t("editor.summary.year")} /> : <>
-        <h1 tabIndex={-1} data-page-heading>{t(`format.${format}.name`)}</h1>
-        <p className="intro">{t(party ? "editor.intro.party" : "editor.intro.trivia")}</p>
-      </>}
+    <div className="standard-page" data-party={party ? format : undefined}>
+      <h1 tabIndex={-1} data-page-heading>{t(`format.${format}.name`)}</h1>
+      <p className="intro">{t(party ? "editor.intro.party" : "editor.intro.trivia")}</p>
       <div className="editor-grid">
         <aside className="panel brief-panel" aria-label={t("editor.details")}>
           <form onSubmit={(event) => {
@@ -747,8 +700,7 @@ export function Editor({
             create("game");
           }}>
             <fieldset disabled={Boolean(pending)}>
-              <legend>{t(year ? "year.customize" : party ? "editor.legend.party" : "editor.legend.trivia")}</legend>
-              {year && notesField}
+              <legend>{t(party ? "editor.legend.party" : "editor.legend.trivia")}</legend>
               {party && <PartyRoster value={roster} onChange={onRosterChange} error={partyRoster.error} />}
               {/* The two ways to build a board or a quiz, and under the choice what each of them does. */}
               {ownable && <Segmented label={t("editor.mode")} value={own ? "own" : "topics"} onChange={setMode}
@@ -756,7 +708,6 @@ export function Editor({
                 options={[{ value: "topics", label: t(`editor.mode.topics.${format}`) }, { value: "own", label: t("editor.mode.own") }]} />}
               {own ? <MaterialField format={format} value={material} size={materialSize(material)} onChange={(next) => update({ material: next })} />
                 : board ? <TopicPicker topics={topics} onChange={(next) => update({ topics: next })} />
-                : year ? <YearSettings country={country} place={place} areas={draft?.areas} onChange={update} />
                 : <label><span>{t(party ? "editor.theme" : "editor.topic")}{party && <small>{t("common.optional")}</small>}</span>
                   <textarea maxLength={240} rows={party ? 2 : 3} value={topic}
                     placeholder={t(party ? "editor.themePlaceholder" : format === topTenFormat ? "editor.topicPlaceholder.top10" : "editor.topicPlaceholder")}
@@ -779,11 +730,11 @@ export function Editor({
               {/* Naughty has no sample card: picking it shows its own line, which says who it is for. */}
               {party && difficulty !== "naughty" && <p className="field-note difficulty-hint vibe-sample" aria-live="polite">{t(`vibe.sample.${format}.${difficulty}`)}</p>}
               {party && <DrinkLevel value={drinks} onChange={onDrinksChange} />}
-              {!year && !own && notesField}
+              {!own && notesField}
               {/* Until there is a draft, these stay at the foot of the screen while the form is filled in. */}
               <div className="game-create-actions" data-docked={game ? undefined : ""}>
                 {needsTopic && !pending && <p className="dock-note dock-note--hint">
-                  {t(own ? "editor.needsTopic.own" : board ? "editor.needsTopic.board" : year ? "year.needsPlace" : "editor.needsTopic.text")}</p>}
+                  {t(own ? "editor.needsTopic.own" : board ? "editor.needsTopic.board" : "editor.needsTopic.text")}</p>}
                 {!drafting && <BackButton label={t("common.allGames")} onClick={onBack} />}
                 <button type="submit" className="button" disabled={needsTopic}>
                   {pending === "game" ? t("editor.creating") : createLabel}
@@ -809,13 +760,11 @@ export function Editor({
           </form>
         </aside>
         <section className="panel draft-panel" ref={draftPanel} aria-label={t("editor.draft")} aria-busy={Boolean(pending)}>
-          {!game && year
-            ? <YearPreview country={country} place={place} areas={settings.areas} difficulty={difficulty} busy={pending} headingRef={draftHeading} />
-            : <div className="section-top">
-              <h2 ref={draftHeading} tabIndex={-1}>
-                {t(game ? party ? "editor.reviewDeck" : "editor.reviewGame" : "editor.preview")}
-              </h2>
-            </div>}
+          <div className="section-top">
+            <h2 ref={draftHeading} tabIndex={-1}>
+              {t(game ? party ? "editor.reviewDeck" : "editor.reviewGame" : "editor.preview")}
+            </h2>
+          </div>
           {/* Keeping the game and sending it to friends: both ask for an account the first time. */}
           {game && <div className="draft-keep">
             <SaveGameButton format={format} draft={draft} disabled={Boolean(pending)} onProblem={setSaveProblem}
@@ -830,7 +779,7 @@ export function Editor({
               await unshare(draft.saved.id);
               setShareCode(null);
             }} />}
-          {!game && !year && <div className="preview-placeholder" data-busy={pending ? "" : undefined}>
+          {!game && <div className="preview-placeholder" data-busy={pending ? "" : undefined}>
             <GameArt format={format} size={86} />
             <div>
               <p className="preview-format">
@@ -887,17 +836,15 @@ export function Editor({
                 )) : items.map((_, index) => (
                   <button type="button" key={index} aria-pressed={picked === index} data-fact={markKind(index)}
                     data-missing={unfinished.includes(index) || repeated.includes(index) || undefined}
-                    aria-label={(worth ? t("editor.tile", { category: placeName(index), points: yearPoints(game, index) }) : placeName(index)) + markLabel(index)}
+                    aria-label={placeName(index) + markLabel(index)}
                     onClick={() => pick(index)}>
-                    {/* A month of the New Year's quiz shows what its question is worth, as a board's tile does. */}
-                    {year ? <>{monthName(index, language, "short")}{worth && <small>{yearPoints(game, index)}</small>}</> : index + 1}
+                    {index + 1}
                   </button>
                 ))}
                 {final !== null && <button type="button" className="final-tile" aria-pressed={picked === final}
                   data-fact={markKind(final)} data-missing={unfinished.includes(final) || repeated.includes(final) || undefined} aria-label={marks[final] ? t("final.name") + markLabel(final) : undefined}
                   onClick={() => pick(final)}>{t("final.name")}</button>}
               </div>
-              {worth && <p className="field-note worth-note">{t("year.worthHint")}</p>}
               {board && picked !== final && <label><span>{t("editor.categoryName")}</span>
                 <input maxLength={28} value={game.categories[categoryIndex].name}
                   onChange={(event) => update({ game: {

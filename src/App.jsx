@@ -4,7 +4,6 @@ import { UsersThree, X } from "@phosphor-icons/react";
 import { AccountPanel, useAccount } from "./Account.jsx";
 import { draftFromShared, matchesSaved, sharedLinkIn } from "./account.mjs";
 import { FeedbackButton, FeedbackPanel } from "./Feedback.jsx";
-import { SeasonPromo, promoOpened } from "./Promo.jsx";
 import { adminLinkIn } from "./insights.mjs";
 import { track, trackView } from "./track.mjs";
 import { sharedGame } from "./cloud.mjs";
@@ -26,19 +25,17 @@ import { FriendsGame, FriendsSetup } from "./Friends.jsx";
 import { dealFriends, friendsAction, friendsDone, friendsFormat } from "./friends.mjs";
 import { ImpostorGame, ImpostorSetup } from "./Impostor.jsx";
 import { dealImpostor, impostorAction, impostorFormat, phaseOf } from "./impostor.mjs";
-import { MidnightGame, MidnightSetup } from "./Midnight.jsx";
 import { AuctionGame, AuctionSetup } from "./Auction.jsx";
 import { FireworksGame, FireworksSetup } from "./Fireworks.jsx";
 import { DragonGame, DragonSetup } from "./Dragon.jsx";
 import { pageIn, pagePath } from "./pages.mjs";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
-import { createSession, formats, hasChoices, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts, rulesKey } from "./game.mjs";
+import { createSession, formats, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts } from "./game.mjs";
 import { createPartySession, drinkLevel, isPartyFormat, partyAction, readRoster } from "./party.mjs";
-import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSeenLots, savedSession } from "./storage.mjs";
+import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSeenLots, savedSeenWords, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
 import { createDragonSession, dragonAction, dragonFinished, dragonFormat } from "./dragon.mjs";
-import { createMidnightSession, midnightAction, midnightFinished, midnightFormat } from "./midnight.mjs";
 import {
   auctionAction, auctionFinished, auctionFormat, createAuctionSession, seenLots, unsoldOwnLots,
 } from "./auction.mjs";
@@ -58,10 +55,12 @@ const rosterKey = "roundcraft.party-roster.1";
 const drinksKey = "roundcraft.drinks.1";
 // The ready-made lots this device has seen sold in Under the Hammer, so the next sale brings others.
 const seenLotsKey = "roundcraft.lots-seen.1";
+// The words this device has had in The Impostor, so a new game brings others and other categories.
+const seenWordsKey = "roundcraft.words-seen.1";
 const draftKey = (format) => `roundcraft.draft.1.${format}`;
 
 // Games with a dedicated setup instead of the shared builder: a reload or Forward finds their setup page.
-const ownFormats = [bingoFormat, friendsFormat, impostorFormat, dragonFormat, auctionFormat, fireworksFormat, midnightFormat];
+const ownFormats = [bingoFormat, friendsFormat, impostorFormat, dragonFormat, auctionFormat, fireworksFormat];
 
 function readSession(fallback) {
   return savedSession(readSaved(sessionKey, fallback));
@@ -128,7 +127,6 @@ function finishedSession(session) {
   if (session.format === friendsFormat) return friendsDone(session);
   if (session.format === impostorFormat) return phaseOf(session) === "done";
   if (session.format === dragonFormat) return dragonFinished(session);
-  if (session.format === midnightFormat) return midnightFinished(session);
   if (session.format === auctionFormat) return auctionFinished(session);
   if (session.format === fireworksFormat) return fireworksFinished(session);
   if (session.format === topTenFormat) return topTenFinished(session);
@@ -301,7 +299,7 @@ function Setup({ format, game, players, friends = [], onPlayersChange, onEdit, o
               onEdit();
               setTimers(event.target.checked);
             }} />
-            <span>{t("setup.timers")}<small>{t(format === "board" ? "setup.timersHint" : `setup.timersHint.${hasChoices(format) ? "quiz" : format}`)}</small></span>
+            <span>{t("setup.timers")}<small>{t(format === "board" ? "setup.timersHint" : `setup.timersHint.${format}`)}</small></span>
           </label>}
           <div className="go-dock">
             {/* What is missing is said beside the button it holds back. */}
@@ -314,7 +312,7 @@ function Setup({ format, game, players, friends = [], onPlayersChange, onEdit, o
           <GameArt format={format} size={86} />
           <div className="setup-game-copy">
             <h2 lang={gameLanguage(game)}>{game.title}</h2>
-            <p>{t(rulesKey(format, game))}</p>
+            <p>{t(`format.${format}.rules`)}</p>
             {game.final && <p>{t("format.board.rulesExtra")}</p>}
           </div>
         </aside>
@@ -428,7 +426,6 @@ export function App() {
   const dragon = format === dragonFormat;
   const auction = format === auctionFormat;
   const fireworks = format === fireworksFormat;
-  const midnight = format === midnightFormat;
   const friendsQuiz = format === friendsFormat;
   const impostor = format === impostorFormat;
   // Top 10 is made in the builder like the other trivia games and has a play screen of its own.
@@ -767,6 +764,14 @@ export function App() {
     save(seenLotsKey, seenLots(seen, next));
     return next;
   }
+  // So does a game of The Impostor with its words. A group's own list only remembers its words while it is played.
+  function impostorSession(names, settings, previous) {
+    const own = settings.pack === "custom";
+    const next = dealImpostor(names, { ...settings, language }, content.impostor,
+      own ? previous : { seen: savedSeenWords(readSaved(seenWordsKey, previous?.seen ?? [])) });
+    if (!own) save(seenWordsKey, next.seen);
+    return next;
+  }
   // A level changed during a game applies to that game at once and is what the next game starts with.
   const changeDrinksInPlay = (action) => (level) => {
     setDrinks(level);
@@ -781,7 +786,7 @@ export function App() {
           // On the team page the step already done is the way back to it. In a game the steps only show the way come.
           onMake: page === "setup" ? () => setScreen({ page: "edit", format }) : undefined,
         }} />
-      {page !== "home" && <Backdrop kind={lost ? "quiet" : midnight ? "embers" : page !== "play" || !session ? "quiet" : dragon || fireworks ? "embers"
+      {page !== "home" && <Backdrop kind={lost ? "quiet" : page !== "play" || !session ? "quiet" : dragon || fireworks ? "embers"
         : party || ownScreens ? "party" : "trivia"} session={session} />}
       <main ref={main} key={lost ? "lost" : `${page}-${format ?? "catalog"}`} className="page-scene" data-arrives={arrives ? "" : undefined}>
         {/* The game that was here has been replaced from another tab: say so, and offer the game that is on the table. */}
@@ -806,7 +811,6 @@ export function App() {
           onFeedback={() => setFeedbackOpen(true)} onGroup={showLibrary}
           onCreate={(selectedFormat, size) => {
             if (size && !roster.trim()) setPlayerCount(size);
-            promoOpened(selectedFormat);
             setScreen({ page: "edit", format: selectedFormat });
           }} />}
         {page === "edit" && truthDare && <TruthDareSetup draft={drafts[format]}
@@ -822,9 +826,7 @@ export function App() {
           onStart={(names, settings) => start(dealFriends(names, { ...settings, language }))} />}
         {page === "edit" && impostor && <ImpostorSetup {...rosterProps} onBack={home}
           draft={drafts[format]} onUpdate={updateDraft}
-          onStart={(names, settings) => start(dealImpostor(names, { ...settings, language }, content.impostor))} />}
-        {page === "edit" && midnight && <MidnightSetup {...rosterProps} onBack={home}
-          onStart={(names, settings) => start(createMidnightSession(names, { ...settings, drinks, language }, content.midnight))} />}
+          onStart={(names, settings) => start(impostorSession(names, settings))} />}
         {page === "edit" && auction && <AuctionSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(auctionSession(names, { ...settings, drinks }))} />}
@@ -867,15 +869,8 @@ export function App() {
           onChange={() => setScreen({ page: "edit", format })} onExit={home} />}
         {page === "play" && !lost && impostor && <ImpostorGame key={session.id + "-" + session.step} session={session}
           onAction={(action) => updateSession((previous) => impostorAction(previous, action))}
-          onReplay={() => replay((previous) => dealImpostor(previous.players, { ...previous, language }, content.impostor,
-            previous.language === language || previous.pack === "custom" ? previous : null))}
+          onReplay={() => replay((previous) => impostorSession(previous.players, previous, previous))}
           onChange={() => setScreen({ page: "edit", format })} onExit={home} />}
-        {page === "play" && !lost && midnight && <MidnightGame session={session}
-          onAction={(action) => updateSession((previous) => midnightAction(previous, action))}
-          onDrinksChange={changeDrinksInPlay(midnightAction)}
-          onReplay={() => replay((previous) => createMidnightSession(previous.players,
-            { hours: previous.hours, drinks: drinkLevel(previous), language }, content.midnight))}
-          onExit={home} />}
         {page === "play" && !lost && auction && <AuctionGame session={session}
           onAction={(action) => updateSession((previous) => auctionAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(auctionAction)}
@@ -902,9 +897,6 @@ export function App() {
       </main>
       {/* The way to the feedback form: a speech bubble in the corner of the library, where it is in nobody's way. */}
       {page === "home" && <FeedbackButton open={feedbackOpen} onOpen={() => setFeedbackOpen(true)} />}
-      {/* A season's game says it is there, in a little pop-up in the middle of the library, once on a device. A visitor
-          who came for a game a friend shared is left to it. */}
-      {page === "home" && !shared && (!session || sessionIsFinished) && <SeasonPromo onOpen={(selectedFormat) => setScreen({ page: "edit", format: selectedFormat })} />}
       {/* A new game would end the one in progress: asked in a pop-up over the page, where it cannot be missed. */}
       <NewGameDialog open={Boolean(nextSession)} current={session}
         onStart={confirmStart} onKeep={keepCurrentGame} />

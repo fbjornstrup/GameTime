@@ -1,8 +1,7 @@
-// Light the Fuse, the New Year's special among the drinking games: a box of fireworks on the table and an hour to
-// midnight. The friends take turns to light one. It goes up, it bursts, and what it says in the sky is who drinks.
-// One tap is a whole turn. There is nothing to answer and nothing to perform; the most it ever asks is something
-// the whole table does together, or an everyday thing the last one pays for. When the box is empty the table
-// counts down to midnight and everyone drinks.
+// Light the Fuse, the drinking game with a box of fireworks on the table. The friends take turns to light one. It
+// goes up, it bursts, and what it says in the sky is who drinks. One tap is a whole turn. There is nothing to answer
+// and nothing to perform; the most it ever asks is something the whole table does together, or an everyday thing the
+// last one pays for. When the box is empty the table counts down to the grand finale and everyone drinks.
 //
 // Every firework is planned when the game starts and saved with it, texts included, so a reload or a change of
 // language never changes what is in the box. The game has no AI.
@@ -25,7 +24,7 @@ export const maxOwnLines = 12;
 //   dud: nobody, and a glass of water. battery: the big one, late in the box and worth double.
 export const everyBox = ["you", "all", "give", "sides", "lands", "pair", "dud", "battery"];
 //   who: everyone a line fits. last: the slowest at an everyday thing. together: the whole table does it and
-//   drinks. rule: holds until the next rule, or until midnight.
+//   drinks. rule: holds until the next rule, or until the box is empty.
 export const chosenKinds = ["who", "last", "together", "rule"];
 export const fireworkKinds = [...everyBox, ...chosenKinds];
 // The kinds that hold a line of their own, written in the language the game was planned in.
@@ -93,7 +92,7 @@ export function planBox({ size = defaultBox, players, kinds = chosenKinds, own =
     counts[others[index % others.length]] += 1;
   }
   const loose = [...fixed, ...Object.entries(counts).flatMap(([kind, count]) => Array(count).fill(kind))];
-  // The big one goes off in the last quarter of the hour, never as the very last.
+  // The big one goes off in the last quarter of the box, never as the very last.
   const late = Math.max(2, Math.floor(size * 0.75));
   const big = late + Math.floor(random() * Math.max(1, size - 1 - late));
   const allowed = (kind, order) => {
@@ -192,7 +191,8 @@ export function createFireworksSession(players, {
     plan: planFireworks(content, { size: box, players: players.length, kinds: chosen, own, seen }, random),
     // One entry for every firework that has been lit: the rocket the friend picked, which is its colour.
     log: [],
-    // The countdown is over and the year has turned.
+    // The countdown is over and the finale is in the sky. It is saved under the name it had when this was a New Year's
+    // game, so a game an earlier build saved still opens.
     midnight: false,
   };
 }
@@ -239,8 +239,6 @@ export function fireworksState(session) {
     // Every firework is up: the table counts down.
     empty,
     finished: empty && session.midnight === true,
-    // Minutes past eleven, so the hour runs out with the box.
-    minutes: Math.min(59, Math.floor(lit / plan.length * 60)),
   };
 }
 
@@ -259,7 +257,7 @@ export function fireworksAction(session, action) {
     if (state.empty || !fits || (action.turn !== undefined && action.turn !== state.lit)) return session;
     return { ...session, log: [...session.log, action.rocket] };
   }
-  if (action.type === "midnight") return state.empty ? { ...session, midnight: true } : session;
+  if (action.type === "finale") return state.empty ? { ...session, midnight: true } : session;
   if (action.type === "undo") return canUndo(session, state) ? { ...session, log: session.log.slice(0, -1) } : session;
   return session;
 }
@@ -280,7 +278,7 @@ export function fireworksSummary(session, state = fireworksState(session)) {
 // The sound for a change in the game, so a reload or an undo stays quiet.
 export function fireworksSoundFor(before, after) {
   if (!before || !after || before.id !== after.id) return null;
-  if (!before.midnight && after.midnight) return "midnight";
+  if (!before.midnight && after.midnight) return "finale";
   if (after.log.length !== before.log.length + 1) return null;
   const { kind } = after.plan[after.log.length - 1];
   return kind === "dud" || kind === "battery" ? kind : ["sides", "pair"].includes(kind) ? "double" : "burst";

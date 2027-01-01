@@ -100,20 +100,19 @@ test("a stray rocket never lands on whoever lit it, and nobody is left out for l
   }
 });
 
-test("the friends light in turn, a tap names its turn, and the hour runs out with the box", () => {
+test("the friends light in turn, a tap names its turn, and the finale waits for the empty box", () => {
   let session = box({ size: 12 });
   assert.equal(fireworksState(session).player, 0);
-  assert.equal(fireworksState(session).minutes, 0);
   session = act(session, { type: "light", rocket: 2, turn: 0 });
   assert.equal(act(session, { type: "light", rocket: 1, turn: 0 }), session, "the second half of a double tap lights nothing");
   assert.equal(act(session, { type: "light", rocket: rocketCount, turn: 1 }), session, "a rocket that is not there lights nothing");
   assert.equal(fireworksState(session).player, 1);
-  assert.equal(act(session, { type: "midnight" }), session, "midnight waits for the box");
+  assert.equal(act(session, { type: "finale" }), session, "the finale waits for the box");
   session = light(session, 11);
   const state = fireworksState(session);
-  assert.ok(state.empty && !state.finished && state.player === null && state.minutes === 59);
+  assert.ok(state.empty && !state.finished && state.player === null);
   assert.equal(light(session), session, "an empty box has nothing left to light");
-  const over = act(session, { type: "midnight" });
+  const over = act(session, { type: "finale" });
   assert.ok(fireworksFinished(over) && fireworksState(over).finished);
   assert.equal(act(over, { type: "undo" }), over);
 });
@@ -141,7 +140,7 @@ test("the tally counts whose name was in the sky, and only a clear few are the r
     { kind: "all" }, { kind: "you" }, { kind: "sides" }, { kind: "lands", target: 1 }, { kind: "pair", target: 1 }, { kind: "dud" },
     { kind: "give" }, { kind: "who", text: "x" }, { kind: "all" }, { kind: "give" }, { kind: "battery" }, { kind: "all" },
   ] };
-  const done = act(light(session, 12), { type: "midnight" });
+  const done = act(light(session, 12), { type: "finale" });
   // Friend 2 lit their own (1), stood beside friend 3 (1), was hit by a stray (1) and drank with friend 1 (1).
   assert.deepEqual(fireworksState(done).hits, [1, 4, 0, 1]);
   assert.deepEqual(named(done, 2), besides(4, 2));
@@ -149,7 +148,7 @@ test("the tally counts whose name was in the sky, and only a clear few are the r
   assert.deepEqual(rows[0], { name: "Friend 2", hits: 4 });
   assert.deepEqual(magnets, ["Friend 2"]);
   const level = { ...session, plan: session.plan.map(() => ({ kind: "all" })) };
-  assert.deepEqual(fireworksSummary(act(light(level, 12), { type: "midnight" })).magnets, [], "nobody hit, no magnet");
+  assert.deepEqual(fireworksSummary(act(light(level, 12), { type: "finale" })).magnets, [], "nobody hit, no magnet");
 });
 
 test("a level changed on the way keeps the box as it is", () => {
@@ -172,8 +171,8 @@ test("a firework is heard once: a reload, an undo and a new level are quiet", ()
   assert.equal(fireworksSoundFor(before, act(before, { type: "undo" })), null);
   assert.equal(fireworksSoundFor(before, { ...before, drinks: "dry" }), null);
   assert.equal(fireworksSoundFor(null, before), null);
-  assert.equal(fireworksSoundFor(before, act(before, { type: "midnight" })), "midnight");
-  for (const cue of ["burst", "double", "battery", "dud", "tick", "last", "midnight"]) assert.ok(fireworksCues.includes ? fireworksCues.includes(cue) : fireworksCues[cue], cue);
+  assert.equal(fireworksSoundFor(before, act(before, { type: "finale" })), "finale");
+  for (const cue of ["burst", "double", "battery", "dud", "tick", "last", "finale"]) assert.ok(fireworksCues.includes ? fireworksCues.includes(cue) : fireworksCues[cue], cue);
   // Without a sound card the game is silent, never broken.
   assert.doesNotThrow(() => createFireworksSounds(() => { throw new Error("no audio"); }).play("burst"));
 });
@@ -190,7 +189,7 @@ test("a game is saved and opened again as it was, and a broken save is not opene
     "a line that is too long": { plan: session.plan.map((entry, index) => index ? entry : { kind: "who", text: "x".repeat(maxSkyLine + 1) }) },
     "a target who is not there": { plan: session.plan.map((entry, index) => index ? entry : { kind: "lands", target: 9 }) },
     "a rocket that is not there": { log: [0, 7] }, "more lit than there are": { log: Array(13).fill(0) },
-    "midnight too soon": { midnight: true }, "no log": { log: null },
+    "a finale too soon": { midnight: true }, "no log": { log: null },
   };
   for (const [name, patch] of Object.entries(breaks)) assert.equal(savedSession({ ...stored(session), ...patch }), null, name);
 });

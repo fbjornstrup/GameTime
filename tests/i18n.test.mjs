@@ -9,7 +9,6 @@ import { partyPrefixes } from "../src/party.mjs";
 import { surpriseGame, surpriseTopic } from "../src/surprise.mjs";
 import { fallbackTruthDarePrompt, validTruthDarePrompt } from "../src/truth-dare.mjs";
 import { createDragonSession, dragonRounds, readForfeits } from "../src/dragon.mjs";
-import { createMidnightSession, maxCardAnswer, maxCardText, midnightNeeds } from "../src/midnight.mjs";
 import { createFireworksSession, fireworksNeeds, maxSkyLine } from "../src/fireworks.mjs";
 import { auctionRounds, createAuctionSession, lotKey, lotKinds, validLot } from "../src/auction.mjs";
 import { savedSession } from "../src/storage.mjs";
@@ -196,27 +195,6 @@ for (const { code } of languages) {
     const dragonGame = createDragonSession(["A", "B"], { forfeit: true, rounds: dragonRounds.max }, content.dragon, sequence(3));
     assert.ok(dragonGame.forfeits.every((line) => content.dragon.includes(line)));
 
-    // Countdown to Midnight's cards: as many of each kind in every language as in English, short enough to be saved,
-    // none twice, a game for the table that names who starts it, and any game planned from them can be saved.
-    for (const kind of Object.keys(midnightNeeds)) {
-      assert.equal(content.midnight[kind].length, english.midnight[kind].length, `midnight ${kind}`);
-      assert.ok(content.midnight[kind].length >= midnightNeeds[kind], `enough ${kind} cards`);
-    }
-    const nightTexts = Object.values(content.midnight).flat().map((card) => card.question ?? card);
-    assert.equal(new Set(nightTexts).size, nightTexts.length, "no card twice");
-    for (const text of nightTexts) {
-      assert.ok(text.trim() === text && text && text.length <= maxCardText, text);
-      assert.doesNotMatch(text.replaceAll("{name}", ""), /[{}]/, text);
-    }
-    for (const text of content.midnight.crowd) assert.ok(text.includes("{name}"), text);
-    const nightAnswers = content.midnight.quiz.map(({ answer }) => answer);
-    nightAnswers.forEach((answer, index) => assert.ok(answer && answer.length <= maxCardAnswer &&
-      !nightAnswers.slice(0, index).some((other) => sameAnswer(other, answer)), `${answer} is an answer twice`));
-    for (let seed = 1; seed <= 10; seed++) {
-      const night = createMidnightSession(["A", "B", "C"], { hours: 2, language: code }, content.midnight, sequence(seed));
-      assert.ok(savedSession(JSON.parse(JSON.stringify(night))), `a countdown in ${code} is saved and opened again`);
-    }
-
     // Under the Hammer's lots: the same lots in the same order as English, so a price is checked once and a lot
     // sold in one language counts as seen in another; every text usable and different, and any sale planned
     // from them can be saved and opened again.
@@ -251,6 +229,9 @@ for (const { code } of languages) {
       assert.equal(new Set(lines).size, lines.length, `no ${kind} firework twice`);
       for (const line of lines) assert.ok(line.trim() === line && line.length <= maxSkyLine && !/[{}]/.test(line), line);
     }
+    // It was made for one New Year's Eve and is played all year, so nothing in it names the night.
+    const evening = [...Object.values(content.fireworks).flat(), ...Object.entries(content.ui).flatMap(([key, text]) => key.includes("fireworks.") ? [JSON.stringify(text)] : [])];
+    for (const text of evening) assert.doesNotMatch(text, /new year|midnight|nytår|midnat|silvester|neues jahr|mitternacht|nouvel an|réveillon|bonne année|minuit|年越し|大みそか|あけまして/i, text);
     for (let seed = 1; seed <= 10; seed++) {
       const box = createFireworksSession(["A", "B", "C"], { size: 36, language: code }, content.fireworks, sequence(seed));
       assert.ok(savedSession(JSON.parse(JSON.stringify(box))), `a box in ${code} is saved and opened again`);
