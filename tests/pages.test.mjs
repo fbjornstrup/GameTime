@@ -55,6 +55,10 @@ test("an address is read kindly: a slash or a capital too many, and what names n
   assert.deepEqual(pageIn("/index.html"), { language: null, known: true });
   assert.deepEqual(pageIn("/da/"), { language: "da", known: true });
   assert.deepEqual(pageIn("/Jeopardy/"), { language: null, format: "board", known: true });
+  // What a chat puts after a pasted address is not part of it.
+  assert.deepEqual(pageIn("/jeopardy."), { language: null, format: "board", known: true });
+  assert.deepEqual(pageIn("/da/truth-or-dare,"), { language: "da", format: "truth-dare", known: true });
+  assert.deepEqual(pageIn("/jeopardy)."), { language: null, format: "board", known: true });
   assert.deepEqual(pageIn("/FR/Drinking-Games"), { language: "fr", group: "party", known: true });
   assert.deepEqual(pageIn("/ja/jeopardy/index.html"), { language: "ja", format: "board", known: true });
   assert.deepEqual(pageIn("/nothing-here"), { language: null, known: false });

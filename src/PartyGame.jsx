@@ -44,7 +44,7 @@ function Vote({ turn, pick, onPick }) {
   );
 }
 
-export function PartyGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
+export function PartyGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
   const { t } = useLanguage();
   const { format, game, completed, pick } = session;
   const turn = partyTurn(session);
@@ -56,7 +56,7 @@ export function PartyGame({ session, onAction, onDrinksChange, onReplay, onExit 
   return (
     <div className="standard-page party-play party-surface" data-party={format}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         {turn && <div><DrinkLevelMenu value={drinks.level} onChange={onDrinksChange} /></div>}
       </div>
       {turn && <RulesInForce rules={drinks.rules} />}

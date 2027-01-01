@@ -293,7 +293,7 @@ function MaterialField({ format, value, size, onChange }) {
 
 export function Editor({
   format, draft, playerCount, onPlayerCountChange, roster, onRosterChange, drinks, onDrinksChange, onUpdate, onBack, onPlay,
-  takeReveal,
+  takeReveal, restart,
 }) {
   const { language, t, content } = useLanguage();
   const [picked, setPicked] = useState(0);
@@ -543,7 +543,7 @@ export function Editor({
     if (!replace) showDraftPanel();
     try {
       const { response, data } = await askServer({
-        format, topic: requestTopic, notes: surprise || fromFacts ? "" : notes, difficulty,
+        format, topic: requestTopic, notes: fromFacts ? "" : notes, difficulty,
         ...(board && !replace && !fromFacts ? { topics: requestTopics.map(topicLabel) } : {}),
         ...(fromFacts ? { material } : {}),
         ...(rounds && !replace ? { rounds } : {}),
@@ -600,8 +600,8 @@ export function Editor({
         }
         track("draft", { format, detail: { source: surprise ? "surprise" : "ai", difficulty } });
         if (!party) {
-          void checkFacts(data.game, language, surprise || fromFacts ? "" : notes, fromFacts ? { material } : {});
-          void swapRepeats(data.game, language, { format, topic: requestTopic, notes: surprise || fromFacts ? "" : notes, difficulty,
+          void checkFacts(data.game, language, fromFacts ? "" : notes, fromFacts ? { material } : {});
+          void swapRepeats(data.game, language, { format, topic: requestTopic, notes: fromFacts ? "" : notes, difficulty,
             ...(board && !fromFacts ? { topics: requestTopics.map(topicLabel) } : {}), ...(fromFacts ? { material } : {}) });
         }
       }
@@ -653,7 +653,8 @@ export function Editor({
     : t(party ? "editor.notReady.party" : "editor.notReady.trivia");
   // Where "Show me" leads: the first item still to finish, or else the first answer used twice.
   const marked = unfinished.length ? unfinished : ready ? repeated : [];
-  const goText = t(party ? "editor.playDeck" : "editor.toTeams");
+  // A deck that is stepped back to while its game waits on the table: the button starts another game and says so.
+  const goText = t(party ? restart ? "table.startNew" : "editor.playDeck" : "editor.toTeams");
   const mark = marks[picked];
   const flagged = Object.keys(marks).map(Number);
   const review = useRef(null);
@@ -679,7 +680,9 @@ export function Editor({
     onUpdate((previous) => previous?.game ? { ...previous, saved: link } : previous);
   };
 
-  const createLabel = t(game ? "editor.newDraft" : party ? "editor.createDeck" : "editor.createGame");
+  // With a game on the page the button makes another one. It said "Create a new draft" until a player who had a deck
+  // in front of her asked what a draft was: the buttons and the question that follows name the deck or the game.
+  const createLabel = t(game ? party ? "editor.newDeck" : "editor.newGame" : party ? "editor.createDeck" : "editor.createGame");
   const notesField = (
     <label><span>{t("editor.notes")} <small>{t("common.optional")}</small></span>
       <textarea maxLength={1500} rows={party ? 2 : 3} value={notes}
@@ -692,7 +695,7 @@ export function Editor({
   return (
     <div className="standard-page" data-party={party ? format : undefined}>
       <h1 tabIndex={-1} data-page-heading>{t(`format.${format}.name`)}</h1>
-      <p className="intro">{t(party ? "editor.intro.party" : "editor.intro.trivia")}</p>
+      <p className="intro">{t(`editor.intro.${format}`)}</p>
       <div className="editor-grid">
         <aside className="panel brief-panel" aria-label={t("editor.details")}>
           <form onSubmit={(event) => {
@@ -725,28 +728,35 @@ export function Editor({
                   hint={party && difficulty === "naughty" ? t("vibe.naughty.hint") : undefined}
                   options={(party ? vibes : difficulties).map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
               </div>
-              {!party && <p className="field-note difficulty-hint">{t(own ? `editor.own.level.${difficulty}` : `difficulty.hint.${difficulty}`)}</p>}
+              {/* A board has two scales, and a player asked how they go together: the level is the whole board's, and
+                  the points rank the clues inside it. */}
+              {!party && <p className="field-note difficulty-hint">{t(own ? `editor.own.level.${difficulty}` : `difficulty.hint.${difficulty}`)}
+                {board && !own && <> {t("difficulty.points")}</>}</p>}
               {/* A card game shows a card in the picked tone, so the three can be told apart before a deck is written. */}
               {/* Naughty has no sample card: picking it shows its own line, which says who it is for. */}
               {party && difficulty !== "naughty" && <p className="field-note difficulty-hint vibe-sample" aria-live="polite">{t(`vibe.sample.${format}.${difficulty}`)}</p>}
               {party && <DrinkLevel value={drinks} onChange={onDrinksChange} />}
               {!own && notesField}
+              {/* What the two buttons do, in their own words: the same player asked what "Surprise me" does that the
+                  other does not. A builder that still needs a topic says so in its own line. */}
+              {!own && !needsTopic && <p className="field-note create-ways">
+                {t(`editor.ways.${party ? "party" : board ? "board" : "trivia"}`, { create: createLabel, surprise: t("common.surprise") })}</p>}
               {/* Until there is a draft, these stay at the foot of the screen while the form is filled in. */}
               <div className="game-create-actions" data-docked={game ? undefined : ""}>
                 {needsTopic && !pending && <p className="dock-note dock-note--hint">
                   {t(own ? "editor.needsTopic.own" : board ? "editor.needsTopic.board" : "editor.needsTopic.text")}</p>}
                 {!drafting && <BackButton label={t("common.allGames")} onClick={onBack} />}
-                <button type="submit" className="button" disabled={needsTopic}>
+                <button type="submit" className={game ? "button button-outline" : "button"} disabled={needsTopic}>
                   {pending === "game" ? t("editor.creating") : createLabel}
                 </button>
                 {/* A game from the host's own facts has nothing to be surprised with. */}
                 {!own && <button type="button" className="button button-outline" onClick={() => create("surprise")}>
-                  {t(pending === "surprise" ? "editor.picking" : "common.surprise")}
+                  {t(pending === "surprise" ? party ? "editor.pickingDeck" : "editor.picking" : "common.surprise")}
                 </button>}
               </div>
               {replacement && (
                 <div className="draft-confirmation">
-                  <p role="status">{t("editor.replaceQuestion")}</p>
+                  <p role="status">{t(`editor.replaceQuestion.${party ? "party" : "trivia"}`)}</p>
                   <div className="action-row">
                     <button className="button" type="button"
                       disabled={replacement === "game" && needsTopic}
@@ -873,7 +883,7 @@ export function Editor({
                 }} />
               <div className="replace-row" data-two={board && picked !== final ? "" : undefined}>
                 <label><span>{t(board && picked !== final ? "editor.board.different" : `${kind}.different`)}</span>
-                  <input value={instruction} maxLength={240} placeholder={t("editor.instructionPlaceholder")}
+                  <input value={instruction} maxLength={240} placeholder={t(party ? "editor.instructionPlaceholder.party" : "editor.instructionPlaceholder")}
                     onChange={(event) => setInstruction(event.target.value)} />
                 </label>
                 <button className="button button-outline" type="button" onClick={() => void generate("item")}>
@@ -895,7 +905,7 @@ export function Editor({
                 onClick={() => pick(marked.find((index) => index !== picked))}>{t("editor.unfinished.show")}</button>}
             </p>}
             <BackButton label={t("common.allGames")} onClick={onBack} />
-            <button className="button" disabled={!canGo} onClick={go}>{goText}</button>
+            <button className={party && restart ? "button button-outline" : "button"} disabled={!canGo} onClick={go}>{goText}</button>
           </div>}
         </section>
       </div>

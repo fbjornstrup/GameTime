@@ -226,7 +226,7 @@ function ResumeCard({ game, onResume }) {
         <h3 lang={title ? gameLanguage(game.game) : undefined}>{title || name}</h3>
         {(title || game.progress) && <p>{[title && name, game.progress].filter(Boolean).join(" · ")}</p>}
       </div>
-      <button className="button card-cta">
+      <button className={game.finished ? "button button-outline card-cta" : "button card-cta"}>
         {t(game.finished ? "header.results" : "header.resume")} <ArrowRight size={18} weight="bold" aria-hidden="true" />
       </button>
     </article>

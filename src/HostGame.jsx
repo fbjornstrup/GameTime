@@ -74,10 +74,20 @@ function TeamScore({ name, score, index, leading, picking }) {
 
 export function Scoreboard({ teams, picking }) {
   const { t } = useLanguage();
+  // On a phone with three players or more the row scrolls sideways, and the third player's card was out of sight on
+  // their own turn. The row brings it in; the page itself stays where it is.
+  const row = useRef(null);
+  useEffect(() => {
+    const list = row.current;
+    const card = list?.children[picking];
+    if (!card || list.scrollWidth <= list.clientWidth) return;
+    const left = card.offsetLeft - list.offsetLeft - (list.clientWidth - card.offsetWidth) / 2;
+    list.scrollTo({ left: Math.max(0, left), behavior: motionOff() ? "auto" : "smooth" });
+  }, [picking, teams.length]);
   const best = Math.max(...teams.map(({ score }) => score));
   const alone = best > 0 && teams.filter(({ score }) => score === best).length === 1;
   return (
-    <ul className="scoreboard" aria-label={t("play.scores")} aria-live="polite">
+    <ul className="scoreboard" ref={row} aria-label={t("play.scores")} aria-live="polite">
       {teams.map(({ name, score }, index) => (
         <TeamScore key={name} name={name} score={score} index={index} leading={alone && score === best} picking={index === picking} />
       ))}
@@ -232,7 +242,7 @@ function Countdown({ startedAt, onSecond }) {
         </svg>
         <strong key={left}>{left}</strong>
       </span>
-      <span>{label}</span>
+      <span>{left ? t("final.write") : t("final.timeUp")}</span>
     </div>
   );
 }
@@ -329,7 +339,7 @@ function showTogether(first, last, margin = 12) {
   if (by) window.scrollBy({ top: by, behavior: motionOff() ? "auto" : "smooth" });
 }
 
-export function HostGame({ session, onAction, onRematch, onExit }) {
+export function HostGame({ session, onAction, onRematch, onBack, onExit }) {
   const { language, t } = useLanguage();
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [fullscreenError, setFullscreenError] = useState(false);
@@ -458,7 +468,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   return (
     <div className={`standard-page play-page ${fullscreen ? "play-page--fullscreen" : ""}`} data-format={format}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {/* On a phone the toolbar is a row of round buttons, so one that comes and goes never moves the question. */}
           {canUndo(session) && <button className="text-button toolbar-tool" title={t("play.undo")}
@@ -549,11 +559,13 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                   hint={t("bet.lockedHint")} />
                 : <TurnCallout team={turn} name={teams[turn].name} title={t("turn.answer", { team: teams[turn].name })}
                   hint={t("turn.hint")} clock={current.clock} onSecond={shortTick} />)}
-              {/* A quiz or a connection game against the clock: everyone answers, and every new clue has its own time. */}
-              {format !== "board" && current.clock && !current.revealed &&
+              {/* A quiz or a connection game: everyone answers, and the line says what a guess leads to. A first-timer
+                  met one clue and three buttons with nothing to say which to press; the line used to come only with
+                  the clock. Against the clock every new clue has its own time. */}
+              {format !== "board" && !current.revealed &&
                 <TurnCallout key={`${current.index}-${current.clues}`}
                   title={t(format === "quiz" ? "turn.everyone" : "turn.guess")}
-                  hint={t(format === "quiz" ? "turn.everyoneHint" : "turn.guessHint")}
+                  hint={t(format === "quiz" ? "turn.everyoneHint" : current.clues < 3 ? "turn.guessHint" : "turn.guessHint.last")}
                   timeUpHint={format === "connection" && current.clues < 3 ? t("turn.timeUpClue") : undefined}
                   clock={current.clock} onSecond={shortTick} />}
               {onFinal && !current.revealed && <Countdown startedAt={current.startedAt} onSecond={tick} />}
@@ -575,6 +587,11 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                         <button className="button button-outline" onClick={() => act({ type: "miss", index: current.index, team: turn })}>
                           {bettor || session.penalty ? t("turn.wrongPenalty", { points: points.toLocaleString(language) }) : t("turn.wrong")}
                         </button>
+                        {/* A table that expected to give the points to whoever knew the answer looked for a way to
+                            pick a team and found none. So for every player's first turn a line says whose points
+                            these are: beside the buttons where there is room, so a sideways phone need not scroll. */}
+                        {completed.length < teams.length && !bettor &&
+                          <p className="field-note turn-only">{t("turn.only", { team: teams[turn].name })}</p>}
                       </div>
                     </fieldset>
                   )}
@@ -587,7 +604,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                   {bettor && <button className="text-button"
                     onClick={() => act({ type: "bet", index: current.index, team: null })}>{t("bet.change")}</button>}
                   <button className="text-button" onClick={() => act({ type: "skip", next: inOrder })}>
-                    {t(onFinal ? "play.backToBoard" : "play.skip")}
+                    {t(onFinal ? "play.backToBoard" : format === "connection" ? "play.skipRound" : "play.skip")}
                   </button>
                 </div>
               )}

@@ -2,7 +2,7 @@ import { Bird, BugBeetle, Butterfly, Cards, Cat, Check, CircleNotch, Cow, Dog, F
 import { useLanguage } from "./Language.jsx";
 
 // The steps of making a game, shown in the header: each a round mark and its name, joined by a line that fills.
-export function GameJourney({ page, party, onMake }) {
+export function GameJourney({ page, party, onMake, onTeams }) {
   const { t } = useLanguage();
   const steps = [
     { id: "make", icon: Cards },
@@ -10,17 +10,18 @@ export function GameJourney({ page, party, onMake }) {
     { id: "play", icon: Play },
   ];
   const active = page === "play" ? steps.length - 1 : page === "setup" && !party ? 1 : 0;
+  const back = { make: onMake, teams: onTeams };
 
   return (
     <ol className="game-journey" aria-label={t("journey.label")} data-page={page}>
       {steps.map(({ id, icon: Icon }, index) => (
         <li key={id} aria-current={index === active ? "step" : undefined}
           className={index < active ? "step-complete" : undefined}>
-          {id === "make" && index < active && onMake ? (
+          {index < active && back[id] ? (
             // A finished step that can be gone back to is a link; its name is read out even where only its mark shows.
-            <button className="step-link" onClick={onMake} aria-label={t("journey.make")}>
+            <button className="step-link" onClick={back[id]} aria-label={t(`journey.${id}`)}>
               <span className="step-mark" aria-hidden="true"><Check size={14} weight="bold" /></span>
-              <span>{t("journey.make")}</span>
+              <span>{t(`journey.${id}`)}</span>
             </button>
           ) : <>
             <span className="step-mark" aria-hidden="true">

@@ -370,6 +370,8 @@ textarea { resize: vertical; }
 .game-create-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .game-create-actions .button { flex: 1 1 auto; }
 .draft-confirmation { margin-top: 12px; padding: 11px; border: 1px solid var(--line); border-radius: 7px; }
+/* What the two buttons under it do, in a line of the form's small print. */
+.create-ways { margin: 0 0 10px; font-size: 14px; }
 /* A game another tab has replaced, and a screen that could not be drawn: one calm panel with the way on. */
 .lost-game .panel, .crash-page .panel { display: grid; gap: 14px; max-width: 680px; padding: clamp(18px, 2.4vw, 30px); }
 .lost-game .panel p, .crash-page .panel p { font-size: clamp(16px, 1.3vw, 19px); line-height: 1.45; overflow-wrap: break-word; }
@@ -566,6 +568,9 @@ textarea { resize: vertical; }
 .jeopardy-host-actions { padding-top: 18px; border-top: 1px solid var(--line); }
 /* Who answers is named over the buttons that score the answer, and over the hidden bet. */
 :is(.turn-result, .bet-setup) > legend { display: flex; align-items: center; gap: 8px; }
+/* For every player's first turn: the points are this player's to win, and nobody else's. The line stands beside the
+   two buttons, and under them where they fill the row. */
+.action-row > .turn-only { flex: 1 1 220px; min-width: 0; margin: 0; font-size: 14px; }
 @media (max-width: 900px) {
   .play-page[data-format="board"] .scoreboard {
     position: static;
@@ -2619,6 +2624,26 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .running-game-kind { margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.25; }
 .new-game-actions { display: grid; gap: 9px; margin-top: 5px; }
 .new-game-actions .button { width: 100%; min-height: 50px; gap: 8px; }
+/* A game that was stepped back from waits on the table: its card stands at the top of the pages it was made on,
+   with the way back into it. It is centred, since those pages are not all the same width. */
+.game-on-table { max-width: 780px; margin: 0 auto; padding: 18px clamp(16px, 3vw, 42px) 0; animation: scene-arrive 680ms var(--ease-calm) backwards; }
+.game-on-table .running-game { grid-template-columns: auto minmax(0, 1fr) auto; background: var(--panel); box-shadow: 0 10px 24px rgb(17 26 78 / .07); }
+.game-on-table .button { gap: 8px; white-space: nowrap; }
+.game-on-table[data-finished] .running-game-state { color: var(--muted); }
+.game-on-table[data-finished] .running-game-state::before { content: none; }
+.game-on-table + .standard-page { padding-top: 18px; }
+@media (max-width: 560px) {
+  .game-on-table { padding-top: 12px; }
+  .game-on-table .running-game { grid-template-columns: auto minmax(0, 1fr); }
+  .game-on-table .button { grid-column: 1 / -1; }
+}
+/* A phone lying sideways has little height to give: the card is one low row. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .game-on-table { padding-top: 8px; }
+  .game-on-table .running-game { grid-template-columns: auto minmax(0, 1fr) auto; padding-block: 7px; }
+  .game-on-table .running-game .game-art { width: 44px; }
+  .game-on-table .button { grid-column: auto; }
+}
 /* A small phone: the picture is a little smaller, so "Game in progress" keeps to its one line. */
 @media (max-width: 380px) {
   .new-game-sheet { padding: 20px 18px 18px; }

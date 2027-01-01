@@ -36,7 +36,7 @@ function pageTop(element) {
 }
 
 export function AuctionSetup({
-  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack,
+  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack, restart,
 }) {
   const { t, content } = useLanguage();
   // A sale nobody set up is the plain game: the usual collections and no lots with a catch.
@@ -54,6 +54,8 @@ export function AuctionSetup({
   const ownHelp = useId();
   const update = (patch) => onUpdate((previous) => ({ ...previous, ...patch }));
   const toggle = (list, all, entry) => all.filter((other) => other === entry ? !list.includes(entry) : list.includes(other));
+  // A dry night has no lots with a catch (`lotTwist`): a tester ticked two and waited for them through six lots.
+  const dry = drinks === "dry";
 
   return (
     <div className="standard-page setup-page auction-setup" data-party={auctionFormat}>
@@ -71,7 +73,7 @@ export function AuctionSetup({
           <Stepper label={t("auction.rounds")} value={Math.max(auctionRounds.min, lots)} min={auctionRounds.min}
             max={Math.max(auctionRounds.min, Math.min(auctionRounds.max, available))} onChange={(value) => update({ rounds: value })} />
           {available > 0 && available < rounds && <p className="field-note" role="status">{t("auction.rounds.short", { count: available })}</p>}
-          <DrinkLevel value={drinks} onChange={onDrinksChange} />
+          <DrinkLevel value={drinks} onChange={onDrinksChange} game="auction" />
           <fieldset className="dragon-tricks auction-kinds">
             <legend className="field-label">{t("auction.kinds")}</legend>
             <div className="dragon-trick-grid">
@@ -97,15 +99,15 @@ export function AuctionSetup({
               {offered.map((twist) => {
                 const on = specials.includes(twist);
                 const Icon = twistIcons[twist];
-                return <button type="button" key={twist} aria-pressed={on}
+                return <button type="button" key={twist} aria-pressed={on && !dry} disabled={dry}
                   onClick={() => update({ specials: toggle(specials, auctionTwists, twist) })}>
-                  <Icon size={24} weight={on ? "fill" : "regular"} aria-hidden="true" />
+                  <Icon size={24} weight={on && !dry ? "fill" : "regular"} aria-hidden="true" />
                   <span><strong>{t(`auction.twist.${twist}`)}</strong><small>{t(`auction.twist.${twist}.short`)}</small></span>
-                  {on && <Check size={16} weight="bold" className="topic-check" aria-hidden="true" />}
+                  {on && !dry && <Check size={16} weight="bold" className="topic-check" aria-hidden="true" />}
                 </button>;
               })}
             </div>
-            <p className="field-note">{t(offered.some((twist) => specials.includes(twist)) ? "auction.twists.hint" : "auction.twists.none")}</p>
+            <p className="field-note">{t(dry ? "auction.twists.dry" : offered.some((twist) => specials.includes(twist)) ? "auction.twists.hint" : "auction.twists.none")}</p>
           </fieldset>
           <label className="dragon-forfeits auction-own">
             <span>{t("auction.own")} <small>{t("common.optional")}</small></span>
@@ -122,7 +124,7 @@ export function AuctionSetup({
           <div className="go-dock">
             {error && <p className="dock-note" role="status">{error}</p>}
             <BackButton label={t("common.allGames")} onClick={onBack} />
-            <button type="submit" className="button" disabled={Boolean(error)}>{t("auction.start")}</button>
+            <button type="submit" className={restart ? "button button-outline" : "button"} disabled={Boolean(error)}>{t(restart ? "table.startNew" : "auction.start")}</button>
           </div>
         </form>
         <aside className="panel setup-game auction-preview" aria-label={t("common.rules")}>
@@ -184,7 +186,7 @@ function useRunUp(value, run) {
   return shown;
 }
 
-export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
+export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
   const { t } = useLanguage();
   const { sounds, muted, toggle } = useShuffleSounds(createAuctionSounds);
   const fresh = useFresh(session);
@@ -252,12 +254,12 @@ export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onExi
   }, [lotNumber]);
 
   if (!state) return null;
-  if (state.finished) return <AuctionResults session={session} state={state} onReplay={onReplay} onExit={onExit} />;
+  if (state.finished) return <AuctionResults session={session} state={state} onReplay={onReplay} onBack={onBack} onExit={onExit} />;
 
   return (
     <div className="standard-page party-play party-surface auction-play" data-party={auctionFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {/* On a phone Undo is a round button, so its coming with the first bid never moves the lot. */}
           {canUndo(session, state) && <button className="text-button toolbar-tool" title={t("auction.undo")}
@@ -265,7 +267,7 @@ export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onExi
             <ArrowCounterClockwise size={20} aria-hidden="true" /><span>{t("auction.undo")}</span>
           </button>}
           <SoundToggle muted={muted} onToggle={toggle} />
-          <DrinkLevelMenu value={level} onChange={onDrinksChange} />
+          <DrinkLevelMenu value={level} onChange={onDrinksChange} game="auction" />
         </div>
       </div>
       <LotCard session={session} state={state} level={level} heading={heading} hammered={fresh?.cue === "hammer" || fresh?.cue === "spot"}
@@ -475,6 +477,7 @@ function LotCard({ session, state, level, heading, hammered, onAct }) {
   const TwistIcon = twist && twistIcons[twist];
   const amount = count * (twist === "double" ? 2 : 1);
   const stake = !count ? t("auction.stake.dry")
+    : twist === "under" ? t(session.players.length > 2 ? "auction.stake.under" : "auction.stake.under.two", { count: amount })
     : t(session.players.length > 2 ? "auction.stake" : "auction.stake.two", { count: amount });
   // The first thing on the card is whose guess it is, as a game of turns should say; once every bid is in it
   // says so, and with the price out it is the plain question again.
@@ -489,10 +492,10 @@ function LotCard({ session, state, level, heading, hammered, onAct }) {
           <RoundProgress value={number} total={total} label={t("auction.progress", { number, total })} />
           <span className="auction-kind" data-kind={kind}><KindIcon size={18} weight="bold" aria-hidden="true" />{t(`auction.kind.${kind}`)}</span>
         </div>
-        {twist && <aside className="twist auction-twist" data-twist={twist} aria-label={t("twist.label")}>
+        {twist && <aside className="twist auction-twist" data-twist={twist} aria-label={t("auction.catch")}>
           <span className="twist-icon"><TwistIcon size={26} weight="light" aria-hidden="true" /></span>
           <div>
-            <p className="twist-name"><small>{t("twist.label")}</small>{t(`auction.twist.${twist}`)}</p>
+            <p className="twist-name"><small>{t("auction.catch")}</small>{t(`auction.twist.${twist}`)}</p>
             <p className="twist-text">{t(`auction.twist.${twist}.text`)}</p>
           </div>
         </aside>}
@@ -525,7 +528,7 @@ function LotCard({ session, state, level, heading, hammered, onAct }) {
   );
 }
 
-function AuctionResults({ session, state, onReplay, onExit }) {
+function AuctionResults({ session, state, onReplay, onBack, onExit }) {
   const { t, language } = useLanguage();
   // "See the results" and "Play again" stand on the same spot, so a double click on the first must not reach
   // the second: the button waits a moment before it listens.
@@ -535,7 +538,7 @@ function AuctionResults({ session, state, onReplay, onExit }) {
   return (
     <div className="standard-page party-play auction-play" data-party={auctionFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
       </div>
       <section className="panel results party-card auction-results">
         <Celebration />

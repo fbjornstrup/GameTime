@@ -44,7 +44,7 @@ const bursts = {
 const oneBurst = [{ x: 50, y: 30 }];
 
 export function FireworksSetup({
-  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack,
+  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack, restart,
 }) {
   const { t } = useLanguage();
   const { size = defaultBox, kinds = chosenKinds, ownText = "" } = draft ?? {};
@@ -72,18 +72,6 @@ export function FireworksSetup({
               value,
               label: <>{value}<small>{t("fireworks.minutes", { minutes: value / 12 * 5 })}</small></>,
             }))} />
-          <label className="dragon-forfeits fireworks-own">
-            <span>{t("fireworks.own")} <small>{t("common.optional")}</small></span>
-            <textarea rows={3} maxLength={2000} value={ownText} placeholder={t("fireworks.own.placeholder")} aria-describedby={ownHelp}
-              onChange={(event) => update({ ownText: event.target.value })} />
-            {/* What the box made of the lines, so nobody waits all evening for one that did not fit. */}
-            <small id={ownHelp} aria-live="polite">
-              {own.lines.length ? <>
-                <span>{t("fireworks.own.read", { count: own.lines.length })} </span>
-                {own.left > 0 && <span className="roster-error">{t("fireworks.own.left", { count: own.left })}</span>}
-              </> : t("fireworks.own.hint", { length: maxSkyLine })}
-            </small>
-          </label>
           <DrinkLevel value={drinks} onChange={onDrinksChange} game="fireworks" />
           <fieldset className="dragon-tricks fireworks-kinds">
             <legend className="field-label">{t("fireworks.kinds")}</legend>
@@ -101,10 +89,23 @@ export function FireworksSetup({
             </div>
             <p className="field-note">{t(kinds.length ? "fireworks.kinds.hint" : "fireworks.kinds.none")}</p>
           </fieldset>
+          {/* Under the kinds, where "Everyone who…" is explained: above them a first-timer did not know what was asked. */}
+          <label className="dragon-forfeits fireworks-own">
+            <span>{t("fireworks.own")} <small>{t("common.optional")}</small></span>
+            <textarea rows={3} maxLength={2000} value={ownText} placeholder={t("fireworks.own.placeholder")} aria-describedby={ownHelp}
+              onChange={(event) => update({ ownText: event.target.value })} />
+            {/* What the box made of the lines, so nobody waits all evening for one that did not fit. */}
+            <small id={ownHelp} aria-live="polite">
+              {own.lines.length ? <>
+                <span>{t("fireworks.own.read", { count: own.lines.length })} </span>
+                {own.left > 0 && <span className="roster-error">{t("fireworks.own.left", { count: own.left })}</span>}
+              </> : t("fireworks.own.hint", { length: maxSkyLine })}
+            </small>
+          </label>
           <div className="go-dock">
             {error && <p className="dock-note" role="status">{error}</p>}
             <BackButton label={t("common.allGames")} onClick={onBack} />
-            <button type="submit" className="button" disabled={Boolean(error)}>{t("fireworks.start")}</button>
+            <button type="submit" className={restart ? "button button-outline" : "button"} disabled={Boolean(error)}>{t(restart ? "table.startNew" : "fireworks.start")}</button>
           </div>
         </form>
         <aside className="panel setup-game fireworks-preview" aria-label={t("common.rules")}>
@@ -167,7 +168,7 @@ function skyText(t, language, session, index, count) {
   };
 }
 
-export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
+export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
   const { t, language } = useLanguage();
   const { sounds, muted, toggle } = useShuffleSounds(createFireworksSounds);
   const fresh = useFresh(session);
@@ -209,7 +210,7 @@ export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onE
   }, [turn]);
 
   if (!state) return null;
-  if (state.finished) return <FireworksResults session={session} state={state} count={count} fresh={fresh?.cue === "finale"} onReplay={onReplay} onExit={onExit} />;
+  if (state.finished) return <FireworksResults session={session} state={state} count={count} fresh={fresh?.cue === "finale"} onReplay={onReplay} onBack={onBack} onExit={onExit} />;
 
   function light(rocket) {
     if (Date.now() < busy.current) return;
@@ -233,7 +234,7 @@ export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onE
   return (
     <div className="standard-page party-play party-surface fireworks-play" data-party={fireworksFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {canUndo(session, state) && !counting && <button className="text-button toolbar-tool" title={t("fireworks.undo")} onClick={undo}>
             <ArrowCounterClockwise size={20} aria-hidden="true" /><span>{t("fireworks.undo")}</span>
@@ -313,16 +314,18 @@ function Turn({ name, text, flying }) {
 }
 
 // The finale: the whole sky, and under it whose name was in it the most.
-function FireworksResults({ session, state, count, fresh, onReplay, onExit }) {
+function FireworksResults({ session, state, count, fresh, onReplay, onBack, onExit }) {
   const { t, language } = useLanguage();
   // "Skip" and "Play again" can lie on the same spot, so a double tap on the first must not reach the second.
   const [shown] = useState(() => Date.now());
   const { rows, magnets } = fireworksSummary(session, state);
   const most = Math.max(1, ...rows.map(({ hits }) => hits));
+  // A sky that hit nobody (every rocket skipped) has no tally to show: a list of noughts says nothing.
+  const hit = rows.some(({ hits }) => hits > 0);
   return (
     <div className="standard-page party-play fireworks-play" data-party={fireworksFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
       </div>
       <section className="fw-sky fw-sky--finale" data-fresh={fresh ? "" : undefined}>
         <Night late={1} />
@@ -337,10 +340,11 @@ function FireworksResults({ session, state, count, fresh, onReplay, onExit }) {
         </div>
       </section>
       <section className="panel results party-card fireworks-results">
-        <h2>{t("fireworks.tally")}</h2>
+        {/* A box can name nobody at all, and "0 hits" for everyone read as a game that had gone wrong. */}
+        {hit && <h2>{t("fireworks.tally")}</h2>}
         {magnets.length > 0 && <div className="dragon-awards"><p className="dragon-award"><Sparkle size={22} weight="fill" aria-hidden="true" />
           <span>{withName(t("fireworks.magnet"), listed(magnets, language), (name) => <strong>{name}</strong>)}</span></p></div>}
-        <ol className="standings fireworks-standings" aria-label={t("fireworks.tally")}>
+        {hit && <ol className="standings fireworks-standings" aria-label={t("fireworks.tally")}>
           {rows.map(({ name, hits }, place) => (
             <li key={name} style={{ "--order": place, "--share": hits / most }}>
               <span className="standing-name">{name}</span>
@@ -348,7 +352,7 @@ function FireworksResults({ session, state, count, fresh, onReplay, onExit }) {
               <strong>{t("fireworks.hits", { count: hits })}</strong>
             </li>
           ))}
-        </ol>
+        </ol>}
         <p>{t("fireworks.litCount", { count: session.plan.length })} · {t("common.playerCount", { count: session.players.length })}</p>
         <div className="action-row">
           <button className="button" onClick={() => { if (Date.now() - shown > 600) onReplay(); }}>{t("common.playAgain")}</button>

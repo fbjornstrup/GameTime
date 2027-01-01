@@ -27,3 +27,39 @@ export function tableUpdate(mine, stored, update) {
 export function lostGame(session) {
   return session ? { format: session.format, title: typeof session.game?.title === "string" ? session.game.title : "" } : null;
 }
+
+// One step back from a game on the table. A player in the middle of a deck wanted another theme and the only way
+// back led to the library, past the page she was looking for. A game with players to name steps back to them, with
+// the names and the rules it was started with; every other game steps back to the page it was set up on.
+export function stepBackScreen(session, namesPlayers) {
+  const { format } = session;
+  if (!namesPlayers) return { page: "edit", format, stepped: true };
+  return { page: "setup", format, game: session.game, stepped: true,
+    started: { names: session.teams.map(({ name }) => name), penalty: session.penalty === true, timers: session.timers === true } };
+}
+
+// The pages a game was made on say that it is still on the table, with the way back into it: the pages of that
+// game only, while it is not over, and not in a tab whose game another tab has replaced.
+export function waitsOnTable(screen, session, { finished = false, replaced = false } = {}) {
+  return Boolean(session) && !finished && !replaced && (screen?.page === "edit" || screen?.page === "setup") && screen.format === session.format;
+}
+
+// The names a game on the table is played under, changed on the page it was stepped back to. A tester who had
+// started as "Player 1" stepped back to type the real names, pressed "Back to the game" and found them gone. Only
+// the names go along, and only when there are as many as the game has players: a different number is a new game.
+// A trivia game keeps its players as `teams`; a deck of cards keeps names, and a pick that is one of them.
+export function renamePlayers(session, names) {
+  if (!session || !Array.isArray(names)) return session;
+  const clean = names.map((name) => typeof name === "string" ? name.trim() : "");
+  if (clean.some((name) => !name) || new Set(clean.map((name) => name.toLowerCase())).size !== clean.length) return session;
+  if (Array.isArray(session.teams)) {
+    if (clean.length !== session.teams.length || session.teams.every((team, index) => team.name === clean[index])) return session;
+    return { ...session, teams: session.teams.map((team, index) => ({ ...team, name: clean[index] })) };
+  }
+  if ((session.format === "likely" || session.format === "never") && Array.isArray(session.players)) {
+    if (clean.length !== session.players.length || session.players.every((name, index) => name === clean[index])) return session;
+    const picked = session.players.indexOf(session.pick);
+    return { ...session, players: clean, ...(picked >= 0 ? { pick: clean[picked] } : {}) };
+  }
+  return session;
+}

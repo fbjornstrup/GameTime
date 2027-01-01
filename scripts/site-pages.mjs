@@ -29,7 +29,7 @@ const heroPicture = "/art/game-night.webp";
 const rules = {
   bingo: ["bingo.rule1", "bingo.rule2", "bingo.rule3"],
   friends: ["friends.rule1", "friends.rule2", "friends.rule3"],
-  impostor: ["imp.rules", "imp.clues", "imp.rulesVote"],
+  impostor: ["imp.rules", "imp.rulesClues", "imp.rulesVote"],
   board: ["format.board.rules", "format.board.rulesExtra"],
   quiz: ["format.quiz.rules"],
   connection: ["format.connection.rules"],
