@@ -1,7 +1,4 @@
 import {
-  cardKinds, cardsPerHour, maxCardAnswer, maxCardText, maxMidnightPlayers, midnightFormat, midnightHours, midnightState,
-} from "./midnight.mjs";
-import {
   auctionFormat, auctionRounds, auctionState, auctionTwists, lotKinds, maxAuctionPlayers, maxOwnLots, validLot,
 } from "./auction.mjs";
 import {
@@ -21,7 +18,6 @@ import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, m
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists, vibes } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
 import { topTenFormat, topTenRounds, validTopTenSession } from "./top10.mjs";
-import { elsewhere, isYearCountry, maxPlace, yearAreas, yearFormat } from "./year.mjs";
 
 export function readSaved(key, fallback) {
   try {
@@ -168,25 +164,6 @@ function dragonSession(value) {
   return usable && dragonState(value) !== null;
 }
 
-// A card of Countdown to Midnight holds a text, or a question and its answer. The last one is midnight itself.
-function midnightCard(card, index, cards) {
-  if (!card || typeof card !== "object" || !cardKinds.includes(card.kind)) return false;
-  if ((card.kind === "midnight") !== (index === cards.length - 1)) return false;
-  const text = (value, most) => typeof value === "string" && value.trim() !== "" && value.length <= most;
-  if (card.kind === "quiz") return text(card.question, maxCardText) && text(card.answer, maxCardAnswer);
-  return card.kind === "midnight" || text(card.text, maxCardText);
-}
-
-function midnightSession(value) {
-  const { players, drinks, hours, year, cards, log, revealed } = value;
-  const usable = names(players, 2) && players.length <= maxMidnightPlayers && new Set(players).size === players.length &&
-    isDrinkLevel(drinks) && isLanguage(value.language) && midnightHours.includes(hours) && wholeNumber(year, 2000, 9999) &&
-    Array.isArray(cards) && cards.length === hours * cardsPerHour + 1 && cards.every(midnightCard) &&
-    Array.isArray(log) && typeof revealed === "boolean";
-  // The cards that are done are played through once more: an entry that does not fit its card is refused there.
-  return usable && midnightState(value) !== null;
-}
-
 // A sale of Under the Hammer holds its lots with their prices, the catch each may come with and the bids made.
 function auctionSession(value) {
   const { players, rounds, kinds, specials, ownLots, drinks, lots, twists, log, bids } = value;
@@ -228,7 +205,6 @@ export function savedSession(value) {
   if (value?.format === dragonFormat) return dragonSession(value) ? value : null;
   if (value?.format === auctionFormat) return auctionSession(value) ? value : null;
   if (value?.format === fireworksFormat) return fireworksSession(value) ? value : null;
-  if (value?.format === midnightFormat) return midnightSession(value) ? value : null;
   // A Top 10 game keeps a place for every team in every round, and scores that are what those places add up to.
   if (value?.format === topTenFormat) {
     return hasGameShape(topTenFormat, value.game) && validTopTenSession(value, { maxTeams }) ? value : null;
@@ -273,11 +249,6 @@ export function savedDraft(format, value) {
     if (!Array.isArray(draft.tricks) || !draft.tricks.every((trick) => dragonTricks.includes(trick))) delete draft.tricks;
     if (typeof draft.forfeit !== "boolean") delete draft.forfeit;
     if (typeof draft.forfeitText !== "string" || draft.forfeitText.length > 4000) delete draft.forfeitText;
-  }
-  if (format === yearFormat) {
-    if (draft.country !== "" && draft.country !== elsewhere && !isYearCountry(draft.country)) delete draft.country;
-    if (typeof draft.place !== "string" || draft.place.length > maxPlace) delete draft.place;
-    if (!Array.isArray(draft.areas) || !draft.areas.every((area) => yearAreas.includes(area))) delete draft.areas;
   }
   if (format === topTenFormat && !wholeNumber(draft.rounds, topTenRounds.min, topTenRounds.max)) delete draft.rounds;
   if (format === auctionFormat) {

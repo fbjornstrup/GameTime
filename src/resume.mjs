@@ -19,8 +19,6 @@ export function resumeProgress(session, t) {
     case "dragon": return played(session.started - 1, session.plan.length);
     case "fireworks": return session.log.length === session.plan.length
       ? t("fireworks.countdown") : t("fireworks.progress", { count: session.plan.length - session.log.length });
-    case "midnight": return session.log.length === session.cards.length - 1
-      ? t("fireworks.countdown") : played(session.log.length, session.cards.length - 1);
     case "top10": return played(session.round, game.items.length);
     case "truth-dare": return played(session.completed.length, session.turnOrder.length);
     default: return played(session.completed.length, itemCount(format, game) + Number(finalIndex(format, game) !== null));

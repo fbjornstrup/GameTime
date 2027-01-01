@@ -452,11 +452,18 @@ test("a sale of Under the Hammer survives a reload at every step", () => {
   assert.equal(savedSession(stored({ ...sale, language: "xx" })), null);
 });
 
-test("a calendar left on a device from before the Advent Calendar was taken out is not opened", () => {
+test("a game left on a device from before it was taken out of the site is not opened", () => {
   const calendar = { format: "advent", players: ["Anna", "Ben"], drinks: 1, language: "en", layout: [...Array(24).keys()],
     doors: Array.from({ length: 24 }, (_, index) => (index === 23 ? { kind: "finale", question: "When?", answer: "1984" } : { kind: "gift" })),
     log: [], open: false, revealed: false };
   assert.equal(savedSession(calendar), null);
+  const countdown = { format: "midnight", players: ["Anna", "Ben"], drinks: 1, language: "en", hours: 1, year: 2026,
+    cards: [...Array.from({ length: 12 }, () => ({ kind: "toast", text: "To the night." })), { kind: "midnight" }], log: [], revealed: false };
+  assert.equal(savedSession(countdown), null);
+  // Quiz of the Year was played on the quiz's own screen: twelve questions, each with the month it was from.
+  const items = Array.from({ length: 12 }, (_, index) => ({ question: `Question ${index + 1}?`, options: ["A", "B", "C", "D"], correct: 0, story: "So it was." }));
+  const quiz = createSession("quiz", { title: "That Was 2026", items, steps: Array(12).fill(1) }, ["Anna", "Ben"]);
+  assert.equal(savedSession({ ...quiz, format: "year" }), null);
 });
 
 test("the impostor table rejects broken roles, decks, impossible votes and invalid handovers", () => {

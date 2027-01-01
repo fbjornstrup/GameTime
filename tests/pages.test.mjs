@@ -6,7 +6,6 @@ import { fireworksFormat } from "../src/fireworks.mjs";
 import { dragonFormat } from "../src/dragon.mjs";
 import { formats } from "../src/game.mjs";
 import { loadLocale } from "../src/i18n/index.mjs";
-import { midnightFormat } from "../src/midnight.mjs";
 import { chooseLanguage, languages } from "../src/i18n/languages.mjs";
 import { catalogGroups, gameDetails, gamesForSize, pickGame } from "../src/catalog.mjs";
 import { formatsForGroup, gameSlugs, groupFormats, groupSlugs, pageIn, pageName, pagePath, plainClick, pressLink, site, sitePages } from "../src/pages.mjs";
@@ -17,7 +16,7 @@ const codes = languages.map(({ code }) => code);
 const template = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
 test("every game has an address, and each is in one of the library's three groups", () => {
-  const games = [...new Set([...Object.keys(formats), truthDareFormat, dragonFormat, auctionFormat, fireworksFormat, midnightFormat, "impostor", "friends", "bingo"])].sort();
+  const games = [...new Set([...Object.keys(formats), truthDareFormat, dragonFormat, auctionFormat, fireworksFormat, "impostor", "friends", "bingo"])].sort();
   assert.deepEqual(Object.keys(gameSlugs).sort(), games);
   assert.deepEqual(Object.values(groupFormats).flat().sort(), games);
   assert.deepEqual(Object.keys(groupFormats), Object.keys(groupSlugs));
@@ -59,6 +58,11 @@ test("an address is read kindly: a slash or a capital too many, and what names n
   assert.deepEqual(pageIn("/FR/Drinking-Games"), { language: "fr", group: "party", known: true });
   assert.deepEqual(pageIn("/ja/jeopardy/index.html"), { language: "ja", format: "board", known: true });
   assert.deepEqual(pageIn("/nothing-here"), { language: null, known: false });
+  // The games that were taken out of the site have no address any more.
+  for (const gone of ["advent-calendar", "quiz-of-the-year", "countdown-to-midnight"]) {
+    assert.deepEqual(pageIn(`/${gone}`), { language: null, known: false });
+    assert.deepEqual(pageIn(`/da/${gone}`), { language: "da", known: false });
+  }
   assert.deepEqual(pageIn("/de/jeopardy/extra"), { language: "de", known: false });
   // English has no folder of its own.
   assert.deepEqual(pageIn("/en/jeopardy"), { language: null, known: false });
@@ -193,7 +197,7 @@ test("Social and Drinking share three games without duplicate links or search en
   assert.equal(pagePath("da", { group: "social" }), "/da/social-games");
   const list = (group) => catalogGroups(group, null, new Date(2026, 11, 27), false)[0].formats;
   assert.deepEqual(list("social").filter((id) => list("party").includes(id)), ["likely", "truth-dare", "never"]);
-  assert.deepEqual(list("trivia"), ["year", "board", "quiz", "connection", "top10"]);
+  assert.deepEqual(list("trivia"), ["board", "quiz", "connection", "top10"]);
   for (const group of ["social", "party", undefined]) {
     const html = pagePlain("en", { group });
     for (const slug of ["truth-or-dare", "most-likely-to", "never-have-i-ever"]) {

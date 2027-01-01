@@ -21,7 +21,6 @@ import { createFireworksSounds } from "./fireworks-sounds.mjs";
 import { gameLanguage, listed } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
 import { drinkLevel, readRoster, sips } from "./party.mjs";
-import { comingYear } from "./seasons.mjs";
 
 const kindIcons = {
   you: ArrowUUpLeft, all: Confetti, give: Gift, sides: ArrowsHorizontal, lands: Crosshair, pair: Champagne, dud: Drop,
@@ -328,7 +327,7 @@ function FireworksResults({ session, state, count, fresh, onReplay, onExit }) {
   const { t, language } = useLanguage();
   // "Skip" and "Play again" can lie on the same spot, so a double tap on the first must not reach the second.
   const [shown] = useState(() => Date.now());
-  const [year] = useState(() => comingYear());
+  const [year] = useState(() => new Date().getFullYear() + Number(new Date().getMonth() > 0));
   const { rows, magnets } = fireworksSummary(session, state);
   const most = Math.max(1, ...rows.map(({ hits }) => hits));
   return (

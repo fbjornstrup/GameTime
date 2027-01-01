@@ -177,7 +177,7 @@ function Overview({ data, span, formats }) {
   // game, and one that was taken out of the site, is listed when it was played. The most opened game comes first.
   const games = eventFormats.map((format) => data.games.find((row) => row.format === format)
     ?? { format, opened: 0, drafts: 0, started: 0, finished: 0 })
-    .filter(({ format, opened, started }) => !(Object.hasOwn(seasonalFormats, format) || retiredFormats.includes(format)) || opened || started)
+    .filter(({ format, opened, started }) => !(seasonalFormats.includes(format) || retiredFormats.includes(format)) || opened || started)
     .sort((a, b) => b.opened - a.opened || b.started - a.started);
   const written = draftSources.map((name) => ({ name, label: t(`admin.written.${name}`), count: drafts[name] }));
   return (

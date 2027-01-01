@@ -1,6 +1,6 @@
 // One request to the AI service, and the ways the game's writers wait for it: a slow part asked for twice, a
 // second try that never costs the first, and the time a hosted request is given. Shared by server/generate.mjs
-// and server/year.mjs.
+// and server/bingo.mjs.
 const defaultModel = "gpt-6-luna";
 export const text = { type: "string" };
 export const tuple = (items, count) => ({ type: "array", items, minItems: count, maxItems: count });
@@ -25,16 +25,14 @@ export const busy = () => error("AI is busy or has reached its limit. Try again 
 export const maxSearches = 4;
 
 // One request to the AI service: what it wrote, or the refusal to pass on to the host.
-// A request uses the web in one of two ways, both called `search`. A number is how many searches a request may
-// make that cannot be written without them: the New Year's quiz, for a country whose year the game does not know.
-// An object is a second version of the request that is allowed to search (its own instructions and limit, and
-// if it likes how many `searches` and how much of a page it reads, `context`), and that version is the one sent
-// while searching works: a Top 10 round, whose list is then of this year, or a part of a quiz. There the
-// search is an extra and never costs a game: when the service turns the request down, the same thing is asked for
+// A request that may use the web has a `search`: a second version of it that is allowed to search (its own
+// instructions and limit, and if it likes how many `searches` and how much of a page it reads, `context`), and that
+// version is the one sent while searching works: a Top 10 round, whose list is then of this year, or a part of a
+// quiz. The search is an extra and never costs a game: when the service turns the request down, the same thing is asked for
 // without it, from what the model knows. A model or an account without web search turns every such request down,
 // so the rest of this game's requests do not try again. "Too many requests" is of the moment (what a search reads
 // counts towards the account's limit a minute, and three games written at once went over it), so there only that
-// one request goes without. `search: false` here writes everything of that second kind without the web.
+// one request goes without. `search: false` here writes everything without the web.
 export function provider({ apiKey, model, fetcher, signal, search: allowed = true }) {
   let searching = allowed;
   const send = ({ instructions: task, input: content, name, schema, limit, effort }, tool, searches) => fetcher("https://api.openai.com/v1/responses", {
@@ -56,10 +54,8 @@ export function provider({ apiKey, model, fetcher, signal, search: allowed = tru
     }),
   });
   return async ({ search, ...asked }) => {
-    const web = searching && search && typeof search === "object" ? { ...asked, ...search } : null;
+    const web = searching && search ? { ...asked, ...search } : null;
     let response = web ? await send(web, { type: "web_search", ...(web.context ? { search_context_size: web.context } : {}) }, web.searches ?? maxSearches)
-      // The New Year's quiz reads little of each page it finds: it wants what happened, not a whole table.
-      : typeof search === "number" ? await send(asked, { type: "web_search", search_context_size: "low" }, search)
       : await send(asked);
     if (web && !response.ok) {
       if (response.status !== 429) searching = false;
