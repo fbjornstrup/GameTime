@@ -35,7 +35,7 @@ import { PlayerPicker } from "./PlayerPicker.jsx";
 import { TruthDareGame, TruthDareSetup } from "./TruthDare.jsx";
 import { createSession, formats, hasChoices, hostAction, isOver, maxTeams, minTeams, pickBetTile, playerCounts, rulesKey } from "./game.mjs";
 import { createPartySession, drinkLevel, isPartyFormat, partyAction, readRoster } from "./party.mjs";
-import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSeenLots, savedSession } from "./storage.mjs";
+import { readSaved, save, savedDraft, savedDrinkLevel, savedRoster, savedSeenLots, savedSeenWords, savedSession } from "./storage.mjs";
 import { createTruthDareSession, truthDareAction, truthDareFormat } from "./truth-dare.mjs";
 import { createDragonSession, dragonAction, dragonFinished, dragonFormat } from "./dragon.mjs";
 import { createMidnightSession, midnightAction, midnightFinished, midnightFormat } from "./midnight.mjs";
@@ -58,6 +58,8 @@ const rosterKey = "roundcraft.party-roster.1";
 const drinksKey = "roundcraft.drinks.1";
 // The ready-made lots this device has seen sold in Under the Hammer, so the next sale brings others.
 const seenLotsKey = "roundcraft.lots-seen.1";
+// The words this device has had in The Impostor, so a new game brings others and other categories.
+const seenWordsKey = "roundcraft.words-seen.1";
 const draftKey = (format) => `roundcraft.draft.1.${format}`;
 
 // Games with a dedicated setup instead of the shared builder: a reload or Forward finds their setup page.
@@ -767,6 +769,14 @@ export function App() {
     save(seenLotsKey, seenLots(seen, next));
     return next;
   }
+  // So does a game of The Impostor with its words. A group's own list only remembers its words while it is played.
+  function impostorSession(names, settings, previous) {
+    const own = settings.pack === "custom";
+    const next = dealImpostor(names, { ...settings, language }, content.impostor,
+      own ? previous : { seen: savedSeenWords(readSaved(seenWordsKey, previous?.seen ?? [])) });
+    if (!own) save(seenWordsKey, next.seen);
+    return next;
+  }
   // A level changed during a game applies to that game at once and is what the next game starts with.
   const changeDrinksInPlay = (action) => (level) => {
     setDrinks(level);
@@ -822,7 +832,7 @@ export function App() {
           onStart={(names, settings) => start(dealFriends(names, { ...settings, language }))} />}
         {page === "edit" && impostor && <ImpostorSetup {...rosterProps} onBack={home}
           draft={drafts[format]} onUpdate={updateDraft}
-          onStart={(names, settings) => start(dealImpostor(names, { ...settings, language }, content.impostor))} />}
+          onStart={(names, settings) => start(impostorSession(names, settings))} />}
         {page === "edit" && midnight && <MidnightSetup {...rosterProps} onBack={home}
           onStart={(names, settings) => start(createMidnightSession(names, { ...settings, drinks, language }, content.midnight))} />}
         {page === "edit" && auction && <AuctionSetup draft={drafts[format]}
@@ -867,8 +877,7 @@ export function App() {
           onChange={() => setScreen({ page: "edit", format })} onExit={home} />}
         {page === "play" && !lost && impostor && <ImpostorGame key={session.id + "-" + session.step} session={session}
           onAction={(action) => updateSession((previous) => impostorAction(previous, action))}
-          onReplay={() => replay((previous) => dealImpostor(previous.players, { ...previous, language }, content.impostor,
-            previous.language === language || previous.pack === "custom" ? previous : null))}
+          onReplay={() => replay((previous) => impostorSession(previous.players, previous, previous))}
           onChange={() => setScreen({ page: "edit", format })} onExit={home} />}
         {page === "play" && !lost && midnight && <MidnightGame session={session}
           onAction={(action) => updateSession((previous) => midnightAction(previous, action))}

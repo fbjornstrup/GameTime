@@ -1,29 +1,45 @@
 import { isLanguage } from "./i18n/languages.mjs";
 
 export const impostorFormat = "impostor";
-export const packs = ["food", "places", "things", "animals"];
+// The categories, twenty words each in every language. The mixed pack draws from all of them.
+export const packs = ["food", "drinks", "places", "world", "things", "animals", "jobs", "sports", "people", "screen", "characters", "music",
+  "brands", "clothes", "body", "transport", "nature", "parties", "night", "hobbies", "games", "tech", "moments", "myths"];
 export const minPlayers = 3;
 export const maxPlayers = 12;
+// How many of the latest words a table or a device remembers, so they wait their turn. More than a language has.
+export const maxSeen = 600;
+// The mixed pack takes its next category from this many that have waited the longest, so the same few never keep
+// coming back and nobody can work out which one is next.
+export const restedPacks = 8;
 
 export function customWords(text) {
   const words = text.normalize("NFC").split(/[,，、;；\n]+/).map((w) => w.trim()).filter(Boolean);
   return [...new Map(words.map((w) => [w.toLowerCase(), w])).values()];
 }
 
+// The categories that have waited the longest, by the words that were dealt: `seen` has the latest last.
+function rested(bank, seen) {
+  const waits = packs.map((pack) => ({ pack, last: Math.max(...bank[pack].map((word) => seen.lastIndexOf(word))) }));
+  const limit = waits.map(({ last }) => last).sort((a, b) => a - b)[restedPacks - 1];
+  return waits.filter(({ last }) => last <= limit).map(({ pack }) => pack);
+}
+
+// `previous` is the game before this one, or only the words this device has had (`seen`).
 export function dealImpostor(players, { pack, custom = [], hint = "", language }, bank, previous, random = Math.random) {
   const pick = (items) => items[Math.floor(random() * items.length)];
-  const categories = pack === "mix" ? packs : [pack];
-  const pool = categories.flatMap((category) =>
-    (category === "custom" ? custom : bank[category]).map((word) => ({ category, word })));
   let seen = previous?.seen ?? [];
-  let fresh = pool.filter(({ word }) => !seen.includes(word));
+  const category = pack === "mix" ? pick(rested(bank, seen)) : pack;
+  const words = category === "custom" ? custom : bank[category];
+  let fresh = words.filter((word) => !seen.includes(word));
   if (!fresh.length) {
-    seen = [];
-    fresh = pool.filter(({ word }) => word !== previous.word);
+    // Every word has had its turn: they all come back, but not the one that was just played.
+    const last = seen.at(-1);
+    seen = seen.filter((word) => !words.includes(word));
+    fresh = words.filter((word) => word !== last);
   }
-  const { word, category } = pick(fresh);
+  const word = pick(fresh);
   return {
-    format: impostorFormat, players, pack, category, language, custom, hint, word, seen: [...seen, word],
+    format: impostorFormat, players, pack, category, language, custom, hint, word, seen: [...seen, word].slice(-maxSeen),
     spy: Math.floor(random() * players.length), starter: Math.floor(random() * players.length),
     step: 0, counts: players.map(() => 0),
   };
@@ -69,7 +85,7 @@ export function validImpostor({ players, pack, category, word, custom, hint, see
     typeof hint === "string" && hint.length <= 40 && (pack === "custom" || !hint) &&
     Array.isArray(custom) && custom.length <= 50 && custom.every(validWord) &&
     (pack === "custom" ? custom.length >= 4 && new Set(custom.map((w) => w.toLowerCase())).size === custom.length && custom.includes(word) : !custom.length) &&
-    Array.isArray(seen) && seen.length <= 200 && seen.every(validWord) && seen.includes(word) &&
+    Array.isArray(seen) && seen.length <= maxSeen && seen.every(validWord) && seen.includes(word) &&
     [spy, starter].every((i) => Number.isInteger(i) && i >= 0 && i < n) &&
     (clue === undefined || (Number.isInteger(clue) && clue >= 0 && clue < n && step >= n)) &&
     Number.isInteger(step) && step >= 0 && step <= 2 * n + 2 &&

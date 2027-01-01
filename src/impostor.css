@@ -34,7 +34,7 @@
 .spy-setup .panel { border-top: 4px solid var(--accent); }
 .spy-setup .stepper-field { margin-bottom: 20px; }
 .spy-setup legend { font-size: 19px; margin-bottom: 10px; }
-.spy-setup fieldset + label { margin-top: 18px; }
+.spy-setup fieldset label { margin: 16px 0; }
 .spy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .spy-grid button {
   min-height: 52px; border: 1px solid var(--line); background: var(--field); border-radius: 13px;
@@ -46,6 +46,11 @@
 .spy-grid button[aria-pressed=true] svg { color: #ffe399; }
 .spy-grid button:active { transform: translateY(2px); }
 @media (hover: hover) { .spy-grid button:hover { border-color: var(--accent); } }
+.spy-packs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 9px; }
+.spy-packs button { padding-inline: 11px; gap: 8px; font-size: 15px; }
+.spy-grid button > span { min-width: 0; text-wrap: balance; }
+.spy-grid button small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.25; }
+.spy-grid button[aria-pressed=true] small { color: #e6ebff; }
 .spy-play { max-width: 690px; padding-top: 12px; }
 .spy-play nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 15px; }
 .spy-play nav strong { text-align: right; }
@@ -87,6 +92,9 @@
 @media (max-width: 480px) {
   .spy-grid button { font-size: 15px; gap: 7px; padding-inline: 8px; }
   .spy-grid svg { width: 20px; }
+  /* Three across there is no room beside an icon, so it stands over its word. */
+  .spy-packs button { flex-direction: column; justify-content: center; gap: 4px; padding: 9px 4px 8px; font-size: 13.5px; text-align: center; }
+  .spy-packs button > span { max-width: 100%; }
   .spy-play nav { font-size: 14px; }
   .spy-play .spy-content h1 { font-size: clamp(30px, 9vw, 38px); }
   .spy-play .spy-content p { font-size: 16px; }
@@ -122,6 +130,8 @@
 @media (max-height: 620px) {
   .spy-table[data-open] .spy-scene { display: none; }
 }
+
+@media (max-width: 359px) { .spy-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .spy-setup .spy-order { font-size: 14px; margin: -10px 0 18px; color: var(--muted); line-height: 1.4; }
 .spy-table[data-phase=clues] .sleuth { width: min(60%, 24svh, 190px); }

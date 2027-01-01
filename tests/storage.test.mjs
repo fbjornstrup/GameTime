@@ -5,7 +5,7 @@ import { gameLanguage } from "../src/i18n/languages.mjs";
 import { createPartySession, drinkLevels, partyAction } from "../src/party.mjs";
 import { samples } from "../src/samples.mjs";
 import { legacyBoard } from "./legacy.mjs";
-import { savedDraft, savedDrinkLevel, savedRoster, savedSession } from "../src/storage.mjs";
+import { savedDraft, savedDrinkLevel, savedRoster, savedSeenWords, savedSession } from "../src/storage.mjs";
 import { createTruthDareSession, truthDareAction } from "../src/truth-dare.mjs";
 import { createDragonSession, dragonAction, dragonState } from "../src/dragon.mjs";
 import { auctionAction, auctionState, createAuctionSession, readLots } from "../src/auction.mjs";
@@ -476,6 +476,11 @@ test("the impostor setup keeps only local pack settings, never a private card or
   assert.deepEqual(savedDraft("impostor", { ...draft, spy: 1, choice: 2 }), draft);
   assert.deepEqual(savedDraft("impostor", { pack: "unknown", text: 0, hint: "X".repeat(41) }),
     { pack: "mix", text: "", hint: "" });
+});
+
+test("the words a device has had in The Impostor are read, or start again when they are no use", () => {
+  assert.deepEqual(savedSeenWords(["Pizza", "Penguin"]), ["Pizza", "Penguin"]);
+  for (const bad of [null, "Pizza", [1], ["x".repeat(41)], Array(601).fill("Pizza")]) assert.deepEqual(savedSeenWords(bad), []);
 });
 
 test("the friends quiz keeps a partial bonus draft and ignores invalid sessions", () => {

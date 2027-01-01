@@ -13,7 +13,7 @@ import {
 } from "./fireworks.mjs";
 import { bingoDraft, bingoFormat } from "./bingo.mjs";
 import { friendsDraft, friendsFormat, validFriends } from "./friends.mjs";
-import { impostorFormat, packs, validImpostor } from "./impostor.mjs";
+import { impostorFormat, maxSeen, packs, validImpostor } from "./impostor.mjs";
 import { savedLink } from "./account.mjs";
 import { isLanguage } from "./i18n/languages.mjs";
 import { maxMaterial } from "./lore.mjs";
@@ -297,6 +297,11 @@ export function savedDraft(format, value) {
 // The ready-made lots this device has seen sold in Under the Hammer: short keys, or nothing usable.
 export function savedSeenLots(value) {
   return Array.isArray(value) && value.length <= 400 && value.every((key) => typeof key === "string" && key.length <= 24) ? value : [];
+}
+
+// The Impostor's words this device has had, the latest last, or nothing usable.
+export function savedSeenWords(value) {
+  return Array.isArray(value) && value.length <= maxSeen && value.every((word) => typeof word === "string" && word.length <= 40) ? value : [];
 }
 
 export function savedDrinkLevel(value) {
