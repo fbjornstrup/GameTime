@@ -544,6 +544,21 @@ test("five full-length custom topics fit the board even when their joined text e
   assert.deepEqual((await response.json()).game.categories.map(({ name }) => name), topics);
 });
 
+test("a heading repeated above a clue disappears, but the same word in a sentence stays", async () => {
+  const topics = ["History", "Animals", "Music", "Geography", "Movies & TV"];
+  const draft = structuredClone(samples.board);
+  const items = draft.categories[1].items;
+  items[0].question = "Animals\nWhich animal uses its trunk to drink, trumpet and grasp food?";
+  items[1].question = "Animals that lay eggs include which mammal?";
+  items[2].question = "Sea animals\nWhich has three hearts?";
+  draft.categories[4].items[0].question = "Movies & TV\r\n100 — Which animated family lives in Springfield?";
+  const { response } = await sent({ ...input, format: "board", topics }, { draft });
+  const { game } = await response.json();
+  assert.equal(game.categories[1].items[0].question, items[0].question.split("\n")[1]);
+  assert.deepEqual(game.categories[1].items.slice(1), items.slice(1));
+  assert.equal(game.categories[4].items[0].question, "Which animated family lives in Springfield?");
+});
+
 test("a clue that arrives labelled with its own point value loses the label, and nothing else", async () => {
   const labels = ["100 — ", "200 points: ", "【300】", "400点：", "500 Punkte: "];
   const labelled = structuredClone(samples.board);

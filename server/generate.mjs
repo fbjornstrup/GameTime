@@ -107,7 +107,7 @@ const categoryRules = (difficulty, fixed = false) => {
     `The value is a promise about difficulty, and a team that picks the 500 wants a clue that deserves it. Of a hundred adults who enjoy a quiz, about ${first} should get your 100 clue, ${second} the 200, ${third} the 300, ${fourth} the 400 and ${fifth} the 500.`,
     ladder[difficulty],
     "From the 300 up a clue has one route to its answer and no second hint. Never ask at 400 or 500 for a headline superlative such as the tallest, deepest, largest, longest or first of its kind, however the clue words it, for the capital of a large country, for someone's single best-known work, or for anything from a list children learn at school.",
-    "Write only the clue itself, with no point value, number or label in front of it.",
+    "Write only the clue itself. Never print the category heading, point value, number or label above or before a clue.",
   ];
 };
 const boardParts = {
@@ -637,11 +637,14 @@ function pickHalf(format, part, drafted, size, taken, links) {
 }
 
 // A category written on its own sometimes labels its clues ("300 points: …", "【300】…"). The board shows
-// the value on the tile, so a label made of the clue's own value is taken off.
-function withoutValue(question, value) {
+// the value and the heading. Strip a repeated heading only when it occupies a line of its own.
+function clueText(question, value, heading) {
+  const end = question.indexOf("\n");
+  const body = end >= 0 && question.slice(0, end).trim() === heading.trim()
+    ? question.slice(end + 1).trimStart() : question;
   const label = new RegExp(`^\\s*(?:[【\\[(（]\\s*${value}\\s*(?:points?|pts|punkte|ポイント|点)?\\s*[】\\])）]\\s*[—–:：.-]?` +
     `|${value}\\s*(?:points?|pts|punkte|ポイント|点)?\\s*(?:[—–:：-]|\\.(?=\\s)))\\s*`, "iu");
-  const rest = question.replace(label, "");
+  const rest = body.replace(label, "");
   return rest.trim() ? rest : question;
 }
 
@@ -1264,7 +1267,7 @@ export async function handleGenerate(request, {
       const tidy = (result, part) => part === 5 || !validCategory(result.draft, 5) ? result : {
         built: plan ? result.draft.items.map(({ fact }) => fact).filter((number) => plan.categories[part].facts.includes(number)) : [],
         draft: { name: result.draft.name,
-          items: result.draft.items.map(({ question, answer }, row) => ({ question: withoutValue(question, (row + 1) * 100), answer })) } };
+          items: result.draft.items.map(({ question, answer }, row) => ({ question: clueText(question, (row + 1) * 100, result.draft.name), answer })) } };
       const parts = (await Promise.all([0, 1, 2, 3, 4, 5].map((part) =>
         hedged(() => write(part), slowAfter, (result) => usable(result, part))))).map(tidy);
 
@@ -1578,7 +1581,7 @@ export async function handleGenerate(request, {
           if (written) break;
           return error("AI returned an incomplete replacement. Try again.", 502, "incomplete-item");
         }
-        const tidied = { name: draft.name, items: draft.items.map(({ question, answer }, row) => ({ question: withoutValue(question, (row + 1) * 100), answer })) };
+        const tidied = { name: draft.name, items: draft.items.map(({ question, answer }, row) => ({ question: clueText(question, (row + 1) * 100, draft.name), answer })) };
         again = repeats(tidied);
         // A second try replaces the first only when it repeats less.
         if (!written || again.length < repeats(written).length) written = tidied;
