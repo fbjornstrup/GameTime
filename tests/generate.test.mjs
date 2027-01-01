@@ -436,10 +436,10 @@ test("a Jeopardy board is written in six parts at once: five categories, and the
   const [frame, ...others] = partsAsked(bodies, "board_frame");
   assert.equal(categories.length, 5);
   assert.equal(others.length, 0);
-  // The topics are dealt out in turn, and every category leans a different way. Each fact about the group goes to
+  // Only the columns sharing a topic are assigned sections. Each fact about the group goes to
   // one category alone, so no two categories build on the same fact; the final clue is general knowledge.
   assert.deepEqual(categories.map((part) => part.input.topic), ["History", "Our trip to Lisbon", "History", "Our trip to Lisbon", "History"]);
-  assert.equal(new Set(categories.map((part) => part.input.side)).size, 5);
+  assert.deepEqual(categories.map(({ input: { section, total } }) => [section, total]), [[1, 3], [1, 2], [2, 3], [2, 2], [3, 3]]);
   assert.deepEqual(frame.input.topics, topics);
   assert.deepEqual(categories.flatMap((part) => part.input.notes ? part.input.notes.split("\n") : []).sort(),
     ["Jamie ordered five desserts.", "Sam cried at Toy Story 3."]);
@@ -456,12 +456,6 @@ test("a Jeopardy board is written in six parts at once: five categories, and the
   assert.match(categories[0].instructions, /one category of a Jeopardy game/);
   assert.match(frame.instructions, /final clue/);
 
-  // The same game asked twice leans other ways.
-  const sides = async (seed) => partsAsked((await sent({ ...input, format: "board" }, { random: sequence(seed) })).bodies, "board_category")
-    .map((part) => part.input.side);
-  assert.deepEqual(await sides(1), await sides(1));
-  assert.notDeepEqual(await sides(1), await sides(2));
-
   // One topic in the old single field still makes a board; topics mean nothing to the other games.
   assert.equal((await sent({ ...input, format: "board" })).response.status, 200);
   assert.equal((await sent({ ...input, topics: "not a list" })).input.topics, undefined);
@@ -471,6 +465,83 @@ test("a Jeopardy board is written in six parts at once: five categories, and the
     assert.equal(refused.body, undefined);
   }
   assert.equal((await sent({ ...input, format: "board", topic: "" })).response.status, 400);
+});
+
+test("five selected headings belong to the host, even if the writer tries to rename them", async () => {
+  const draft = structuredClone(samples.board);
+  draft.categories[0].name = "Food History";
+  draft.categories[1].name = "Scientists";
+  draft.categories[2].name = "True or False";
+  for (const [language, topics] of Object.entries({
+    en: ["History", "Animals", "Music", "Books", "Movies & TV"],
+    da: ["Historie", "Dyr", "Musik", "Bøger", "Film og tv"],
+    fr: ["Histoire", "Animaux", "Musique", "Livres", "Cinéma et séries"],
+    de: ["Geschichte", "Tiere", "Musik", "Bücher", "Filme & Serien"],
+    ja: ["歴史", "動物", "音楽", "本", "映画・テレビ"],
+  })) {
+    const { response, bodies } = await sent({ ...input, format: "board", topics, language }, { draft, search: language !== "da" });
+    assert.equal(response.status, 200);
+    const { game } = await response.json();
+    assert.deepEqual(game.categories.map(({ name }) => name), topics);
+    assert.deepEqual(game.categories.map(({ items }) => items), draft.categories.map(({ items }) => items));
+    assert.equal(bodies.length, 6);
+    const asked = partsAsked(bodies, "board_category");
+    assert.deepEqual(asked.map(({ input }) => input.topic), topics);
+    for (const part of asked) {
+      assert.deepEqual(part.text.format.schema.required, ["items"]);
+      assert.ok(!("side" in part.input) && !("section" in part.input));
+      assert.match(part.instructions, /Cover the whole topic/);
+      assert.match(part.instructions, /Never use true or false/);
+    }
+  }
+});
+
+test("only repeated topics split, and their sections cannot take an unsplit heading", async () => {
+  const topics = ["History", "Animals", "Music", "Books"];
+  for (const count of [1, 3, 4]) {
+    const { response, bodies } = await sent({ ...input, format: "board", topics: topics.slice(0, count) });
+    const { game } = await response.json();
+    const asked = partsAsked(bodies, "board_category");
+    assert.equal(asked.length, 5);
+    for (const [index, part] of asked.entries()) {
+      const expected = topics[index % count];
+      assert.equal(part.input.topic, expected);
+      assert.ok(!("side" in part.input));
+      if (count === 1 || index % count < 5 - count) {
+        assert.equal(part.input.section, 1 + Math.floor(index / count));
+        assert.equal(part.input.total, count === 1 ? 5 : 2);
+        assert.match(part.instructions, /broad, complementary sections/);
+        assert.equal(game.categories[index].name, samples.board.categories[index].name);
+      } else {
+        assert.equal(part.input.section, undefined);
+        assert.equal(game.categories[index].name, expected);
+      }
+    }
+  }
+  // An early split column tries to take the third column's heading. Only the early column is retried.
+  const calls = [];
+  const response = await handleGenerate(request({ ...input, format: "board", topics: topics.slice(0, 3) }), {
+    ...settings, timeoutMs: 5000,
+    fetcher: async (_, options) => {
+      const body = JSON.parse(options.body);
+      if (body.text.format.name === "board_frame") return reply({ title: samples.board.title, final: samples.board.final });
+      const column = calls.length % 5;
+      calls.push(JSON.parse(body.input));
+      return reply({ ...samples.board.categories[column], ...(calls.length === 1 ? { name: "Music" } : {}) });
+    },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 6);
+  assert.equal(calls[5].topic, "History");
+  assert.equal(calls[5].section, 1);
+  assert.ok(calls[5].taken.includes("Music"));
+  assert.equal((await response.json()).game.categories[2].name, "Music");
+});
+
+test("five full-length custom topics fit the board even when their joined text exceeds 240 characters", async () => {
+  const topics = Array.from({ length: 5 }, (_, i) => ("A custom subject " + i).padEnd(60, "x"));
+  const { response } = await sent({ ...input, format: "board", topics, topic: topics.join(", ") });
+  assert.deepEqual((await response.json()).game.categories.map(({ name }) => name), topics);
 });
 
 test("a clue that arrives labelled with its own point value loses the label, and nothing else", async () => {
@@ -709,6 +780,7 @@ test("a part that is slow is asked for once more beside the first, and whichever
     : board.categories[JSON.parse(body.input).topic.slice(-1)];
   // Every category has a topic of its own here, so the stand-in knows which one is asked for.
   const topics = ["Topic 0", "Topic 1", "Topic 2", "Topic 3", "Topic 4"];
+  const expected = { ...board, categories: board.categories.map((category, i) => ({ ...category, name: topics[i] })) };
   const play = async (fetcher, timeoutMs = 600) => {
     const calls = [];
     const started = Date.now();
@@ -725,19 +797,19 @@ test("a part that is slow is asked for once more beside the first, and whichever
   // The third category never comes back the first time it is asked for: it is asked for again, and the game is whole.
   const stuck = await play((body, asked, sent) => JSON.parse(body.input).topic === "Topic 2" && asked === 1 ? never(sent) : reply(part(body)));
   assert.equal(stuck.response.status, 200);
-  assert.deepEqual(await stuck.response.json(), { game: board });
+  assert.deepEqual(await stuck.response.json(), { game: expected });
   assert.equal(stuck.calls.length, 7);
   assert.equal(stuck.calls.filter((name) => name === "Topic 2").length, 2);
   assert.ok(stuck.took < 600, "answered inside its time");
   // A part that is only a little slow wins against its second request, and is not asked for a third time.
   const late = await play((body, asked, sent) => body.text.format.name === "board_frame" && asked === 1 ? slow(reply(part(body)), 330)
     : body.text.format.name === "board_frame" ? never(sent) : reply(part(body)));
-  assert.deepEqual(await late.response.json(), { game: board });
+  assert.deepEqual(await late.response.json(), { game: expected });
   assert.equal(late.calls.filter((name) => name === "frame").length, 2);
   // A second request that comes back broken does not beat a first one that is whole.
   const broken = await play((body, asked) => JSON.parse(body.input).topic === "Topic 4" && asked === 1 ? slow(reply(part(body)), 330)
     : JSON.parse(body.input).topic === "Topic 4" ? reply({ name: "Broken" }) : reply(part(body)));
-  assert.deepEqual(await broken.response.json(), { game: board });
+  assert.deepEqual(await broken.response.json(), { game: expected });
   // Parts that are back in good time are asked for once.
   assert.equal((await play((body) => reply(part(body)))).calls.length, 6);
   // A part that never comes back at all still ends the request in time, with its reason.
@@ -1332,6 +1404,8 @@ test("a rewritten question is read a second time in the same request, when there
   const clue = { question: "Which snack is chips under melted cheese?", answer: "Nachos" };
   const onBoard = await rewrite(result("ok", "", clue), { format: "board", written: clue, replace: { game: samples.board, index: 7, instruction: "" } });
   assert.deepEqual(await onBoard.response.json(), { item: clue, checked: true });
+  assert.equal(JSON.parse(onBoard.bodies[0].input).category, samples.board.categories[1].name);
+  assert.doesNotMatch(onBoard.bodies[0].instructions, /For variety, work these angles/);
   assert.equal(JSON.parse(onBoard.bodies[1].input).category, samples.board.categories[1].name);
   const final = { category: "Last one", question: "Which film closes the night?", answer: "The credits" };
   const last = await rewrite(result("ok", "", final), { format: "board", written: final, replace: { game: samples.board, index: 25, instruction: "" } });
@@ -2380,7 +2454,7 @@ test("a new category that repeats an answer of the board is written once more, a
   const ask = { ...input, format: "board", topic: "Space", replace: { game: samples.board, category: 4, instruction: "" } };
   const fixed = await handleGenerate(request(ask), { ...settings, timeoutMs: 20_000, fetcher: fetcher([repeating, newCategory]) });
   assert.equal(fixed.status, 200);
-  assert.deepEqual((await fixed.json()).category, newCategory);
+  assert.deepEqual((await fixed.json()).category, { ...newCategory, name: samples.board.categories[4].name });
   assert.equal(tries.length, 2);
   assert.ok(tries[1].avoid.includes(taken));
   tries.length = 0;

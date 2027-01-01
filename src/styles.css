@@ -2414,7 +2414,7 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .play-page[data-format="board"] .round-stage { margin-top: 6px; }
   .play-page[data-format="board"] .round-stage > .page-context,
   .play-page[data-format="board"] .stage-head { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .play-board[data-size] .board-column { grid-template-rows: 30px repeat(var(--board-size, 4), 1fr); }
+  .play-board[data-size] .board-column { grid-template-rows: minmax(30px, auto) repeat(var(--board-size, 4), 1fr); }
   .play-board[data-size] .board-column h2 { min-height: 0; padding: 2px 6px; font-size: 12px; line-height: 1.1; }
   .play-board[data-size] .board-column h2 .column-suit { display: none; }
   .play-board[data-size="5"] .board-column button { min-height: clamp(44px, (100svh - 142px) / 5, 58px); font-size: 24px; }
@@ -2423,7 +2423,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .play-board .board-column button[data-taken] .mascot { padding: 4px; }
   .play-board .board-column button[data-taken] .mascot svg { width: 20px; height: 20px; }
   @supports (grid-template-rows: subgrid) {
-    .play-board[data-size] { grid-template-rows: 30px repeat(var(--board-size, 4), 1fr); }
+    .play-board[data-size] { grid-template-rows: minmax(30px, auto) repeat(var(--board-size, 4), 1fr); }
+    .play-board[data-size] .board-column { grid-template-rows: subgrid; }
   }
 
   /* A clue: the question, whose turn it is and the host's buttons, one under another. */

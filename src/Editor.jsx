@@ -12,7 +12,7 @@ import { useLanguage } from "./Language.jsx";
 import { DrinkLevel } from "./DrinkLevel.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
-import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex, formats, formatItems, maxTopics,
+import { boardPoints, boardSize, boardTopics, canPlay, difficulties, finalIndex, formats, formatItems, maxTopicLength, maxTopics,
   repeatedItems, replaceItem, roundItem, unfinishedItems, validReplacement } from "./game.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { factsForGame, materialFacts, materialSize, maxMaterial } from "./lore.mjs";
@@ -216,10 +216,12 @@ function TopicPicker({ topics, onChange }) {
   const full = topics.length >= maxTopics;
   const custom = topics.filter((topic) => !boardTopics.includes(topic));
   const text = own.trim();
-  const known = (value) => topics.some((topic) => topic.toLowerCase() === value.toLowerCase());
+  // A typed chip label (e.g. "Historie") is the same selection as the chip itself.
+  const choice = boardTopics.find((key) => t(`topic.${key}`).toLowerCase() === text.toLowerCase()) ?? text;
+  const known = topics.some((topic) => topic.toLowerCase() === choice.toLowerCase());
 
   function add() {
-    if (text && !full && !known(text)) onChange([...topics, text]);
+    if (text && !full && !known) onChange([...topics, choice]);
     setOwn("");
   }
 
@@ -235,14 +237,14 @@ function TopicPicker({ topics, onChange }) {
         </span>
       </div>
       <div className="topic-own">
-        <input value={own} maxLength={60} disabled={full} aria-label={t("editor.topicOwn")}
+        <input value={own} maxLength={maxTopicLength} disabled={full} aria-label={t("editor.topicOwn")}
           placeholder={t("editor.topicOwnPlaceholder")} onChange={(event) => setOwn(event.target.value)}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
             event.preventDefault();
             add();
           }} />
-        <button type="button" className="button button-outline" disabled={full || !text} onClick={add}>{t("editor.topicAdd")}</button>
+        <button type="button" className="button button-outline" disabled={full || !text || known} onClick={add}>{t("editor.topicAdd")}</button>
       </div>
       <div className="topic-grid">
         {boardTopics.map((topic) => {
@@ -351,7 +353,7 @@ export function Editor({
   const rounds = format === topTenFormat ? roundsOf(draft?.rounds ?? game?.items?.length) : undefined;
   const board = format === "board";
   // A topic typed into an earlier build's single topic box becomes the first Jeopardy topic.
-  const topics = board ? draft?.topics ?? (topic.trim() ? [topic.trim().slice(0, 60)] : []) : [];
+  const topics = board ? draft?.topics ?? (topic.trim() ? [topic.trim().slice(0, maxTopicLength)] : []) : [];
   const topicLabel = (entry) => boardTopics.includes(entry) ? t(`topic.${entry}`) : entry;
   const size = board && game ? boardSize(game) : 0;
   const final = game ? finalIndex(format, game) : null;
@@ -856,7 +858,7 @@ export function Editor({
                   onClick={() => pick(final)}>{t("final.name")}</button>}
               </div>
               {board && picked !== final && <label><span>{t("editor.categoryName")}</span>
-                <input maxLength={28} value={game.categories[categoryIndex].name}
+                <input maxLength={maxTopicLength} value={game.categories[categoryIndex].name}
                   onChange={(event) => update({ game: {
                     ...game,
                     categories: game.categories.map((category, index) => index === categoryIndex

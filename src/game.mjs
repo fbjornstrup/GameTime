@@ -20,6 +20,7 @@ export const boardPoints = [100, 200, 300, 400, 500];
 export const boardTopics = ["history", "science", "pop-culture", "geography", "sports", "movies", "music", "literature",
   "technology", "food"];
 export const maxTopics = 5;
+export const maxTopicLength = 60;
 export const finalSeconds = 60;
 // A game played against the clock gives time to answer: time for the clue to be read aloud, about fifteen
 // letters a second, or six characters in writing without spaces between its words, and then ten seconds. On a
@@ -101,7 +102,7 @@ export function validItem(format, item) {
 
 // One column of a Jeopardy board: a name and one clue per point value.
 export function validCategory(category, size) {
-  return isText(category?.name, 28) && Array.isArray(category.items) && category.items.length === size &&
+  return isText(category?.name, maxTopicLength) && Array.isArray(category.items) && category.items.length === size &&
     category.items.every((item) => validItem("board", item));
 }
 
