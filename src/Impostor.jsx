@@ -1,5 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, DiceFive, Eye, EyeSlash, ForkKnife, GlobeHemisphereWest, Key, LockSimple, PawPrint, PencilSimple, UsersThree } from "@phosphor-icons/react";
+import {
+  ArrowLeft, ArrowRight, Bicycle, Briefcase, Check, Coffee, Confetti, DeviceMobile, DiceFive, DiscoBall, Eye, EyeSlash, FilmSlate, ForkKnife,
+  GameController, Ghost, GlobeHemisphereWest, Hand, Key, Leaf, LockSimple, MapPin, MaskHappy, MusicNotes, PaintBrush, PawPrint, PencilSimple,
+  SmileyNervous, SoccerBall, Star, Storefront, TShirt, UsersThree,
+} from "@phosphor-icons/react";
 import { BackButton, Stepper } from "./Controls.jsx";
 import { Celebration } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
@@ -7,7 +11,12 @@ import { PartyRoster } from "./PartyGame.jsx";
 import { readRoster } from "./party.mjs";
 import { customWords, maxPlayers, minPlayers, packs, phaseOf, verdict } from "./impostor.mjs";
 
-const symbols = { mix: DiceFive, food: ForkKnife, places: GlobeHemisphereWest, things: Key, animals: PawPrint, custom: PencilSimple };
+const symbols = {
+  mix: DiceFive, custom: PencilSimple,
+  food: ForkKnife, drinks: Coffee, places: MapPin, world: GlobeHemisphereWest, things: Key, animals: PawPrint, jobs: Briefcase, sports: SoccerBall,
+  people: Star, screen: FilmSlate, characters: MaskHappy, music: MusicNotes, brands: Storefront, clothes: TShirt, body: Hand, transport: Bicycle,
+  nature: Leaf, parties: Confetti, night: DiscoBall, hobbies: PaintBrush, games: GameController, tech: DeviceMobile, moments: SmileyNervous, myths: Ghost,
+};
 
 // A masked raccoon in a tilted hat. The same picture appears on every private card.
 function Sleuth() {
@@ -55,6 +64,13 @@ export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCou
     : custom.length < 4 || custom.length > 50 ? t("imp.count", { count: custom.length }) : "";
   const sizeError = names.length < minPlayers || names.length > maxPlayers;
   const problem = sizeError ? t("imp.size") : error ? t(`roster.error.${error}`) : wordError;
+  const choice = (key) => {
+    const Icon = symbols[key];
+    return <button type="button" key={key} aria-pressed={pack === key} onClick={() => change({ pack: key })}>
+      <Icon size={23} weight="duotone" aria-hidden="true" />
+      <span>{t("imp." + key)}{key === "mix" && <small>{t("imp.mixHint", { count: packs.length })}</small>}</span>
+    </button>;
+  };
   return <div className="standard-page spy-setup">
     <section className="spy-intro">
       <div className="spy-banner">
@@ -73,24 +89,19 @@ export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCou
       {roster.trim() && !problem && <p className="spy-order">{t("imp.clueOrder")}</p>}
       {!roster.trim() && <Stepper label={t("common.players")} min={minPlayers} max={maxPlayers} value={count} onChange={onPlayerCountChange} />}
       <fieldset><legend>{t("imp.pack")}</legend>
-        <div className="spy-grid">
-          {["mix", ...packs, "custom"].map((key) => {
-            const Icon = symbols[key];
-            return <button type="button" key={key} aria-pressed={pack === key} onClick={() => change({ pack: key })}>
-              <Icon size={23} weight="duotone" aria-hidden="true" />{t("imp." + key)}
-            </button>;
-          })}
-        </div>
+        {/* The mix first, since it is what most tables want, then the group's own words, then one category alone. */}
+        <div className="spy-grid">{["mix", "custom"].map(choice)}</div>
+        {pack === "custom" && <>
+          <label>{t("imp.words")}
+            <textarea rows={3} maxLength={2100} autoComplete="off" autoFocus value={text}
+              onChange={(e) => change({ text: e.target.value })} />
+          </label>
+          <label><span>{t("imp.hint")} <small>{t("common.optional")}</small></span>
+            <input maxLength={40} autoComplete="off" value={hint} onChange={(e) => change({ hint: e.target.value })} />
+          </label>
+        </>}
+        <div className="spy-grid spy-packs">{packs.map(choice)}</div>
       </fieldset>
-      {pack === "custom" && <>
-        <label>{t("imp.words")}
-          <textarea rows={3} maxLength={2100} autoComplete="off" autoFocus value={text}
-            onChange={(e) => change({ text: e.target.value })} />
-        </label>
-        <label><span>{t("imp.hint")} <small>{t("common.optional")}</small></span>
-          <input maxLength={40} autoComplete="off" value={hint} onChange={(e) => change({ hint: e.target.value })} />
-        </label>
-      </>}
       <div className="go-dock">
         <p className={problem ? "dock-note" : "dock-note dock-note--hint"} role="status">
           {problem || t("common.playerCount", { count: names.length }) + " · " + t("imp." + pack)}

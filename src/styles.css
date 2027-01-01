@@ -942,9 +942,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 :is(.team-score .team-name, .turn-callout strong, .team-tick > span:not(.mascot), .standing-name,
   .final-row > strong, .vote-names .button > span, .next-pick-names .button, .card-for-name, .picker-line, .results h1,
   .editor-category span, .page-context, .quiz-choices li, .segmented button, .saved-game h4, .setup-game-copy h2,
-  .resume-card h3, .dragon-award strong, .midnight-friends li, .midnight-answer strong, .bid-name, .rank-name, .auction-turn strong,
+  .resume-card h3, .dragon-award strong, .bid-name, .rank-name, .auction-turn strong,
   .feedback-message, .place-answer, .award-title > span, .chip-name, .topten-outside > span, .friends-offer > .button > span,
-  .running-game-name, .midnight-foretold strong) {
+  .running-game-name) {
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 9 4 3;
@@ -2114,7 +2114,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .game-card:active .card-cta:not(:disabled) { transform: translateY(1px) scale(.975); }
 
 /* The making and setup pages arrive in order: the heading, the intro, then the two panels. */
-.standard-page:not(.play-page, .party-play) > :is(h1, .intro, .new-year-heading) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
+.standard-page:not(.play-page, .party-play) > :is(h1, .intro, .picture-heading) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
 .standard-page:not(.play-page, .party-play) > .intro { animation-delay: 90ms; }
 :is(.editor-grid, .setup-grid) > * { animation: scene-arrive 760ms var(--ease-calm) 260ms backwards; }
 :is(.editor-grid, .setup-grid) > :nth-child(2) { animation-delay: 380ms; }
@@ -2831,151 +2831,6 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .step-link::after { content: ""; position: absolute; inset: -11px; }
 .step-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 14px; }
 @media (hover: hover) { .step-link:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; } }
-
-/* The badge a season's game carries over its name in the library. */
-.game-card .season-badge { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 5px; padding: 3px 10px 3px 8px; border-radius: 20px; background: var(--yellow-wash); color: #5b3a05; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; line-height: 1.2; }
-
-/* Parts of a card of Countdown to Midnight: the row of friends with the cards each has won, what the last card left
-   the table with, the card's kind, its answer and the question the host answers. */
-.midnight-friends { margin: 0; }
-.midnight-won { display: inline-flex; align-items: center; gap: 2px; color: var(--gold-deep); font-size: 12px; font-weight: 800; }
-.turn-order li[data-state="lit"] .midnight-won { color: var(--gold); }
-.midnight-recap { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 16px 6px 6px; border: 1px solid #e7cf9c; border-radius: 24px; background: linear-gradient(135deg, #fbefd6, #fdf8ea 70%); color: #56380a; animation: result-arrive 560ms var(--ease-bounce) backwards; }
-/* In a narrow column the drops keep one line and the words take the next, never a word a line beside them. */
-.midnight-recap .drink-line { flex-wrap: wrap; row-gap: 2px; margin: 0; color: #56380a; font-size: clamp(15px, 1.4vw, 18px); }
-.midnight-kind { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 10px; border-radius: 20px; background: #fbefd6; color: #6b4108; font-weight: 750; }
-.midnight-answer { scroll-margin-block: 24px 170px; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 18px 0 0; padding: 10px 18px; border-radius: 14px; background: var(--blue-wash); animation: result-arrive 520ms var(--ease-bounce); }
-.midnight-answer span { color: var(--muted); font-size: 13px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
-.midnight-answer strong { color: var(--accent); font: 900 clamp(24px, 3vw, 38px)/1.1 var(--display); overflow-wrap: anywhere; }
-.midnight-note { margin: 10px 0 0; color: var(--muted); }
-.midnight-decide { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
-.midnight-decide > .midnight-ask { flex: 1 1 100%; margin: 0; color: var(--ink); font-weight: 700; text-align: right; }
-.midnight-awards { justify-content: flex-start; margin-bottom: 4px; }
-@media (max-width: 740px) {
-  .midnight-decide > .midnight-ask { text-align: left; }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .midnight-recap { padding-block: 4px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .midnight-recap, .midnight-answer { animation: none; }
-}
-
-/* Countdown to Midnight, the New Year's Eve special. A clock hangs in a night sky over a row of rooftops, and its
-   hands move on by themselves with every card; at midnight the sky is full of fireworks. The cards are the card
-   games' own. */
-[data-party="midnight"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
-.midnight-night {
-  position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center; align-content: start; gap: 12px; min-width: 0;
-  padding: clamp(18px, 2.4vw, 30px) clamp(14px, 1.6vw, 22px) clamp(48px, 5vw, 70px); border-radius: 22px; color: #fffefa;
-  background:
-    radial-gradient(circle at 30% 40%, rgb(255 254 250 / .7) 0 1.2px, transparent 1.8px) 0 0 / 53px 47px,
-    radial-gradient(circle at 70% 70%, rgb(255 254 250 / .45) 0 1px, transparent 1.5px) 11px 19px / 37px 41px,
-    linear-gradient(180deg, #0620aa, #0b1a72 62%, #16206b);
-  box-shadow: inset 0 0 0 4px #0d1f7a, inset 0 0 0 6px rgb(255 206 97 / .5), 0 18px 40px rgb(17 26 78 / .2);
-}
-.midnight-roofs { position: absolute; z-index: -1; right: 6px; bottom: 6px; left: 6px; width: calc(100% - 12px); height: clamp(30px, 4vw, 50px); border-radius: 0 0 16px 16px; fill: #070f42; }
-.midnight-clock { display: block; width: min(100%, 260px); height: auto; overflow: visible; }
-.clock-rim { fill: #e5ad45; stroke: #fff3cc; stroke-width: 3; }
-.clock-face { fill: #fffaf1; }
-.clock-mark { stroke: #8e93b3; stroke-width: 3; stroke-linecap: round; }
-.clock-mark[data-quarter] { stroke: var(--ink); stroke-width: 5; }
-/* Midnight is where the night is going, so its mark is the largest. A numeral there would lie under the hands. */
-.clock-mark[data-twelve] { stroke: #d8902a; stroke-width: 11; }
-.clock-hand { transform: rotate(var(--turn)); transform-box: view-box; transform-origin: 100px 100px; transition: transform 1100ms var(--ease-travel); }
-.clock-hand line { stroke: var(--ink); stroke-width: 9; stroke-linecap: round; }
-.clock-minute line { stroke: var(--accent); stroke-width: 6; }
-.clock-pin { fill: #e5ad45; stroke: var(--ink); stroke-width: 2.5; }
-.midnight-time { margin: 0; font: 900 clamp(22px, 2.3vw, 34px)/1.1 var(--display); letter-spacing: -.03em; white-space: nowrap; }
-.midnight-night[data-struck] .midnight-clock { filter: drop-shadow(0 0 18px rgb(255 206 97 / .7)); }
-.midnight-recap { padding-inline: 14px; border-radius: 16px; }
-
-.midnight-fireworks { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
-.midnight-fireworks svg { position: absolute; translate: -50% -50%; color: var(--gold); animation: midnight-burst 2600ms var(--ease-settle) calc(var(--order) * 420ms) 4 backwards; }
-.midnight-fireworks svg[data-tone="1"] { color: #ff8a6b; }
-.midnight-fireworks svg[data-tone="2"] { color: #9fd0ff; }
-.midnight-fireworks line { stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
-@keyframes midnight-burst { 0% { transform: scale(.05); opacity: 0; } 12% { opacity: 1; } 55% { transform: scale(1.15); opacity: 1; } 88%, 99% { transform: scale(1.25); opacity: 0; } 100% { transform: none; opacity: 1; } }
-
-.midnight-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.midnight-card > :not(.card-watermark) { position: relative; z-index: 1; }
-.midnight-card .card-for-name { color: var(--accent); }
-/* The card fits a low laptop window with its answer showing. */
-@media (min-width: 900px) and (min-height: 501px) {
-  .midnight-card.party-card.question-panel { padding-block: clamp(18px, 3.4vh, 38px); }
-  .midnight-card.party-card.question-panel h1 { font-size: clamp(27px, min(3.9vw, 5.6vh), 60px); }
-  .midnight-card .midnight-answer { margin-top: clamp(8px, 1.8vh, 18px); padding-block: 7px; }
-  .midnight-card :is(.party-card-footer, .party-instruction) { margin-top: clamp(10px, 2.2vh, 26px); }
-}
-.midnight-card .midnight-kind { margin-left: auto; }
-/* One colour, not a sweep of two: the button docked at a phone's foot stands on a strip of the same. */
-.midnight-card[data-kind="midnight"] { --party-card: #fdf3da; }
-/* The count gives way before the kind of card takes a row of its own. */
-.midnight-card .round-progress { flex: 1 1 92px; width: auto; max-width: 230px; min-width: 0; }
-.midnight-card .party-card-meta { align-items: center; margin-bottom: clamp(12px, 2.4vw, 30px); }
-.midnight-shout { color: #3a2502; background: var(--gold); }
-@media (hover: hover) { .midnight-shout:hover:not(:disabled) { color: #3a2502; background: #ffd983; } }
-.midnight-preview .midnight-night { margin: clamp(12px, 2vw, 20px); }
-.midnight-preview .midnight-clock { width: min(56%, 190px); }
-
-.midnight-results > .midnight-night { width: 100%; margin-bottom: 20px; }
-.midnight-results .midnight-clock { width: clamp(88px, 12vw, 150px); }
-.midnight-results .midnight-night h1 { margin: 0; color: #fffefa; font-size: clamp(30px, 5vw, 64px); text-align: center; text-wrap: balance; }
-.midnight-foretold { width: 100%; max-width: 720px; margin-top: 18px; }
-.midnight-foretold h2 { margin: 0 0 8px; font-size: clamp(19px, 2vw, 25px); }
-.midnight-foretold ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.midnight-foretold li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 18px; padding: 10px 16px; border-radius: 14px; background: var(--blue-wash); }
-.midnight-foretold li > span { flex: 1 1 15em; min-width: 0; }
-.midnight-foretold li > strong { min-width: 0; color: var(--accent); font: 850 clamp(17px, 1.8vw, 21px)/1.2 var(--display); overflow-wrap: anywhere; }
-.midnight-standings li { --team-color: var(--accent); }
-.midnight-standings strong { color: var(--ink); font-size: clamp(17px, 1.9vw, 23px); }
-
-.game-art[data-format="midnight"] { --art-surface: var(--yellow-wash); --art-motion: art-pop; }
-@keyframes art-pop { 18% { transform: rotate(-14deg); } 34% { transform: rotate(10deg); } 50% { transform: translateY(-7px) rotate(-4deg) scale(1.14); } 74% { transform: translateY(1px) scaleY(.94); } }
-
-@media (min-width: 900px) and (min-height: 501px) {
-  .midnight-stage { grid-template-columns: minmax(250px, 330px) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; column-gap: clamp(22px, 2.6vw, 40px); }
-  .midnight-stage > .midnight-deck { grid-column: 2; grid-row: 1 / span 2; }
-}
-/* On an upright phone or tablet the night is a strip over the card: the clock, the time and what the last card
-   left the table with. The names are on the cards, so the row of friends is left out. */
-@media (max-width: 899px) {
-  .midnight-stage { gap: 12px; }
-  .midnight-stage > .midnight-friends { display: none; }
-  .midnight-stage > .midnight-night { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 2px 14px; min-height: 100px; padding: 12px 14px; border-radius: 18px; }
-  .midnight-stage .midnight-clock { grid-row: 1 / span 2; width: 76px; }
-  .midnight-stage .midnight-time { align-self: center; grid-column: 2; grid-row: 1 / span 2; }
-  .midnight-stage .midnight-night:has(.midnight-recap) .midnight-time { grid-row: 1; align-self: end; font-size: 19px; }
-  .midnight-stage .midnight-recap { grid-column: 2; grid-row: 2; align-self: start; padding: 4px 10px; }
-  .midnight-stage .midnight-recap .drink-line { font-size: 14px; line-height: 1.25; }
-  .midnight-stage .midnight-recap .sip-drops { display: none; }
-  .midnight-stage .midnight-roofs { height: 22px; opacity: .8; }
-  .midnight-play > .play-toolbar { flex-wrap: nowrap; }
-  .midnight-play > .play-toolbar > div { flex: none; flex-wrap: nowrap; gap: 8px; }
-}
-/* A short phone: the card starts higher, so it can be read above its docked buttons. */
-@media (max-width: 899px) and (max-height: 700px) and (orientation: portrait) {
-  .midnight-stage > .midnight-night { min-height: 0; padding-block: 9px; }
-  .midnight-stage .midnight-clock { width: 58px; }
-  .midnight-card.party-card.question-panel { padding-top: 14px; }
-  .midnight-card.party-card.question-panel h1 { font-size: clamp(22px, 7vw, 28px); line-height: 1.12; }
-  .midnight-card .card-for-name { font-size: 18px; }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .midnight-stage { grid-template-columns: minmax(150px, .32fr) minmax(0, 1fr); align-items: start; column-gap: 16px; }
-  .midnight-stage > .midnight-night { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; padding: 12px 10px 30px; }
-  .midnight-stage :is(.midnight-clock, .midnight-time, .midnight-recap), .midnight-stage .midnight-night:has(.midnight-recap) .midnight-time { grid-column: 1; grid-row: auto; align-self: center; }
-  .midnight-stage .midnight-clock { width: 104px; }
-  .midnight-card.party-card.question-panel { padding-top: 12px; }
-  /* The question stands beside its two answers, so the dock is one row and the card is read above it. */
-  .midnight-card .midnight-decide { flex-wrap: nowrap; align-items: center; width: 100%; }
-  .midnight-card .midnight-decide > .midnight-ask { flex: 1 1 0; min-width: 0; line-height: 1.2; }
-  .midnight-card .midnight-decide > .button { flex: 0 1 auto; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .clock-hand { transition: none; }
-  .midnight-fireworks svg, .midnight-recap { animation: none; }
-}
 
 /* Under the Hammer, the guess-the-price game. A lot is a card of the card games' kind; the friends' bids are a row
    of paddles' worth of chips, the bid is typed in a field with its digits set apart, and when the hammer falls a
@@ -3763,8 +3618,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .list-edit > ol, .list-edit--outside > ol { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Light the Fuse, the New Year's special among the drinking games. The whole game is one night sky: the hour at the
-   top, what the last firework said in the middle, and five rockets in their bottles at the foot. The sky is as tall
+/* Light the Fuse. The whole game is one night sky: how many fireworks are left at the top, what the last one said in
+   the middle, and five rockets in their bottles at the foot. The sky is as tall
    as the screen leaves room for, so the rockets are always under the thumb. */
 [data-party="fireworks"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
 .fw-sky {
@@ -3799,9 +3654,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .fw-far line { stroke: var(--tone); stroke-width: 1.6; stroke-linecap: round; }
 @keyframes fw-far { 0% { transform: scale(.1); opacity: 0; } 4% { opacity: .85; } 15% { transform: scale(1); opacity: .6; } 24%, 100% { transform: scale(1.12) translateY(4px); opacity: 0; } }
 
-.fw-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding-bottom: 12px; font-size: 15px; font-weight: 700; }
-.fw-clock { display: inline-flex; align-items: center; gap: 7px; color: var(--gold); font: 800 clamp(18px, 1.9vw, 24px)/1 var(--display); font-variant-numeric: tabular-nums; }
-.fw-count { color: rgb(255 250 241 / .85); font-variant-numeric: tabular-nums; }
+.fw-top { position: relative; display: flex; align-items: center; padding-bottom: 12px; }
+.fw-left { color: var(--gold); font: 800 clamp(18px, 1.9vw, 24px)/1 var(--display); font-variant-numeric: tabular-nums; }
 .fw-progress { position: absolute; right: 0; bottom: 0; left: 0; display: block; width: 100%; height: 4px; overflow: hidden; appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; background: rgb(255 250 241 / .18); }
 .fw-progress::-webkit-progress-bar { background: transparent; }
 .fw-progress::-webkit-progress-value { border-radius: 4px; background: var(--gold); transition: width 700ms var(--ease-calm); }
@@ -3895,19 +3749,19 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .fw-sky .fw-ten { margin: 0; color: var(--gold); font: 900 clamp(150px, min(34vw, 44vh), 380px)/.9 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.06em; text-shadow: 0 0 60px rgb(255 206 97 / .45); animation: fw-count 900ms var(--ease-settle); }
 .fw-sky .fw-ten[data-last] { color: #fffaf1; }
 @keyframes fw-count { from { transform: scale(1.5); opacity: 0; } }
-.fw-sky .fw-midnight { min-height: 56px; margin: 12px 0 24px; padding-inline: 30px; background-color: #f3c55f; color: #3f2804; font-size: clamp(18px, 1.6vw, 22px); font-weight: 850; box-shadow: 0 5px 0 #a06a12, 0 14px 26px rgb(5 13 74 / .5); }
-@media (hover: hover) { .fw-sky .fw-midnight:hover:not(:disabled) { background-color: #f9d27a; } }
-.fw-sky .fw-midnight:active { transform: translateY(3px); box-shadow: 0 2px 0 #a06a12, 0 8px 16px rgb(5 13 74 / .5); }
+.fw-sky .fw-finish { min-height: 56px; margin: 12px 0 24px; padding-inline: 30px; background-color: #f3c55f; color: #3f2804; font-size: clamp(18px, 1.6vw, 22px); font-weight: 850; box-shadow: 0 5px 0 #a06a12, 0 14px 26px rgb(5 13 74 / .5); }
+@media (hover: hover) { .fw-sky .fw-finish:hover:not(:disabled) { background-color: #f9d27a; } }
+.fw-sky .fw-finish:active { transform: translateY(3px); box-shadow: 0 2px 0 #a06a12, 0 8px 16px rgb(5 13 74 / .5); }
 .fw-sky .fw-skip.text-button, .fw-sky .fw-skip.text-button:hover:not(:disabled) { min-height: 48px; margin: 12px 0 24px; padding-inline: 18px; border-radius: 999px; background: #0a1560; color: #fffaf1; text-decoration-color: rgb(255 250 241 / .6); }
 .fw-footer { margin: 12px 4px 0; color: var(--muted); font-size: 14px; text-align: center; }
 
-/* Midnight, and the evening's tally under it. */
-.fw-sky--midnight { grid-template-rows: minmax(0, 1fr); min-height: clamp(380px, 62dvh, 620px); padding-bottom: clamp(70px, 12vh, 130px); }
-.fw-sky--midnight .fw-verdict { grid-row: 1; }
-.fw-year { margin: 0; color: var(--gold); font: 900 clamp(76px, min(17vw, 26vh), 210px)/.86 var(--display); letter-spacing: -.05em; text-shadow: 0 0 50px rgb(255 206 97 / .5); animation: name-land 900ms var(--ease-bounce) backwards; }
-.fw-sky--midnight .fw-burst :is(b, i) { animation-duration: 3.2s; animation-iteration-count: infinite; animation-fill-mode: both; }
-.fw-sky--midnight .fw-burst b { animation-name: fw-flash-again; }
-.fw-sky--midnight .fw-burst i { animation-name: fw-spark-again; }
+/* The finale, and the evening's tally under it. */
+.fw-sky--finale { grid-template-rows: minmax(0, 1fr); min-height: clamp(380px, 62dvh, 620px); padding-bottom: clamp(70px, 12vh, 130px); }
+.fw-sky--finale .fw-verdict { grid-row: 1; }
+.fw-sky .fw-cheers { margin: 0; color: var(--gold); font: 900 clamp(60px, min(17vw, 26vh), 190px)/1 var(--display); letter-spacing: -.045em; text-shadow: 0 0 50px rgb(255 206 97 / .5); animation: name-land 900ms var(--ease-bounce) backwards; }
+.fw-sky--finale .fw-burst :is(b, i) { animation-duration: 3.2s; animation-iteration-count: infinite; animation-fill-mode: both; }
+.fw-sky--finale .fw-burst b { animation-name: fw-flash-again; }
+.fw-sky--finale .fw-burst i { animation-name: fw-spark-again; }
 @keyframes fw-flash-again { 0% { transform: scale(.05); opacity: 0; } 3% { opacity: .8; } 20%, 100% { transform: scale(1.1); opacity: 0; } }
 @keyframes fw-spark-again {
   0% { transform: rotate(var(--turn)) translateY(0) scale(.5, .3); opacity: 0; }
@@ -3941,7 +3795,7 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .fw-sky .fw-line[data-long] { font-size: clamp(24px, 7.6vw, 36px); }
   .fw-top { padding-bottom: 10px; }
   .fw-rockets { --pad: 64px; }
-  .fw-sky--midnight { min-height: min(56dvh, 460px); }
+  .fw-sky--finale { min-height: min(56dvh, 460px); }
   .fireworks-results .dragon-awards { justify-content: center; }
   .fw-burst { --r: calc(clamp(110px, 38vw, 170px) * var(--size)); }
 }
@@ -3961,90 +3815,20 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .fw-turn { font-size: 17px; }
   .fw-sky .fw-ten { font-size: min(46vh, 190px); }
   .fw-footer { margin-top: 6px; font-size: 13px; }
-  .fw-sky--midnight { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding-bottom: 60px; }
-  .fw-sky--midnight .fw-verdict { grid-row: 1; padding-bottom: 0; }
-  .fw-year { font-size: min(30vh, 120px); }
+  .fw-sky--finale { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding-bottom: 60px; }
+  .fw-sky--finale .fw-verdict { grid-row: 1; padding-bottom: 0; }
+  .fw-sky .fw-cheers { font-size: min(28vh, 110px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .fw-air .fw-flight, .fw-puff, .fw-far { display: none; }
-  .fw-verdict > *, .fw-verdict[data-flying] > *, .fw-sky[data-kind] .fw-verdict[data-flying], .fw-turn[data-flying], .fw-ten, .fw-year,
+  .fw-verdict > *, .fw-verdict[data-flying] > *, .fw-sky[data-kind] .fw-verdict[data-flying], .fw-turn[data-flying], .fw-sky .fw-ten, .fw-sky .fw-cheers,
   .fw-town-windows rect, .fw-pad > [data-new] .fw-rocket-body { animation: none; }
   /* The bursts stand still in the sky behind the line. */
-  .fw-burst :is(b, i), .fw-sky--midnight .fw-burst :is(b, i) { animation: none; }
+  .fw-burst :is(b, i), .fw-sky--finale .fw-burst :is(b, i) { animation: none; }
 }
 
-/* ---- Quiz of the Year, the New Year's special among the trivia games ----
-   Played like the Quickfire Quiz; what is its own is the calendar leaf that says which month is being asked
-   about, the story read out with an answer, and the builder's two questions: where from, and what about. */
-.game-art[data-format="year"] { --art-surface: #d9e2ff; --art-motion: art-paper; }
-@keyframes art-paper {
-  0%, 100% { transform: rotate(0) translateY(0); }
-  22% { transform: rotate(-11deg) translateY(-4%); }
-  48% { transform: rotate(7deg) translateY(-9%); }
-  74% { transform: rotate(-3deg) translateY(-2%); }
-}
-
-/* Where the table is from: tiles like the topics', with a flag each, of which one is always picked. */
-.country-picker .topic-grid button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 5px 12px rgb(36 78 135 / .2); }
-.country-picker .topic-grid button[aria-checked="true"] > svg:first-child { color: inherit; }
-.country-flag { flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgb(17 26 78 / .16); }
-.topic-grid button[aria-checked="true"] > .country-flag { box-shadow: 0 0 0 1.5px #fffaf0; }
-.country-picker input { border-radius: 30px; padding-inline: 16px; animation: scene-arrive 420ms var(--ease-settle) backwards; }
-.area-picker .topic-grid button:last-child:nth-child(odd) { grid-column: 1 / -1; }
-@container (min-width: 600px) {
-  .country-picker .topic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .area-picker .topic-grid button:last-child:nth-child(odd) { grid-column: auto; }
-}
-@media (hover: hover) {
-  .country-picker .topic-grid button[aria-checked="true"]:hover { background: var(--accent); border-color: var(--accent); }
-}
-
-/* The twelve questions of a draft, by month: a small wall calendar. */
-.item-picker--year { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.item-picker--year button { min-width: 0; padding-inline: 2px; font-size: 15px; }
-/* Under each month stands what its question is worth: the harder ones are worth more. */
-.item-picker--year button:has(small) { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 48px; line-height: 1.1; }
-.item-picker--year button small { font-size: 12px; font-weight: 700; opacity: .72; }
-.item-picker--year:has(small) { margin-bottom: 8px; }
-.draft-fields .worth-note { margin: 0 0 16px; }
-@media (max-width: 480px) { .item-picker--year { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-
-/* A leaf torn off the calendar, a touch off straight, over the question it belongs to. */
-.month-leaf { display: inline-grid; flex: none; justify-items: center; min-width: 96px; margin: 0; overflow: hidden; border-radius: 9px; background: #fffdf6; box-shadow: 0 0 0 1px rgb(17 26 78 / .14), 0 5px 12px rgb(17 26 78 / .13); rotate: -2.4deg; }
-.month-leaf small { justify-self: stretch; padding: 2px 10px 3px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 750; line-height: 1.25; letter-spacing: .09em; text-align: center; }
-.month-leaf strong { padding: 4px 13px 6px; color: var(--ink); font: 800 clamp(18px, 1.9vw, 24px)/1.15 var(--display); white-space: nowrap; }
-.question-top:has(.month-leaf) { align-items: center; justify-content: flex-start; }
-.question-top:has(.month-leaf) .page-context { margin: 0; }
-.question-top:has(.month-leaf) .point-count { margin-left: auto; }
-.turn-enter .month-leaf { transform-origin: 50% 0; animation: month-turn 720ms var(--ease-settle) 120ms backwards; }
-@keyframes month-turn { from { opacity: 0; transform: perspective(500px) rotateX(-82deg); } }
-.month-leaf strong::first-letter { text-transform: uppercase; }
-.answer-row:has(.sold-story) { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 14px; margin-bottom: 17px; }
-.answer-row:has(.sold-story) .revealed-answer { margin: 0; }
-.answer-row .sold-story { flex: 1 1 340px; align-items: center; }
-.answer-row .sold-story > svg { margin-top: 0; }
-.turn-enter .revealed-answer + .sold-story { animation: scene-arrive 480ms var(--ease-settle) 260ms backwards; }
-.results .year-wish:not(.page-context) { color: var(--accent); font: 800 clamp(20px, 2.6vw, 30px)/1.2 var(--display); }
-@media (max-width: 480px) {
-  .question-top:has(.month-leaf) { gap: 11px; }
-  .month-leaf { min-width: 82px; }
-  .month-leaf strong { padding: 3px 10px 5px; font-size: 17px; }
-  .question-top:has(.month-leaf) .page-context { font-size: 14px; line-height: 1.25; }
-}
-/* A harder question is worth more, so on the smallest phones the question's number gives its room to the points:
-   the month says where in the year the game is. It is still read out. */
-@media (max-width: 359px) {
-  .question-top:has(.month-leaf) .page-context { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .play-page .month-leaf { display: inline-flex; align-items: center; min-width: 0; rotate: none; }
-  .play-page .month-leaf small { padding: 4px 8px; }
-  .play-page .month-leaf strong { padding: 2px 10px; font-size: 16px; }
-  .play-page .answer-row:has(.sold-story) { margin-bottom: 10px; }
-}
-
-/* A shared New Year's invitation. On phones the description gets its own line below the picture. */
-.new-year-heading {
+/* A game's first page with a picture of its own over it. On phones the description gets its own line below it. */
+.picture-heading {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -4058,7 +3842,7 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   background: linear-gradient(110deg, #101e77, #0b2aa5 58%);
   color: var(--panel);
 }
-.new-year-heading img {
+.picture-heading img {
   position: absolute;
   z-index: -1;
   right: 0;
@@ -4069,19 +3853,17 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   object-position: 64% 42%;
   mask-image: linear-gradient(to right, transparent, black 25%);
 }
-.new-year-label { display: flex; align-items: center; gap: 7px; color: var(--gold); font-size: 15px; font-weight: 800; }
-.new-year-label svg { flex: none; }
-.new-year-heading h1 {
-  margin: 12px 0 0;
+.picture-heading h1 {
+  margin: 0;
   font: 950 clamp(36px, 4.65vw, 66px)/1 var(--display);
   letter-spacing: -.05em;
   text-wrap: balance;
   hyphens: auto;
 }
-.new-year-intro { max-width: 46ch; font-size: clamp(16px, 1.36vw, 20px); font-weight: 550; line-height: 1.35; text-wrap: pretty; }
+.picture-intro { max-width: 46ch; font-size: clamp(16px, 1.36vw, 20px); font-weight: 550; line-height: 1.35; text-wrap: pretty; }
 @media (max-width: 740px) {
-  .new-year-heading { min-height: 0; padding: 0; gap: 0; border-radius: 17px; margin-bottom: 16px; }
-  .new-year-heading > div {
+  .picture-heading { min-height: 0; padding: 0; gap: 0; border-radius: 17px; margin-bottom: 16px; }
+  .picture-heading > div {
     grid-area: 1 / 1;
     display: grid;
     align-content: center;
@@ -4089,8 +3871,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
     min-height: clamp(104px, 26vw, 150px);
     padding: 14px 0 14px 16px;
   }
-  .new-year-heading h1 { margin-top: 9px; font-size: clamp(26px, 7.5vw, 43px); line-height: 1.02; }
-  .new-year-heading img {
+  .picture-heading h1 { font-size: clamp(26px, 7.5vw, 43px); line-height: 1.02; }
+  .picture-heading img {
     grid-area: 1 / 1 / 2 / 2;
     width: 72%;
     height: auto;
@@ -4100,105 +3882,38 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
     mask-image: linear-gradient(to right, transparent 26%, black 47%), linear-gradient(to top, black 83%, transparent);
     mask-composite: intersect;
   }
-  .new-year-label { gap: 5px; font-size: 13px; line-height: 1.2; }
-  .new-year-intro { max-width: none; padding: 11px 16px 13px; background: #101e77; font-size: 15px; }
+  .picture-intro { max-width: none; padding: 11px 16px 13px; background: #101e77; font-size: 15px; }
 }
 @media (max-width: 370px) {
-  .new-year-heading > div { padding-left: 12px; }
-  .new-year-heading h1 { font-size: 24px; }
-  .new-year-label { font-size: 12px; }
+  .picture-heading > div { padding-left: 12px; }
+  .picture-heading h1 { font-size: 24px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .new-year-heading { min-height: 0; margin-bottom: 12px; }
-  .new-year-heading h1 { font-size: 28px; }
-  .new-year-heading > div { min-height: 0; }
+  .picture-heading { min-height: 0; margin-bottom: 12px; }
+  .picture-heading h1 { font-size: 28px; }
+  .picture-heading > div { min-height: 0; }
 }
 
 /* Show the length of every game before the host picks one. */
-:is(.fireworks-setup, .midnight-setup) .segmented button { font-size: 18px; font-weight: 800; padding-block: 8px; }
-:is(.fireworks-setup, .midnight-setup) .segmented small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; }
-:is(.fireworks-setup, .midnight-setup) .segmented button:not([aria-checked="true"]) small { color: var(--muted); }
-:is(.fireworks-setup, .midnight-setup) .segmented, :is(.fireworks-setup, .midnight-setup) .segmented::before { border-radius: 18px; }
-.midnight-stage .midnight-time { color: var(--gold); font-variant-numeric: tabular-nums; }
-.midnight-stage .midnight-kind { color: #523606; background: var(--yellow-wash); }
-.midnight-card .party-instruction .drink-line { padding: 10px 13px; border-radius: 12px; background: #f9f0da; }
+.fireworks-setup .segmented button { font-size: 18px; font-weight: 800; padding-block: 8px; }
+.fireworks-setup .segmented small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; }
+.fireworks-setup .segmented button:not([aria-checked="true"]) small { color: var(--muted); }
+.fireworks-setup .segmented, .fireworks-setup .segmented::before { border-radius: 18px; }
 .fw-opening .fw-burst { --r: calc(clamp(80px, 14vw, 190px) * var(--size)); }
 .fw-opening .fw-burst i { opacity: .8; }
 .fw-launch button.fw-pad { background: linear-gradient(transparent 5%, rgb(255 250 241 / .09)); box-shadow: inset 0 -2px rgb(255 250 241 / .15); }
 .fw-launch .fw-rockets { gap: clamp(2px, .7vw, 9px); }
 
-/* The quiz starts with a live brief. Once it is written, give the editable draft more room. */
-@media (min-width: 901px) {
-  [data-year] .editor-grid:has(.year-preview) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-}
 @media (min-width: 901px) and (min-height: 760px) {
-  [data-year] .draft-panel:has(.year-preview), .midnight-preview, .fireworks-preview { position: sticky; top: 18px; }
+  .fireworks-preview { position: sticky; top: 18px; }
 }
-[data-year] .brief-panel legend { letter-spacing: -.04em; }
-[data-year] .brief-panel label > small { margin-left: 0; line-height: 1.4; }
-.brief-panel .area-picker .text-button { min-height: 44px; margin-block: -8px; color: var(--accent); font-size: 14px; }
-.area-picker .text-button:disabled { visibility: hidden; }
-.area-picker .topic-grid button[aria-pressed="true"], .fireworks-kinds button[aria-pressed="true"] {
+.fireworks-kinds button[aria-pressed="true"] {
   background: var(--blue-wash);
   border-color: var(--accent);
   color: var(--ink);
   box-shadow: none;
 }
-.area-picker .topic-check, .fireworks-kinds .topic-check { top: -5px; right: -4px; border-color: var(--accent); background: var(--accent); color: var(--field); }
-.year-preview { background: var(--field); border-radius: 14px; }
-.year-preview .year-preview-title {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background: var(--blue-wash);
-  color: var(--ink);
-}
-.year-preview h2 { font-size: clamp(24px, 2.35vw, 32px); }
-.year-preview .game-art { width: 54px; height: 54px; background: transparent; color: var(--accent); rotate: -6deg; }
-.year-preview ul { margin: 0; padding: 2px clamp(14px, 1.7vw, 24px); list-style: none; }
-.year-preview li { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; font-weight: 650; overflow-wrap: anywhere; }
-.year-preview li + li { border-top: 1px solid #dfe1ea; }
-.year-preview li svg { flex: none; color: var(--accent); }
-.year-preview[data-busy]::after { top: auto; bottom: 0; }
-.year-how { margin: 20px 0 6px; font-size: 19px; }
-.year-how + p { margin-bottom: 10px; }
-.year-how ~ .field-note { margin: 0; }
-[data-year] .draft-fields textarea { field-sizing: content; min-height: 48px; }
-[data-year] .answer-edit-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
-[data-year] .answer-edit-grid label { align-content: start; }
-@supports not (field-sizing: content) {
-  [data-year] .draft-fields textarea { min-height: 6em; }
-}
-.item-picker--year button:not([aria-pressed="true"], [data-missing]) { background: var(--field); }
-.item-picker--year button small { opacity: 1; }
-.item-picker--year button[aria-pressed="true"] small { color: var(--yellow-wash); }
-.item-picker--year button[aria-pressed="true"] { box-shadow: 0 3px 0 var(--accent-hover); }
-.play-page[data-format="year"] .quiz-choices li {
-  display: flex;
-  align-items: center;
-  padding-block: 9px;
-  border-radius: 12px;
-  line-height: 1.25;
-}
-.play-page[data-format="year"] .quiz-choices li:not(.correct-choice) { background: var(--field); }
-.play-page[data-format="year"] .quiz-choices li > span {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 1.75em;
-  height: 1.75em;
-  border-radius: 50%;
-  background: var(--blue-wash);
-  font-size: .9em;
-}
-.play-page[data-format="year"] .quiz-choices .correct-choice > span { background: #20533c; color: white; }
-.play-page[data-format="year"] .quiz-choices .other-choice { opacity: 1; color: var(--muted); }
-@media (max-width: 480px) {
-  .play-page[data-format="year"] .quiz-choices li { padding-left: 9px; }
-  .play-page[data-format="year"] .team-tick { gap: 5px; padding-left: 7px; padding-right: 36px; font-size: 15px; }
-  .play-page[data-format="year"] .team-tick::after { right: 8px; }
-  .play-page[data-format="year"] .team-tick .tick-mark { right: 7px; }
-}
+.fireworks-kinds .topic-check { top: -5px; right: -4px; border-color: var(--accent); background: var(--accent); color: var(--field); }
 
 /* Example questions and answers under a game's first page (src/GameGuide.jsx): plain reading, quieter than the
    builder above it. */
@@ -4212,23 +3927,6 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .guide-faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px clamp(20px, 3vw, 40px); margin: 34px 0 0; }
 .guide-faq dt { margin-bottom: 4px; font-weight: 750; }
 .guide-faq dd { max-width: 60ch; margin: 0; color: var(--muted); line-height: 1.5; }
-
-/* The library's pop-up for a season's game (src/Promo.jsx): a small card in the middle of the screen, on a phone
-   too, over a page that is only lightly dimmed. It is a panel of the account panel's kind, drawn quieter. */
-.account-dialog.season-promo { width: min(100% - 32px, 384px); max-height: calc(100% - 28px); margin: auto; border-top: 1px solid var(--line); border-radius: 24px; box-shadow: 0 24px 60px rgb(17 26 78 / .28), 0 3px 10px rgb(17 26 78 / .12); -webkit-user-select: none; user-select: none; }
-.season-promo::backdrop { background: rgb(17 26 78 / .26); }
-.season-promo-sheet { position: relative; display: grid; justify-items: start; padding: 22px 24px 24px; }
-.season-promo .season-badge { display: inline-flex; align-items: center; gap: 5px; max-width: calc(100% - 44px); margin: 0; padding: 3px 10px 3px 8px; border-radius: 20px; background: var(--yellow-wash); color: #5b3a05; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; line-height: 1.2; }
-.season-promo-close { position: absolute; top: 11px; right: 11px; color: var(--muted); }
-@media (pointer: coarse) { .season-promo-close { top: 7px; right: 7px; } }
-@media (hover: hover) { .season-promo-close:hover:not(:disabled) { color: var(--ink); } }
-.season-promo h2 { margin: 14px 0 0; font: 850 clamp(25px, 2vw, 28px)/1.1 var(--display); letter-spacing: -.04em; text-wrap: balance; }
-.season-promo h2:focus { outline: none; }
-.season-promo-text { margin: 7px 0 0; color: var(--muted); font-size: 16.5px; font-weight: 600; line-height: 1.35; }
-/* The two answers side by side; where a language needs more room they stand one under the other. */
-.season-promo-actions { display: flex; flex-wrap: wrap; gap: 9px; width: 100%; margin-top: 20px; }
-.season-promo-actions .button { flex: 1 1 auto; gap: 8px; padding-inline: 18px; white-space: nowrap; }
-@media (max-width: 359px) { .season-promo-sheet { padding: 18px 18px 20px; } .season-promo h2 { font-size: 23px; } .season-promo-actions .button { padding-inline: 14px; } }
 
 /* Building a board or a quiz from the host's own facts (MaterialField in src/Editor.jsx): one box to paste into,
    and under it a bar that fills as the facts come to a whole game. */
@@ -4323,9 +4021,6 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   font: 850 12px/1 var(--display); letter-spacing: .03em; text-transform: uppercase;
   background: #ffccba; color: #702708; rotate: -4deg;
 }
-.game-group--newYear { background: linear-gradient(140deg, #fff1bd, #fff6db 55%, #ffebdb); border-radius: 20px; padding: 18px 20px 4px; }
-.game-group--newYear .game-group-label h3 { overflow-wrap: anywhere; display: flex; gap: 8px; align-items: center; }
-.game-group--newYear .game-group-label svg { flex: none; }
 .game-picker > div { padding: clamp(16px, 4vw, 26px); }
 .game-picker header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .game-picker h2 { margin: 0; font-size: 26px; }
@@ -4342,7 +4037,6 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 }
 @media (max-width: 740px) {
   .pick-game { padding: 8px 12px; font-size: 14px; gap: 6px; }
-  .game-group--newYear { margin-inline: -8px; padding: 14px 8px 3px; border-radius: 16px; }
   .game-meta { font-size: 12px; gap: 5px 10px; }
   .game-meta span { gap: 4px; }
 }

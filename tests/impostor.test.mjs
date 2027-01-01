@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { customWords, dealImpostor, impostorAction, packs, phaseOf, validImpostor, verdict } from "../src/impostor.mjs";
+import { customWords, dealImpostor, impostorAction, maxSeen, packs, phaseOf, restedPacks, validImpostor, verdict } from "../src/impostor.mjs";
 import { languages } from "../src/i18n/languages.mjs";
 import { loadLocale, translator } from "../src/i18n/index.mjs";
 import { resumeProgress } from "../src/resume.mjs";
@@ -12,20 +12,63 @@ const players = ["Alma", "Viggo", "Freja"];
 const deal = (names = players) => dealImpostor(names, { pack: "mix", language: "en" }, impostor, undefined, () => 0);
 const advance = (s, suspect) => impostorAction(s, { type: phaseOf(s), step: s.step, suspect });
 
-test("all five languages can deal the entire mixed pack without repeating a word", async () => {
+test("every language has the same categories, twenty words each, and no word is in two of them", async () => {
+  for (const { code } of languages) {
+    const { impostor: bank, ui } = await loadLocale(code);
+    assert.deepEqual(Object.keys(bank).sort(), [...packs].sort(), code);
+    for (const category of packs) {
+      assert.equal(bank[category].length, 20, `${code} ${category}`);
+      assert.ok(ui["imp." + category]?.trim(), `${code} ${category}`);
+    }
+    const words = Object.values(bank).flat();
+    assert.equal(new Set(words.map((word) => word.toLowerCase())).size, words.length, code);
+    assert.ok(words.every((word) => word.trim() === word && word.length > 0 && word.length <= 40), code);
+    assert.ok(words.length < maxSeen, code);
+  }
+});
+
+test("the mixed pack keeps bringing other categories, and no word comes back, in every language", async () => {
   for (const { code } of languages) {
     const bank = (await loadLocale(code)).impostor;
-    for (const category of packs) assert.equal(bank[category].length, 20);
-    const drawn = new Set();
-    let game;
-    for (let i = 0; i < 80; i++) {
-      game = dealImpostor(players, { pack: "mix", language: code }, bank, game, () => 0);
-      assert.ok(validImpostor(game));
-      assert.ok(bank[game.category].includes(game.word));
-      drawn.add(game.word);
+    for (const random of [() => 0, () => 0.999, Math.random]) {
+      const words = [];
+      const categories = [];
+      let game;
+      for (let i = 0; i < 200; i++) {
+        game = dealImpostor(players, { pack: "mix", language: code }, bank, game, random);
+        assert.ok(validImpostor(game));
+        assert.ok(bank[game.category].includes(game.word));
+        words.push(game.word);
+        categories.push(game.category);
+      }
+      assert.equal(new Set(words).size, 200, code);
+      // A category rests until at least sixteen others have had a turn.
+      const rest = packs.length - restedPacks;
+      categories.forEach((category, i) => assert.ok(!categories.slice(Math.max(0, i - rest), i).includes(category), `${code} ${i} ${category}`));
+      assert.equal(new Set(categories.slice(0, rest + 1)).size, rest + 1);
     }
-    assert.equal(drawn.size, 80, code);
   }
+});
+
+test("a new game goes on from the words the device has had, and a category that is used up starts again", () => {
+  const first = deal();
+  // Only the words are kept between games: no role, no players.
+  const next = dealImpostor(players, { pack: "mix", language: "en" }, impostor, { seen: first.seen }, () => 0);
+  assert.notEqual(next.category, first.category);
+  assert.deepEqual(next.seen, [first.word, next.word]);
+  let game = { seen: ["Pizza", "Penguin"] };
+  const drawn = [];
+  for (let i = 0; i < 20; i++) {
+    game = dealImpostor(players, { pack: "animals", language: "en" }, impostor, game, () => 0);
+    drawn.push(game.word);
+    assert.ok(validImpostor(game));
+  }
+  assert.equal(new Set(drawn).size, 20);
+  assert.equal(drawn.at(-1), "Penguin", "the one from before comes back last");
+  assert.ok(game.seen.includes("Pizza"), "another category keeps its place");
+  const long = dealImpostor(players, { pack: "mix", language: "en" }, impostor, { seen: Array.from({ length: maxSeen }, (_, i) => "w" + i) });
+  assert.equal(long.seen.length, maxSeen);
+  assert.ok(validImpostor(long));
 });
 
 test("personal words support pasted lists, accents and Asian separators, with no repeats across the refill", () => {

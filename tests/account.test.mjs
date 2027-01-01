@@ -4,8 +4,6 @@ import { briefStamp, matchesSaved, accountProblem, draftFromSaved, draftFromShar
   savableFormats, savedGameEntry, savedGameRow, savedLink, shareLink, sharedCodeIn, sharedLinkIn, validEmail, validShareCode } from "../src/account.mjs";
 import { samples } from "../src/samples.mjs";
 import { surpriseGame } from "../src/surprise.mjs";
-import { dealYear, planSteps } from "../src/year.mjs";
-import yearQuestions from "../src/i18n/year/en.mjs";
 import { savedDraft } from "../src/storage.mjs";
 
 const met = (password, repeat) => Object.fromEntries(passwordRules(password, repeat).map(({ id, met: ok }) => [id, ok]));
@@ -63,7 +61,7 @@ test("a link from a password email is told from other addresses", () => {
 });
 
 test("only the games written in the builder can be saved, with their brief and without anything else", () => {
-  assert.deepEqual(savableFormats, ["board", "quiz", "connection", "top10", "year", "likely", "never"]);
+  assert.deepEqual(savableFormats, ["board", "quiz", "connection", "top10", "likely", "never"]);
   const draft = { topic: "Movies", topics: ["movies", "Our trip to Rome"], notes: "Jamie hates pigeons.", difficulty: "hard",
     rounds: 7, game: { ...samples.board, language: "da", extra: "dropped" } };
   const row = savedGameRow("board", draft);
@@ -83,10 +81,8 @@ test("only the games written in the builder can be saved, with their brief and w
 
 test("a saved game opens as the same draft, linked to its copy in the account", () => {
   for (const format of savableFormats) {
-    // Top 10 has no sample game of its own: its ready-made rounds are in the Surprise me library. The New Year's
-    // quiz is dealt from its own collection.
-    const game = samples[format] ?? (format === "year" ? { title: "That Was 2026", items: dealYear(yearQuestions, { country: "DK" }) }
-      : surpriseGame(format));
+    // Top 10 has no sample game of its own: its ready-made rounds are in the Surprise me library.
+    const game = samples[format] ?? surpriseGame(format);
     const draft = { topic: "Ours", difficulty: "easy", game: { ...game, language: "fr" } };
     const opened = draftFromSaved(storedRow(format, draft));
     assert.equal(opened.format, format);
@@ -96,22 +92,15 @@ test("a saved game opens as the same draft, linked to its copy in the account", 
     // The builder keeps the whole draft across a reload, link included.
     assert.deepEqual(savedDraft(format, JSON.parse(JSON.stringify(opened.draft))), opened.draft);
   }
-  // Where the players of a New Year's quiz are from is kept too, so a rewrite still knows.
-  const year = { country: "other", place: "Norway", areas: ["sport", "odd"], difficulty: "hard", game: { title: "2026", language: "en", items: dealYear(yearQuestions) } };
-  const { country, place, areas } = draftFromSaved(storedRow("year", year)).draft;
-  assert.deepEqual({ country, place, areas }, { country: "other", place: "Norway", areas: ["sport", "odd"] });
-  // And so is what each of its questions is worth: the steps go with the game into the account and a shared link.
-  const steps = planSteps(() => 0.4);
-  const worth = { game: { ...year.game, steps } };
-  assert.deepEqual(savedGameRow("year", worth).game.steps, steps);
-  assert.deepEqual(draftFromSaved(storedRow("year", worth)).draft.game.steps, steps);
-  assert.deepEqual(draftFromShared({ format: "year", language: "en", game: savedGameRow("year", worth).game }).draft.game.steps, steps);
-  assert.notEqual(gameStamp("year", worth.game), gameStamp("year", year.game), "a quiz with steps is not the same game as one without");
-  assert.equal("steps" in savedGameRow("year", { game: { ...year.game, steps: [3, 3, 3] } }).game, false, "steps that cannot be read are left out");
   const broken = storedRow("quiz", { game: samples.quiz }, { game: { title: "Half a quiz", items: [] } });
   assert.equal(draftFromSaved(broken), null);
   assert.equal(draftFromSaved(storedRow("quiz", { game: samples.quiz }, { format: "dragon" })), null);
   assert.equal(draftFromSaved(null), null);
+  // A game that was taken out of the site: Quiz of the Year was played like the quiz, and is not opened as one.
+  const year = { format: "year", language: "en", game: { ...samples.quiz, language: "en" } };
+  assert.equal(savedGameRow("year", { game: year.game }), null);
+  assert.equal(draftFromSaved(storedRow("quiz", { game: samples.quiz }, year)), null);
+  assert.equal(draftFromShared(year), null);
 });
 
 test("the stamp tells a draft that still matches its saved copy from one that was changed", () => {

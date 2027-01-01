@@ -1,10 +1,9 @@
 import { isLanguage, listed } from "./i18n/languages.mjs";
 import { readRoster, shuffle } from "./party.mjs";
-import { reviewYear } from "./seasons.mjs";
 
 export const bingoFormat = "bingo";
 // The year a new card is about. The game's name and its texts for search engines say it too (tests/bingo.test.mjs).
-export const bingoYear = reviewYear + 1;
+export const bingoYear = 2027;
 export const squareCount = 24;
 // The middle of the five by five cells: always ticked, and not one of the 24 squares.
 export const freeCell = 12;

@@ -1,7 +1,4 @@
 import {
-  cardKinds, cardsPerHour, maxCardAnswer, maxCardText, maxMidnightPlayers, midnightFormat, midnightHours, midnightState,
-} from "./midnight.mjs";
-import {
   auctionFormat, auctionRounds, auctionState, auctionTwists, lotKinds, maxAuctionPlayers, maxOwnLots, validLot,
 } from "./auction.mjs";
 import {
@@ -13,7 +10,7 @@ import {
 } from "./fireworks.mjs";
 import { bingoDraft, bingoFormat } from "./bingo.mjs";
 import { friendsDraft, friendsFormat, validFriends } from "./friends.mjs";
-import { impostorFormat, packs, validImpostor } from "./impostor.mjs";
+import { impostorFormat, maxSeen, packs, validImpostor } from "./impostor.mjs";
 import { savedLink } from "./account.mjs";
 import { isLanguage } from "./i18n/languages.mjs";
 import { maxMaterial } from "./lore.mjs";
@@ -21,7 +18,6 @@ import { difficulties, finalIndex, formats, hasGameShape, itemCount, maxTeams, m
 import { defaultDrinkLevel, isDrinkLevel, isPartyFormat, twists, vibes } from "./party.mjs";
 import { maxTruthDareTurns, truthDareChoices, truthDareFormat, truthDareTwists } from "./truth-dare.mjs";
 import { topTenFormat, topTenRounds, validTopTenSession } from "./top10.mjs";
-import { elsewhere, isYearCountry, maxPlace, yearAreas, yearFormat } from "./year.mjs";
 
 export function readSaved(key, fallback) {
   try {
@@ -168,25 +164,6 @@ function dragonSession(value) {
   return usable && dragonState(value) !== null;
 }
 
-// A card of Countdown to Midnight holds a text, or a question and its answer. The last one is midnight itself.
-function midnightCard(card, index, cards) {
-  if (!card || typeof card !== "object" || !cardKinds.includes(card.kind)) return false;
-  if ((card.kind === "midnight") !== (index === cards.length - 1)) return false;
-  const text = (value, most) => typeof value === "string" && value.trim() !== "" && value.length <= most;
-  if (card.kind === "quiz") return text(card.question, maxCardText) && text(card.answer, maxCardAnswer);
-  return card.kind === "midnight" || text(card.text, maxCardText);
-}
-
-function midnightSession(value) {
-  const { players, drinks, hours, year, cards, log, revealed } = value;
-  const usable = names(players, 2) && players.length <= maxMidnightPlayers && new Set(players).size === players.length &&
-    isDrinkLevel(drinks) && isLanguage(value.language) && midnightHours.includes(hours) && wholeNumber(year, 2000, 9999) &&
-    Array.isArray(cards) && cards.length === hours * cardsPerHour + 1 && cards.every(midnightCard) &&
-    Array.isArray(log) && typeof revealed === "boolean";
-  // The cards that are done are played through once more: an entry that does not fit its card is refused there.
-  return usable && midnightState(value) !== null;
-}
-
 // A sale of Under the Hammer holds its lots with their prices, the catch each may come with and the bids made.
 function auctionSession(value) {
   const { players, rounds, kinds, specials, ownLots, drinks, lots, twists, log, bids } = value;
@@ -216,7 +193,7 @@ function fireworksSession(value) {
     Array.isArray(kinds) && kinds.every((kind) => chosenKinds.includes(kind)) && texts(ownLines, maxOwnLines, maxSkyLine) &&
     texts(seen, 200, maxSkyLine) && Array.isArray(plan) && plan.length === size && plan.every(firework) &&
     Array.isArray(log) && typeof midnight === "boolean";
-  // The fireworks are lit once more: a rocket too many, or a midnight before the box is empty, is refused there.
+  // The fireworks are lit once more: a rocket too many, or a finale before the box is empty, is refused there.
   return usable && fireworksState(value) !== null;
 }
 
@@ -228,7 +205,6 @@ export function savedSession(value) {
   if (value?.format === dragonFormat) return dragonSession(value) ? value : null;
   if (value?.format === auctionFormat) return auctionSession(value) ? value : null;
   if (value?.format === fireworksFormat) return fireworksSession(value) ? value : null;
-  if (value?.format === midnightFormat) return midnightSession(value) ? value : null;
   // A Top 10 game keeps a place for every team in every round, and scores that are what those places add up to.
   if (value?.format === topTenFormat) {
     return hasGameShape(topTenFormat, value.game) && validTopTenSession(value, { maxTeams }) ? value : null;
@@ -274,11 +250,6 @@ export function savedDraft(format, value) {
     if (typeof draft.forfeit !== "boolean") delete draft.forfeit;
     if (typeof draft.forfeitText !== "string" || draft.forfeitText.length > 4000) delete draft.forfeitText;
   }
-  if (format === yearFormat) {
-    if (draft.country !== "" && draft.country !== elsewhere && !isYearCountry(draft.country)) delete draft.country;
-    if (typeof draft.place !== "string" || draft.place.length > maxPlace) delete draft.place;
-    if (!Array.isArray(draft.areas) || !draft.areas.every((area) => yearAreas.includes(area))) delete draft.areas;
-  }
   if (format === topTenFormat && !wholeNumber(draft.rounds, topTenRounds.min, topTenRounds.max)) delete draft.rounds;
   if (format === auctionFormat) {
     if (!wholeNumber(draft.rounds, auctionRounds.min, auctionRounds.max)) delete draft.rounds;
@@ -297,6 +268,11 @@ export function savedDraft(format, value) {
 // The ready-made lots this device has seen sold in Under the Hammer: short keys, or nothing usable.
 export function savedSeenLots(value) {
   return Array.isArray(value) && value.length <= 400 && value.every((key) => typeof key === "string" && key.length <= 24) ? value : [];
+}
+
+// The Impostor's words this device has had, the latest last, or nothing usable.
+export function savedSeenWords(value) {
+  return Array.isArray(value) && value.length <= maxSeen && value.every((word) => typeof word === "string" && word.length <= 40) ? value : [];
 }
 
 export function savedDrinkLevel(value) {

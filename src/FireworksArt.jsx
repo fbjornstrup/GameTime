@@ -56,7 +56,7 @@ export function Burst({ x = 50, y = 34, tone = "gold", at = 0, size = 1 }) {
   );
 }
 
-// Other people's fireworks over the roofs, small and far away. The closer to midnight, the more of them.
+// Other people's fireworks over the roofs, small and far away. The emptier the box, the more of them.
 const far = [
   { x: 16, y: 58, tone: "gold", time: 7.5, wait: 0.6, from: 0 }, { x: 84, y: 52, tone: "coral", time: 9, wait: 3.2, from: 0.12 },
   { x: 32, y: 66, tone: "sky", time: 8, wait: 5.1, from: 0.35 }, { x: 70, y: 64, tone: "mint", time: 6.6, wait: 1.9, from: 0.55 },

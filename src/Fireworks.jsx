@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  ArrowCounterClockwise, ArrowsHorizontal, ArrowUUpLeft, Champagne, Check, Clock, Confetti, Crosshair, Drop, Eye, Gift, Lightning, Scroll, Sparkle, Timer,
+  ArrowCounterClockwise, ArrowsHorizontal, ArrowUUpLeft, Champagne, Check, Confetti, Crosshair, Drop, Eye, Gift, Lightning, Scroll, Sparkle, Timer,
   UsersThree,
 } from "@phosphor-icons/react";
 import { BackButton, Segmented } from "./Controls.jsx";
@@ -8,8 +8,8 @@ import { letterWidth, longestWord } from "./DragonArt.jsx";
 import { DrinkLevel, DrinkLevelMenu, DrinkLine } from "./DrinkLevel.jsx";
 import { Burst, FarFireworks, RocketArt, tones, Town } from "./FireworksArt.jsx";
 import { useLanguage } from "./Language.jsx";
-import { NewYearHeading } from "./NewYearHeading.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
+import { PictureHeading } from "./PictureHeading.jsx";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 import { nameTail, withName } from "./TruthDare.jsx";
 import { SoundToggle, useShuffleSounds } from "./TurnShuffle.jsx";
@@ -21,13 +21,12 @@ import { createFireworksSounds } from "./fireworks-sounds.mjs";
 import { gameLanguage, listed } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
 import { drinkLevel, readRoster, sips } from "./party.mjs";
-import { comingYear } from "./seasons.mjs";
 
 const kindIcons = {
   you: ArrowUUpLeft, all: Confetti, give: Gift, sides: ArrowsHorizontal, lands: Crosshair, pair: Champagne, dud: Drop,
   battery: Lightning, who: Eye, last: Timer, together: UsersThree, rule: Scroll,
 };
-const haptics = { burst: [8, 560, 34], double: [8, 560, 26, 120, 26], battery: [8, 560, 40, 60, 40, 60, 40, 60, 60], dud: 8, midnight: [60, 90, 60, 90, 60, 90, 160] };
+const haptics = { burst: [8, 560, 34], double: [8, 560, 26, 120, 26], battery: [8, 560, 40, 60, 40, 60, 40, 60, 60], dud: 8, finale: [60, 90, 60, 90, 60, 90, 160] };
 // How long a rocket climbs before it bursts (ms); the sounds keep the same time.
 const flight = 620;
 // While a rocket is in the air a tap lights nothing, so a double tap is one turn. With motion reduced nothing
@@ -58,7 +57,7 @@ export function FireworksSetup({
   const update = (patch) => onUpdate((previous) => ({ ...previous, ...patch }));
   return (
     <div className="standard-page setup-page fireworks-setup" data-party={fireworksFormat}>
-      <NewYearHeading format={fireworksFormat} intro={t("fireworks.intro")} />
+      <PictureHeading format={fireworksFormat} intro={t("fireworks.intro")} />
       <div className="setup-grid">
         <form className="panel" aria-label={t("fireworks.setup")} onSubmit={(event) => {
           event.preventDefault();
@@ -150,15 +149,6 @@ function useFresh(session) {
   return fresh;
 }
 
-// The hour as the screen's language writes it: "11:35 PM", "23.35".
-function clock(language, minutes) {
-  try {
-    return new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit" }).format(new Date(2026, 11, 31, 23, minutes));
-  } catch {
-    return `23:${String(minutes).padStart(2, "0")}`;
-  }
-}
-
 // What a firework writes in the sky, and what the ones it means have to do.
 function skyText(t, language, session, index, count) {
   const { kind, text, target } = session.plan[index];
@@ -195,12 +185,12 @@ export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onB
     try { navigator.vibrate?.(haptics[fresh.cue]); } catch { /* Not every device can buzz. */ }
   }, [fresh, sounds]);
 
-  // The countdown is the table's own: ten seconds to shout along to, and midnight at the end of them. It can be
+  // The countdown is the table's own: ten seconds to shout along to, and the finale at the end of them. It can be
   // skipped, and a reload in the middle of it simply waits to start it again.
   useEffect(() => {
     if (left === null) return undefined;
     if (left === 0) {
-      onAction({ type: "midnight" });
+      onAction({ type: "finale" });
       return undefined;
     }
     sounds.play(left <= 3 ? "last" : "tick");
@@ -219,7 +209,7 @@ export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onB
   }, [turn]);
 
   if (!state) return null;
-  if (state.finished) return <FireworksResults session={session} state={state} count={count} fresh={fresh?.cue === "midnight"} onReplay={onReplay} onBack={onBack} onExit={onExit} />;
+  if (state.finished) return <FireworksResults session={session} state={state} count={count} fresh={fresh?.cue === "finale"} onReplay={onReplay} onBack={onBack} onExit={onExit} />;
 
   function light(rocket) {
     if (Date.now() < busy.current) return;
@@ -268,8 +258,7 @@ export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onB
             ))}
         </span>}
         <div className="fw-top">
-          <span className="fw-clock"><Clock size={18} weight="bold" aria-hidden="true" />{state.empty ? clock(language, 59) : clock(language, state.minutes)}</span>
-          {!state.empty && <span className="fw-count">{t("fireworks.progress", { count: session.plan.length - state.lit })}</span>}
+          <span className="fw-left">{t("fireworks.progress", { count: session.plan.length - state.lit })}</span>
           <progress className="fw-progress" value={state.lit} max={session.plan.length} aria-hidden="true" />
         </div>
         {state.rule !== null && !counting && <p className="fw-rule">
@@ -293,7 +282,7 @@ export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onB
           {state.empty ? <>
             <p className="fw-turn" key="empty">{counting ? t("fireworks.countAlong") : t("fireworks.empty")}</p>
             {counting ? <button className="text-button fw-skip" onClick={() => setLeft(0)}>{t("fireworks.skip")}</button>
-              : <button className="button fw-midnight" onClick={() => { if (Date.now() >= busy.current) setLeft(10); }}>{t("fireworks.countdown")}</button>}
+              : <button className="button fw-finish" onClick={() => { if (Date.now() >= busy.current) setLeft(10); }}>{t("fireworks.countdown")}</button>}
           </> : <>
             <Turn key={state.lit} name={session.players[state.player]} text={t(state.lit ? "fireworks.next" : "fireworks.first")} flying={flying} />
             <div className="fw-rockets" role="group" aria-label={t("fireworks.pick")}>
@@ -323,12 +312,11 @@ function Turn({ name, text, flying }) {
   );
 }
 
-// Midnight: the whole sky, and under it whose name was in it the most.
+// The finale: the whole sky, and under it whose name was in it the most.
 function FireworksResults({ session, state, count, fresh, onReplay, onBack, onExit }) {
   const { t, language } = useLanguage();
   // "Skip" and "Play again" can lie on the same spot, so a double tap on the first must not reach the second.
   const [shown] = useState(() => Date.now());
-  const [year] = useState(() => comingYear());
   const { rows, magnets } = fireworksSummary(session, state);
   const most = Math.max(1, ...rows.map(({ hits }) => hits));
   return (
@@ -336,7 +324,7 @@ function FireworksResults({ session, state, count, fresh, onReplay, onBack, onEx
       <div className="play-toolbar">
         <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
       </div>
-      <section className="fw-sky fw-sky--midnight" data-fresh={fresh ? "" : undefined}>
+      <section className="fw-sky fw-sky--finale" data-fresh={fresh ? "" : undefined}>
         <Night late={1} />
         <span className="fw-air" aria-hidden="true">
           {[[50, 26, 1.3], [18, 30, 1], [82, 26, 1.05], [33, 52, .8], [68, 54, .85], [8, 58, .7], [92, 56, .75]].map(([x, y, size], index) => (
@@ -344,9 +332,8 @@ function FireworksResults({ session, state, count, fresh, onReplay, onBack, onEx
           ))}
         </span>
         <div className="fw-verdict">
-          <p className="fw-year" aria-hidden="true">{year}</p>
-          <h1 tabIndex={-1} data-page-heading className="fw-line">{t("fireworks.over")}</h1>
-          <DrinkLine sips={count * 2}>{count ? t("fireworks.drink.midnight", { count: count * 2 }) : t("fireworks.dry.midnight")}</DrinkLine>
+          <h1 tabIndex={-1} data-page-heading className="fw-cheers">{t("fireworks.over")}</h1>
+          <DrinkLine sips={count * 2}>{count ? t("fireworks.drink.finale", { count: count * 2 }) : t("fireworks.dry.finale")}</DrinkLine>
         </div>
       </section>
       <section className="panel results party-card fireworks-results">

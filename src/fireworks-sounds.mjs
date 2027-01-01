@@ -1,6 +1,6 @@
 // Light the Fuse's sounds, all made on the spot: a fuse that fizzes and a whistle on the way up, then the bang with
 // its crackle; two bangs for a double, a long roll for the big one and a sad little puff for a dud. The countdown
-// ticks, and midnight has bells and everything the sky can hold.
+// ticks, and the finale has bells and everything the sky can hold.
 import { createSynth } from "./dragon-sounds.mjs";
 
 // The burst comes when the rocket has reached the top: the same moment as on screen (`flight` in src/Fireworks.jsx).
@@ -23,7 +23,7 @@ const cues = {
     [233, top + 0.05, 0.16, 0.05, "triangle", 207], [196, top + 0.24, 0.42, 0.05, "triangle", 131]],
   tick: [[880, 0, 0.07, 0.07, "square", 860], [1760, 0, 0.05, 0.025, "sine"]],
   last: [[1174.7, 0, 0.11, 0.08, "square", 1150], [2349, 0, 0.08, 0.03, "sine"]],
-  midnight: [...[0, 0.24, 0.5, 0.92, 1.1, 1.5].flatMap((at, index) => bang(at, 0.2 + (index % 2) * 0.05)), ...crackle(0.2, 22, 0.06),
+  finale: [...[0, 0.24, 0.5, 0.92, 1.1, 1.5].flatMap((at, index) => bang(at, 0.2 + (index % 2) * 0.05)), ...crackle(0.2, 22, 0.06),
     ...[0.1, 0.75, 1.4, 2.05].flatMap((at, index) => bell(at, index % 2 ? 392 : 523.25)),
     ...[523.25, 659.25, 783.99, 1046.5].map((note, index) => [note, 2.1 + index * 0.1, 0.8, 0.05, "triangle"])],
 };

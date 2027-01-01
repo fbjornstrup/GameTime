@@ -1,6 +1,6 @@
 # 2027 Bingo Card
 
-A card of 24 predictions for the year and a free middle, made by a group of friends in December or January and ticked through the year. The host asked for it on 27 December 2026, while bingo cards for the new year were going round on TikTok, so it leads the trivia games in season. Its address is `/bingo`: short enough to say in a video, where a link cannot be clicked.
+A card of 24 predictions for the year and a free middle, made by a group of friends in December or January and ticked through the year. The host asked for it on 27 December 2026, while bingo cards for the new year were going round on TikTok, so it leads the social games in season. Its address is `/bingo`: short enough to say in a video, where a link cannot be clicked.
 
 **The card is not a game on the table.** The other games keep one session on the device, and starting a new one ends it (`src/table.mjs`). A card lasts a year, so it lives in the game's draft instead (`cards`, the latest first, 12 at most) and has no play page: `/bingo` shows the setup, or the card on top. A device that has a card finds the game in the library all year; everyone else sees it from 1 December to 31 January.
 
@@ -12,6 +12,6 @@ A card of 24 predictions for the year and a free middle, made by a group of frie
 
 **The picture** is drawn in the browser (1080 × 1350) and shown before it is saved, because the browser inside TikTok and Instagram often refuses a download; there the picture can be held down.
 
-**Next year:** `bingoYear` follows `reviewYear` in `src/seasons.mjs`. The name and the search texts say the year in all five languages, and `tests/bingo.test.mjs` fails until they are changed. Until then the game is not listed.
+**Next year:** `bingoYear` in `src/bingo.mjs` is the one number to change. The name and the search texts say the year in all five languages, and `tests/bingo.test.mjs` fails until they are changed with it. Until then the game is not listed: its season (`src/seasons.mjs`) is the December before that year and its January.
 
 The host's mother was not sure she understood the card. The three lines on its first page now begin with what the card is (a bingo card for the whole year, every square a prediction), then what the group writes and what the AI adds, then that squares are ticked through the year as they come true.

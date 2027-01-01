@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowRight, Champagne, Cheers, Clock, DiceFive, LinkSimple, Shuffle, UsersThree, X } from "@phosphor-icons/react";
+import { ArrowRight, Cheers, Clock, DiceFive, LinkSimple, Shuffle, UsersThree, X } from "@phosphor-icons/react";
 import { letterWidth } from "./DragonArt.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { FeedbackFoot } from "./Feedback.jsx";
@@ -7,7 +7,6 @@ import { useLanguage } from "./Language.jsx";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
 import { drinkingFormats, groupSlugs, pagePath, plainClick, pressLink } from "./pages.mjs";
-import { inSeason, seasonalFormats } from "./seasons.mjs";
 import { catalogGroups, gameDetails, gamesForSize, isNewGame, pickGame } from "./catalog.mjs";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 
@@ -85,17 +84,6 @@ function GamePicker({ formats, size, setSize, onCreate, onGroup }) {
       </div>
     </dialog>
   </>;
-}
-
-// What the badge on a season's game says, and its little picture.
-const seasonBadges = { newYear: { text: "home.newYear", icon: Champagne } };
-
-function SeasonBadge({ format }) {
-  const { t } = useLanguage();
-  const badge = seasonBadges[seasonalFormats[format]];
-  if (!badge) return null;
-  const Icon = badge.icon;
-  return <p className="season-badge" data-season={seasonalFormats[format]}><Icon size={15} weight="bold" aria-hidden="true" />{t(badge.text)}</p>;
 }
 
 // A heading's words one by one, so they can arrive one after another. A language written without spaces
@@ -303,15 +291,14 @@ export function Catalog({ onCreate, onGroup, group, morph, kept, groupSize, resu
           {resume && <ResumeCard game={resume} onResume={onResume} />}
           {groups.map(({ id, formats }) => (
             <section className={`game-group game-group--${id}`} key={id} aria-labelledby={`group-${id}`}
-              id={groupSlugs[id] ?? "new-year-specials"} style={{ "--item-order": visible.indexOf(formats[0]) }}>
+              id={groupSlugs[id]} style={{ "--item-order": visible.indexOf(formats[0]) }}>
               <div className="game-group-label">
                 <h3 id={`group-${id}`}>
-                  {id === "newYear" ? <><Champagne size={24} weight="duotone" aria-hidden="true" />{t("home.specials")}</> :
                   <a href={pagePath(language, { group: id })} onClick={(event) => {
                     if (!plainClick(event)) return;
                     event.preventDefault();
                     onGroup(id);
-                  }}>{t(`header.${id}`)}</a>}
+                  }}>{t(`header.${id}`)}</a>
                 </h3>
                 {id === "party" && <p><DrinkNote /></p>}
               </div>
@@ -327,7 +314,6 @@ export function Catalog({ onCreate, onGroup, group, morph, kept, groupSize, resu
                   }}>
                   <GameArt format={format} morph={morph === format} />
                   <div className="game-card-body">
-                    {id !== "newYear" && seasonalFormats[format] && inSeason(format, date) && <SeasonBadge format={format} />}
                     <h4>{name}{isNewGame(format, date) && <> <span className="new-game-badge">{t("home.new")}</span></>}</h4>
                     <p>{t(`format.${format}.tagline`)}</p>
                     <GameMeta format={format} showDrinks={id !== "party"} />

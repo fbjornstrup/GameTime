@@ -21,21 +21,19 @@ export const gameSlugs = {
   likely: "most-likely-to",
   never: "never-have-i-ever",
   dragon: "dragons-teeth",
-  midnight: "countdown-to-midnight",
   auction: "under-the-hammer",
   fireworks: "light-the-fuse",
-  year: "quiz-of-the-year",
 };
 
 // The library showing one of its groups.
 export const groupSlugs = { social: "social-games", trivia: "trivia-games", party: "drinking-games" };
 
-// The games of each group, in the order the library lists them. A season's games (src/seasons.mjs) lead their
-// group and are listed in season only, but their addresses work all year.
+// The games of each group, in the order the library lists them. A season's game (src/seasons.mjs) leads its
+// group and is listed in season only, but its address works all year.
 export const groupFormats = {
   social: ["bingo", "impostor", "friends", "likely", "truth-dare", "never"],
-  trivia: ["year", "board", "quiz", "connection", "top10"],
-  party: ["midnight", "fireworks", "dragon", "auction"],
+  trivia: ["board", "quiz", "connection", "top10"],
+  party: ["dragon", "fireworks", "auction"],
 };
 
 // Each game has one home. These three can also be found through the drinking filter.

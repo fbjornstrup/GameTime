@@ -1,8 +1,8 @@
 import { formatsForGroup, groupFormats } from "./pages.mjs";
-import { inSeason, seasonalFormats } from "./seasons.mjs";
+import { inSeason } from "./seasons.mjs";
 
-// Minutes are estimates for the default game, except the countdown's actual clock
-// and Bingo's time to make a card (the group ticks it off throughout the year).
+// Minutes are estimates for the default game, except Bingo's time to make a card (the group ticks it off
+// throughout the year).
 export const gameDetails = {
   impostor: { min: 3, max: 12, minutes: 5 },
   friends: { min: 2, max: 12, minutes: 10 },
@@ -14,10 +14,8 @@ export const gameDetails = {
   quiz: { min: 2, max: 9, minutes: 10 },
   connection: { min: 2, max: 9, minutes: 15 },
   top10: { min: 2, max: 9, minutes: 15 },
-  year: { min: 2, max: 9, minutes: 15 },
-  midnight: { min: 2, max: 12, minutes: "60–120" },
-  fireworks: { min: 2, max: 12, minutes: 5 },
   dragon: { min: 2, max: 24, minutes: 5 },
+  fireworks: { min: 2, max: 12, minutes: 5 },
   auction: { min: 2, max: 12, minutes: 15 },
 };
 
@@ -26,17 +24,13 @@ export function isNewGame(format, date) {
     date >= new Date(2026, 11, 26) && date < new Date(2027, 0, 10);
 }
 
-// In All, take the seasonal games out of their regular groups just once.
-// A saved Bingo card stays under Social after its season ends.
+// The groups the library shows, each with its games. A season's game is listed in its season, and a saved Bingo card
+// stays under Social after that.
 export function catalogGroups(group, kept, date = new Date(), preview) {
   const available = (format) => format === kept || inSeason(format, date, preview);
-  if (group !== "all") return [{ id: group, formats: formatsForGroup(group).filter(available) }];
-  const specials = Object.keys(seasonalFormats).filter((format) => inSeason(format, date, preview));
-  const groups = Object.entries(groupFormats).map(([id, formats]) => ({
-    id, formats: formats.filter((format) => available(format) && !specials.includes(format)),
+  return (group === "all" ? Object.keys(groupFormats) : [group]).map((id) => ({
+    id, formats: (group === "all" ? groupFormats[id] : formatsForGroup(id)).filter(available),
   }));
-  if (specials.length) groups.splice(1, 0, { id: "newYear", formats: specials });
-  return groups;
 }
 
 export function gamesForSize(formats, size) {
