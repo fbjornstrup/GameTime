@@ -331,7 +331,7 @@ function showTogether(first, last, margin = 12) {
   if (by) window.scrollBy({ top: by, behavior: motionOff() ? "auto" : "smooth" });
 }
 
-export function HostGame({ session, onAction, onRematch, onExit }) {
+export function HostGame({ session, onAction, onRematch, onBack, onExit }) {
   const { language, t } = useLanguage();
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [fullscreenError, setFullscreenError] = useState(false);
@@ -460,7 +460,7 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
   return (
     <div className={`standard-page play-page ${fullscreen ? "play-page--fullscreen" : ""}`} data-format={format}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {/* On a phone the toolbar is a row of round buttons, so one that comes and goes never moves the question. */}
           {canUndo(session) && <button className="text-button toolbar-tool" title={t("play.undo")}
@@ -586,6 +586,11 @@ export function HostGame({ session, onAction, onRematch, onExit }) {
                         <button className="button button-outline" onClick={() => act({ type: "miss", index: current.index, team: turn })}>
                           {bettor || session.penalty ? t("turn.wrongPenalty", { points: points.toLocaleString(language) }) : t("turn.wrong")}
                         </button>
+                        {/* A table that expected to give the points to whoever knew the answer looked for a way to
+                            pick a team and found none. So for every player's first turn a line says whose points
+                            these are: beside the buttons where there is room, so a sideways phone need not scroll. */}
+                        {completed.length < teams.length && !bettor &&
+                          <p className="field-note turn-only">{t("turn.only", { team: teams[turn].name })}</p>}
                       </div>
                     </fieldset>
                   )}

@@ -89,7 +89,10 @@ const ladder = {
 const categoryRules = (difficulty) => {
   const [first, second, third, fourth, fifth] = targets[difficulty];
   return [
-    "Write one category of a Jeopardy game: a short, playful but clear name of at most 22 characters, and five clues worth 100, 200, 300, 400 and 500 points, in that order.",
+    "Write one category of a Jeopardy game: a short name of at most 22 characters, and five clues worth 100, 200, 300, 400 and 500 points, in that order.",
+    // A player's mother read "Sports & Joysticks", "Songs of the Wild" and "Maps Gone Slightly Wrong" on a board made
+    // from Sport, Music and Geography and could not tell what to pick: a name is a label, and the wit goes in the clues.
+    "A player chooses a category by its name alone, so the name says plainly what the five clues are about, in words anyone at the table understands at first sight: the topic itself, or the part of it your clues share, named the way a quiz board on television names it. No pun, no wordplay, no joke and no riddle in the name, and nothing that has to be explained.",
     `The value is a promise about difficulty, and a team that picks the 500 wants a clue that deserves it. Of a hundred adults who enjoy a quiz, about ${first} should get your 100 clue, ${second} the 200, ${third} the 300, ${fourth} the 400 and ${fifth} the 500.`,
     ladder[difficulty],
     "From the 300 up a clue has one route to its answer and no second hint. Never ask at 400 or 500 for a headline superlative such as the tallest, deepest, largest, longest or first of its kind, however the clue words it, for the capital of a large country, for someone's single best-known work, or for anything from a list children learn at school.",
@@ -110,7 +113,7 @@ const boardParts = {
     "If the input lists names under taken, they are the board's other categories: pick a different name.",
   ].join(" "),
   frame: (difficulty) => [
-    "Write the title of a Jeopardy game on the input's topics, with a little wit and without simply listing the topics, and its final clue with its own category name of at most 22 characters.",
+    "Write the title of a Jeopardy game on the input's topics, with a little wit and without simply listing the topics, and its final clue with its own category name of at most 22 characters. The wit belongs to the title: the players decide what to bet knowing only the category's name, so that name says plainly what kind of thing the clue is about, with no pun or wordplay in it, and without giving the answer away.",
     `The final clue is the last of the game and the teams bet on it: a single question on one of the topics that deserves a minute's thought. Of a hundred adults who enjoy a quiz, about ${finalShare[difficulty]} should get it right, which makes it about as hard as the board's 400 and 500 clues. ${ladder[difficulty]}`,
     "A team reaches the final answer in two steps, for example by working out what is being described and then what that leads to. The clue never names or fully describes the thing of the first step, and never explains the answer's own name. Think of three candidates, guess each as a stranger at the table would, and return the one that fits the number best.",
     "Build it on general knowledge, not on the host's notes.",

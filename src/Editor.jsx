@@ -723,7 +723,9 @@ export function Editor({
     onUpdate((previous) => previous?.game ? { ...previous, saved: link } : previous);
   };
 
-  const createLabel = t(game ? "editor.newDraft" : party ? "editor.createDeck" : "editor.createGame");
+  // With a game on the page the button makes another one. It said "Create a new draft" until a player who had a deck
+  // in front of her asked what a draft was: the buttons and the question that follows name the deck or the game.
+  const createLabel = t(game ? party ? "editor.newDeck" : "editor.newGame" : party ? "editor.createDeck" : "editor.createGame");
   const notesField = (
     <label><span>{t(year ? "year.memories" : "editor.notes")} <small>{t("common.optional")}</small></span>
       <textarea maxLength={1500} rows={party || year ? 2 : 3} value={notes}
@@ -774,12 +776,20 @@ export function Editor({
                   hint={party && difficulty === "naughty" ? t("vibe.naughty.hint") : undefined}
                   options={(party ? vibes : difficulties).map((value) => ({ value, label: t(`${party ? "vibe" : "difficulty"}.${value}`) }))} />
               </div>
-              {!party && <p className="field-note difficulty-hint">{t(own ? `editor.own.level.${difficulty}` : `difficulty.hint.${difficulty}`)}</p>}
+              {/* A board has two scales, and a player asked how they go together: the level is the whole board's, and
+                  the points rank the clues inside it. */}
+              {!party && <p className="field-note difficulty-hint">{t(own ? `editor.own.level.${difficulty}` : `difficulty.hint.${difficulty}`)}
+                {board && !own && <> {t("difficulty.points")}</>}</p>}
               {/* A card game shows a card in the picked tone, so the three can be told apart before a deck is written. */}
               {/* Naughty has no sample card: picking it shows its own line, which says who it is for. */}
               {party && difficulty !== "naughty" && <p className="field-note difficulty-hint vibe-sample" aria-live="polite">{t(`vibe.sample.${format}.${difficulty}`)}</p>}
               {party && <DrinkLevel value={drinks} onChange={onDrinksChange} />}
               {!year && !own && notesField}
+              {/* What the two buttons do, in their own words: the same player asked what "Surprise me" does that the
+                  other does not. A builder that still needs a topic says so in its own line, and the New Year's quiz
+                  says it under its memories. */}
+              {!own && !year && !needsTopic && <p className="field-note create-ways">
+                {t(`editor.ways.${party ? "party" : board ? "board" : "trivia"}`, { create: createLabel, surprise: t("common.surprise") })}</p>}
               {/* Until there is a draft, these stay at the foot of the screen while the form is filled in. */}
               <div className="game-create-actions" data-docked={game ? undefined : ""}>
                 {needsTopic && !pending && <p className="dock-note dock-note--hint">
@@ -795,7 +805,7 @@ export function Editor({
               </div>
               {replacement && (
                 <div className="draft-confirmation">
-                  <p role="status">{t("editor.replaceQuestion")}</p>
+                  <p role="status">{t(`editor.replaceQuestion.${party ? "party" : "trivia"}`)}</p>
                   <div className="action-row">
                     <button className="button" type="button"
                       disabled={replacement === "game" && needsTopic}

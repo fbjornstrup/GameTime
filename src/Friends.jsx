@@ -158,7 +158,7 @@ function Results({ session, onReplay, onChange }) {
   </section>;
 }
 
-export function FriendsGame({ session, onAction, onReplay, onChange, onExit }) {
+export function FriendsGame({ session, onAction, onReplay, onChange, onBack }) {
   const { t, content } = useLanguage();
   const { players, deck, log, answer, revealed } = session;
   const turn = log.length;
@@ -195,7 +195,7 @@ export function FriendsGame({ session, onAction, onReplay, onChange, onExit }) {
   const [question, ...choices] = done ? [] : questionFor(session, content, turn);
   return <div ref={panel} className="standard-page spy-play friends-play">
     <nav>
-      <button className="text-button" onClick={onExit}>{t("common.allGames")}</button>
+      <button className="text-button" onClick={onBack}>{t("common.back")}</button>
       {(turn > 0 || revealed) && <Scores key={String(revealed)} session={session} onAction={onAction} onOpen={() => pick(null)} />}
       {!done && <RoundProgress value={turn + 1} total={total}
         label={t("play.questionOf", { number: turn + 1, total })} />}

@@ -184,7 +184,7 @@ function useRunUp(value, run) {
   return shown;
 }
 
-export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
+export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
   const { t } = useLanguage();
   const { sounds, muted, toggle } = useShuffleSounds(createAuctionSounds);
   const fresh = useFresh(session);
@@ -252,12 +252,12 @@ export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onExi
   }, [lotNumber]);
 
   if (!state) return null;
-  if (state.finished) return <AuctionResults session={session} state={state} onReplay={onReplay} onExit={onExit} />;
+  if (state.finished) return <AuctionResults session={session} state={state} onReplay={onReplay} onBack={onBack} onExit={onExit} />;
 
   return (
     <div className="standard-page party-play party-surface auction-play" data-party={auctionFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {/* On a phone Undo is a round button, so its coming with the first bid never moves the lot. */}
           {canUndo(session, state) && <button className="text-button toolbar-tool" title={t("auction.undo")}
@@ -525,7 +525,7 @@ function LotCard({ session, state, level, heading, hammered, onAct }) {
   );
 }
 
-function AuctionResults({ session, state, onReplay, onExit }) {
+function AuctionResults({ session, state, onReplay, onBack, onExit }) {
   const { t, language } = useLanguage();
   // "See the results" and "Play again" stand on the same spot, so a double click on the first must not reach
   // the second: the button waits a moment before it listens.
@@ -535,7 +535,7 @@ function AuctionResults({ session, state, onReplay, onExit }) {
   return (
     <div className="standard-page party-play auction-play" data-party={auctionFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
       </div>
       <section className="panel results party-card auction-results">
         <Celebration />

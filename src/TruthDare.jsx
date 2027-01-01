@@ -154,7 +154,7 @@ function TurnIntro({ session, turn, twist, pending, sounds, onLand, onChoose, he
   );
 }
 
-export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
+export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
   const { language, t, content } = useLanguage();
   const [pending, setPending] = useState(null);
   const request = useRef(null);
@@ -232,7 +232,7 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onE
   return (
     <div className="standard-page party-play" data-party={truthDareFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {turn && <SoundToggle muted={muted} onToggle={toggle} />}
           {turn && <DrinkLevelMenu value={level} onChange={onDrinksChange} />}

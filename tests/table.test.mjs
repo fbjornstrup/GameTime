@@ -6,7 +6,7 @@ import { samples } from "../src/samples.mjs";
 import { translator } from "../src/i18n/index.mjs";
 import { resumeProgress } from "../src/resume.mjs";
 import { savedSession } from "../src/storage.mjs";
-import { lostGame, screenFormat, tableCheck, tableUpdate } from "../src/table.mjs";
+import { lostGame, screenFormat, stepBackScreen, tableCheck, tableUpdate, waitsOnTable } from "../src/table.mjs";
 
 // The device keeps one game. Each tab holds the game it showed last.
 function device() {
@@ -98,3 +98,29 @@ test("the library reports progress in each game's own units, including the final
   assert.equal(progress("midnight", { cards: list(13), log: list(11) }), "11 of 12 played");
   assert.equal(progress("midnight", { cards: list(13), log: list(12) }), "Count down to midnight");
 });
+
+test("one step back from a game leads to the page it was started from, and the game waits there", () => {
+  // A Jeopardy game steps back to its players, with the names and the rules it was started with.
+  const board = { ...createSession("board", samples.board, ["Mor", "Henrik", "Ben"], { penalty: true }), id: "board" };
+  const players = stepBackScreen(board, true);
+  assert.equal(players.page, "setup");
+  assert.equal(players.format, "board");
+  assert.equal(players.game, board.game);
+  assert.deepEqual(players.started, { names: ["Mor", "Henrik", "Ben"], penalty: true, timers: false });
+
+  // A deck of cards steps back to its builder, and so does every game with a setup page of its own.
+  const deck = { ...createPartySession("likely", samples.likely, ["Ben", "Mia", "Leo"]), id: "deck" };
+  assert.deepEqual(stepBackScreen(deck, false), { page: "edit", format: "likely" });
+
+  // The game is still on the table there: its own pages say so, and only they do.
+  assert.equal(waitsOnTable(players, board), true);
+  assert.equal(waitsOnTable({ page: "edit", format: "board" }, board), true);
+  assert.equal(waitsOnTable({ page: "edit", format: "quiz" }, board), false);
+  assert.equal(waitsOnTable({ page: "home" }, board), false);
+  assert.equal(waitsOnTable({ page: "play", format: "board" }, board), false);
+  assert.equal(waitsOnTable({ page: "edit", format: "board" }, null), false);
+  // A game that is over has nothing to go back into, and a tab whose game was replaced does not offer the old one.
+  assert.equal(waitsOnTable(players, board, { finished: true }), false);
+  assert.equal(waitsOnTable(players, board, { replaced: true }), false);
+});
+

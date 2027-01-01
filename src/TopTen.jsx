@@ -57,7 +57,7 @@ function Leaderboard({ teams, earned }) {
   );
 }
 
-export function TopTenGame({ session, onAction, onReplay, onExit }) {
+export function TopTenGame({ session, onAction, onReplay, onBack, onExit }) {
   const { language, t } = useLanguage();
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [fullscreenError, setFullscreenError] = useState(false);
@@ -186,7 +186,7 @@ export function TopTenGame({ session, onAction, onReplay, onExit }) {
     <div className={`standard-page play-page topten-page ${fullscreen ? "play-page--fullscreen" : ""}`} data-format="top10"
       data-stage={stage} data-teams={teams.length}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {canUndoTopTen(session) && <button className="text-button toolbar-tool" title={t("top10.undo")}
             onClick={() => { setChosen(null); onAction({ type: "undo" }); }}>

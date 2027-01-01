@@ -182,7 +182,7 @@ function useFresh(session) {
   return fresh;
 }
 
-export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
+export function DragonGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
   const { t, language } = useLanguage();
   const { sounds, muted, toggle } = useShuffleSounds(createDragonSounds);
   const fresh = useFresh(session);
@@ -287,7 +287,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
 
   if (!state) return null;
   if (state.phase === "over") {
-    return <DragonResults session={session} state={state} onReplay={onReplay} onExit={onExit} />;
+    return <DragonResults session={session} state={state} onReplay={onReplay} onBack={onBack} onExit={onExit} />;
   }
 
   const mood = bitten ? "calm" : dragonMood(state);
@@ -333,7 +333,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
   return (
     <div className="standard-page party-play dragon-play" data-party={dragonFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {canUndo(session, state) && <button className="text-button" disabled={Boolean(tug)} onKeyDown={once}
             onClick={() => act({ type: "undo" })}>{t("dragon.undo")}</button>}
@@ -401,7 +401,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onExit
   );
 }
 
-function DragonResults({ session, state, onReplay, onExit }) {
+function DragonResults({ session, state, onReplay, onBack, onExit }) {
   const { t } = useLanguage();
   // "See results" and "Play again" stand on the same spot, so a double click on the first must not reach
   // the second: the button waits a moment before it listens.
@@ -414,7 +414,7 @@ function DragonResults({ session, state, onReplay, onExit }) {
   return (
     <div className="standard-page party-play dragon-play" data-party={dragonFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
       </div>
       <div className="chomp-stage" data-phase="over">
         <Celebration />

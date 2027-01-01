@@ -62,7 +62,7 @@ export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCou
           <p>{t("imp.meta")}</p></div>
         <Sleuth />
       </div>
-      <ol>{["rules", "clues", "rulesVote"].map((key) => <li key={key}>{t("imp." + key)}</li>)}</ol>
+      <ol>{["rules", "rulesClues", "rulesVote"].map((key) => <li key={key}>{t("imp." + key)}</li>)}</ol>
     </section>
     <form className="panel" onSubmit={(event) => {
       event.preventDefault();
@@ -102,7 +102,7 @@ export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCou
   </div>;
 }
 
-export function ImpostorGame({ session, onAction, onReplay, onChange, onExit }) {
+export function ImpostorGame({ session, onAction, onReplay, onChange, onBack }) {
   const { t } = useLanguage();
   const { players, step, spy, word, starter, category, counts } = session;
   const phase = phaseOf(session);
@@ -155,7 +155,7 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onExit }) 
     : phase === "clues" ? "begin" : "reveal";
   const Icon = !privateTurn ? UsersThree : voting ? open ? Check : LockSimple : open ? EyeSlash : Eye;
   return <div className="standard-page spy-play">
-    <nav><button className="text-button" onClick={onExit}>{t("common.allGames")}</button>
+    <nav><button className="text-button" onClick={onBack}>{t("common.back")}</button>
       <strong>{privateTurn ? t(voting ? "imp.vote" : "imp.cards") + " · " + (index + 1) + " / " + players.length : t("format.impostor.name")}</strong>
     </nav>
     <section className="panel spy-table" data-phase={phase} data-open={open || undefined}>

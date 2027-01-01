@@ -27,3 +27,20 @@ export function tableUpdate(mine, stored, update) {
 export function lostGame(session) {
   return session ? { format: session.format, title: typeof session.game?.title === "string" ? session.game.title : "" } : null;
 }
+
+// One step back from a game on the table. A player in the middle of a deck wanted another theme and the only way
+// back led to the library, past the page she was looking for. A game with players to name steps back to them, with
+// the names and the rules it was started with; every other game steps back to the page it was set up on.
+export function stepBackScreen(session, namesPlayers) {
+  const { format } = session;
+  if (!namesPlayers) return { page: "edit", format };
+  return { page: "setup", format, game: session.game,
+    started: { names: session.teams.map(({ name }) => name), penalty: session.penalty === true, timers: session.timers === true } };
+}
+
+// The pages a game was made on say that it is still on the table, with the way back into it: the pages of that
+// game only, while it is not over, and not in a tab whose game another tab has replaced.
+export function waitsOnTable(screen, session, { finished = false, replaced = false } = {}) {
+  return Boolean(session) && !finished && !replaced && (screen?.page === "edit" || screen?.page === "setup") && screen.format === session.format;
+}
+

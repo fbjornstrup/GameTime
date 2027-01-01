@@ -157,7 +157,7 @@ function useFresh(session) {
   return fresh;
 }
 
-export function MidnightGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
+export function MidnightGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
   const { t, language } = useLanguage();
   const { sounds, muted, toggle } = useShuffleSounds(createMidnightSounds);
   const fresh = useFresh(session);
@@ -191,14 +191,14 @@ export function MidnightGame({ session, onAction, onDrinksChange, onReplay, onEx
   }, [state?.card]);
 
   if (!state) return null;
-  if (state.finished) return <MidnightResults session={session} state={state} onReplay={onReplay} onExit={onExit} />;
+  if (state.finished) return <MidnightResults session={session} state={state} onReplay={onReplay} onBack={onBack} onExit={onExit} />;
   const minutes = minutesLeft(session, state.card);
   const time = clockTime(language, minutes);
 
   return (
     <div className="standard-page party-play party-surface midnight-play" data-party={midnightFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {canUndo(session) && <button className="text-button toolbar-tool" title={t("midnight.undo")} onClick={() => act({ type: "undo" })}>
             <ArrowCounterClockwise size={20} aria-hidden="true" /><span>{t("midnight.undo")}</span>
@@ -318,7 +318,7 @@ function NightCard({ session, state, count, heading, onAct }) {
   );
 }
 
-function MidnightResults({ session, state, onReplay, onExit }) {
+function MidnightResults({ session, state, onReplay, onBack, onExit }) {
   const { t, language } = useLanguage();
   // "Happy New Year!" and "Play again" stand on the same spot, so a double click on the first must not reach
   // the second: the button waits a moment before it listens.
@@ -328,7 +328,7 @@ function MidnightResults({ session, state, onReplay, onExit }) {
   return (
     <div className="standard-page party-play midnight-play" data-party={midnightFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
       </div>
       <section className="panel results party-card midnight-results">
         <Celebration />

@@ -177,7 +177,7 @@ function skyText(t, language, session, index, count) {
   };
 }
 
-export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onExit }) {
+export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
   const { t, language } = useLanguage();
   const { sounds, muted, toggle } = useShuffleSounds(createFireworksSounds);
   const fresh = useFresh(session);
@@ -219,7 +219,7 @@ export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onE
   }, [turn]);
 
   if (!state) return null;
-  if (state.finished) return <FireworksResults session={session} state={state} count={count} fresh={fresh?.cue === "midnight"} onReplay={onReplay} onExit={onExit} />;
+  if (state.finished) return <FireworksResults session={session} state={state} count={count} fresh={fresh?.cue === "midnight"} onReplay={onReplay} onBack={onBack} onExit={onExit} />;
 
   function light(rocket) {
     if (Date.now() < busy.current) return;
@@ -243,7 +243,7 @@ export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onE
   return (
     <div className="standard-page party-play party-surface fireworks-play" data-party={fireworksFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {canUndo(session, state) && !counting && <button className="text-button toolbar-tool" title={t("fireworks.undo")} onClick={undo}>
             <ArrowCounterClockwise size={20} aria-hidden="true" /><span>{t("fireworks.undo")}</span>
@@ -324,7 +324,7 @@ function Turn({ name, text, flying }) {
 }
 
 // Midnight: the whole sky, and under it whose name was in it the most.
-function FireworksResults({ session, state, count, fresh, onReplay, onExit }) {
+function FireworksResults({ session, state, count, fresh, onReplay, onBack, onExit }) {
   const { t, language } = useLanguage();
   // "Skip" and "Play again" can lie on the same spot, so a double tap on the first must not reach the second.
   const [shown] = useState(() => Date.now());
@@ -334,7 +334,7 @@ function FireworksResults({ session, state, count, fresh, onReplay, onExit }) {
   return (
     <div className="standard-page party-play fireworks-play" data-party={fireworksFormat}>
       <div className="play-toolbar">
-        <button className="text-button back-link" onClick={onExit}>{t("common.allGames")}</button>
+        <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
       </div>
       <section className="fw-sky fw-sky--midnight" data-fresh={fresh ? "" : undefined}>
         <Night late={1} />

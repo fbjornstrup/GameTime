@@ -13,3 +13,5 @@ A card of 24 predictions for the year and a free middle, made by a group of frie
 **The picture** is drawn in the browser (1080 × 1350) and shown before it is saved, because the browser inside TikTok and Instagram often refuses a download; there the picture can be held down.
 
 **Next year:** `bingoYear` follows `reviewYear` in `src/seasons.mjs`. The name and the search texts say the year in all five languages, and `tests/bingo.test.mjs` fails until they are changed. Until then the game is not listed.
+
+The host's mother was not sure she understood the card. The three lines on its first page now begin with what the card is (a bingo card for the whole year, every square a prediction), then what the group writes and what the AI adds, then that squares are ticked through the year as they come true.

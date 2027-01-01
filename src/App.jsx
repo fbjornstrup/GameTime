@@ -10,7 +10,7 @@ import { track, trackView } from "./track.mjs";
 import { sharedGame } from "./cloud.mjs";
 import { Editor } from "./Editor.jsx";
 import { GameArt } from "./GameArt.jsx";
-import { NewGameDialog } from "./NewGame.jsx";
+import { GameOnTable, NewGameDialog } from "./NewGame.jsx";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { SiteHeader } from "./Header.jsx";
 import { showHead } from "./head.mjs";
@@ -44,7 +44,7 @@ import {
 } from "./auction.mjs";
 import { motionOff } from "./motion.mjs";
 import { resumeProgress } from "./resume.mjs";
-import { lostGame, screenFormat, tableCheck, tableUpdate } from "./table.mjs";
+import { lostGame, screenFormat, stepBackScreen, tableCheck, tableUpdate, waitsOnTable } from "./table.mjs";
 import { TopTenGame } from "./TopTen.jsx";
 import { createFireworksSession, fireworksAction, fireworksFinished, fireworksFormat, seenLines } from "./fireworks.mjs";
 import { createTopTenSession, topTenAction, topTenFinished, topTenFormat } from "./top10.mjs";
@@ -166,13 +166,15 @@ function Heading({ children, ...props }) {
 
 // In a trivia game every player is a team of their own, so the page has one number: the stepper counts the name
 // fields and the name fields are the count. Each takes a field with it or brings one.
-function Setup({ format, game, players, friends = [], onPlayersChange, onEdit, onStart, onBack }) {
+// `started` holds the names and the rules of a game in progress, when the page was reached by stepping back from
+// that game: the fields show who is playing it instead of "Player 1" and "Player 2".
+function Setup({ format, game, players, friends = [], started, onPlayersChange, onEdit, onStart, onBack }) {
   const { language, t } = useLanguage();
   const playerName = (number) => t("roster.player", { number });
   const defaultNames = Array.from({ length: maxTeams }, (_, index) => playerName(index + 1));
   // A name for every place there can be. The first `players` of them are on screen; one the − button took away
   // waits behind them, so a slip of the thumb costs nobody the name they typed.
-  const [names, setNames] = useState(defaultNames);
+  const [names, setNames] = useState(() => started ? [...started.names, ...defaultNames.slice(started.names.length)] : defaultNames);
   // A player who still has the name they were given follows a change of language; a name the host typed stays.
   const given = useRef(defaultNames);
   useEffect(() => {
@@ -180,8 +182,8 @@ function Setup({ format, game, players, friends = [], onPlayersChange, onEdit, o
     given.current = defaultNames;
     setNames((current) => current.map((name) => before.includes(name) ? defaultNames[before.indexOf(name)] : name));
   }, [language]);
-  const [penalty, setPenalty] = useState(false);
-  const [timers, setTimers] = useState(false);
+  const [penalty, setPenalty] = useState(started?.penalty === true);
+  const [timers, setTimers] = useState(started?.timers === true);
   const addButton = useRef(null);
   const focusAdd = useRef(false);
   const activeNames = names.slice(0, players);
@@ -418,7 +420,7 @@ export function App() {
   // not the older one still in storage.
   const stored = useRef(true);
   const confirmationOpener = useRef(null);
-  const { page, game: setupGame } = screen;
+  const { page, game: setupGame, started } = screen;
   // A game on the table is drawn by its own screen, whatever page this tab was on: see src/table.mjs.
   const format = screenFormat(screen, session);
   // No game to show where one was: another tab replaced it, or it is no longer saved.
@@ -498,7 +500,7 @@ export function App() {
   const shown = useRef(null);
   // The library's address: the site's root in the language on screen, or the group the library shows.
   const library = pagePath(language, { group: catalogGroup });
-  shown.current = { page, format, session, lost, setScreen, library };
+  shown.current = { page, format, session, lost, setScreen, library, stepBack };
   // Set while the site itself steps back off its own history entry, so that step is not read as the Back button.
   const steppingBack = useRef(false);
   // True until the history has been told about the page the site opened on.
@@ -536,8 +538,10 @@ export function App() {
       if (hasCardLink(window.location.hash)) { now.setScreen({ page: "edit", format: bingoFormat }); return; }
       const marked = historyPage();
       if (!marked) {
-        // Back: one step up, the way the page's own link goes. A game is left for the library, where it waits.
+        // Back: one step up, the way the page's own link goes. A game steps back to where it was set up, and
+        // waits there to be gone back into.
         if (now.page === "setup") now.setScreen({ page: "edit", format: now.format });
+        else if (now.page === "play" && now.session && !now.lost) now.stepBack();
         else if (now.page !== "home") now.setScreen({ page: "home" });
         return;
       }
@@ -637,6 +641,21 @@ export function App() {
     setScreen({ page: "home" }, group);
   }
   const home = () => showLibrary("all");
+  // The way back from a game is one step, not the whole way to the library: a tester in the middle of a deck
+  // wanted to change its vibe and was sent past the builder to the list of games, where she lost the game too.
+  // A trivia game steps back to its players, with the names and rules it was started with, and any other game to
+  // the page it was set up on. The game stays on the table, and that page says so and leads back into it.
+  function stepBack() {
+    if (!session || lost) return home();
+    if (document.fullscreenElement === document.documentElement) void document.exitFullscreen().catch(() => {});
+    const played = session.format;
+    const next = stepBackScreen(session, !(isPartyFormat(played) || played === truthDareFormat || ownFormats.includes(played)));
+    // The players page counts its players with the number the device remembers: it is the game's number again.
+    const players = next.started?.names.length;
+    if (players && players !== triviaPlayers && playerCounts.includes(players)) setPlayerCount(players);
+    setScreen(next);
+  }
+  const resume = () => setScreen({ page: "play", format: session.format });
   const updateDraft = (update) => {
     const key = draftKey(format);
     const next = update(savedDraft(format, readSaved(key, drafts[format])));
@@ -778,12 +797,18 @@ export function App() {
       <SiteHeader group={catalogGroup} onHome={home} onGroup={showLibrary}
         journey={page === "home" || lost ? null : {
           page, party: party || ownScreens,
-          // On the team page the step already done is the way back to it. In a game the steps only show the way come.
-          onMake: page === "setup" ? () => setScreen({ page: "edit", format }) : undefined,
+          // A step already done is the way back to it: the builder from the players' page, and either of them from
+          // a game, which waits on the table meanwhile.
+          onMake: page === "setup" || (page === "play" && session) ? () => setScreen({ page: "edit", format }) : undefined,
+          onTeams: page === "play" && session && !party && !ownScreens ? stepBack : undefined,
         }} />
       {page !== "home" && <Backdrop kind={lost ? "quiet" : midnight ? "embers" : page !== "play" || !session ? "quiet" : dragon || fireworks ? "embers"
         : party || ownScreens ? "party" : "trivia"} session={session} />}
       <main ref={main} key={lost ? "lost" : `${page}-${format ?? "catalog"}`} className="page-scene" data-arrives={arrives ? "" : undefined}>
+        {/* A game that was stepped back from is still on the table: the pages it was made on say so, with the way
+            back into it, so a step back never costs the game. */}
+        {waitsOnTable({ page, format }, session, { finished: sessionIsFinished, replaced: Boolean(displaced) }) &&
+          <GameOnTable game={session} onResume={resume} />}
         {/* The game that was here has been replaced from another tab: say so, and offer the game that is on the table. */}
         {lost && <div className="standard-page lost-game">
           <Heading>{t("lost.heading")}</Heading>
@@ -843,62 +868,62 @@ export function App() {
             start(topTen ? createTopTenSession(setupGame, names) : createSession(format, setupGame, names,
               { penalty: rules.penalty, timers: rules.timers, betTile: pickBetTile(setupGame) }));
           }}
-          players={triviaPlayers} friends={friends} onPlayersChange={changePlayerCount} onEdit={withdrawStart}
+          players={triviaPlayers} friends={friends} started={started} onPlayersChange={changePlayerCount} onEdit={withdrawStart}
           onBack={() => setScreen({ page: "edit", format })} />}
         {page === "play" && !lost && party && <PartyGame session={session}
           onAction={(action) => updateSession((previous) => partyAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(partyAction)}
           onReplay={() => replay((previous) => createPartySession(previous.format, previous.game, previous.players,
             { drinks: drinkLevel(previous) }))}
-          onExit={home} />}
+          onBack={stepBack} onExit={home} />}
         {page === "play" && !lost && truthDare && <TruthDareGame session={session}
           onAction={(action) => updateSession((previous) => truthDareAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(truthDareAction)}
           onReplay={() => replay((previous) => createTruthDareSession(previous.players, previous))}
-          onExit={home} />}
+          onBack={stepBack} onExit={home} />}
         {page === "play" && !lost && dragon && <DragonGame session={session}
           onAction={(action) => updateSession((previous) => dragonAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(dragonAction)}
           onReplay={() => replay((previous) => createDragonSession(previous.players, { ...previous, language }, content.dragon))}
-          onExit={home} />}
+          onBack={stepBack} onExit={home} />}
         {page === "play" && !lost && friendsQuiz && <FriendsGame key={session.id + "-" + session.log.length} session={session}
           onAction={(action) => updateSession((previous) => friendsAction(previous, action))}
           onReplay={() => replay((previous) => dealFriends(previous.players, previous, previous))}
-          onChange={() => setScreen({ page: "edit", format })} onExit={home} />}
+          onChange={() => setScreen({ page: "edit", format })} onBack={stepBack} />}
         {page === "play" && !lost && impostor && <ImpostorGame key={session.id + "-" + session.step} session={session}
           onAction={(action) => updateSession((previous) => impostorAction(previous, action))}
           onReplay={() => replay((previous) => dealImpostor(previous.players, { ...previous, language }, content.impostor,
             previous.language === language || previous.pack === "custom" ? previous : null))}
-          onChange={() => setScreen({ page: "edit", format })} onExit={home} />}
+          onChange={() => setScreen({ page: "edit", format })} onBack={stepBack} />}
         {page === "play" && !lost && midnight && <MidnightGame session={session}
           onAction={(action) => updateSession((previous) => midnightAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(midnightAction)}
           onReplay={() => replay((previous) => createMidnightSession(previous.players,
             { hours: previous.hours, drinks: drinkLevel(previous), language }, content.midnight))}
-          onExit={home} />}
+          onBack={stepBack} onExit={home} />}
         {page === "play" && !lost && auction && <AuctionGame session={session}
           onAction={(action) => updateSession((previous) => auctionAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(auctionAction)}
           // The next sale of the evening: the host's lots that are still unsold, and others of ours.
           onReplay={() => replay((previous) => auctionSession(previous.players, { ...previous, ownLots: unsoldOwnLots(previous) }))}
-          onExit={home} />}
+          onBack={stepBack} onExit={home} />}
         {page === "play" && !lost && fireworks && <FireworksGame session={session}
           onAction={(action) => updateSession((previous) => fireworksAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(fireworksAction)}
           // The next box of the evening has other lines in it than the ones this table has had.
           onReplay={() => replay((previous) => createFireworksSession(previous.players,
             { ...previous, drinks: drinkLevel(previous), language, seen: seenLines(previous) }, content.fireworks))}
-          onExit={home} />}
+          onBack={stepBack} onExit={home} />}
         {page === "play" && !lost && topTen && <TopTenGame session={session}
           onAction={(action) => updateSession((previous) => topTenAction(previous, action))}
           onReplay={() => replay((previous) => createTopTenSession(previous.game, previous.teams.map(({ name }) => name)))}
-          onExit={home} />}
+          onBack={stepBack} onExit={home} />}
         {page === "play" && !lost && !party && !ownScreens && !topTen && <HostGame session={session}
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}
           onRematch={() => replay((previous) => createSession(previous.format, previous.game,
             previous.teams.map(({ name }) => name),
             { penalty: previous.penalty, timers: previous.timers, betTile: pickBetTile(previous.game) }))}
-          onExit={home} />}
+          onBack={stepBack} onExit={home} />}
       </main>
       {/* The way to the feedback form: a speech bubble in the corner of the library, where it is in nobody's way. */}
       {page === "home" && <FeedbackButton open={feedbackOpen} onOpen={() => setFeedbackOpen(true)} />}
