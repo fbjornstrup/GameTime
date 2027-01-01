@@ -2109,7 +2109,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .game-card:active .card-cta:not(:disabled) { transform: translateY(1px) scale(.975); }
 
 /* The making and setup pages arrive in order: the heading, the intro, then the two panels. */
-.standard-page:not(.play-page, .party-play) > :is(h1, .intro, .new-year-heading) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
+.standard-page:not(.play-page, .party-play) > :is(h1, .intro, .picture-heading) { animation: scene-arrive 680ms var(--ease-calm) backwards; }
 .standard-page:not(.play-page, .party-play) > .intro { animation-delay: 90ms; }
 :is(.editor-grid, .setup-grid) > * { animation: scene-arrive 760ms var(--ease-calm) 260ms backwards; }
 :is(.editor-grid, .setup-grid) > :nth-child(2) { animation-delay: 380ms; }
@@ -3595,8 +3595,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .list-edit > ol, .list-edit--outside > ol { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Light the Fuse, the New Year's special among the drinking games. The whole game is one night sky: the hour at the
-   top, what the last firework said in the middle, and five rockets in their bottles at the foot. The sky is as tall
+/* Light the Fuse. The whole game is one night sky: how many fireworks are left at the top, what the last one said in
+   the middle, and five rockets in their bottles at the foot. The sky is as tall
    as the screen leaves room for, so the rockets are always under the thumb. */
 [data-party="fireworks"] { --party-accent: #315f9c; --party-card: #fcfbf7; }
 .fw-sky {
@@ -3631,9 +3631,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .fw-far line { stroke: var(--tone); stroke-width: 1.6; stroke-linecap: round; }
 @keyframes fw-far { 0% { transform: scale(.1); opacity: 0; } 4% { opacity: .85; } 15% { transform: scale(1); opacity: .6; } 24%, 100% { transform: scale(1.12) translateY(4px); opacity: 0; } }
 
-.fw-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding-bottom: 12px; font-size: 15px; font-weight: 700; }
-.fw-clock { display: inline-flex; align-items: center; gap: 7px; color: var(--gold); font: 800 clamp(18px, 1.9vw, 24px)/1 var(--display); font-variant-numeric: tabular-nums; }
-.fw-count { color: rgb(255 250 241 / .85); font-variant-numeric: tabular-nums; }
+.fw-top { position: relative; display: flex; align-items: center; padding-bottom: 12px; }
+.fw-left { color: var(--gold); font: 800 clamp(18px, 1.9vw, 24px)/1 var(--display); font-variant-numeric: tabular-nums; }
 .fw-progress { position: absolute; right: 0; bottom: 0; left: 0; display: block; width: 100%; height: 4px; overflow: hidden; appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; background: rgb(255 250 241 / .18); }
 .fw-progress::-webkit-progress-bar { background: transparent; }
 .fw-progress::-webkit-progress-value { border-radius: 4px; background: var(--gold); transition: width 700ms var(--ease-calm); }
@@ -3727,19 +3726,19 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .fw-sky .fw-ten { margin: 0; color: var(--gold); font: 900 clamp(150px, min(34vw, 44vh), 380px)/.9 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.06em; text-shadow: 0 0 60px rgb(255 206 97 / .45); animation: fw-count 900ms var(--ease-settle); }
 .fw-sky .fw-ten[data-last] { color: #fffaf1; }
 @keyframes fw-count { from { transform: scale(1.5); opacity: 0; } }
-.fw-sky .fw-midnight { min-height: 56px; margin: 12px 0 24px; padding-inline: 30px; background-color: #f3c55f; color: #3f2804; font-size: clamp(18px, 1.6vw, 22px); font-weight: 850; box-shadow: 0 5px 0 #a06a12, 0 14px 26px rgb(5 13 74 / .5); }
-@media (hover: hover) { .fw-sky .fw-midnight:hover:not(:disabled) { background-color: #f9d27a; } }
-.fw-sky .fw-midnight:active { transform: translateY(3px); box-shadow: 0 2px 0 #a06a12, 0 8px 16px rgb(5 13 74 / .5); }
+.fw-sky .fw-finish { min-height: 56px; margin: 12px 0 24px; padding-inline: 30px; background-color: #f3c55f; color: #3f2804; font-size: clamp(18px, 1.6vw, 22px); font-weight: 850; box-shadow: 0 5px 0 #a06a12, 0 14px 26px rgb(5 13 74 / .5); }
+@media (hover: hover) { .fw-sky .fw-finish:hover:not(:disabled) { background-color: #f9d27a; } }
+.fw-sky .fw-finish:active { transform: translateY(3px); box-shadow: 0 2px 0 #a06a12, 0 8px 16px rgb(5 13 74 / .5); }
 .fw-sky .fw-skip.text-button, .fw-sky .fw-skip.text-button:hover:not(:disabled) { min-height: 48px; margin: 12px 0 24px; padding-inline: 18px; border-radius: 999px; background: #0a1560; color: #fffaf1; text-decoration-color: rgb(255 250 241 / .6); }
 .fw-footer { margin: 12px 4px 0; color: var(--muted); font-size: 14px; text-align: center; }
 
-/* Midnight, and the evening's tally under it. */
-.fw-sky--midnight { grid-template-rows: minmax(0, 1fr); min-height: clamp(380px, 62dvh, 620px); padding-bottom: clamp(70px, 12vh, 130px); }
-.fw-sky--midnight .fw-verdict { grid-row: 1; }
-.fw-year { margin: 0; color: var(--gold); font: 900 clamp(76px, min(17vw, 26vh), 210px)/.86 var(--display); letter-spacing: -.05em; text-shadow: 0 0 50px rgb(255 206 97 / .5); animation: name-land 900ms var(--ease-bounce) backwards; }
-.fw-sky--midnight .fw-burst :is(b, i) { animation-duration: 3.2s; animation-iteration-count: infinite; animation-fill-mode: both; }
-.fw-sky--midnight .fw-burst b { animation-name: fw-flash-again; }
-.fw-sky--midnight .fw-burst i { animation-name: fw-spark-again; }
+/* The finale, and the evening's tally under it. */
+.fw-sky--finale { grid-template-rows: minmax(0, 1fr); min-height: clamp(380px, 62dvh, 620px); padding-bottom: clamp(70px, 12vh, 130px); }
+.fw-sky--finale .fw-verdict { grid-row: 1; }
+.fw-sky .fw-cheers { margin: 0; color: var(--gold); font: 900 clamp(60px, min(17vw, 26vh), 190px)/1 var(--display); letter-spacing: -.045em; text-shadow: 0 0 50px rgb(255 206 97 / .5); animation: name-land 900ms var(--ease-bounce) backwards; }
+.fw-sky--finale .fw-burst :is(b, i) { animation-duration: 3.2s; animation-iteration-count: infinite; animation-fill-mode: both; }
+.fw-sky--finale .fw-burst b { animation-name: fw-flash-again; }
+.fw-sky--finale .fw-burst i { animation-name: fw-spark-again; }
 @keyframes fw-flash-again { 0% { transform: scale(.05); opacity: 0; } 3% { opacity: .8; } 20%, 100% { transform: scale(1.1); opacity: 0; } }
 @keyframes fw-spark-again {
   0% { transform: rotate(var(--turn)) translateY(0) scale(.5, .3); opacity: 0; }
@@ -3773,7 +3772,7 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .fw-sky .fw-line[data-long] { font-size: clamp(24px, 7.6vw, 36px); }
   .fw-top { padding-bottom: 10px; }
   .fw-rockets { --pad: 64px; }
-  .fw-sky--midnight { min-height: min(56dvh, 460px); }
+  .fw-sky--finale { min-height: min(56dvh, 460px); }
   .fireworks-results .dragon-awards { justify-content: center; }
   .fw-burst { --r: calc(clamp(110px, 38vw, 170px) * var(--size)); }
 }
@@ -3793,20 +3792,20 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .fw-turn { font-size: 17px; }
   .fw-sky .fw-ten { font-size: min(46vh, 190px); }
   .fw-footer { margin-top: 6px; font-size: 13px; }
-  .fw-sky--midnight { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding-bottom: 60px; }
-  .fw-sky--midnight .fw-verdict { grid-row: 1; padding-bottom: 0; }
-  .fw-year { font-size: min(30vh, 120px); }
+  .fw-sky--finale { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding-bottom: 60px; }
+  .fw-sky--finale .fw-verdict { grid-row: 1; padding-bottom: 0; }
+  .fw-sky .fw-cheers { font-size: min(28vh, 110px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .fw-air .fw-flight, .fw-puff, .fw-far { display: none; }
-  .fw-verdict > *, .fw-verdict[data-flying] > *, .fw-sky[data-kind] .fw-verdict[data-flying], .fw-turn[data-flying], .fw-ten, .fw-year,
+  .fw-verdict > *, .fw-verdict[data-flying] > *, .fw-sky[data-kind] .fw-verdict[data-flying], .fw-turn[data-flying], .fw-sky .fw-ten, .fw-sky .fw-cheers,
   .fw-town-windows rect, .fw-pad > [data-new] .fw-rocket-body { animation: none; }
   /* The bursts stand still in the sky behind the line. */
-  .fw-burst :is(b, i), .fw-sky--midnight .fw-burst :is(b, i) { animation: none; }
+  .fw-burst :is(b, i), .fw-sky--finale .fw-burst :is(b, i) { animation: none; }
 }
 
-/* A shared New Year's invitation. On phones the description gets its own line below the picture. */
-.new-year-heading {
+/* A game's first page with a picture of its own over it. On phones the description gets its own line below it. */
+.picture-heading {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -3820,7 +3819,7 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   background: linear-gradient(110deg, #101e77, #0b2aa5 58%);
   color: var(--panel);
 }
-.new-year-heading img {
+.picture-heading img {
   position: absolute;
   z-index: -1;
   right: 0;
@@ -3831,19 +3830,17 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   object-position: 64% 42%;
   mask-image: linear-gradient(to right, transparent, black 25%);
 }
-.new-year-label { display: flex; align-items: center; gap: 7px; color: var(--gold); font-size: 15px; font-weight: 800; }
-.new-year-label svg { flex: none; }
-.new-year-heading h1 {
-  margin: 12px 0 0;
+.picture-heading h1 {
+  margin: 0;
   font: 950 clamp(36px, 4.65vw, 66px)/1 var(--display);
   letter-spacing: -.05em;
   text-wrap: balance;
   hyphens: auto;
 }
-.new-year-intro { max-width: 46ch; font-size: clamp(16px, 1.36vw, 20px); font-weight: 550; line-height: 1.35; text-wrap: pretty; }
+.picture-intro { max-width: 46ch; font-size: clamp(16px, 1.36vw, 20px); font-weight: 550; line-height: 1.35; text-wrap: pretty; }
 @media (max-width: 740px) {
-  .new-year-heading { min-height: 0; padding: 0; gap: 0; border-radius: 17px; margin-bottom: 16px; }
-  .new-year-heading > div {
+  .picture-heading { min-height: 0; padding: 0; gap: 0; border-radius: 17px; margin-bottom: 16px; }
+  .picture-heading > div {
     grid-area: 1 / 1;
     display: grid;
     align-content: center;
@@ -3851,8 +3848,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
     min-height: clamp(104px, 26vw, 150px);
     padding: 14px 0 14px 16px;
   }
-  .new-year-heading h1 { margin-top: 9px; font-size: clamp(26px, 7.5vw, 43px); line-height: 1.02; }
-  .new-year-heading img {
+  .picture-heading h1 { font-size: clamp(26px, 7.5vw, 43px); line-height: 1.02; }
+  .picture-heading img {
     grid-area: 1 / 1 / 2 / 2;
     width: 72%;
     height: auto;
@@ -3862,18 +3859,16 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
     mask-image: linear-gradient(to right, transparent 26%, black 47%), linear-gradient(to top, black 83%, transparent);
     mask-composite: intersect;
   }
-  .new-year-label { gap: 5px; font-size: 13px; line-height: 1.2; }
-  .new-year-intro { max-width: none; padding: 11px 16px 13px; background: #101e77; font-size: 15px; }
+  .picture-intro { max-width: none; padding: 11px 16px 13px; background: #101e77; font-size: 15px; }
 }
 @media (max-width: 370px) {
-  .new-year-heading > div { padding-left: 12px; }
-  .new-year-heading h1 { font-size: 24px; }
-  .new-year-label { font-size: 12px; }
+  .picture-heading > div { padding-left: 12px; }
+  .picture-heading h1 { font-size: 24px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .new-year-heading { min-height: 0; margin-bottom: 12px; }
-  .new-year-heading h1 { font-size: 28px; }
-  .new-year-heading > div { min-height: 0; }
+  .picture-heading { min-height: 0; margin-bottom: 12px; }
+  .picture-heading h1 { font-size: 28px; }
+  .picture-heading > div { min-height: 0; }
 }
 
 /* Show the length of every game before the host picks one. */

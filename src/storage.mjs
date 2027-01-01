@@ -193,7 +193,7 @@ function fireworksSession(value) {
     Array.isArray(kinds) && kinds.every((kind) => chosenKinds.includes(kind)) && texts(ownLines, maxOwnLines, maxSkyLine) &&
     texts(seen, 200, maxSkyLine) && Array.isArray(plan) && plan.length === size && plan.every(firework) &&
     Array.isArray(log) && typeof midnight === "boolean";
-  // The fireworks are lit once more: a rocket too many, or a midnight before the box is empty, is refused there.
+  // The fireworks are lit once more: a rocket too many, or a finale before the box is empty, is refused there.
   return usable && fireworksState(value) !== null;
 }
 

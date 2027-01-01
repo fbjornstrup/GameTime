@@ -918,3 +918,22 @@ Checked in the browser at 320 and 390 px and at 1440 px, in all five languages a
 The 372 unit tests, the production build and the 7 build tests passed.
 
 Evidence: `qa/own-facts-box-en-1440.jpg`, `qa/own-facts-free-text-en-390.jpg`, `qa/own-facts-built-en-390.jpg`, `qa/own-facts-quiz-da-390.jpg`, and at 320 px `qa/own-facts-box-de-320.jpg`, `qa/own-facts-box-fr-320.jpg` and `qa/own-facts-box-ja-320.jpg`. The earlier `qa/own-facts-topics-en-1440.jpg` and `qa/own-facts-rewrite-en-390.jpg` are as they were.
+
+## The Impostor's categories, and the New Year's games after New Year's Eve
+
+final result: passed in the browser, in five languages, at phone, sideways, tablet and laptop sizes.
+
+The host had played The Impostor on New Year's Eve: fun, but far too few categories, and the same ones again and again. The New Year's quiz was done, so its pop-up was to go and the New Year's games with it, unless one was fun enough to be a normal game.
+
+What changed:
+- The Impostor has 24 categories of 20 words where it had four. The mixed pack picks a category first and a word after that, a category rests for at least sixteen rounds, and the device remembers its words from one game to the next.
+- Quiz of the Year, Countdown to Midnight and the pop-up are out of the site. The library is its three groups, with no featured section and no badge.
+- Light the Fuse is an ordinary drinking game, listed all year. The clock on its way to midnight is now how many rockets are left; the year over the town is now "Cheers!"; whoever is hit on a dry night shouts "Ka-boom!"; and every line about the night, the year that went or Christmas has another in its place. In Japanese it has a new name, since the old one said New Year's Eve.
+
+What the checks found. The library's game pictures had lost their entrance: Countdown to Midnight had a `@keyframes` of the same name, and it is back with that game gone. The German "Countdown zum Finale" broke onto two lines at 320 px, so the button says "Countdown starten".
+
+Checks. Nine rounds of The Impostor's mixed pack played for real gave nine different categories. Light the Fuse was played from the setup page to the last screen nine times: English at 390 and 1440 px, Danish at 390 (a dry night) and 768, German, French and Japanese at 320 with reduced motion, French sideways at 844 × 390, Japanese at 1440; no page scrolled sideways and nothing failed. The library in English, Danish and Japanese names no New Year's game. The quiz and Jeopardy were built with Surprise me and played to an answer at 390 and 1440 px. The addresses of the two deleted games lead to the library, and a New Year's quiz still saved on a device is not opened and breaks nothing.
+
+The 344 unit tests, the production build and the 7 build tests passed.
+
+Evidence: `qa/impostor-categories-en-1440.jpg`, `qa/impostor-categories-da-390.jpg`, `qa/library-january-en-1440.jpg`, `qa/library-january-en-390.jpg`, and for Light the Fuse `qa/fuse-setup-en-1440.jpg`, `qa/fuse-sky-en-1440.jpg`, `qa/fuse-finale-en-1440.jpg`, `qa/fuse-setup-da-390.jpg`, `qa/fuse-sky-da-390.jpg` and `qa/fuse-finale-da-390.jpg`.

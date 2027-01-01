@@ -229,6 +229,9 @@ for (const { code } of languages) {
       assert.equal(new Set(lines).size, lines.length, `no ${kind} firework twice`);
       for (const line of lines) assert.ok(line.trim() === line && line.length <= maxSkyLine && !/[{}]/.test(line), line);
     }
+    // It was made for one New Year's Eve and is played all year, so nothing in it names the night.
+    const evening = [...Object.values(content.fireworks).flat(), ...Object.entries(content.ui).flatMap(([key, text]) => key.includes("fireworks.") ? [JSON.stringify(text)] : [])];
+    for (const text of evening) assert.doesNotMatch(text, /new year|midnight|nytår|midnat|silvester|neues jahr|mitternacht|nouvel an|réveillon|bonne année|minuit|年越し|大みそか|あけまして/i, text);
     for (let seed = 1; seed <= 10; seed++) {
       const box = createFireworksSession(["A", "B", "C"], { size: 36, language: code }, content.fireworks, sequence(seed));
       assert.ok(savedSession(JSON.parse(JSON.stringify(box))), `a box in ${code} is saved and opened again`);
