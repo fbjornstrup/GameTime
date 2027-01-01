@@ -41,7 +41,7 @@ import {
 } from "./auction.mjs";
 import { motionOff } from "./motion.mjs";
 import { resumeProgress } from "./resume.mjs";
-import { lostGame, screenFormat, stepBackScreen, tableCheck, tableUpdate, waitsOnTable } from "./table.mjs";
+import { lostGame, renamePlayers, screenFormat, stepBackScreen, tableCheck, tableUpdate, waitsOnTable } from "./table.mjs";
 import { TopTenGame } from "./TopTen.jsx";
 import { createFireworksSession, fireworksAction, fireworksFinished, fireworksFormat, seenLines } from "./fireworks.mjs";
 import { createTopTenSession, topTenAction, topTenFinished, topTenFormat } from "./top10.mjs";
@@ -166,7 +166,7 @@ function Heading({ children, ...props }) {
 // fields and the name fields are the count. Each takes a field with it or brings one.
 // `started` holds the names and the rules of a game in progress, when the page was reached by stepping back from
 // that game: the fields show who is playing it instead of "Player 1" and "Player 2".
-function Setup({ format, game, players, friends = [], started, onPlayersChange, onEdit, onStart, onBack }) {
+function Setup({ format, game, players, friends = [], started, restart, typed, onPlayersChange, onEdit, onStart, onBack }) {
   const { language, t } = useLanguage();
   const playerName = (number) => t("roster.player", { number });
   const defaultNames = Array.from({ length: maxTeams }, (_, index) => playerName(index + 1));
@@ -189,6 +189,12 @@ function Setup({ format, game, players, friends = [], started, onPlayersChange, 
   const named = cleanNames.every(Boolean);
   const ready = named && new Set(cleanNames.map((name) => name.toLowerCase())).size === cleanNames.length;
   const full = players === maxTeams;
+  // The names as they stand on the page, for the game that waits on the table: "Back to the game" takes them along.
+  useEffect(() => {
+    if (!typed) return undefined;
+    typed.current = ready ? cleanNames : null;
+    return () => { typed.current = null; };
+  });
 
   useEffect(() => {
     if (!focusAdd.current) return;
@@ -307,7 +313,7 @@ function Setup({ format, game, players, friends = [], started, onPlayersChange, 
             {/* What is missing is said beside the button it holds back. */}
             {!ready && <p className="dock-note" role="status">{t(named ? "setup.distinct" : "setup.named")}</p>}
             <BackButton label={t("common.back")} onClick={onBack} />
-            <button className="button" type="submit" disabled={!ready}>{t("setup.start")}</button>
+            <button className={restart ? "button button-outline" : "button"} type="submit" disabled={!ready}>{t(restart ? "table.startNew" : "setup.start")}</button>
           </div>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
@@ -418,7 +424,7 @@ export function App() {
   // not the older one still in storage.
   const stored = useRef(true);
   const confirmationOpener = useRef(null);
-  const { page, game: setupGame, started } = screen;
+  const { page, game: setupGame, started, stepped } = screen;
   // A game on the table is drawn by its own screen, whatever page this tab was on: see src/table.mjs.
   const format = screenFormat(screen, session);
   // No game to show where one was: another tab replaced it, or it is no longer saved.
@@ -652,7 +658,15 @@ export function App() {
     if (players && players !== triviaPlayers && playerCounts.includes(players)) setPlayerCount(players);
     setScreen(next);
   }
-  const resume = () => setScreen({ page: "play", format: session.format });
+  // The way back into the game that waits. A name changed on the page it was stepped back to goes along: the
+  // players page of a trivia game, when it was reached from that game, and the friends list of a deck of cards.
+  const typedNames = useRef(null);
+  function resume() {
+    const deck = isPartyFormat(session.format) ? readRoster(roster, playerCount, (number) => t("roster.player", { number })) : null;
+    const names = page === "setup" && started ? typedNames.current : deck && !deck.error ? deck.names : null;
+    if (names && page !== "play") updateSession((previous) => renamePlayers(previous, names));
+    setScreen({ page: "play", format: session.format });
+  }
   const updateDraft = (update) => {
     const key = draftKey(format);
     const next = update(savedDraft(format, readSaved(key, drafts[format])));
@@ -772,9 +786,14 @@ export function App() {
 
   const changeDrinks = (value) => { withdrawStart(); setDrinks(value); };
   const startParty = (game, names) => start(createPartySession(format, game, names, { drinks }));
+  // A game that was stepped back from waits on the table while the page it was made on is open. Until it is
+  // finished, that page's own button starts another game and says so.
+  // A finished game is only shown there to whoever has just stepped back from its results: they are one step away.
+  const onTable = waitsOnTable({ page, format }, session, { replaced: Boolean(displaced) }) && (!sessionIsFinished || stepped === true);
+  const restart = onTable && !sessionIsFinished;
   const rosterProps = {
     roster, onRosterChange: changeRoster, playerCount, onPlayerCountChange: changePlayerCount,
-    drinks, onDrinksChange: changeDrinks,
+    drinks, onDrinksChange: changeDrinks, restart,
   };
   // A sale takes the ready-made lots this device has not seen sold yet, and remembers the ones it sells.
   function auctionSession(names, settings) {
@@ -812,8 +831,7 @@ export function App() {
       <main ref={main} key={lost ? "lost" : `${page}-${format ?? "catalog"}`} className="page-scene" data-arrives={arrives ? "" : undefined}>
         {/* A game that was stepped back from is still on the table: the pages it was made on say so, with the way
             back into it, so a step back never costs the game. */}
-        {waitsOnTable({ page, format }, session, { finished: sessionIsFinished, replaced: Boolean(displaced) }) &&
-          <GameOnTable game={session} onResume={resume} />}
+        {onTable && <GameOnTable game={session} finished={sessionIsFinished} onResume={resume} />}
         {/* The game that was here has been replaced from another tab: say so, and offer the game that is on the table. */}
         {lost && <div className="standard-page lost-game">
           <Heading>{t("lost.heading")}</Heading>
@@ -870,7 +888,8 @@ export function App() {
             start(topTen ? createTopTenSession(setupGame, names) : createSession(format, setupGame, names,
               { penalty: rules.penalty, timers: rules.timers, betTile: pickBetTile(setupGame) }));
           }}
-          players={triviaPlayers} friends={friends} started={started} onPlayersChange={changePlayerCount} onEdit={withdrawStart}
+          players={triviaPlayers} friends={friends} started={started} restart={restart} typed={typedNames}
+          onPlayersChange={changePlayerCount} onEdit={withdrawStart}
           onBack={() => setScreen({ page: "edit", format })} />}
         {page === "play" && !lost && party && <PartyGame session={session}
           onAction={(action) => updateSession((previous) => partyAction(previous, action))}

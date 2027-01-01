@@ -313,7 +313,9 @@ function NewPasswordForm({ onDone }) {
 function SignInForm({ reason, expired, onForgot, onSignedIn }) {
   const { t } = useLanguage();
   const ids = useId();
-  const [mode, setMode] = useState(expired && passwordReset ? "forgot" : "signin");
+  // Whoever pressed "Save game" or "Share link" without being signed in has most often no account yet: the form
+  // they need is the one that makes it. From the header's "Sign in" the panel opens on signing in, as its name says.
+  const [mode, setMode] = useState(expired && passwordReset ? "forgot" : reason === "save" || reason === "share" ? "signup" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");

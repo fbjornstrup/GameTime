@@ -66,7 +66,9 @@ const named = (slugs, slug) => Object.keys(slugs).find((name) => slugs[name] ===
 // The page an address names: `language` when it is in a language's folder, then `format` or `group`. An address
 // that names nothing is the library's; `known` is false for it, so the app can put the address right.
 export function pageIn(pathname) {
-  const parts = String(pathname ?? "").toLowerCase().split("/").filter((part) => part && part !== "index.html");
+  // A full stop, a comma or a bracket that a chat put after a pasted address is not part of it ("/jeopardy.").
+  const parts = String(pathname ?? "").toLowerCase().split("/").map((part) => part.replace(/[.,;:!?)\]]+$/, ""))
+    .filter((part) => part && part !== "index.html");
   const language = languages.some(({ code }) => code === parts[0] && code !== defaultLanguage) ? parts.shift() : null;
   if (!parts.length) return { language, known: true };
   const format = parts.length === 1 ? named(gameSlugs, parts[0]) : undefined;

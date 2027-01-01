@@ -28,7 +28,7 @@ function Pals() {
   </svg>;
 }
 
-export function FriendsSetup({ roster, onRosterChange, playerCount, onPlayerCountChange, draft, onUpdate, onStart, onBack }) {
+export function FriendsSetup({ roster, onRosterChange, playerCount, onPlayerCountChange, draft, onUpdate, onStart, onBack, restart }) {
   const { t } = useLanguage();
   const { rounds = 1, bonus = emptyBonus } = draft ?? {};
   const count = Math.min(maxFriends, playerCount);
@@ -69,7 +69,7 @@ export function FriendsSetup({ roster, onRosterChange, playerCount, onPlayerCoun
           {problem || t("common.playerCount", { count: names.length }) + " · " + t("friends.total", { count: total })}
         </p>
         <BackButton label={t("common.allGames")} onClick={onBack} />
-        <button type="submit" className="button" disabled={Boolean(problem)}>{t("friends.go")} <ArrowRight aria-hidden="true" /></button>
+        <button type="submit" className={restart ? "button button-outline" : "button"} disabled={Boolean(problem)}>{t(restart ? "table.startNew" : "friends.go")} <ArrowRight aria-hidden="true" /></button>
       </div>
     </form>
   </div>;
@@ -214,7 +214,7 @@ export function FriendsGame({ session, onAction, onReplay, onChange, onBack }) {
             <p>{t("friends.points")}</p>
             <PointPicker session={session} question={turn} onAction={onAction} />
           </> : <>
-            <p>{t(privateTurn ? "friends.private" : "friends.show")}</p>
+            <p>{t(privateTurn ? "friends.private" : "friends.show", { name })}</p>
             <div className="friends-choices" lang={own ? session.language : undefined}>
               {choices.map((choice, i) => {
                 const label = <><b className="friends-number" data-choice={i}>{i + 1}</b><span>{choice}</span></>;

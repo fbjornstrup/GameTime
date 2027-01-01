@@ -6,7 +6,7 @@ import { samples } from "../src/samples.mjs";
 import { translator } from "../src/i18n/index.mjs";
 import { resumeProgress } from "../src/resume.mjs";
 import { savedSession } from "../src/storage.mjs";
-import { lostGame, screenFormat, stepBackScreen, tableCheck, tableUpdate, waitsOnTable } from "../src/table.mjs";
+import { lostGame, renamePlayers, screenFormat, stepBackScreen, tableCheck, tableUpdate, waitsOnTable } from "../src/table.mjs";
 
 // The device keeps one game. Each tab holds the game it showed last.
 function device() {
@@ -108,7 +108,8 @@ test("one step back from a game leads to the page it was started from, and the g
 
   // A deck of cards steps back to its builder, and so does every game with a setup page of its own.
   const deck = { ...createPartySession("likely", samples.likely, ["Ben", "Mia", "Leo"]), id: "deck" };
-  assert.deepEqual(stepBackScreen(deck, false), { page: "edit", format: "likely" });
+  assert.deepEqual(stepBackScreen(deck, false), { page: "edit", format: "likely", stepped: true });
+  assert.equal(players.stepped, true);
 
   // The game is still on the table there: its own pages say so, and only they do.
   assert.equal(waitsOnTable(players, board), true);
@@ -122,3 +123,37 @@ test("one step back from a game leads to the page it was started from, and the g
   assert.equal(waitsOnTable(players, board, { replaced: true }), false);
 });
 
+test("names changed on the page a game was stepped back to go with it into the game", () => {
+  // A trivia game started as "Player 1" and "Player 2" gets its real names, and keeps its scores and its turn.
+  let board = { ...createSession("board", samples.board, ["Player 1", "Player 2", "Player 3"]), id: "board" };
+  board = hostAction(board, { type: "select", index: 0 });
+  board = hostAction(board, { type: "reveal" });
+  board = hostAction(board, { type: "award", team: 0 });
+  const named = renamePlayers(board, ["Mor ", "Henrik", "Ben"]);
+  assert.deepEqual(named.teams.map(({ name }) => name), ["Mor", "Henrik", "Ben"]);
+  assert.deepEqual(named.teams.map(({ score }) => score), board.teams.map(({ score }) => score));
+  assert.deepEqual(named.completed, board.completed);
+  assert.ok(savedSession(named));
+
+  // Another number of players is another game, and so is a name that is missing or there twice: nothing changes.
+  assert.equal(renamePlayers(board, ["Mor", "Henrik"]), board);
+  assert.equal(renamePlayers(board, ["Mor", "", "Ben"]), board);
+  assert.equal(renamePlayers(board, ["Mor", "mor", "Ben"]), board);
+  assert.equal(renamePlayers(board, ["Player 1", "Player 2", "Player 3"]), board);
+  assert.equal(renamePlayers(board, null), board);
+  assert.equal(renamePlayers(null, ["Mor"]), null);
+
+  // A deck of cards keeps its players as names, and a pick that was made is still the same friend's.
+  let deck = { ...createPartySession("likely", samples.likely, ["Player 1", "Player 2", "Player 3"]), id: "deck" };
+  deck = partyAction(deck, { type: "pick", index: 0, name: "Player 2" });
+  const friends = renamePlayers(deck, ["Ben", "Mia", "Leo"]);
+  assert.deepEqual(friends.players, ["Ben", "Mia", "Leo"]);
+  assert.equal(friends.pick, "Mia");
+  assert.deepEqual(partyTurn(friends).nominees, ["Ben", "Mia", "Leo"]);
+  assert.ok(savedSession(friends));
+  assert.equal(renamePlayers(deck, ["Ben", "Mia"]), deck);
+
+  // A game that keeps more than names about its players is left as it is.
+  const dragon = { format: "dragon", players: ["Player 1", "Player 2"], pulls: [] };
+  assert.equal(renamePlayers(dragon, ["Ben", "Mia"]), dragon);
+});

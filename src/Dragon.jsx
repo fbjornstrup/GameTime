@@ -46,7 +46,7 @@ function tableSeats(players, current, bites, splashed = []) {
 }
 
 export function DragonSetup({
-  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack,
+  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack, restart,
 }) {
   const { t } = useLanguage();
   const { rounds = dragonRounds.start, temper = "sleepy", tricks = dragonTricks, forfeit = false, forfeitText = "" } = draft ?? {};
@@ -105,7 +105,7 @@ export function DragonSetup({
           <div className="go-dock">
             {error && <p className="dock-note" role="status">{t(`roster.error.${error}`)}</p>}
             <BackButton label={t("common.allGames")} onClick={onBack} />
-            <button type="submit" className="button" disabled={Boolean(error)}>{t("dragon.start")}</button>
+            <button type="submit" className={restart ? "button button-outline" : "button"} disabled={Boolean(error)}>{t(restart ? "table.startNew" : "dragon.start")}</button>
           </div>
         </form>
         <aside className="panel setup-game dragon-preview" aria-label={t("common.rules")}>
@@ -314,7 +314,8 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onBack
   // bitten friend pick one to drink along.
   const splashed = sting === "splash" ? besideFriend(session.players, victim) : [];
   const biteSips = sting === "double" ? count * 2 : count;
-  const biteText = !bitten ? "" : !count ? t("dragon.bite.text.dry", { name: victim })
+  // On a dry night with a forfeit, the forfeit is what happens: "just has to live with it" stood right before a task.
+  const biteText = !bitten ? "" : !count ? forfeit ? "" : t("dragon.bite.text.dry", { name: victim })
     : sting === "splash" ? t("dragon.sting.splash.text", { name: victim, count, others: listed(splashed, language) })
       : sting === "share" ? t("dragon.sting.share.text", { name: victim, count })
         : t("dragon.bite.text", { name: victim, count: biteSips });

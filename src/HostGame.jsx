@@ -74,10 +74,20 @@ function TeamScore({ name, score, index, leading, picking }) {
 
 export function Scoreboard({ teams, picking }) {
   const { t } = useLanguage();
+  // On a phone with three players or more the row scrolls sideways, and the third player's card was out of sight on
+  // their own turn. The row brings it in; the page itself stays where it is.
+  const row = useRef(null);
+  useEffect(() => {
+    const list = row.current;
+    const card = list?.children[picking];
+    if (!card || list.scrollWidth <= list.clientWidth) return;
+    const left = card.offsetLeft - list.offsetLeft - (list.clientWidth - card.offsetWidth) / 2;
+    list.scrollTo({ left: Math.max(0, left), behavior: motionOff() ? "auto" : "smooth" });
+  }, [picking, teams.length]);
   const best = Math.max(...teams.map(({ score }) => score));
   const alone = best > 0 && teams.filter(({ score }) => score === best).length === 1;
   return (
-    <ul className="scoreboard" aria-label={t("play.scores")} aria-live="polite">
+    <ul className="scoreboard" ref={row} aria-label={t("play.scores")} aria-live="polite">
       {teams.map(({ name, score }, index) => (
         <TeamScore key={name} name={name} score={score} index={index} leading={alone && score === best} picking={index === picking} />
       ))}
@@ -232,7 +242,7 @@ function Countdown({ startedAt, onSecond }) {
         </svg>
         <strong key={left}>{left}</strong>
       </span>
-      <span>{label}</span>
+      <span>{left ? t("final.write") : t("final.timeUp")}</span>
     </div>
   );
 }
@@ -549,11 +559,13 @@ export function HostGame({ session, onAction, onRematch, onBack, onExit }) {
                   hint={t("bet.lockedHint")} />
                 : <TurnCallout team={turn} name={teams[turn].name} title={t("turn.answer", { team: teams[turn].name })}
                   hint={t("turn.hint")} clock={current.clock} onSecond={shortTick} />)}
-              {/* A quiz or a connection game against the clock: everyone answers, and every new clue has its own time. */}
-              {format !== "board" && current.clock && !current.revealed &&
+              {/* A quiz or a connection game: everyone answers, and the line says what a guess leads to. A first-timer
+                  met one clue and three buttons with nothing to say which to press; the line used to come only with
+                  the clock. Against the clock every new clue has its own time. */}
+              {format !== "board" && !current.revealed &&
                 <TurnCallout key={`${current.index}-${current.clues}`}
                   title={t(format === "quiz" ? "turn.everyone" : "turn.guess")}
-                  hint={t(format === "quiz" ? "turn.everyoneHint" : "turn.guessHint")}
+                  hint={t(format === "quiz" ? "turn.everyoneHint" : current.clues < 3 ? "turn.guessHint" : "turn.guessHint.last")}
                   timeUpHint={format === "connection" && current.clues < 3 ? t("turn.timeUpClue") : undefined}
                   clock={current.clock} onSecond={shortTick} />}
               {onFinal && !current.revealed && <Countdown startedAt={current.startedAt} onSecond={tick} />}
@@ -592,7 +604,7 @@ export function HostGame({ session, onAction, onRematch, onBack, onExit }) {
                   {bettor && <button className="text-button"
                     onClick={() => act({ type: "bet", index: current.index, team: null })}>{t("bet.change")}</button>}
                   <button className="text-button" onClick={() => act({ type: "skip", next: inOrder })}>
-                    {t(onFinal ? "play.backToBoard" : "play.skip")}
+                    {t(onFinal ? "play.backToBoard" : format === "connection" ? "play.skipRound" : "play.skip")}
                   </button>
                 </div>
               )}

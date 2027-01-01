@@ -101,7 +101,7 @@ function BingoSetup({ roster, onRosterChange, draft, onChange, onMade, onMine, b
       {onMine && <button type="button" className="text-button" onClick={onMine}>{t("bingo.mine")}</button>}
       <div className="go-dock">
         <p role="status" className={problem || failed ? "dock-note" : "dock-note dock-note--hint"}>
-          {problem || (failed ? t(failed) : writing ? t("bingo.writing") : left ? t("bingo.left", { count: left }) : t("bingo.yours"))}
+          {problem || (failed ? t(failed) : writing ? t("bingo.writing") : left ? t("bingo.left", { count: left, create: t("bingo.create"), surprise: t("common.surprise") }) : t("bingo.yours"))}
         </p>
         <BackButton label={t("common.allGames")} onClick={onBack} />
         <button type="button" className="button button-outline" disabled={Boolean(problem) || writing} onClick={() => void create(true)}>{t("common.surprise")}</button>
@@ -316,12 +316,13 @@ function BingoCard({ card, others, arrived, onCard, onOther, onNew, onBack }) {
         </div>
       </div>
       <div className="bingo-side">
+        <p role="status" className="bingo-status">{complete.length ? <b>{t("bingo.lines", { count: complete.length })}</b> : t("bingo.hint")}</p>
+        <p className="bingo-count">{t("bingo.done", { count: card.marks.length, total: squareCount })}</p>
+        {/* What the card is for comes first: a friend who opened a sent card read the offer of another one before that. */}
         {arrived && <div className="bingo-invite">
           <p>{t("bingo.arrived")}</p>
           <button type="button" className="button button-outline" onClick={onNew}>{t("bingo.new")}</button>
         </div>}
-        <p role="status" className="bingo-status">{complete.length ? <b>{t("bingo.lines", { count: complete.length })}</b> : t("bingo.hint")}</p>
-        <p className="bingo-count">{t("bingo.done", { count: card.marks.length, total: squareCount })}</p>
         <p className="field-note">{t("bingo.keep")}</p>
         {copied === "no" && <label className="share-link"><span>{t("share.label")}</span>
           <input ref={field} readOnly value={link} onFocus={(event) => event.target.select()} /></label>}

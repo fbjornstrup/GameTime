@@ -9,14 +9,14 @@ import { useLanguage } from "./Language.jsx";
 const settleTime = 400;
 
 // The game on the table, as its card is drawn: its picture, the live dot, its title and how far it has come.
-function RunningGame({ game }) {
+function RunningGame({ game, finished = false }) {
   const { t } = useLanguage();
   const name = t(`format.${game.format}.name`);
   const title = game.game?.title;
   return <>
     <GameArt format={game.format} size={30} />
     <div>
-      <p className="running-game-state">{t("home.resume.live")}</p>
+      <p className="running-game-state">{t(finished ? "home.resume.done" : "home.resume.live")}</p>
       {/* A game's own title is in the language it was written in. */}
       <p className="running-game-name" lang={title ? gameLanguage(game.game) : undefined}>{title || name}</p>
       <p className="running-game-kind">{[title && name, resumeProgress(game, t)].filter(Boolean).join(" · ")}</p>
@@ -26,14 +26,15 @@ function RunningGame({ game }) {
 
 // A game that was stepped back from waits on the table. The pages it was made on show it at their top with the
 // way back into it: a tester who left a deck to change its vibe could not find her way back to the game.
-export function GameOnTable({ game, onResume }) {
+// A game whose last screen was stepped back from is shown the same way, with the way back to its results.
+export function GameOnTable({ game, finished = false, onResume }) {
   const { t } = useLanguage();
   return (
-    <aside className="game-on-table" aria-label={t("home.resume.live")}>
+    <aside className="game-on-table" data-finished={finished ? "" : undefined} aria-label={t(finished ? "home.resume.done" : "home.resume.live")}>
       <div className="running-game">
-        <RunningGame game={game} />
-        <button type="button" className="button" onClick={onResume}>
-          {t("table.resume")} <ArrowRight size={18} weight="bold" aria-hidden="true" />
+        <RunningGame game={game} finished={finished} />
+        <button type="button" className={finished ? "button button-outline" : "button"} onClick={onResume}>
+          {t(finished ? "header.results" : "table.resume")} <ArrowRight size={18} weight="bold" aria-hidden="true" />
         </button>
       </div>
     </aside>

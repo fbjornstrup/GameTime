@@ -293,7 +293,7 @@ function MaterialField({ format, value, size, onChange }) {
 
 export function Editor({
   format, draft, playerCount, onPlayerCountChange, roster, onRosterChange, drinks, onDrinksChange, onUpdate, onBack, onPlay,
-  takeReveal,
+  takeReveal, restart,
 }) {
   const { language, t, content } = useLanguage();
   const [picked, setPicked] = useState(0);
@@ -543,7 +543,7 @@ export function Editor({
     if (!replace) showDraftPanel();
     try {
       const { response, data } = await askServer({
-        format, topic: requestTopic, notes: surprise || fromFacts ? "" : notes, difficulty,
+        format, topic: requestTopic, notes: fromFacts ? "" : notes, difficulty,
         ...(board && !replace && !fromFacts ? { topics: requestTopics.map(topicLabel) } : {}),
         ...(fromFacts ? { material } : {}),
         ...(rounds && !replace ? { rounds } : {}),
@@ -600,8 +600,8 @@ export function Editor({
         }
         track("draft", { format, detail: { source: surprise ? "surprise" : "ai", difficulty } });
         if (!party) {
-          void checkFacts(data.game, language, surprise || fromFacts ? "" : notes, fromFacts ? { material } : {});
-          void swapRepeats(data.game, language, { format, topic: requestTopic, notes: surprise || fromFacts ? "" : notes, difficulty,
+          void checkFacts(data.game, language, fromFacts ? "" : notes, fromFacts ? { material } : {});
+          void swapRepeats(data.game, language, { format, topic: requestTopic, notes: fromFacts ? "" : notes, difficulty,
             ...(board && !fromFacts ? { topics: requestTopics.map(topicLabel) } : {}), ...(fromFacts ? { material } : {}) });
         }
       }
@@ -653,7 +653,8 @@ export function Editor({
     : t(party ? "editor.notReady.party" : "editor.notReady.trivia");
   // Where "Show me" leads: the first item still to finish, or else the first answer used twice.
   const marked = unfinished.length ? unfinished : ready ? repeated : [];
-  const goText = t(party ? "editor.playDeck" : "editor.toTeams");
+  // A deck that is stepped back to while its game waits on the table: the button starts another game and says so.
+  const goText = t(party ? restart ? "table.startNew" : "editor.playDeck" : "editor.toTeams");
   const mark = marks[picked];
   const flagged = Object.keys(marks).map(Number);
   const review = useRef(null);
@@ -694,7 +695,7 @@ export function Editor({
   return (
     <div className="standard-page" data-party={party ? format : undefined}>
       <h1 tabIndex={-1} data-page-heading>{t(`format.${format}.name`)}</h1>
-      <p className="intro">{t(party ? "editor.intro.party" : "editor.intro.trivia")}</p>
+      <p className="intro">{t(`editor.intro.${format}`)}</p>
       <div className="editor-grid">
         <aside className="panel brief-panel" aria-label={t("editor.details")}>
           <form onSubmit={(event) => {
@@ -745,12 +746,12 @@ export function Editor({
                 {needsTopic && !pending && <p className="dock-note dock-note--hint">
                   {t(own ? "editor.needsTopic.own" : board ? "editor.needsTopic.board" : "editor.needsTopic.text")}</p>}
                 {!drafting && <BackButton label={t("common.allGames")} onClick={onBack} />}
-                <button type="submit" className="button" disabled={needsTopic}>
+                <button type="submit" className={game ? "button button-outline" : "button"} disabled={needsTopic}>
                   {pending === "game" ? t("editor.creating") : createLabel}
                 </button>
                 {/* A game from the host's own facts has nothing to be surprised with. */}
                 {!own && <button type="button" className="button button-outline" onClick={() => create("surprise")}>
-                  {t(pending === "surprise" ? "editor.picking" : "common.surprise")}
+                  {t(pending === "surprise" ? party ? "editor.pickingDeck" : "editor.picking" : "common.surprise")}
                 </button>}
               </div>
               {replacement && (
@@ -882,7 +883,7 @@ export function Editor({
                 }} />
               <div className="replace-row" data-two={board && picked !== final ? "" : undefined}>
                 <label><span>{t(board && picked !== final ? "editor.board.different" : `${kind}.different`)}</span>
-                  <input value={instruction} maxLength={240} placeholder={t("editor.instructionPlaceholder")}
+                  <input value={instruction} maxLength={240} placeholder={t(party ? "editor.instructionPlaceholder.party" : "editor.instructionPlaceholder")}
                     onChange={(event) => setInstruction(event.target.value)} />
                 </label>
                 <button className="button button-outline" type="button" onClick={() => void generate("item")}>
@@ -904,7 +905,7 @@ export function Editor({
                 onClick={() => pick(marked.find((index) => index !== picked))}>{t("editor.unfinished.show")}</button>}
             </p>}
             <BackButton label={t("common.allGames")} onClick={onBack} />
-            <button className="button" disabled={!canGo} onClick={go}>{goText}</button>
+            <button className={party && restart ? "button button-outline" : "button"} disabled={!canGo} onClick={go}>{goText}</button>
           </div>}
         </section>
       </div>

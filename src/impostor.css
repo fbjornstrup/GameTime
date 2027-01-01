@@ -69,7 +69,10 @@
 .spy-content .text-button { display: block; margin: 10px auto 0; }
 .spy-category { display: inline-block; margin-bottom: 15px; padding: 5px 16px; border-radius: 18px; background: var(--yellow-wash); }
 .spy-tally { padding: 0; list-style: none; margin: 14px 0 0; }
-.spy-tally li { display: grid; grid-template-columns: minmax(0, 1fr) 40% 2ch; padding: 6px 12px; gap: 12px; align-items: center; font-weight: 750; border-radius: 10px; text-align: left; }
+/* "4 votes" is said in words, so a name keeps the room it needs: it breaks onto a second line before the bar may lie over it. */
+.spy-tally li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(34px, 24%) max-content; padding: 6px 12px; gap: 10px; align-items: center; font-weight: 750; border-radius: 10px; text-align: left; }
+.spy-tally li > span:first-child { overflow-wrap: anywhere; }
+.spy-tally .spy-count { white-space: nowrap; }
 .spy-tally li[data-spy] { background: #ffdfc8; }
 .spy-tally meter { width: 100%; height: 16px; }
 @keyframes spy-glance { 0%, 30%, 80%, 100% { transform: translateX(0); } 38%, 74% { transform: translateX(-11px); } }

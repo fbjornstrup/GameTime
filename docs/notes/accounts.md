@@ -10,3 +10,4 @@ The password reset. "Forgot your password?" under the password asks for the emai
 
 A game built from the host's own facts is saved like any other, without the facts it was built from: a saved game's brief has room for 4,000 bytes (`saved_games` in `supabase/migrations`) and the facts box takes 5,000 characters. The facts stay with the draft on the device. Keeping them with the saved game would need a change to the table, which is the host's to ask for.
 
+Found by the first-timers the host sent through the site: the panel opens on "Create account" when it is opened from "Save game" or "Share link", since whoever presses those for the first time has no account yet; from the header it opens on "Sign in" as before. The line over it says what a share link does: it gives friends a copy of their own.

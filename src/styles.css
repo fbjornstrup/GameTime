@@ -2629,6 +2629,8 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .game-on-table { max-width: 780px; margin: 0 auto; padding: 18px clamp(16px, 3vw, 42px) 0; animation: scene-arrive 680ms var(--ease-calm) backwards; }
 .game-on-table .running-game { grid-template-columns: auto minmax(0, 1fr) auto; background: var(--panel); box-shadow: 0 10px 24px rgb(17 26 78 / .07); }
 .game-on-table .button { gap: 8px; white-space: nowrap; }
+.game-on-table[data-finished] .running-game-state { color: var(--muted); }
+.game-on-table[data-finished] .running-game-state::before { content: none; }
 .game-on-table + .standard-page { padding-top: 18px; }
 @media (max-width: 560px) {
   .game-on-table { padding-top: 12px; }

@@ -35,7 +35,7 @@ export function nameTail(text) {
 }
 
 export function TruthDareSetup({
-  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack,
+  draft, roster, onRosterChange, playerCount, onPlayerCountChange, drinks, onDrinksChange, onUpdate, onStart, onBack, restart,
 }) {
   const { t } = useLanguage();
   const { difficulty = "mixed", notes = "" } = draft ?? {};
@@ -66,7 +66,7 @@ export function TruthDareSetup({
               : turns.low === turns.high ? t("truthDare.roundsHint.even", { count: turns.low })
                 : t("truthDare.roundsHint.uneven", turns)}
           </p>}
-          <DrinkLevel value={drinks} onChange={onDrinksChange} />
+          <DrinkLevel value={drinks} onChange={onDrinksChange} game="dares" />
           <Segmented label={t("common.vibe")} value={difficulty} onChange={(value) => update({ difficulty: value })}
             hint={difficulty === "naughty" ? t("vibe.naughty.hint") : undefined}
             options={vibes.map((value) => ({ value, label: t(`vibe.${value}`) }))} />
@@ -79,7 +79,7 @@ export function TruthDareSetup({
           <div className="go-dock">
             {error && <p className="dock-note" role="status">{t(`roster.error.${error}`)}</p>}
             <BackButton label={t("common.allGames")} onClick={onBack} />
-            <button type="submit" className="button" disabled={Boolean(error)}>{t("truthDare.pickFriend")}</button>
+            <button type="submit" className={restart ? "button button-outline" : "button"} disabled={Boolean(error)}>{t(restart ? "table.startNew" : "truthDare.pickFriend")}</button>
           </div>
         </form>
         <aside className="panel setup-game" aria-label={t("common.rules")}>
@@ -142,7 +142,8 @@ function TurnIntro({ session, turn, twist, pending, sounds, onLand, onChoose, he
                 </button>
               );
             })}
-            {twist !== "table" && <button className="button button-outline truth-dare-surprise" disabled={Boolean(pending)}
+            {/* With truth locked there is nothing left to be surprised with: the only card is a dare. */}
+            {twist !== "table" && !locked && <button className="button button-outline truth-dare-surprise" disabled={Boolean(pending)}
               onClick={() => onChoose(randomTruthDareChoice(Math.random, !locked))}>
               <Shuffle size={21} aria-hidden="true" />{t("common.surprise")}
             </button>}
@@ -235,7 +236,7 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onB
         <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {turn && <SoundToggle muted={muted} onToggle={toggle} />}
-          {turn && <DrinkLevelMenu value={level} onChange={onDrinksChange} />}
+          {turn && <DrinkLevelMenu value={level} onChange={onDrinksChange} game="dares" />}
         </div>
       </div>
       {turn ? (

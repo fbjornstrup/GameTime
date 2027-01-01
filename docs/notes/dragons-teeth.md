@@ -15,3 +15,5 @@ The bite is the moment of the game and is played big: the dragon lunges and slam
 Between two friends Dragon's Teeth has no tail swish (`playableTricks`; the tile is not offered and none is planned) and the golden tooth's pick is made for the finder, with Undo taking tooth and pick back together; a game saved while two friends were still asked plays on. A forfeit too long for its line ends at a word with an ellipsis.
 
 Dragon's Teeth mixes the host's own forfeits with the ready-made ones (`planForfeits` in `src/dragon.mjs`): the friend wrote one line of her own and met it at every bite. Each of the host's lines is used once, the ready-made ones fill the rounds they do not cover, all shuffled together, and nothing comes twice until both lists are used up. A host who writes a line for every round plays with those alone.
+
+Found by a first-timer at the host's request: on a dry night with a forfeit, a bite showed the forfeit and then the dry night's own line, two things to do at once. With a forfeit on the card the dry line is left out.

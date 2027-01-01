@@ -53,7 +53,7 @@ function Sleuth() {
   </svg>;
 }
 
-export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCountChange, draft, onUpdate, onBack, onStart }) {
+export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCountChange, draft, onUpdate, onBack, onStart, restart }) {
   const { t } = useLanguage();
   const { pack = "mix", text = "", hint = "" } = draft ?? {};
   const change = (patch) => onUpdate((previous) => ({ ...previous, ...patch }));
@@ -107,7 +107,7 @@ export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCou
           {problem || t("common.playerCount", { count: names.length }) + " · " + t("imp." + pack)}
         </p>
         <BackButton label={t("common.allGames")} onClick={onBack} />
-        <button type="submit" className="button" disabled={Boolean(problem)}>{t("imp.deal")} <ArrowRight aria-hidden="true" /></button>
+        <button type="submit" className={restart ? "button button-outline" : "button"} disabled={Boolean(problem)}>{t(restart ? "table.startNew" : "imp.deal")} <ArrowRight aria-hidden="true" /></button>
       </div>
     </form>
   </div>;
@@ -177,7 +177,8 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onBack }) 
         <h1 data-page-heading tabIndex={-1} ref={heading} lang={open && !voting && !isImpostor ? session.language : undefined}>{title}</h1>
         {privateTurn && !open && <p>{t("imp.alone")}</p>}
         {open && !voting && <>
-          <strong className="spy-category" lang={session.hint ? session.language : undefined}>{session.hint || t("imp." + category)}</strong>
+          {/* A group's own words without a category: the button's name ("Our words") stood there as if it were one. */}
+          <strong className="spy-category" lang={session.hint ? session.language : undefined}>{session.hint || t(category === "custom" ? "imp.ownWords" : "imp." + category)}</strong>
           <p>{t(isImpostor ? "imp.bluff" : "imp.remember")}</p>
         </>}
         {tracking && <>
@@ -204,13 +205,13 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onBack }) 
           <p>{t("imp.word")} · <strong lang={session.language}>{word}</strong></p>
           <ol className="spy-tally">
             {players.map((person, i) => ({ person, count: counts[i], i })).sort((a, b) => b.count - a.count).map(({ person, count, i }) =>
-              <li key={i} data-spy={i === spy || undefined}><span>{person}</span><meter min={0} max={players.length - 1} value={count} aria-label={person} />{count}</li>)}
+              <li key={i} data-spy={i === spy || undefined}><span>{person}</span><meter min={0} max={players.length - 1} value={count} aria-label={person} /><span className="spy-count">{t("imp.votes", { count })}</span></li>)}
           </ol>
           <button type="button" className="button" onClick={onReplay}>{t("imp.again")} <ArrowRight aria-hidden="true" /></button>
           <button type="button" className="text-button" onClick={onChange}>{t("imp.change")}</button>
         </> : <button type="button" className={tracking && !lastClue ? "button button-outline" : "button"}
           disabled={voting && open && choice === null} onClick={next}>
-          <Icon size={23} weight="bold" aria-hidden="true" />{t("imp." + action)}
+          <Icon size={23} weight="bold" aria-hidden="true" />{t(tracking && !lastClue ? "imp.skipVote" : "imp." + action)}
         </button>}
       </div>
     </section>
