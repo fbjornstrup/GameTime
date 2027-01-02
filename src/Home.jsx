@@ -7,7 +7,7 @@ import { useLanguage } from "./Language.jsx";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
 import { drinkingFormats, groupSlugs, pagePath, plainClick, pressLink } from "./pages.mjs";
-import { catalogGroups, gameDetails, gamesForSize, isNewGame, pickGame } from "./catalog.mjs";
+import { catalogGroups, gameDetails, gamesForSize, pickGame } from "./catalog.mjs";
 import { PlayerPicker } from "./PlayerPicker.jsx";
 
 function DrinkNote() {
@@ -314,7 +314,7 @@ export function Catalog({ onCreate, onGroup, group, morph, kept, groupSize, resu
                   }}>
                   <GameArt format={format} morph={morph === format} />
                   <div className="game-card-body">
-                    <h4>{name}{isNewGame(format, date) && <> <span className="new-game-badge">{t("home.new")}</span></>}</h4>
+                    <h4>{name}</h4>
                     <p>{t(`format.${format}.tagline`)}</p>
                     <GameMeta format={format} showDrinks={id !== "party"} />
                   </div>

@@ -301,7 +301,6 @@ export default {
     "home.pick": "おまかせ",
     "home.reroll": "ほかのゲーム",
     "home.noMatch": "このカテゴリーには{count}人で遊べるゲームがありません。人数を変えるか「すべて」を選んでください。",
-    "home.new": "新着",
     "home.minutes": "{minutes}分",
     "home.timeToMake": "作成に{minutes}分",
     "seo.social.title": "友達とスマホ1台で遊べるゲーム · One More",

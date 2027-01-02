@@ -301,7 +301,6 @@ export default {
     "home.pick": "Auslosen",
     "home.reroll": "Anderes Spiel",
     "home.noMatch": "Für {count} Personen gibt es hier kein Spiel. Ändert die Anzahl oder wählt „Alle“.",
-    "home.new": "Neu",
     "home.minutes": "{minutes} Min.",
     "home.timeToMake": "{minutes} Min. zum Erstellen",
     "seo.social.title": "Partyspiele für Freunde auf einem Handy · One More",

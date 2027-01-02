@@ -19,11 +19,6 @@ export const gameDetails = {
   auction: { min: 2, max: 12, minutes: 15 },
 };
 
-export function isNewGame(format, date) {
-  return ["friends", "impostor", "bingo"].includes(format) &&
-    date >= new Date(2026, 11, 26) && date < new Date(2027, 0, 10);
-}
-
 // The groups the library shows, each with its games. A season's game is listed in its season, and a saved Bingo card
 // stays under Social after that.
 export function catalogGroups(group, kept, date = new Date(), preview) {

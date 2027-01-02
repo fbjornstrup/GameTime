@@ -200,8 +200,9 @@ test("an address that names nothing gets the app with a page search engines leav
 test("Social and Drinking share three games without duplicate links or search entries in All", () => {
   assert.equal(pagePath("da", { group: "social" }), "/da/social-games");
   const list = (group) => catalogGroups(group, null, new Date(2026, 11, 27), false)[0].formats;
-  assert.deepEqual(list("social").filter((id) => list("party").includes(id)), ["likely", "truth-dare", "never"]);
-  assert.deepEqual(list("trivia"), ["board", "quiz", "connection", "top10"]);
+  assert.deepEqual(list("social"), ["impostor", "friends", "likely", "never", "truth-dare", "bingo"]);
+  assert.deepEqual(list("party"), ["never", "likely", "truth-dare", "fireworks", "dragon", "auction"]);
+  assert.deepEqual(list("trivia"), ["quiz", "board", "top10", "connection"]);
   for (const group of ["social", "party", undefined]) {
     const html = pagePlain("en", { group });
     for (const slug of ["truth-or-dare", "most-likely-to", "never-have-i-ever"]) {
@@ -210,7 +211,8 @@ test("Social and Drinking share three games without duplicate links or search en
     const facts = JSON.parse(pageHead("en", { group }).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     const links = facts["@graph"].find((item) => item["@type"] === "ItemList").itemListElement.map((item) => item.url);
     assert.equal(new Set(links).size, group ? list(group).length : Object.keys(gameSlugs).length);
-    assert.equal(links.length, new Set(links).size);
+    const order = group ? list(group) : Object.values(groupFormats).flat();
+    assert.deepEqual(links, order.map((format) => site + pagePath("en", { format })));
   }
 });
 
@@ -218,12 +220,12 @@ test("suggestions honor the group, season and player count, with no immediate re
   assert.deepEqual(Object.keys(gameDetails).sort(), Object.keys(gameSlugs).sort());
   const summer = new Date(2027, 6, 1);
   const social = catalogGroups("social", null, summer, false)[0].formats;
-  assert.deepEqual(gamesForSize(social, 2), ["friends", "likely", "truth-dare", "never"]);
+  assert.deepEqual(gamesForSize(social, 2), ["friends", "likely", "never", "truth-dare"]);
   assert.ok(gamesForSize(social, 3).includes("impostor"));
-  assert.deepEqual(gamesForSize(social, 24), ["likely", "truth-dare", "never"]);
+  assert.deepEqual(gamesForSize(social, 24), ["likely", "never", "truth-dare"]);
   assert.deepEqual(gamesForSize(groupFormats.trivia, 10), []);
   assert.equal(pickGame([], null), undefined);
   assert.equal(pickGame(["friends"], "friends"), "friends");
   assert.equal(pickGame(social, "impostor", () => 0), "friends");
-  assert.equal(pickGame(social, "friends", () => 0.99), "never");
+  assert.equal(pickGame(social, "friends", () => 0.99), "truth-dare");
 });
