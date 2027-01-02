@@ -44,7 +44,7 @@ function Vote({ turn, pick, onPick }) {
   );
 }
 
-export function PartyGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
+export function PartyGame({ session, onAction, onDrinksChange, onReplay, onBack, nextGame }) {
   const { t } = useLanguage();
   const { format, game, completed, pick } = session;
   const turn = partyTurn(session);
@@ -107,7 +107,7 @@ export function PartyGame({ session, onAction, onDrinksChange, onReplay, onBack,
           <p>{t("party.played", { count: completed.length })}</p>
           <div className="action-row">
             <button className="button" onClick={onReplay}>{t("common.playAgain")}</button>
-            <button className="text-button" onClick={onExit}>{t("common.pickAnother")}</button>
+            {nextGame}
             <button className="text-button" onClick={() => onAction({ type: "back" })}>{t("party.previous")}</button>
           </div>
         </section>

@@ -63,3 +63,24 @@ export function renamePlayers(session, names) {
   }
   return session;
 }
+
+// A finished game knows who actually played, even if the device has a different saved friends list.
+export function tableNames(session) {
+  return session.players ?? session.teams.map(({ name }) => name);
+}
+
+// The shared names field treats commas and semicolons as separators. Keep one seat per trivia team,
+// even when a team name contains punctuation or two names normalize to the same spelling.
+export function groupRoster(names) {
+  const used = new Set();
+  return names.map((name, index) => {
+    const base = name.normalize("NFC").replace(/\s*[,，、;；\n]+\s*/g, " ").trim().slice(0, 24) || String(index + 1);
+    let label = base;
+    for (let n = 2; used.has(label.toLowerCase()); n++) {
+      const suffix = " " + n;
+      label = base.slice(0, 24 - suffix.length) + suffix;
+    }
+    used.add(label.toLowerCase());
+    return label;
+  }).join("\n");
+}

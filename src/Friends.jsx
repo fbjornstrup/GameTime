@@ -138,7 +138,7 @@ function Scores({ session, onAction, onOpen }) {
   </>;
 }
 
-function Results({ session, onReplay, onChange }) {
+function Results({ session, onReplay, nextGame, onChange }) {
   const { language, t } = useLanguage();
   const ranking = standings(session);
   const chances = (ranking.length - 1) * (session.rounds + Number(Boolean(session.bonus)));
@@ -154,11 +154,12 @@ function Results({ session, onReplay, onChange }) {
       {ranking.map(({ name, score }) => <li key={name}><span>{name}</span><b>{score} / {chances}</b></li>)}
     </ol>
     <button className="button" onClick={onReplay}>{t("friends.again")} <ArrowRight aria-hidden="true" /></button>
+    {nextGame}
     <button className="text-button" onClick={onChange}>{t("friends.edit")}</button>
   </section>;
 }
 
-export function FriendsGame({ session, onAction, onReplay, onChange, onBack }) {
+export function FriendsGame({ session, onAction, onReplay, nextGame, onChange, onBack }) {
   const { t, content } = useLanguage();
   const { players, deck, log, answer, revealed } = session;
   const turn = log.length;
@@ -200,7 +201,7 @@ export function FriendsGame({ session, onAction, onReplay, onChange, onBack }) {
       {!done && <RoundProgress value={turn + 1} total={total}
         label={t("play.questionOf", { number: turn + 1, total })} />}
     </nav>
-    {done ? <Results session={session} onReplay={onReplay} onChange={onChange} /> :
+    {done ? <Results session={session} onReplay={onReplay} nextGame={nextGame} onChange={onChange} /> :
       <section className="panel friends-card" key={privateTurn ? "pick" : revealed ? "score" : "guess"}>
         <div className="friends-band">
           {privateTurn ? <LockSimple weight="fill" /> : revealed ? <Check weight="bold" /> : <UsersThree weight="fill" />}

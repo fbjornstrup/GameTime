@@ -57,7 +57,7 @@ function Leaderboard({ teams, earned }) {
   );
 }
 
-export function TopTenGame({ session, onAction, onReplay, onBack, onExit }) {
+export function TopTenGame({ session, onAction, onReplay, onBack, nextGame }) {
   const { language, t } = useLanguage();
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [fullscreenError, setFullscreenError] = useState(false);
@@ -218,7 +218,7 @@ export function TopTenGame({ session, onAction, onReplay, onBack, onExit }) {
           <Leaderboard teams={teams} earned={earned} />
           <div className="action-row">
             <button className="button" onClick={onReplay}>{t("common.playAgain")}</button>
-            <button className="text-button" onClick={onExit}>{t("common.pickAnother")}</button>
+            {nextGame}
             {/* A score that was tapped wrong can still be put right: the last round is as it was left. */}
             <button className="text-button" onClick={() => act({ type: "back" })}>{t("top10.backToLast")}</button>
           </div>

@@ -182,7 +182,7 @@ function useFresh(session) {
   return fresh;
 }
 
-export function DragonGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
+export function DragonGame({ session, onAction, onDrinksChange, onReplay, onBack, nextGame }) {
   const { t, language } = useLanguage();
   const { sounds, muted, toggle } = useShuffleSounds(createDragonSounds);
   const fresh = useFresh(session);
@@ -287,7 +287,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onBack
 
   if (!state) return null;
   if (state.phase === "over") {
-    return <DragonResults session={session} state={state} onReplay={onReplay} onBack={onBack} onExit={onExit} />;
+    return <DragonResults session={session} state={state} onReplay={onReplay} onBack={onBack} nextGame={nextGame} />;
   }
 
   const mood = bitten ? "calm" : dragonMood(state);
@@ -402,7 +402,7 @@ export function DragonGame({ session, onAction, onDrinksChange, onReplay, onBack
   );
 }
 
-function DragonResults({ session, state, onReplay, onBack, onExit }) {
+function DragonResults({ session, state, onReplay, onBack, nextGame }) {
   const { t } = useLanguage();
   // "See results" and "Play again" stand on the same spot, so a double click on the first must not reach
   // the second: the button waits a moment before it listens.
@@ -448,7 +448,7 @@ function DragonResults({ session, state, onReplay, onBack, onExit }) {
           ))}
         </ol>
         <p>{t("dragon.teethPulled", { count: summary.teeth })} · {t("common.playerCount", { count: session.players.length })}</p>
-        <button className="text-button" onClick={onExit}>{t("common.pickAnother")}</button>
+        {nextGame}
       </div>
     </div>
   );

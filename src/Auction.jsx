@@ -186,7 +186,7 @@ function useRunUp(value, run) {
   return shown;
 }
 
-export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
+export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onBack, nextGame }) {
   const { t } = useLanguage();
   const { sounds, muted, toggle } = useShuffleSounds(createAuctionSounds);
   const fresh = useFresh(session);
@@ -254,7 +254,7 @@ export function AuctionGame({ session, onAction, onDrinksChange, onReplay, onBac
   }, [lotNumber]);
 
   if (!state) return null;
-  if (state.finished) return <AuctionResults session={session} state={state} onReplay={onReplay} onBack={onBack} onExit={onExit} />;
+  if (state.finished) return <AuctionResults session={session} state={state} onReplay={onReplay} onBack={onBack} nextGame={nextGame} />;
 
   return (
     <div className="standard-page party-play party-surface auction-play" data-party={auctionFormat}>
@@ -528,7 +528,7 @@ function LotCard({ session, state, level, heading, hammered, onAct }) {
   );
 }
 
-function AuctionResults({ session, state, onReplay, onBack, onExit }) {
+function AuctionResults({ session, state, onReplay, onBack, nextGame }) {
   const { t, language } = useLanguage();
   // "See the results" and "Play again" stand on the same spot, so a double click on the first must not reach
   // the second: the button waits a moment before it listens.
@@ -564,7 +564,7 @@ function AuctionResults({ session, state, onReplay, onBack, onExit }) {
         <p>{t("auction.sale", { count: session.lots.length })} · {t("common.playerCount", { count: session.players.length })}</p>
         <div className="action-row">
           <button className="button" onClick={() => { if (Date.now() - shown > 600) onReplay(); }}>{t("common.playAgain")}</button>
-          <button className="text-button" onClick={onExit}>{t("common.pickAnother")}</button>
+          {nextGame}
         </div>
       </section>
     </div>

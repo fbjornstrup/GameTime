@@ -4034,17 +4034,45 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .game-meta span, .drink-note { display: inline-flex; align-items: center; gap: 5px; }
 .game-meta svg { color: var(--accent); flex: none; }
 .drink-note svg { flex: none; color: #95500c; }
-.game-picker > div { padding: clamp(16px, 4vw, 26px); }
-.game-picker header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.game-picker h2 { margin: 0; font-size: 26px; }
+.text-button.next-game { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 44px; }
+.next-game svg { flex: none; }
+.game-picker > div { padding: clamp(14px, 4vw, 22px); }
+.game-picker header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.game-picker h2 { margin: 0; font-size: clamp(21px, 5vw, 26px); line-height: 1.1; }
 .game-picker header .icon-button { min-width: 44px; min-height: 44px; }
 .game-picker .stepper-field { margin: 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.picked-game { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 254px; text-align: center; padding: 24px 12px; margin: 18px 0; border-radius: 18px; background: #f0f1ff; }
-.picked-game .game-art { width: 72px; height: 62px; border-radius: 15px; rotate: -7deg; margin: 0 auto 16px; background: var(--art-surface, white); }
-.picked-game h3 { hyphens: auto; overflow-wrap: anywhere; margin: 0; font: 900 clamp(24px, 4vw, 32px)/1.08 var(--display); letter-spacing: -.03em; text-wrap: balance; }
-.picked-game p { margin: 6px 0 0; color: var(--muted); line-height: 1.4; text-wrap: balance; }
-.picked-game .game-meta { justify-content: center; margin-top: 14px; }
-.game-picker .button { width: 100%; margin-top: 8px; }
+.picker-group { display: flex; gap: 10px; align-items: baseline; }
+.picker-group strong { flex: none; }
+.picker-group span { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.picker-choice { margin-top: 9px; }
+.picker-choice legend { margin-bottom: 4px; font-size: 14px; }
+.picker-choice > div { display: flex; gap: 4px; }
+.picker-choice label { flex: 1 1 auto; margin: 0; position: relative; }
+.picker-choice label span {
+  display: grid; place-items: center; text-align: center; min-width: 44px; min-height: 44px;
+  padding: 5px 6px; font-size: 14px; line-height: 1.15; hyphens: auto; overflow-wrap: anywhere;
+  border: 1px solid var(--line); background: var(--field); border-radius: 12px;
+}
+.picker-choice input, .picker-alternatives select {
+  position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer;
+}
+.picker-choice input:checked + span { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.picker-choice input:focus-visible + span, .picker-alternatives label:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.picker-result { min-width: 0; }
+.picked-game { display: grid; align-content: center; text-align: center; padding: 16px 10px; margin: 16px 0 12px; border-radius: 18px; background: #e8ebfc; }
+.picked-game .game-art { width: 54px; height: 48px; border-radius: 12px; rotate: -7deg; margin: 0 auto 10px; background: var(--art-surface, white); }
+.picked-game .game-art svg { width: 32px; }
+.picked-game h3 { hyphens: auto; overflow-wrap: anywhere; margin: 0; font: 900 clamp(22px, 4vw, 28px)/1.08 var(--display); letter-spacing: -.03em; text-wrap: balance; }
+.picked-game p { margin: 5px 0 0; color: var(--muted); line-height: 1.3; text-wrap: balance; }
+.picked-game .game-meta { justify-content: center; margin-top: 9px; }
+.game-picker .button { width: 100%; }
+.picker-alternatives { display: flex; margin-top: 6px; align-items: stretch; justify-content: space-evenly; gap: 6px; }
+.picker-alternatives :is(label, button), .picker-all {
+  display: flex; justify-content: center; align-items: center; gap: 6px; position: relative; margin: 0; min-height: 44px;
+  font-size: 14px; line-height: 1.2; text-align: center; color: var(--accent); font-weight: 750;
+}
+.picker-alternatives svg { flex: none; }
+.game-picker .picker-all { margin: 0 auto; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
   .picked-game .game-art { animation: art-pop .42s var(--ease-bounce); }
 }
@@ -4059,23 +4087,22 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .game-card .card-cta svg { display: block; width: 20px; height: 20px; }
   .game-card h4 { font-size: 19px; line-height: 1.1; }
 }
-@media (max-height: 650px) {
-  .game-picker header { margin-bottom: 4px; }
-  .picked-game { min-height: 220px; padding: 14px 10px; margin: 10px 0 4px; }
-  .picked-game .game-art { width: 54px; height: 46px; margin-bottom: 10px; }
-  .picked-game .game-art svg { width: 30px; }
-  .picked-game .game-meta { margin-top: 9px; }
+@media (max-width: 374px) {
+  .picker-choice label span { font-size: 13px; padding-inline: 3px; }
 }
-@media (max-height: 500px) and (orientation: landscape) {
-  .game-picker > div { padding: 10px 16px; }
-  .game-picker header { margin: 0; }
-  .picked-game { padding: 10px; margin: 8px 0; min-height: 112px; }
+@media (max-height: 740px) {
+  .game-picker > div { padding-block: 10px; }
+  .picker-choice { margin-top: 5px; }
+  .picked-game { padding: 10px; margin: 8px 0; }
   .picked-game .game-art { display: none; }
   .picked-game .game-meta { margin-top: 6px; }
-  .game-picker .button { width: calc(50% - 5px); margin: 0; }
-  .game-picker .button + .button { margin-left: 10px; }
 }
-
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {
+  .account-dialog.game-picker { width: min(840px, 100% - 16px); }
+  .game-picker > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+  .game-picker header { grid-column: 1 / -1; margin: 0; }
+  .picker-result { align-self: center; }
+}
 
 /* Ordinary Jeopardy tiles can go to anyone at the table. */
 .play-page[data-format="board"] .team-score strong[data-large] { white-space: normal; overflow-wrap: anywhere; min-width: 0; }

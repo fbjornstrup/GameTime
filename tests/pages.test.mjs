@@ -7,7 +7,7 @@ import { dragonFormat } from "../src/dragon.mjs";
 import { formats } from "../src/game.mjs";
 import { loadLocale } from "../src/i18n/index.mjs";
 import { chooseLanguage, languages } from "../src/i18n/languages.mjs";
-import { catalogGroups, gameDetails, gamesForSize, pickGame } from "../src/catalog.mjs";
+import { catalogGroups, gameDetails, gamesForSize, matchingGames, nextGames, pickerDrinkLevel, pickGame } from "../src/catalog.mjs";
 import { formatsForGroup, gameSlugs, groupFormats, groupSlugs, pageIn, pageName, pagePath, plainClick, pressLink, site, sitePages } from "../src/pages.mjs";
 import { truthDareFormat } from "../src/truth-dare.mjs";
 import { notFoundHtml, pageFile, pageHead, pageHtml, pagePlain, pageText, robots, shareImage, sitemap } from "../scripts/site-pages.mjs";
@@ -228,4 +228,36 @@ test("suggestions honor the group, season and player count, with no immediate re
   assert.equal(pickGame(["friends"], "friends"), "friends");
   assert.equal(pickGame(social, "impostor", () => 0), "friends");
   assert.equal(pickGame(social, "friends", () => 0.99), "truth-dare");
+});
+
+test("the picker combines a time budget, mood and drinks with the current category and group size", () => {
+  const games = Object.values(groupFormats).flat();
+  assert.deepEqual(matchingGames(games, 4), games);
+  assert.deepEqual(matchingGames(games, 4, { minutes: 5, mood: "wild", drinks: "dry" }), ["impostor"]);
+  assert.deepEqual(matchingGames(games, 4, { minutes: 10, mood: "chill", drinks: "with" }), ["likely", "never"]);
+  assert.deepEqual(matchingGames(games, 4, { minutes: 15, mood: "brainy", drinks: "dry" }), ["quiz", "top10", "connection"]);
+  assert.deepEqual(matchingGames(groupFormats.trivia, 4, { drinks: "with" }), []);
+  assert.deepEqual(matchingGames(formatsForGroup("party"), 13, { minutes: 5 }), ["dragon"]);
+  assert.deepEqual(matchingGames(groupFormats.trivia, 10, { mood: "brainy" }), []);
+  assert.deepEqual(matchingGames(games, 4, { mood: "brainy", minutes: 5 }), []);
+});
+
+test("every finished game has a different game for the whole table, even at its limits", () => {
+  for (const [previous, { min, max }] of Object.entries(gameDetails)) {
+    if (previous === "bingo") continue;
+    const pool = nextGames(previous);
+    assert.ok(!pool.includes(previous) && !pool.includes("bingo"));
+    assert.equal(new Set(pool).size, Object.keys(gameDetails).length - 2);
+    for (const size of [min, max]) assert.ok(matchingGames(pool, size).length > 0);
+  }
+});
+
+test("the selected game's drink level respects a dry choice and keeps a chosen pour", () => {
+  for (const format of formatsForGroup("party")) {
+    assert.equal(pickerDrinkLevel(format, "dry", "house"), "dry");
+    assert.equal(pickerDrinkLevel(format, "with", "dry"), "aperitif");
+    assert.equal(pickerDrinkLevel(format, "with", "house"), "house");
+    assert.equal(pickerDrinkLevel(format, null, "dry"), "dry");
+  }
+  assert.equal(pickerDrinkLevel("quiz", "dry", "house"), "house");
 });

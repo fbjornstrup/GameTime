@@ -115,7 +115,7 @@ export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCou
   </div>;
 }
 
-export function ImpostorGame({ session, onAction, onReplay, onChange, onBack }) {
+export function ImpostorGame({ session, onAction, onReplay, nextGame, onChange, onBack }) {
   const { t } = useLanguage();
   const { players, step, spy, word, starter, category, counts, hidden, oddWord } = session;
   const phase = phaseOf(session);
@@ -214,6 +214,7 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onBack }) 
               <li key={i} data-spy={i === spy || undefined}><span>{person}</span><meter min={0} max={players.length - 1} value={count} aria-label={person} /><span className="spy-count">{t("imp.votes", { count })}</span></li>)}
           </ol>
           <button type="button" className="button" onClick={onReplay}>{t("imp.again")} <ArrowRight aria-hidden="true" /></button>
+          {nextGame}
           <button type="button" className="text-button" onClick={onChange}>{t("imp.change")}</button>
         </> : <button type="button" className={tracking && !lastClue ? "button button-outline" : "button"}
           disabled={voting && open && choice === null} onClick={next}>
