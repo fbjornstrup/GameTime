@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { customWords, dealImpostor, impostorAction, maxSeen, packs, phaseOf, restedPacks, validImpostor, verdict } from "../src/impostor.mjs";
+import { cardWord, customPairs, customWords, dealImpostor, impostorAction, maxSeen, packs, phaseOf, restedPacks, validImpostor, verdict } from "../src/impostor.mjs";
 import { languages } from "../src/i18n/languages.mjs";
 import { loadLocale, translator } from "../src/i18n/index.mjs";
 import { resumeProgress } from "../src/resume.mjs";
-import { savedSession } from "../src/storage.mjs";
+import { savedDraft, savedSession } from "../src/storage.mjs";
 
 const { impostor } = await loadLocale("en");
 const t = translator("en");
@@ -151,4 +151,61 @@ test("the optional clue tracker resumes without exposing the speaker or changing
     assert.equal(move(voting, 1), voting);
     assert.deepEqual(advance(voting, 1).counts, [0, 1, 0]);
   }
+});
+
+test("every hidden card gives a word and either side of every pair can be the odd word", async () => {
+  for (const { code } of languages) {
+    const bank = (await loadLocale(code)).impostor;
+    for (const pack of packs) {
+      let game;
+      const used = new Set();
+      for (let i = 0; i < 10; i++) {
+        const settings = { language: code, pack, hidden: true };
+        const first = dealImpostor(players, settings, bank, game, () => 0);
+        const reverse = [0, 0.9, 0, 0];
+        const second = dealImpostor(players, settings, bank, game, () => reverse.shift());
+        assert.equal(second.word, first.oddWord);
+        assert.equal(second.oddWord, first.word);
+        assert.ok(validImpostor(first) && validImpostor(second));
+        assert.deepEqual(players.map((_, i) => cardWord(first, i)), [first.oddWord, first.word, first.word]);
+        assert.ok(bank[pack].includes(first.word) && bank[pack].includes(first.oddWord));
+        if (i < 6) assert.ok(!used.has(first.word) && !used.has(first.oddWord), code + pack);
+        assert.ok(!game || ![game.word, game.oddWord].includes(first.word));
+        used.add(first.word);
+        used.add(first.oddWord);
+        game = first;
+      }
+    }
+  }
+  const classic = deal();
+  assert.equal(cardWord(classic, classic.spy), null);
+});
+
+test("hidden role survives a reload, another lap, voting and a rematch without leaking on resume", () => {
+  const draft = { pack: "custom", hidden: true, pairs: "Beach, Pool\nTrain、Tram", text: "", hint: "" };
+  assert.deepEqual(savedDraft("impostor", { ...draft, oddWord: "Beach" }), draft);
+  const custom = customPairs(draft.pairs);
+  assert.deepEqual(custom, ["Beach", "Pool", "Train", "Tram"]);
+  for (const text of ["Beach,Pool\nTram", "Beach,Pool\nTrain,beach", "A,B,C\nD,E,F"]) assert.deepEqual(customPairs(text), []);
+  let game = dealImpostor(players, { ...draft, custom, language: "en" }, null, null, () => 0);
+  for (const oddWord of [undefined, game.word, "Train"]) assert.equal(savedSession({ ...game, oddWord }), null);
+  for (const _ of players) {
+    assert.doesNotMatch(resumeProgress(game, t), /Beach|Pool|Alma/);
+    game = advance(savedSession(JSON.parse(JSON.stringify(game))));
+  }
+  const lap = { type: "anotherLap", step: 3 };
+  assert.equal(impostorAction(game, lap), game);
+  for (const clue of [1, 2]) game = impostorAction(game, { type: "moveClue", step: 3, clue });
+  game = impostorAction(game, lap);
+  assert.equal(game.starter, 1);
+  assert.equal(game.clue, 0);
+  assert.equal(impostorAction(game, lap), game);
+  game = advance(game);
+  for (const suspect of [1, 0, 0]) game = advance(game, suspect);
+  assert.equal(phaseOf(game), "verdict");
+  assert.doesNotMatch(resumeProgress(game, t), /Beach|Pool|Alma/);
+  game = advance(game);
+  assert.ok(validImpostor(game) && verdict(game).caught);
+  const replay = dealImpostor(players, game, null, game, () => 0);
+  assert.deepEqual([replay.word, replay.oddWord], ["Train", "Tram"]);
 });

@@ -224,6 +224,8 @@ export function savedDraft(format, value) {
   if (format === friendsFormat) return friendsDraft(value);
   if (format === impostorFormat) {
     return {
+      ...(typeof value.pairs === "string" && value.pairs.length <= 2100 ? { pairs: value.pairs } : {}),
+      ...(value.hidden === true ? { hidden: true } : {}),
       pack: ["mix", ...packs, "custom"].includes(value.pack) ? value.pack : "mix",
       text: typeof value.text === "string" && value.text.length <= 2100 ? value.text : "",
       hint: typeof value.hint === "string" && value.hint.length <= 40 ? value.hint : "",
