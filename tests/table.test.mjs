@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createSession, hostAction } from "../src/game.mjs";
-import { createPartySession, partyAction, partyTurn } from "../src/party.mjs";
+import { createPartySession, partyAction, partyTurn, readRoster } from "../src/party.mjs";
 import { samples } from "../src/samples.mjs";
 import { translator } from "../src/i18n/index.mjs";
 import { resumeProgress } from "../src/resume.mjs";
 import { savedSession } from "../src/storage.mjs";
-import { lostGame, renamePlayers, screenFormat, stepBackScreen, tableCheck, tableUpdate, waitsOnTable } from "../src/table.mjs";
+import { groupRoster, tableNames, lostGame, renamePlayers, screenFormat, stepBackScreen, tableCheck, tableUpdate, waitsOnTable } from "../src/table.mjs";
 
 // The device keeps one game. Each tab holds the game it showed last.
 function device() {
@@ -156,4 +156,20 @@ test("names changed on the page a game was stepped back to go with it into the g
   // A game that keeps more than names about its players is left as it is.
   const dragon = { format: "dragon", players: ["Player 1", "Player 2"], pulls: [] };
   assert.equal(renamePlayers(dragon, ["Ben", "Mia"]), dragon);
+});
+
+test("switching games takes seated players or trivia teams in their original order", () => {
+  const names = ["Bo", "Aya", "Zoe"];
+  const teams = names.map((name, score) => ({ name, score }));
+  assert.deepEqual(tableNames({ teams }), names);
+  assert.deepEqual(tableNames({ players: names }), names);
+  assert.deepEqual(readRoster(groupRoster(tableNames({ teams })), 0), { names, error: "" });
+});
+
+test("a comma in a trivia name never turns one player into two in a card game", () => {
+  const names = ["Mia, Jo", "Mia Jo", "Mia Jo 2", "Zoë", "Zoe\u0308", "桃、花", "Æ;Ø"];
+  const roster = readRoster(groupRoster(names), 0);
+  assert.equal(roster.error, "");
+  assert.equal(roster.names.length, names.length);
+  assert.deepEqual(roster.names.slice(0, 3), ["Mia Jo", "Mia Jo 2", "Mia Jo 2 2"]);
 });

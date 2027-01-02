@@ -168,7 +168,7 @@ function skyText(t, language, session, index, count) {
   };
 }
 
-export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
+export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onBack, nextGame }) {
   const { t, language } = useLanguage();
   const { sounds, muted, toggle } = useShuffleSounds(createFireworksSounds);
   const fresh = useFresh(session);
@@ -210,7 +210,7 @@ export function FireworksGame({ session, onAction, onDrinksChange, onReplay, onB
   }, [turn]);
 
   if (!state) return null;
-  if (state.finished) return <FireworksResults session={session} state={state} count={count} fresh={fresh?.cue === "finale"} onReplay={onReplay} onBack={onBack} onExit={onExit} />;
+  if (state.finished) return <FireworksResults session={session} state={state} count={count} fresh={fresh?.cue === "finale"} onReplay={onReplay} onBack={onBack} nextGame={nextGame} />;
 
   function light(rocket) {
     if (Date.now() < busy.current) return;
@@ -314,7 +314,7 @@ function Turn({ name, text, flying }) {
 }
 
 // The finale: the whole sky, and under it whose name was in it the most.
-function FireworksResults({ session, state, count, fresh, onReplay, onBack, onExit }) {
+function FireworksResults({ session, state, count, fresh, onReplay, onBack, nextGame }) {
   const { t, language } = useLanguage();
   // "Skip" and "Play again" can lie on the same spot, so a double tap on the first must not reach the second.
   const [shown] = useState(() => Date.now());
@@ -356,7 +356,7 @@ function FireworksResults({ session, state, count, fresh, onReplay, onBack, onEx
         <p>{t("fireworks.litCount", { count: session.plan.length })} · {t("common.playerCount", { count: session.players.length })}</p>
         <div className="action-row">
           <button className="button" onClick={() => { if (Date.now() - shown > 600) onReplay(); }}>{t("common.playAgain")}</button>
-          <button className="text-button" onClick={onExit}>{t("common.pickAnother")}</button>
+          {nextGame}
         </div>
       </section>
     </div>

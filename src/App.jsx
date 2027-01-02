@@ -14,6 +14,8 @@ import { gameLanguage } from "./i18n/languages.mjs";
 import { SiteHeader } from "./Header.jsx";
 import { showHead } from "./head.mjs";
 import { Catalog } from "./Home.jsx";
+import { GamePicker } from "./GamePicker.jsx";
+import { nextGames, pickerDrinkLevel } from "./catalog.mjs";
 import { HostGame } from "./HostGame.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyGame } from "./PartyGame.jsx";
@@ -41,7 +43,7 @@ import {
 } from "./auction.mjs";
 import { motionOff } from "./motion.mjs";
 import { resumeProgress } from "./resume.mjs";
-import { lostGame, renamePlayers, screenFormat, stepBackScreen, tableCheck, tableUpdate, waitsOnTable } from "./table.mjs";
+import { groupRoster, lostGame, renamePlayers, screenFormat, stepBackScreen, tableCheck, tableNames, tableUpdate, waitsOnTable } from "./table.mjs";
 import { TopTenGame } from "./TopTen.jsx";
 import { createFireworksSession, fireworksAction, fireworksFinished, fireworksFormat, seenLines } from "./fireworks.mjs";
 import { createTopTenSession, topTenAction, topTenFinished, topTenFormat } from "./top10.mjs";
@@ -166,13 +168,16 @@ function Heading({ children, ...props }) {
 // fields and the name fields are the count. Each takes a field with it or brings one.
 // `started` holds the names and the rules of a game in progress, when the page was reached by stepping back from
 // that game: the fields show who is playing it instead of "Player 1" and "Player 2".
-function Setup({ format, game, players, friends = [], started, restart, typed, onPlayersChange, onEdit, onStart, onBack }) {
+function Setup({ format, game, players, friends = [], started, groupNames, restart, typed, onPlayersChange, onEdit, onStart, onBack }) {
   const { language, t } = useLanguage();
   const playerName = (number) => t("roster.player", { number });
   const defaultNames = Array.from({ length: maxTeams }, (_, index) => playerName(index + 1));
   // A name for every place there can be. The first `players` of them are on screen; one the − button took away
   // waits behind them, so a slip of the thumb costs nobody the name they typed.
-  const [names, setNames] = useState(() => started ? [...started.names, ...defaultNames.slice(started.names.length)] : defaultNames);
+  const [names, setNames] = useState(() => {
+    const initial = started?.names ?? groupNames ?? [];
+    return [...initial, ...defaultNames.slice(initial.length)];
+  });
   // A player who still has the name they were given follows a change of language; a name the host typed stays.
   const given = useRef(defaultNames);
   useEffect(() => {
@@ -373,7 +378,9 @@ export function App() {
     revealDraft.current = false;
     return reveal;
   };
-  const [roster, setRoster] = useState(() => savedRoster(readSaved(rosterKey, "")));
+  const [savedNames, setSavedNames] = useState(() => savedRoster(readSaved(rosterKey, "")));
+  // A group brought in from results belongs to this game, not to the device's saved friends list.
+  const roster = screen.group?.roster ?? savedNames;
   // How much the table drinks in the card games: remembered on the device, and changeable in a game.
   const [drinks, setDrinks] = useState(() => savedDrinkLevel(readSaved(drinksKey, undefined)));
   const [playerCount, setPlayerCount] = useState(() => {
@@ -579,7 +586,7 @@ export function App() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
   useEffect(() => { save(playerKey, playerCount); }, [playerCount]);
-  useEffect(() => { save(rosterKey, roster); }, [roster]);
+  useEffect(() => { save(rosterKey, savedNames); }, [savedNames]);
   useEffect(() => { save(drinksKey, drinks); }, [drinks]);
   useScreenAwake(page === "play" && Boolean(session) && !sessionIsFinished);
 
@@ -589,7 +596,7 @@ export function App() {
     const change = () => {
       setNextSession(null);
       setDisplaced(null);
-      setPage(next);
+      setPage(next.format === format && screen.group ? { ...next, group: screen.group } : next);
       if (group) setCatalogGroup(group);
     };
     const same = next.page === page && next.format === format;
@@ -755,7 +762,11 @@ export function App() {
 
   // The question about a new game holds the game as it was set up, so any later change to that setup withdraws it.
   const withdrawStart = () => setNextSession(null);
-  const changeRoster = (value) => { withdrawStart(); setRoster(value); };
+  function changeRoster(value) {
+    withdrawStart();
+    if (screen.group) setPage((current) => ({ ...current, group: { ...current.group, roster: value } }));
+    else setSavedNames(value);
+  }
   const changePlayerCount = (value) => { withdrawStart(); setPlayerCount(value); };
   // A trivia game has a player for every number key, so the count the card games may have set higher stops there.
   const triviaPlayers = Math.max(minTeams, Math.min(maxTeams, playerCount));
@@ -764,6 +775,24 @@ export function App() {
     const read = roster.trim() ? readRoster(roster, 0) : null;
     return read && !read.error ? read.names : [];
   }, [roster]);
+
+  function chooseGame(selectedFormat, size, preference, names) {
+    if (document.fullscreenElement === document.documentElement) void document.exitFullscreen().catch(() => {});
+    if (size) setPlayerCount(size);
+    if (preference) setDrinks(pickerDrinkLevel(selectedFormat, preference, drinks));
+    const next = { page: "edit", format: selectedFormat };
+    if (names) {
+      next.group = { names, roster: groupRoster(names) };
+    } else if (size && roster.trim() && size !== friends.length) {
+      // A custom count in Pick for us should work even if a different group is saved.
+      next.group = { roster: "" };
+    }
+    setScreen(next);
+  }
+  const namesAtTable = finished && tableNames(session);
+  const nextGame = finished && <GamePicker key={session.id} names={namesAtTable} size={namesAtTable.length}
+    formats={nextGames(format)} onGroup={showLibrary}
+    onCreate={(pick, size, preference) => chooseGame(pick, size, preference, namesAtTable)} />;
 
   function confirmStart() {
     if (!nextSession) return;
@@ -852,10 +881,7 @@ export function App() {
             progress: !sessionIsFinished && resumeProgress(session, t) }}
           onResume={() => setScreen({ page: "play", format: session.format })}
           onFeedback={() => setFeedbackOpen(true)} onGroup={showLibrary}
-          onCreate={(selectedFormat, size) => {
-            if (size && !roster.trim()) setPlayerCount(size);
-            setScreen({ page: "edit", format: selectedFormat });
-          }} />}
+          onCreate={chooseGame} />}
         {page === "edit" && truthDare && <TruthDareSetup draft={drafts[format]}
           {...rosterProps} onUpdate={updateDraft} onBack={home}
           onStart={(names, settings) => start(createTruthDareSession(names, { ...settings, drinks }))} />}
@@ -884,11 +910,11 @@ export function App() {
           onStart={(names, rules, typed) => {
             // A device without a friends list keeps the names typed here as one, so the next game, a card game
             // too, starts with the same people. A list the host already has is never written over.
-            if (typed && !roster.trim() && names.every((name) => !/[,，、;；\n]/.test(name))) setRoster(names.join("\n"));
+            if (typed && !screen.group && !roster.trim() && names.every((name) => !/[,，、;；\n]/.test(name))) setSavedNames(names.join("\n"));
             start(topTen ? createTopTenSession(setupGame, names) : createSession(format, setupGame, names,
               { penalty: rules.penalty, timers: rules.timers, betTile: pickBetTile(setupGame) }));
           }}
-          players={triviaPlayers} friends={friends} started={started} restart={restart} typed={typedNames}
+          players={triviaPlayers} friends={friends} started={started} groupNames={screen.group?.names} restart={restart} typed={typedNames}
           onPlayersChange={changePlayerCount} onEdit={withdrawStart}
           onBack={() => setScreen({ page: "edit", format })} />}
         {page === "play" && !lost && party && <PartyGame session={session}
@@ -896,48 +922,48 @@ export function App() {
           onDrinksChange={changeDrinksInPlay(partyAction)}
           onReplay={() => replay((previous) => createPartySession(previous.format, previous.game, previous.players,
             { drinks: drinkLevel(previous) }))}
-          onBack={stepBack} onExit={home} />}
+          onBack={stepBack} nextGame={nextGame} />}
         {page === "play" && !lost && truthDare && <TruthDareGame session={session}
           onAction={(action) => updateSession((previous) => truthDareAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(truthDareAction)}
           onReplay={() => replay((previous) => createTruthDareSession(previous.players, previous))}
-          onBack={stepBack} onExit={home} />}
+          onBack={stepBack} nextGame={nextGame} />}
         {page === "play" && !lost && dragon && <DragonGame session={session}
           onAction={(action) => updateSession((previous) => dragonAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(dragonAction)}
           onReplay={() => replay((previous) => createDragonSession(previous.players, { ...previous, language }, content.dragon))}
-          onBack={stepBack} onExit={home} />}
+          onBack={stepBack} nextGame={nextGame} />}
         {page === "play" && !lost && friendsQuiz && <FriendsGame key={session.id + "-" + session.log.length} session={session}
           onAction={(action) => updateSession((previous) => friendsAction(previous, action))}
           onReplay={() => replay((previous) => dealFriends(previous.players, previous, previous))}
-          onChange={() => setScreen({ page: "edit", format })} onBack={stepBack} />}
+          nextGame={nextGame} onChange={() => setScreen({ page: "edit", format })} onBack={stepBack} />}
         {page === "play" && !lost && impostor && <ImpostorGame key={session.id + "-" + session.step} session={session}
           onAction={(action) => updateSession((previous) => impostorAction(previous, action))}
           onReplay={() => replay((previous) => impostorSession(previous.players, previous, previous))}
-          onChange={() => setScreen({ page: "edit", format })} onBack={stepBack} />}
+          nextGame={nextGame} onChange={() => setScreen({ page: "edit", format })} onBack={stepBack} />}
         {page === "play" && !lost && auction && <AuctionGame session={session}
           onAction={(action) => updateSession((previous) => auctionAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(auctionAction)}
           // The next sale of the evening: the host's lots that are still unsold, and others of ours.
           onReplay={() => replay((previous) => auctionSession(previous.players, { ...previous, ownLots: unsoldOwnLots(previous) }))}
-          onBack={stepBack} onExit={home} />}
+          onBack={stepBack} nextGame={nextGame} />}
         {page === "play" && !lost && fireworks && <FireworksGame session={session}
           onAction={(action) => updateSession((previous) => fireworksAction(previous, action))}
           onDrinksChange={changeDrinksInPlay(fireworksAction)}
           // The next box of the evening has other lines in it than the ones this table has had.
           onReplay={() => replay((previous) => createFireworksSession(previous.players,
             { ...previous, drinks: drinkLevel(previous), language, seen: seenLines(previous) }, content.fireworks))}
-          onBack={stepBack} onExit={home} />}
+          onBack={stepBack} nextGame={nextGame} />}
         {page === "play" && !lost && topTen && <TopTenGame session={session}
           onAction={(action) => updateSession((previous) => topTenAction(previous, action))}
           onReplay={() => replay((previous) => createTopTenSession(previous.game, previous.teams.map(({ name }) => name)))}
-          onBack={stepBack} onExit={home} />}
+          onBack={stepBack} nextGame={nextGame} />}
         {page === "play" && !lost && !party && !ownScreens && !topTen && <HostGame session={session}
           onAction={(action) => updateSession((previous) => hostAction(previous, action))}
           onRematch={() => replay((previous) => createSession(previous.format, previous.game,
             previous.teams.map(({ name }) => name),
             { penalty: previous.penalty, timers: previous.timers, betTile: pickBetTile(previous.game) }))}
-          onBack={stepBack} onExit={home} />}
+          onBack={stepBack} nextGame={nextGame} />}
       </main>
       {/* The way to the feedback form: a speech bubble in the corner of the library, where it is in nobody's way. */}
       {page === "home" && <FeedbackButton open={feedbackOpen} onOpen={() => setFeedbackOpen(true)} />}

@@ -1,90 +1,14 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowRight, Cheers, Clock, DiceFive, LinkSimple, Shuffle, UsersThree, X } from "@phosphor-icons/react";
+import { ArrowRight, LinkSimple, X } from "@phosphor-icons/react";
 import { letterWidth } from "./DragonArt.jsx";
 import { GameArt } from "./GameArt.jsx";
 import { FeedbackFoot } from "./Feedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { gameLanguage } from "./i18n/languages.mjs";
 import { motionOff } from "./motion.mjs";
-import { drinkingFormats, groupSlugs, pagePath, plainClick, pressLink } from "./pages.mjs";
-import { catalogGroups, gameDetails, gamesForSize, pickGame } from "./catalog.mjs";
-import { PlayerPicker } from "./PlayerPicker.jsx";
-
-function DrinkNote() {
-  const { t } = useLanguage();
-  return <span className="drink-note">
-    <Cheers size={18} weight="duotone" aria-hidden="true" />
-    {t("home.group.party")}
-  </span>;
-}
-
-function GameMeta({ format, showDrinks, showPlayers = false }) {
-  const { t } = useLanguage();
-  const { min, max, minutes } = gameDetails[format];
-  return <div className="game-meta">
-    {showPlayers && <span><UsersThree size={16} weight="bold" aria-hidden="true" />
-      {t("common.playerCount", { count: min + "–" + max })}</span>}
-    <span><Clock size={15} weight="bold" aria-hidden="true" />
-      {t(format === "bingo" ? "home.timeToMake" : "home.minutes", { minutes })}</span>
-    {showDrinks && drinkingFormats.includes(format) && <DrinkNote />}
-  </div>;
-}
-
-function GamePicker({ formats, size, setSize, onCreate, onGroup }) {
-  const { t, language } = useLanguage();
-  const dialog = useRef(null);
-  const [pick, setPick] = useState(null);
-  const options = gamesForSize(formats, size);
-  const name = pick && t(`format.${pick}.name`);
-  function resize(value) {
-    setSize(value);
-    const pool = gamesForSize(formats, value);
-    if (!pool.includes(pick)) setPick(pickGame(pool));
-  }
-  return <>
-    <button className="pick-game" type="button" aria-haspopup="dialog" onClick={() => {
-      setPick(pickGame(options, pick));
-      dialog.current.showModal();
-    }}>
-      <DiceFive size={24} weight="duotone" aria-hidden="true" />{t("home.pick")}
-    </button>
-    <dialog ref={dialog} className="account-dialog game-picker" aria-label={t("home.pick")}
-      onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
-      <div>
-        <header><h2>{t("home.pick")}</h2>
-          <button type="button" className="icon-button" aria-label={t("account.close")} onClick={() => dialog.current.close()}>
-            <X size={21} aria-hidden="true" />
-          </button>
-        </header>
-        <PlayerPicker value={size} onChange={resize} />
-        <div className="picked-game" aria-live="polite" aria-atomic="true">
-          {pick ? <div key={pick}>
-            <GameArt format={pick} />
-            <h3>{name}</h3>
-            <p>{t(`format.${pick}.tagline`)}</p>
-            <GameMeta format={pick} showDrinks showPlayers />
-          </div> : <p>{t("home.noMatch", { count: size })}</p>}
-        </div>
-        {!pick && <button className="button" type="button" onClick={() => {
-          dialog.current.close();
-          onGroup("all");
-        }}>{t("home.showAll")}</button>}
-        {pick && <a className="button" href={pagePath(language, { format: pick })} onKeyDown={pressLink}
-          aria-label={t("home.makeGame", { game: name })} onClick={(event) => {
-            if (!plainClick(event)) return;
-            event.preventDefault();
-            dialog.current.close();
-            onCreate(pick, size);
-          }}>
-          {t("home.make")} <ArrowRight size={20} aria-hidden="true" />
-        </a>}
-        {options.length > 1 && <button className="button button-outline" type="button" onClick={() => setPick(pickGame(options, pick))}>
-          <Shuffle size={20} aria-hidden="true" /> {t("home.reroll")}
-        </button>}
-      </div>
-    </dialog>
-  </>;
-}
+import { groupSlugs, pagePath, plainClick, pressLink } from "./pages.mjs";
+import { catalogGroups } from "./catalog.mjs";
+import { DrinkNote, GameMeta, GamePicker } from "./GamePicker.jsx";
 
 // A heading's words one by one, so they can arrive one after another. A language written without spaces
 // arrives as one piece.

@@ -155,7 +155,7 @@ function TurnIntro({ session, turn, twist, pending, sounds, onLand, onChoose, he
   );
 }
 
-export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onBack, onExit }) {
+export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onBack, nextGame }) {
   const { language, t, content } = useLanguage();
   const [pending, setPending] = useState(null);
   const request = useRef(null);
@@ -313,7 +313,7 @@ export function TruthDareGame({ session, onAction, onDrinksChange, onReplay, onB
           <p>{t("truthDare.roundsPlayed", { count: session.completed.length })} · {t("common.playerCount", { count: session.players.length })}</p>
           <div className="action-row">
             <button className="button" onClick={onReplay}>{t("common.playAgain")}</button>
-            <button className="text-button" onClick={onExit}>{t("common.pickAnother")}</button>
+            {nextGame}
           </div>
         </section>
       )}

@@ -413,7 +413,7 @@ function showTogether(first, last, margin = 12) {
   if (by) window.scrollBy({ top: by, behavior: motionOff() ? "auto" : "smooth" });
 }
 
-export function HostGame({ session, onAction, onRematch, onBack, onExit }) {
+export function HostGame({ session, onAction, onRematch, onBack, nextGame }) {
   const { language, t } = useLanguage();
   const [editing, setEditing] = useState(false);
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
@@ -589,7 +589,7 @@ export function HostGame({ session, onAction, onRematch, onBack, onExit }) {
           <Standings teams={teams} />
           <div className="action-row">
             <button className="button" onClick={onRematch}>{t("common.playAgain")}</button>
-            <button className="text-button" onClick={onExit}>{t("common.pickAnother")}</button>
+            {nextGame}
           </div>
         </section>
       ) : current ? (
