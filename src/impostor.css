@@ -154,3 +154,8 @@
   .spy-table[data-phase=clues] .spy-scene { display: none; }
   .clue-order { margin-top: 10px; padding-top: 10px; }
 }
+
+.spy-intro .segmented-field { margin: 18px clamp(16px, 3vw, 32px) 0; }
+.spy-intro .field-label { color: #ffe193; }
+.spy-intro .segmented { background: #fffaf0; }
+.spy-content > .button + .button { margin-top: 10px; }

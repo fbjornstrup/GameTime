@@ -4,12 +4,12 @@ import {
   GameController, Ghost, GlobeHemisphereWest, Hand, Key, Leaf, LockSimple, MapPin, MaskHappy, MusicNotes, PaintBrush, PawPrint, PencilSimple,
   SmileyNervous, SoccerBall, Star, Storefront, TShirt, UsersThree,
 } from "@phosphor-icons/react";
-import { BackButton, Stepper } from "./Controls.jsx";
+import { BackButton, Segmented, Stepper } from "./Controls.jsx";
 import { Celebration } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
 import { PartyRoster } from "./PartyGame.jsx";
 import { readRoster } from "./party.mjs";
-import { customWords, maxPlayers, minPlayers, packs, phaseOf, verdict } from "./impostor.mjs";
+import { cardWord, customPairs, customWords, maxPlayers, minPlayers, packs, phaseOf, verdict } from "./impostor.mjs";
 
 const symbols = {
   mix: DiceFive, custom: PencilSimple,
@@ -55,13 +55,13 @@ function Sleuth() {
 
 export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCountChange, draft, onUpdate, onBack, onStart, restart }) {
   const { t } = useLanguage();
-  const { pack = "mix", text = "", hint = "" } = draft ?? {};
+  const { pack = "mix", text = "", hint = "", hidden = false, pairs = "" } = draft ?? {};
   const change = (patch) => onUpdate((previous) => ({ ...previous, ...patch }));
   const count = Math.max(minPlayers, Math.min(maxPlayers, playerCount));
   const { names, error } = readRoster(roster, count, (number) => t("roster.player", { number }));
-  const custom = pack === "custom" ? customWords(text) : [];
+  const custom = pack !== "custom" ? [] : hidden ? customPairs(pairs) : customWords(text);
   const wordError = pack !== "custom" ? "" : custom.some((word) => word.length > 40) ? t("imp.long")
-    : custom.length < 4 || custom.length > 50 ? t("imp.count", { count: custom.length }) : "";
+    : custom.length < 4 || custom.length > 50 ? t(hidden ? "imp.pairError" : "imp.count", { count: custom.length }) : "";
   const sizeError = names.length < minPlayers || names.length > maxPlayers;
   const problem = sizeError ? t("imp.size") : error ? t(`roster.error.${error}`) : wordError;
   const choice = (key) => {
@@ -78,11 +78,13 @@ export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCou
           <p>{t("imp.meta")}</p></div>
         <Sleuth />
       </div>
-      <ol>{["rules", "rulesClues", "rulesVote"].map((key) => <li key={key}>{t("imp." + key)}</li>)}</ol>
+      <Segmented label={t("imp.mode")} value={hidden} onChange={(hidden) => change({ hidden })}
+        options={[{ value: false, label: t("imp.classic") }, { value: true, label: t("imp.hidden") }]} />
+      <ol aria-live="polite">{[hidden ? "hiddenRules" : "rules", hidden ? "hiddenClues" : "rulesClues", "rulesVote"].map((key) => <li key={key}>{t("imp." + key)}</li>)}</ol>
     </section>
     <form className="panel" onSubmit={(event) => {
       event.preventDefault();
-      if (!problem) onStart(names, { pack, custom, hint: pack === "custom" ? hint.trim() : "" });
+      if (!problem) onStart(names, { pack, hidden, custom, hint: pack === "custom" ? hint.trim() : "" });
     }}>
       <h2>{t("common.whoIsPlaying")}</h2>
       <PartyRoster value={roster} onChange={onRosterChange} error={!sizeError && error} />
@@ -92,11 +94,11 @@ export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCou
         {/* The mix first, since it is what most tables want, then the group's own words, then one category alone. */}
         <div className="spy-grid">{["mix", "custom"].map(choice)}</div>
         {pack === "custom" && <>
-          <label>{t("imp.words")}
-            <textarea rows={3} maxLength={2100} autoComplete="off" autoFocus value={text}
-              onChange={(e) => change({ text: e.target.value })} />
+          <label>{t(hidden ? "imp.pairs" : "imp.words")}
+            <textarea rows={3} maxLength={2100} autoComplete="off" autoFocus value={hidden ? pairs : text}
+              onChange={(e) => change({ [hidden ? "pairs" : "text"]: e.target.value })} />
           </label>
-          <label><span>{t("imp.hint")} <small>{t("common.optional")}</small></span>
+          <label><span>{t(hidden ? "imp.pairHint" : "imp.hint")} <small>{t("common.optional")}</small></span>
             <input maxLength={40} autoComplete="off" value={hint} onChange={(e) => change({ hint: e.target.value })} />
           </label>
         </>}
@@ -115,7 +117,7 @@ export function ImpostorSetup({ roster, onRosterChange, playerCount, onPlayerCou
 
 export function ImpostorGame({ session, onAction, onReplay, onChange, onBack }) {
   const { t } = useLanguage();
-  const { players, step, spy, word, starter, category, counts } = session;
+  const { players, step, spy, word, starter, category, counts, hidden, oddWord } = session;
   const phase = phaseOf(session);
   const voting = phase === "vote";
   const tracking = phase === "clues";
@@ -156,8 +158,8 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onBack }) 
   }
   const { caught, tie } = verdict(session);
   const done = phase === "done";
-  const isImpostor = index === spy;
-  const title = privateTurn ? !open ? name : voting ? t("imp.suspect") : isImpostor ? t("imp.spy") : word
+  const personal = cardWord(session, index);
+  const title = privateTurn ? !open ? name : voting ? t(hidden ? "imp.hiddenSuspect" : "imp.suspect") : personal ?? t("imp.spy")
     : tracking ? t(clue ? "imp.clueNow" : "imp.start", { name: speaker })
     : done ? t(caught ? "imp.caught" : "imp.escape") : t("imp.verdict");
   const label = privateTurn ? open ? t("imp.private", { name }) : t("imp.pass")
@@ -174,15 +176,15 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onBack }) 
       {!(open && voting) && <div className="spy-scene"><Sleuth /></div>}
       <div className="spy-content" key={String(open)}>
         <p className="spy-label">{label}</p>
-        <h1 data-page-heading tabIndex={-1} ref={heading} lang={open && !voting && !isImpostor ? session.language : undefined}>{title}</h1>
+        <h1 data-page-heading tabIndex={-1} ref={heading} lang={open && !voting && personal ? session.language : undefined}>{title}</h1>
         {privateTurn && !open && <p>{t("imp.alone")}</p>}
         {open && !voting && <>
           {/* A group's own words without a category: the button's name ("Our words") stood there as if it were one. */}
           <strong className="spy-category" lang={session.hint ? session.language : undefined}>{session.hint || t(category === "custom" ? "imp.ownWords" : "imp." + category)}</strong>
-          <p>{t(isImpostor ? "imp.bluff" : "imp.remember")}</p>
+          <p>{t(hidden ? "imp.hiddenCard" : personal ? "imp.remember" : "imp.bluff")}</p>
         </>}
         {tracking && <>
-          <p>{t(lastClue ? "imp.lastClue" : "imp.clues")}</p>
+          <p>{t(lastClue ? hidden ? "imp.hiddenLast" : "imp.lastClue" : "imp.clues")}</p>
           <div className="clue-order" aria-label={t("imp.talk")} role="group">
             <button type="button" className="icon-button" disabled={!clue} aria-label={t("imp.clueBack")} onClick={() => moveClue(-1)}>
               <ArrowLeft size={20} weight="bold" aria-hidden="true" />
@@ -193,6 +195,9 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onBack }) 
             </button>
           </div>
         </>}
+        {tracking && lastClue && hidden && <button type="button" className="button button-outline" onClick={() => {
+          if (performance.now() - entered.current >= 400) onAction({ step, type: "anotherLap" });
+        }}>{t("imp.lap")}</button>}
         {voting && open && <div className="spy-grid" role="group" aria-label={title}>
           {players.map((person, i) => i !== index && <button type="button" key={i} aria-pressed={choice === i} onClick={() => setChoice(i)}>
             {choice === i && <Check weight="bold" aria-hidden="true" />}{person}
@@ -202,7 +207,8 @@ export function ImpostorGame({ session, onAction, onReplay, onChange, onBack }) 
         {done ? <>
           <h2>{t("imp.was", { name: players[spy] })}</h2>
           {tie && <p>{t("imp.tie")}</p>}
-          <p>{t("imp.word")} · <strong lang={session.language}>{word}</strong></p>
+          <p>{t(hidden ? "imp.groupWord" : "imp.word")} · <strong lang={session.language}>{word}</strong></p>
+          {hidden && <p>{t("imp.oddWord")} · <strong lang={session.language}>{oddWord}</strong></p>}
           <ol className="spy-tally">
             {players.map((person, i) => ({ person, count: counts[i], i })).sort((a, b) => b.count - a.count).map(({ person, count, i }) =>
               <li key={i} data-spy={i === spy || undefined}><span>{person}</span><meter min={0} max={players.length - 1} value={count} aria-label={person} /><span className="spy-count">{t("imp.votes", { count })}</span></li>)}
