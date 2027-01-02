@@ -301,7 +301,6 @@ export default {
     "home.pick": "Vælg for os",
     "home.reroll": "Vælg et andet spil",
     "home.noMatch": "Ingen spil i kategorien passer til {count} spillere. Skift antal, eller vælg Alle.",
-    "home.new": "Nyt",
     "home.minutes": "{minutes} min.",
     "home.timeToMake": "{minutes} min. at lave",
     "seo.social.title": "Selskabslege med vennerne på én mobil · One More",

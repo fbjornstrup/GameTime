@@ -221,7 +221,6 @@ const ui = {
   "home.pick": "Pick for us",
   "home.reroll": "Pick another",
   "home.noMatch": "No games in this category for {count} players. Try a different group size or switch to All.",
-  "home.new": "New",
   "home.minutes": "{minutes} min",
   "home.timeToMake": "{minutes} min to make",
   "seo.social.title": "Social games for friends on one phone · One More",

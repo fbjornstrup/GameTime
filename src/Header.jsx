@@ -61,7 +61,7 @@ export function SiteHeader({ group, journey, onHome, onGroup }) {
     <header className="site-header">
       <div className="brand-lockup">
         {/* A link to the library's own address; a plain click shows the library without loading the site again. */}
-        <a className="wordmark" href={pagePath(language)} draggable={false} aria-label={t("header.home")} onKeyDown={pressLink} onClick={(event) => {
+        <a className="wordmark" href={pagePath(language)} draggable={false} aria-label={t(journey ? "common.allGames" : "header.home")} onKeyDown={pressLink} onClick={(event) => {
           if (!plainClick(event)) return;
           event.preventDefault();
           onHome();
@@ -85,6 +85,7 @@ export function SiteHeader({ group, journey, onHome, onGroup }) {
             </g>
           </svg>
           <span className="brand-name" aria-hidden="true">one more</span>
+          {journey && <span className="games-home">{t("common.allGames")}</span>}
         </a>
       </div>
       {journey ? <GameJourney {...journey} /> : <LibraryTabs group={group} onPick={onGroup} />}

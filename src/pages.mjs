@@ -28,16 +28,15 @@ export const gameSlugs = {
 // The library showing one of its groups.
 export const groupSlugs = { social: "social-games", trivia: "trivia-games", party: "drinking-games" };
 
-// The games of each group, in the order the library lists them. A season's game (src/seasons.mjs) leads its
-// group and is listed in season only, but its address works all year.
+// Lead each section with a quick game for the whole table. Bingo's address works even out of season.
 export const groupFormats = {
-  social: ["bingo", "impostor", "friends", "likely", "truth-dare", "never"],
-  trivia: ["board", "quiz", "connection", "top10"],
-  party: ["dragon", "fireworks", "auction"],
+  social: ["impostor", "friends", "likely", "never", "truth-dare", "bingo"],
+  trivia: ["quiz", "board", "top10", "connection"],
+  party: ["fireworks", "dragon", "auction"],
 };
 
 // Each game has one home. These three can also be found through the drinking filter.
-export const drinkingFormats = [...groupFormats.party, "truth-dare", "likely", "never"];
+export const drinkingFormats = ["never", "likely", "truth-dare", ...groupFormats.party];
 export const formatsForGroup = (group) => group === "party" ? drinkingFormats : groupFormats[group];
 
 // Every page with an address: the library, its three groups, then the games.

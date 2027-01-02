@@ -301,7 +301,6 @@ export default {
     "home.pick": "Au hasard",
     "home.reroll": "Un autre jeu",
     "home.noMatch": "Aucun jeu de cette catégorie pour {count} joueurs. Changez le nombre de joueurs ou choisissez « Tous ».",
-    "home.new": "Nouveau",
     "home.minutes": "{minutes} min",
     "home.timeToMake": "{minutes} min de création",
     "seo.social.title": "Jeux entre amis sur un seul téléphone · One More",

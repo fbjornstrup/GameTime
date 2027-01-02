@@ -2164,6 +2164,20 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
 .site-header { position: relative; z-index: 20; gap: 8px 16px; }
 .site-header > .header-tools { margin-left: auto; }
 
+/* Keep the card mark and destination together as a single home link, even when the steps need the space. */
+.wordmark:has(.games-home) .brand-name { display: none; }
+.games-home {
+  padding: 10px 14px; border: 1px solid var(--accent); border-radius: 30px;
+  background: var(--blue-wash); color: var(--accent); white-space: nowrap;
+  font: 750 15px/1.2 var(--display); letter-spacing: normal;
+}
+@media (hover: hover) {
+  .wordmark:hover .games-home { background: var(--accent); color: var(--on-accent); }
+}
+@media (max-width: 374px) {
+  .games-home { padding-inline: 9px; font-size: 14px; }
+}
+
 /* The library's switch: one pill, and a thumb that slides to the group shown. A tab is as wide as its words,
    so the thumb's place comes from the picked tab (`--thumb-x`, `--thumb-wide`, set in `src/Header.jsx`). */
 .library-tabs { position: relative; isolation: isolate; display: flex; flex: none; padding: 4px; border: 1px solid var(--line); border-radius: 30px; background: var(--field); }
@@ -2215,6 +2229,10 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .library-tabs button { padding-inline: 9px; font-size: 13px; }
 }
 @media (min-width: 1000px) {
+  .brand-lockup:has(.games-home) { container-type: inline-size; }
+  @container (min-width: 400px) {
+    .wordmark:has(.games-home) .brand-name { display: inline; margin-right: 8px; }
+  }
   /* Anywhere else the steps stand in the middle of the header. */
   .app-shell:not([data-page="home"]) .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .app-shell:not([data-page="home"]) .header-tools { justify-self: end; }
@@ -2241,15 +2259,15 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px #e2eaf5; }
   .library-tabs svg { display: none; }
   .library-tabs button { font-size: 13px; padding-inline: 4px; }
 }
-@media (max-width: 400px) {
+@media (max-width: 400px), (orientation: landscape) and (max-height: 500px) and (max-width: 619px) {
   .game-journey li:not([aria-current="step"]) > span:last-child, .game-journey li:not([aria-current="step"]) .step-link > span:last-child { display: none; }
   .game-journey li + li:not([aria-current="step"]) { flex: 1; }
 }
 @media (pointer: coarse) {
   .library-tabs button { min-height: 44px; }
 }
-@media (orientation: landscape) and (max-height: 500px) {
-  /* A phone lying sideways has the steps beside the logo, on one row. The library's switch does not fit there
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 620px) {
+  /* Keep the steps beside the logo when there is room for the localized home link. The library's switch does not fit there
      beside the account and the language (it pushed them off the screen), so it keeps its own row as on an
      upright phone. */
   .app-shell:not([data-page="home"]) .site-header > .game-journey { order: 0; flex: 0 1 auto; margin-left: auto; }
@@ -4016,11 +4034,6 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
 .game-meta span, .drink-note { display: inline-flex; align-items: center; gap: 5px; }
 .game-meta svg { color: var(--accent); flex: none; }
 .drink-note svg { flex: none; color: #95500c; }
-.new-game-badge {
-  display: inline-block; vertical-align: middle; padding: 4px 8px; border-radius: 6px;
-  font: 850 12px/1 var(--display); letter-spacing: .03em; text-transform: uppercase;
-  background: #ffccba; color: #702708; rotate: -4deg;
-}
 .game-picker > div { padding: clamp(16px, 4vw, 26px); }
 .game-picker header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .game-picker h2 { margin: 0; font-size: 26px; }
@@ -4045,7 +4058,6 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .game-card .card-cta { grid-column: 3; width: 44px; min-height: 44px; padding: 0; gap: 0; font-size: 0; }
   .game-card .card-cta svg { display: block; width: 20px; height: 20px; }
   .game-card h4 { font-size: 19px; line-height: 1.1; }
-  .new-game-badge { font-size: 10px; padding: 3px 6px; }
 }
 @media (max-height: 650px) {
   .game-picker header { margin-bottom: 4px; }
