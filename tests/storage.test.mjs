@@ -505,3 +505,15 @@ test("the friends quiz keeps a partial bonus draft and ignores invalid sessions"
     { log: [[], []], answer: 0 }, { log: [[], [], []] }, { seen: [1, 1] },
   ]) assert.equal(savedSession({ ...session, ...patch }), null);
 });
+
+
+test("a Jeopardy correction and its undo survive reload", () => {
+  const board = createSession("board", samples.board, ["A", "B"]);
+  const saved = stored(hostAction(board, { type: "adjust", team: 1, points: -25 }));
+  const restored = savedSession(saved);
+  assert.equal(restored.teams[1].score, -25);
+  assert.deepEqual(hostAction(restored, { type: "undo" }).teams, board.teams);
+  for (const adjustment of [null, { team: 4, before: 0 }, { team: 1, before: "0" }]) {
+    assert.equal(savedSession({ ...saved, adjustment }), null);
+  }
+});

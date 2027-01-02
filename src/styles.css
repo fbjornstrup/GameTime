@@ -568,9 +568,6 @@ textarea { resize: vertical; }
 .jeopardy-host-actions { padding-top: 18px; border-top: 1px solid var(--line); }
 /* Who answers is named over the buttons that score the answer, and over the hidden bet. */
 :is(.turn-result, .bet-setup) > legend { display: flex; align-items: center; gap: 8px; }
-/* For every player's first turn: the points are this player's to win, and nobody else's. The line stands beside the
-   two buttons, and under them where they fill the row. */
-.action-row > .turn-only { flex: 1 1 220px; min-width: 0; margin: 0; font-size: 14px; }
 @media (max-width: 900px) {
   .play-page[data-format="board"] .scoreboard {
     position: static;
@@ -4065,4 +4062,30 @@ html:has(.go-dock, [data-docked]) { scroll-padding-bottom: 96px; }
   .picked-game .game-meta { margin-top: 6px; }
   .game-picker .button { width: calc(50% - 5px); margin: 0; }
   .game-picker .button + .button { margin-left: 10px; }
+}
+
+
+/* Ordinary Jeopardy tiles can go to anyone at the table. */
+.play-page[data-format="board"] .team-score strong[data-large] { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.play-page[data-format="board"] .team-score strong[data-large] b { font-size: .78em; }
+.play-page[data-format="board"] .team-score strong[data-large] span:last-child { display: none; }
+.award-tile .team-tick { padding: 8px 12px; }
+.award-tile .team-tick::after { display: none; }
+.award-tile .team-tick b { margin-left: auto; color: var(--team-color); font-variant-numeric: tabular-nums; }
+.award-options, .score-edit-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 12px; }
+.award-options .text-button, .score-edit-footer .text-button { min-height: 44px; }
+.award-options .button { max-width: 100%; overflow-wrap: anywhere; }
+.score-editor .score-amount { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; font-weight: 750; }
+.score-amount input { width: 7em; min-height: 46px; text-align: center; font-size: 18px; font-weight: 750; }
+.score-editor .field-note { margin: 10px 0 16px; }
+.score-edit-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 46px 46px; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.score-edit-row strong, .score-edit-row output { display: block; overflow-wrap: anywhere; }
+.score-edit-row output { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.score-edit-row .button { width: 46px; min-height: 46px; padding: 0; }
+.score-edit-footer { justify-content: space-between; }
+@media (max-width: 370px) {
+  .play-page[data-format="board"] > .play-toolbar > div { gap: 3px; }
+  .play-page[data-format="board"] > .play-toolbar { gap: 4px; }
+  .award-tile .team-tick { padding: 8px; gap: 4px; }
+  .award-tile .team-tick .mascot { display: none; }
 }
