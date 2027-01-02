@@ -325,7 +325,7 @@ function freshFollowUp({ format, current, last }) {
 
 // Whether the last scored round can be taken back: between rounds, or on a question nobody has touched yet.
 export function canUndo(session) {
-  return Boolean(session.last) && (!session.current || freshFollowUp(session));
+  return Boolean(session.adjustment) || (Boolean(session.last) && (!session.current || freshFollowUp(session)));
 }
 
 // The teams ticked as right on the question in play. Only a quiz and a connection game keep ticks, and a
@@ -358,9 +358,34 @@ function openFollowing(scored, index, now) {
       ...timed(scored, now, format, roundItem(format, game, index + 1)) } } : scored;
 }
 
+export const maxAdjustment = 999999;
+
 export function hostAction(session, action) {
   // A second tab may have moved on since this button was rendered. Never apply a tap to another question.
   if (action.expectedRound !== undefined && action.expectedRound !== (session.current?.index ?? null)) return session;
+  // Corrections have their own undo, so fixing a score never consumes the last tile or advances a turn.
+  if (session.format === "board" && action.type === "adjust") {
+    const { team, points } = action;
+    if (!Number.isInteger(team) || team < 0 || team >= session.teams.length ||
+        !Number.isSafeInteger(points) || !points || Math.abs(points) > maxAdjustment) return session;
+    const before = session.teams[team].score;
+    if (!Number.isSafeInteger(before + points)) return session;
+    return { ...session, adjustment: { team, before },
+      teams: session.teams.map((entry, i) => i === team ? { ...entry, score: before + points } : entry) };
+  }
+  if (action.type === "undo" && action.correctionOnly !== undefined &&
+      action.correctionOnly !== Boolean(session.adjustment)) return session;
+  if (!session.adjustment) return roundAction(session, action);
+  const { adjustment, ...board } = session;
+  if (action.type === "undo") {
+    return { ...board, teams: board.teams.map((entry, i) => i === adjustment.team ? { ...entry, score: adjustment.before } : entry) };
+  }
+  // An ignored tap leaves the correction undoable.
+  const next = roundAction(board, action);
+  return next === board ? session : next;
+}
+
+function roundAction(session, action) {
   const { current, format, game, completed, teams, last } = session;
   const final = finalIndex(format, game);
   const onFinal = Boolean(current) && current.index === final;
@@ -432,8 +457,8 @@ export function hostAction(session, action) {
       }
       const team = action.type === "award" ? action.team : null;
       if (action.type === "award" && (!current.revealed || !isTeam(team))) return session;
-      // On a board only the player whose turn it is can score.
-      if (action.type === "award" && format === "board" && (onBet ? team !== current.bet?.team : team !== pickingTeam(session))) return session;
+      // Any team can take an ordinary tile. A wager belongs to the player who locked it in.
+      if (action.type === "award" && onBet && team !== current.bet?.team) return session;
       const scored = finish(team, onBet ? current.bet?.amount ?? 0 : roundPoints(format, current, game));
       return action.next === true ? openFollowing(scored, current.index, action.now) : scored;
     }

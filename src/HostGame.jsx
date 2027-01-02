@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowCounterClockwise, CheckCircle, Club, Coins, CornersIn, CornersOut, Crown, Diamond, Heart, Spade, SpeakerHigh,
-  SpeakerSlash, Star, Trophy, UsersThree,
+  SpeakerSlash, Star, Trophy, UsersThree, Minus, Plus, PlusMinus, X,
 } from "@phosphor-icons/react";
 import { Celebration, Mascot, RoundProgress, ScoreBurst } from "./GameFeedback.jsx";
 import { useLanguage } from "./Language.jsx";
-import { answeringTeam, betLimit, boardPoints, boardSize, canUndo, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount,
+import { answeringTeam, betLimit, boardPoints, boardSize, canUndo, finalIndex, finalLimit, finalSeconds, formats, isOver, itemCount, maxAdjustment,
   pickingTeam, rightTeams, roundItem, roundPoints, tileClaim, winners } from "./game.mjs";
 import { createGameSounds, soundFor, soundMuteKey } from "./game-sounds.mjs";
 import { gameLanguage } from "./i18n/languages.mjs";
@@ -60,7 +60,7 @@ function TeamScore({ name, score, index, leading, picking }) {
       </span>
       <span className="team-name">{name}</span>
       {/* The running number is for the eye; a screen reader is given the score itself, once. */}
-      <strong key={score} className={score ? "score-change" : undefined}>
+      <strong key={score} className={score ? "score-change" : undefined} data-large={Math.abs(score) >= 10000 || undefined}>
         <b aria-hidden="true">{shown.toLocaleString(language)}</b><span className="visually-hidden">{score.toLocaleString(language)}</span>
         {" "}<span>{t("play.pts")}</span>
       </strong>
@@ -202,7 +202,8 @@ function BetSetup({ session, onAction }) {
   const { current, teams, game } = session;
   const team = pickingTeam(session);
   const limit = betLimit(session, team);
-  const [amount, setAmount] = useState(() => Math.min(roundPoints("board", current, game), limit));
+  const [requested, setAmount] = useState(() => Math.min(roundPoints("board", current, game), limit));
+  const amount = Math.min(requested, limit);
   return (
     <fieldset className={`score-actions bet-setup team-color-${team}`}>
       <legend><Mascot team={team} size={18} />{t("bet.amount", { team: teams[team].name })}</legend>
@@ -252,7 +253,8 @@ function FinalScoring({ session, onAction }) {
   const { t } = useLanguage();
   const { teams } = session;
   const limits = teams.map((_, team) => finalLimit(session, team));
-  const [bets, setBets] = useState(() => teams.map(() => 0));
+  const [requested, setBets] = useState(() => teams.map(() => 0));
+  const bets = requested.map((amount, team) => Math.min(amount, limits[team]));
   const [marks, setMarks] = useState(() => teams.map(() => null));
   const ready = marks.every((mark, team) => mark !== null || limits[team] === 0);
   const mark = (team, right) => setMarks(marks.map((entry, index) => index === team ? right : entry));
@@ -316,6 +318,78 @@ function RightTeams({ session, onAction }) {
   );
 }
 
+// Keep the turn order for picking, but let the host decide who actually answered.
+function AwardTile({ session, points, onAction, onAdjust }) {
+  const { t, language } = useLanguage();
+  const { teams, current, penalty } = session;
+  const picker = pickingTeam(session);
+  const value = points.toLocaleString(language);
+  return (
+    <fieldset className="score-actions right-teams award-tile" data-long-names={teams.some(({ name }) => name.length > longTickName) || undefined}>
+      <legend>{t("play.whoRight")}</legend>
+      <div className="action-row">
+        {teams.map(({ name }, team) => (
+          <button type="button" className={`team-tick team-color-${team}`} key={team}
+            onClick={() => onAction({ type: "award", team })}>
+            <Mascot team={team} size={18} /><span>{name}</span><b>+{value}</b>
+          </button>
+        ))}
+      </div>
+      <div className="award-options">
+        {penalty && <button className="button button-outline" onClick={() => onAction({ type: "miss", index: current.index, team: picker })}>
+          {t("turn.penalize", { team: teams[picker].name, points: value })}
+        </button>}
+        <button className="text-button" onClick={() => onAction({ type: "skip" })}>{t("turn.none")}</button>
+        <button className="text-button" aria-haspopup="dialog" onClick={onAdjust}>{t("score.adjust")}</button>
+      </div>
+    </fieldset>
+  );
+}
+
+// Score changes are independent of clue ownership and can be made before or after a round.
+function ScoreEditor({ session, onAction, onClose }) {
+  const { t, language } = useLanguage();
+  const dialog = useRef(null);
+  const [amount, setAmount] = useState("100");
+  const points = Number(amount);
+  useEffect(() => { if (!dialog.current.open) dialog.current.showModal(); }, []);
+  return (
+    <dialog className="account-dialog score-editor" ref={dialog} aria-labelledby="score-heading" onClose={onClose}
+      onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
+      <div className="account-sheet">
+        <div className="account-top">
+          <h2 id="score-heading">{t("score.adjust")}</h2>
+          <button className="icon-button" aria-label={t("account.close")} onClick={() => dialog.current.close()}><X size={20} /></button>
+        </div>
+        <label className="score-amount">{t("score.amount")}
+          <input type="text" inputMode="numeric" autoComplete="off" maxLength={String(maxAdjustment).length} value={amount}
+            onFocus={(event) => event.target.select()} onChange={(event) => {
+              if (/^[0-9]*$/.test(event.target.value)) setAmount(event.target.value);
+            }} />
+        </label>
+        <p className="field-note">{t("score.hint")}</p>
+        {session.teams.map(({ name, score }, team) => (
+          <div className={`score-edit-row team-color-${team}`} key={team}>
+            <Mascot team={team} size={20} />
+            <div><strong>{name}</strong><output aria-live="polite">{t("play.points", { points: score.toLocaleString(language) })}</output></div>
+            {[-1, 1].map((sign) => (
+              <button key={sign} type="button" className={sign > 0 ? "button" : "button button-outline"} disabled={!points}
+                aria-label={t(sign > 0 ? "score.add" : "score.subtract", { team: name, points: points.toLocaleString(language) })}
+                onClick={() => onAction({ type: "adjust", team, points: sign * points })}>
+                {sign > 0 ? <Plus size={20} weight="bold" /> : <Minus size={20} weight="bold" />}
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="score-edit-footer">
+          <button className="text-button" disabled={!session.adjustment} onClick={() => onAction({ type: "undo", correctionOnly: true })}>{t("play.undo")}</button>
+          <button className="button" onClick={() => dialog.current.close()}>{t("account.close")}</button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 // A bet locked in is felt as a buzz.
 export const haptics = { buzz: 30, mark: 12, wrong: [30, 60, 30], right: 18, win: [40, 60, 40, 60, 140] };
 
@@ -341,6 +415,7 @@ function showTogether(first, last, margin = 12) {
 
 export function HostGame({ session, onAction, onRematch, onBack, onExit }) {
   const { language, t } = useLanguage();
+  const [editing, setEditing] = useState(false);
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [fullscreenError, setFullscreenError] = useState(false);
   const [sounds] = useState(() => createGameSounds());
@@ -467,12 +542,20 @@ export function HostGame({ session, onAction, onRematch, onBack, onExit }) {
 
   return (
     <div className={`standard-page play-page ${fullscreen ? "play-page--fullscreen" : ""}`} data-format={format}>
+      {editing && <ScoreEditor session={session} onAction={act} onClose={() => {
+        arrived.current = shifted.current = performance.now();
+        setEditing(false);
+      }} />}
       <div className="play-toolbar">
         <button className="text-button back-link" onClick={onBack}>{t("common.back")}</button>
         <div>
           {/* On a phone the toolbar is a row of round buttons, so one that comes and goes never moves the question. */}
+          {format === "board" && <button className="text-button toolbar-tool" aria-haspopup="dialog" title={t("score.adjust")}
+            onClick={() => setEditing(true)}>
+            <PlusMinus size={22} weight="bold" aria-hidden="true" /><span>{t("score.adjust")}</span>
+          </button>}
           {canUndo(session) && <button className="text-button toolbar-tool" title={t("play.undo")}
-            onClick={() => act({ type: "undo" })}>
+            onClick={() => act({ type: "undo", correctionOnly: Boolean(session.adjustment) })}>
             <ArrowCounterClockwise size={20} aria-hidden="true" /><span>{t("play.undo")}</span>
           </button>}
           <button className="sound-toggle" aria-pressed={muted} aria-label={t("sound.mute")}
@@ -575,9 +658,9 @@ export function HostGame({ session, onAction, onRematch, onBack, onExit }) {
                     <span lang={language}>{t(format === "connection" ? "play.connection" : "play.answer")}</span>
                     {format === "quiz" ? item.options[item.correct] : item.answer}
                   </p>
-                  {onFinal ? <FinalScoring session={session} onAction={act} /> : inOrder ? <RightTeams session={session} onAction={act} /> : (
-                    // Only the player whose turn it was can score: right wins the points, and wrong wins nothing, or
-                    // costs the clue's value under the penalty rule and always costs a bet. Then it is the next one's turn.
+                  {onFinal ? <FinalScoring session={session} onAction={act} />
+                    : inOrder ? <RightTeams session={session} onAction={act} />
+                    : !bettor ? <AwardTile session={session} points={points} onAction={act} onAdjust={() => setEditing(true)} /> : (
                     <fieldset className={`score-actions turn-result team-color-${turn}`}>
                       <legend><Mascot team={turn} size={18} />{t("turn.result", { team: teams[turn].name })}</legend>
                       <div className="action-row">
@@ -585,13 +668,8 @@ export function HostGame({ session, onAction, onRematch, onBack, onExit }) {
                           {t("turn.right", { points: points.toLocaleString(language) })}
                         </button>
                         <button className="button button-outline" onClick={() => act({ type: "miss", index: current.index, team: turn })}>
-                          {bettor || session.penalty ? t("turn.wrongPenalty", { points: points.toLocaleString(language) }) : t("turn.wrong")}
+                          {t("turn.wrongPenalty", { points: points.toLocaleString(language) })}
                         </button>
-                        {/* A table that expected to give the points to whoever knew the answer looked for a way to
-                            pick a team and found none. So for every player's first turn a line says whose points
-                            these are: beside the buttons where there is room, so a sideways phone need not scroll. */}
-                        {completed.length < teams.length && !bettor &&
-                          <p className="field-note turn-only">{t("turn.only", { team: teams[turn].name })}</p>}
                       </div>
                     </fieldset>
                   )}

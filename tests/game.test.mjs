@@ -208,12 +208,12 @@ test("Jeopardy is played in turns: the player whose turn it is answers, and the 
   assert.equal(answeringTeam(session), 0);
   // There are no buzzers any more.
   for (const type of ["buzz", "reset-buzzers"]) assert.equal(hostAction(session, { type, index: 2, team: 1 }), session);
-  // Right or wrong is said once the answer is shown, and only of the player whose turn it is.
+  // A tile can only be awarded after the reveal. Only the picker can be penalized for a miss.
   assert.equal(hostAction(session, { type: "award", team: 0 }), session);
   assert.equal(hostAction(session, { type: "miss", index: 2, team: 0 }), session);
   session = JSON.parse(JSON.stringify(hostAction(session, { type: "reveal" })));
   for (const team of [1, 2, -1, 3, 0.5, "0"]) {
-    assert.equal(hostAction(session, { type: "award", team }), session, `award ${team}`);
+    if (![1, 2].includes(team)) assert.equal(hostAction(session, { type: "award", team }), session, `award ${team}`);
     assert.equal(hostAction(session, { type: "miss", index: 2, team }), session, `miss ${team}`);
   }
   assert.equal(hostAction(session, { type: "miss", index: 1, team: 0 }), session);
@@ -243,7 +243,7 @@ test("a round saved while Jeopardy had buzzers plays on in turns", () => {
   session = hostAction(session, { type: "reveal" });
   // The player whose turn it is answers, whoever had buzzed.
   assert.equal(answeringTeam(session), 1);
-  assert.equal(hostAction(session, { type: "award", team: 0 }), session);
+  assert.equal(tileClaim(hostAction(session, { type: "award", team: 0 }), 4), 0);
   session = hostAction(session, { type: "award", team: 1 });
   assert.deepEqual(session.teams.map(({ score }) => score), [0, 500]);
   // A save from before the picker was kept starts with the first player.
@@ -1257,4 +1257,66 @@ test("a skip from a second tab cannot skip the following question too", () => {
   assert.equal(second.current.index, 1);
   assert.equal(hostAction(second, skip), second);
   assert.equal(hostAction(second, { ...skip, expectedRound: 1 }).current.index, 2);
+});
+
+
+test("another team can take a tile without a penalty or changing whose turn comes next", () => {
+  const board = createSession("board", samples.board, ["A", "B", "C"], { penalty: true });
+  const revealed = [{ type: "open", index: 3 }, { type: "reveal" }].reduce(hostAction, board);
+  const won = hostAction(revealed, { type: "award", team: 2 });
+  assert.equal(tileClaim(won, 3), 2);
+  assert.equal(pickingTeam(won), 1);
+  assert.deepEqual(won.teams.map(t => t.score), [0, 0, 400]);
+  assert.equal(hostAction(won, { type: "award", team: 1 }), won);
+  const undone = hostAction(won, { type: "undo" });
+  assert.deepEqual(undone.current, revealed.current);
+  assert.deepEqual(undone.teams, revealed.teams);
+  assert.equal(pickingTeam(undone), 0);
+  assert.equal(tileClaim(undone, 3), undefined);
+});
+
+test("manual corrections keep the round, claims and turn, and undo before the last tile", () => {
+  const board = createSession("board", samples.board, ["A", "B"]);
+  const adjust = { type: "adjust", team: 1, points: -37 };
+  const lower = hostAction(board, adjust);
+  assert.equal(lower.teams[1].score, -37);
+  assert.deepEqual(hostAction(lower, { type: "undo" }), board);
+  const open = hostAction(lower, { type: "open", index: 4 });
+  assert.equal(canUndo(open), false);
+  const bonus = hostAction(open, { ...adjust, points: 112 });
+  assert.equal(bonus.teams[1].score, 75);
+  assert.equal(bonus.current, open.current);
+  assert.equal(hostAction(bonus, { type: "award", team: 1 }), bonus);
+  const won = [{ type: "reveal" }, { type: "award", team: 1 }].reduce(hostAction, bonus);
+  const fixed = hostAction(won, adjust);
+  assert.equal(fixed.teams[1].score, 538);
+  assert.equal(fixed.picker, won.picker);
+  assert.equal(fixed.claims, won.claims);
+  assert.equal(fixed.completed, won.completed);
+  assert.equal(hostAction(fixed, { type: "undo", correctionOnly: false }), fixed);
+  assert.deepEqual(hostAction(fixed, { type: "undo", correctionOnly: true }), won);
+  assert.equal(hostAction(won, { type: "undo", correctionOnly: true }), won);
+  assert.equal(hostAction(won, { type: "undo" }).teams[1].score, 75);
+  for (const bad of [{ points: NaN }, { points: Infinity }, { points: 0 }, { points: 1.2 }, { points: 1000000 },
+    { team: -1 }, { team: 2 }, { team: "0" }, { expectedRound: 3 }]) {
+    assert.equal(hostAction(board, { ...adjust, ...bad }), board);
+  }
+  const quiz = createSession("quiz", samples.quiz, ["A", "B"]);
+  assert.equal(hostAction(quiz, adjust), quiz);
+});
+
+test("corrections keep a locked bet and can change the winner after the final", () => {
+  const board = createSession("board", samples.board, ["A", "B"], { betTile: 2 });
+  const locked = [{ type: "open", index: 2 }, { type: "bet", index: 2, team: 0, amount: 300 }].reduce(hostAction, board);
+  const fixed = hostAction(locked, { type: "adjust", team: 1, points: 200 });
+  assert.equal(fixed.current, locked.current);
+  const revealed = hostAction(fixed, { type: "reveal" });
+  assert.equal(hostAction(revealed, { type: "award", team: 1 }), revealed);
+  const finished = [{ type: "award", team: 0 }, { type: "open", index: 25 }, { type: "reveal" },
+    { type: "settle", results: [{ bet: 50, right: true }, { bet: 50, right: true }] }].reduce(hostAction, revealed);
+  assert.equal(isOver(finished), true);
+  assert.equal(winners(finished)[0].name, "A");
+  const bonus = hostAction(finished, { type: "adjust", team: 1, points: 150 });
+  assert.equal(winners(bonus)[0].name, "B");
+  assert.deepEqual(hostAction(bonus, { type: "undo" }), finished);
 });
